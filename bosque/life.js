@@ -37,7 +37,7 @@ function syncCastHud(cast,now){
  drawCast()
 }
 function aimedText(i){
- const raw=state.adventure.spells[i]
+ const raw=i===-1?state.adventure.signature:state.adventure.spells[i]
  if(!raw)return ''
  const s=rules.aimedSkill(p,raw,true)
  const heading=document.createElement('span');heading.textContent=s.name
@@ -200,7 +200,7 @@ function village(i){
  }
  return a
 }
-const people=[[-112,-20,'Yara',1],[-30,-94,'Ivo',2],[65,-70,'Banco',3],[119,13,'Estábulo',4],[22,84,'Lia',5],[-92,74,'Imóveis',6]]
+const people=[[-112,-20,'Yara',1],[-29,-26,'Ivo',2],[65,-42,'Banco',3],[119,13,'Estábulo',4],[22,84,'Lia',5],[-92,74,'Imóveis',6]]
 function townObjects(){
  if(p.room===5)return [...exhibits(),{x:-170,y:0,paint(x,y){
  box(x-25,y-25,50,42,'#613523');box(x-21,y-22,42,35,'#cb5651');box(x-18,y-22,36,9,'#fff2ce');if(!p.visiting)title(x,y-31,'Descansar',gold)
@@ -211,7 +211,7 @@ function townObjects(){
  oval(u,v,14,4,'#10232d88')
  sprite({job:j,color:(j+p.room)%6,hair:j%5,skin:j%4,race:j%2},u,v,1.4)
  title(u,v-39,name,gold)
- }})),...[-180,-46,92].map(x=>({x,y:-145,paint:paintHouse})),...[-200,-140,174].map(x=>({x,y:118,paint:paintTree})),{x:-160,y:97,paint:lamp},{x:155,y:90,paint:lamp}]
+ }})),...neighborhood(),...[-50,99].map(x=>({x,y:118,paint:paintTree})),{x:-124,y:117,paint:lamp},{x:136,y:55,paint:lamp}]
 }
 function companions(a,x,y,t){
  if(a.pet>=0){

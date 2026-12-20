@@ -127,7 +127,7 @@ rules.reactions=[
  [1,2,'Choque térmico'],[2,3,'Tempestade'],[4,5,'Crepúsculo'],[0,3,'Aço condutor']
 ]
 rules.damageType=(p,k,s={})=>{
- if(k===13)return s.shape?1:3
+ if(k===13)return s.element??(s.shape?1:3)
  if(k===12)return 4
  if(k>=5&&k<=10)return [1,2,0,4,3,5][k-5]
  if(p.job===7)return 3

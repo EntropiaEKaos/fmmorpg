@@ -64,6 +64,10 @@ function adventure(j=adventureTab){
  }
  }else if(j===3){
  node(popup,'p','Escolha um disparo, aponte e clique no chão. Esc ou botão direito cancela. Inimigos podem desviar durante a preparação.')
+ const unique=info.signature
+ const special=card('O · '+unique.name,classes[p.job][0]+' · '+rules.elementNames[unique.element]+' · '+(unique.shape?'Círculo':'Linha')+' · alcance '+unique.reach)
+ node(special,'small',spellTip(unique))
+ btn(special,'Mirar',()=>beginAim(-1))
  info.spells.forEach((s,i)=>{
  const c=card((['Y · ','U · '][i]||'')+s.name,(s.shape?'Círculo':'Linha')+' · '+s.delay+' ms após conjurar · alcance '+s.reach)
  node(c,'small',spellTip(s))
@@ -97,7 +101,7 @@ function adventure(j=adventureTab){
  for(const e of info.events)node(popup,'p','✦ Evento ativo · '+e)
 }
 function beginAim(i){
- const s=state.adventure.spells[i]
+ const s=i===-1?state.adventure.signature:state.adventure.spells[i]
  if(!s||p.down||p.out)return
  if(p.mp<s.cost)return tell('Mana insuficiente.')
  if(p.shotCD[s.id]>state.now)return tell('Magia em recarga.')
@@ -167,19 +171,21 @@ function syncAdventure(old,request){
  const top=popup.scrollTop;adventure();popup.scrollTop=top
  }
  lastInvite=a.invite;lastCount=a.party.length
- if(aim){const raw=a.spells.find(s=>s.id===aim.id);aim=raw&&rules.aimedSkill(p,raw)}
+ if(aim){const raw=aim.signature?a.signature:a.spells.find(s=>s.id===aim.id);aim=raw&&rules.aimedSkill(p,raw)}
  if(current===11&&adventureTab===5&&old&&(old.kills!==p.kills||old.crafts!==p.crafts)&&!request.action)adventure()
- let names=a.spells.slice(0,2).map(o=>o.id+o.name).join()
+ const quick=[...a.spells.slice(0,2),a.signature].filter(Boolean)
+ let names=quick.map(o=>o.id+o.name).join()
  if(aimBar.dataset.list!==names){
  aimBar.dataset.list=names;aimBar.replaceChildren()
- a.spells.slice(0,2).forEach((s,i)=>{
+ quick.forEach((s,i)=>{
+ if(s.signature)i=-1
  const el=node(aimBar,'button')
  el.onclick=()=>beginAim(i);el.dataset.shot=i;el.setAttribute('aria-label',s.name)
- node(el,'i',i?'U':'Y');node(el,'b',s.shape?'◎':'➶');node(el,'span')
+ node(el,'i',i===-1?'O':i?'U':'Y');node(el,'b',s.shape?'◎':'➶');node(el,'span')
  })
  }
  for(let i=0;i<aimBar.children.length;i++){
- const s=a.spells[i],left=(p.shotCD[s.id]-state.now)/1000
+ const s=quick[i],left=(p.shotCD[s.id]-state.now)/1000
  const button=aimBar.children[i]
  button.style.borderColor=s.color||''
  button.querySelector('b').style.color=s.color||''
@@ -187,3 +193,102 @@ function syncAdventure(old,request){
  }
 }
 let lastInvite,lastCount
+
+function approach(r){
+ if(Math.hypot(p.x-r.x,p.y-r.y)<=32)return send('cross',{id:r.id})
+ Object.assign(cmd,{x:r.x,y:r.y,auto:null})
+ pointerMark={x:r.x,y:r.y,time:state.now}
+ tell('Ao chegar, pressione P ou clique novamente.')
+}
+function useCrossing(){
+ const nearest=rules.routes.find(r=>r.from===p.room&&Math.hypot(p.x-r.x,p.y-r.y)<=32)
+ if(nearest)approach(nearest)
+ else panel(2)
+}
+function pickCrossing(u,v){
+ for(const r of rules.routes.filter(r=>r.from===p.room)){
+ const [x,y]=project(r.x,r.y)
+ if(Math.hypot(u-x,v-y+14)<22){approach(r);return true}
+ }
+ if(p.room===3||p.room===4)for(const h of neighborhood()){
+ const [x,y]=project(h.x,h.y)
+ if(Math.abs(u-x)>32||v<y-60||v>y+6)continue
+ if(h.owner){
+ if(h.owner.id===p.id)send('visit',{item:5})
+ else send('tour',{item:h.owner.id})
+ }else{current=8;popup.hidden=false;city(6)}
+ return true
+ }
+ return false
+}
+function crossingObjects(){
+ return rules.routes.filter(r=>r.from===p.room).map(r=>({...r,paint(x,y){
+ const near=Math.hypot(p.x-r.x,p.y-r.y)<=32
+ const boat=r.kind==='boat',cave=r.kind==='cave'
+ oval(x,y,24,7,'#09182588')
+ if(boat){
+ oval(x,y,33,11,'#174d66');oval(x,y,29,8,'#42b3bc')
+ for(let k=0;k<5;k++)box(x-12+k*7,y+3,4,1,'#b0fbf9')
+ y+=Math.round(Math.sin(state.now/450)*1.5)
+ for(let i=0;i<10;i++)box(x-16-i,y-i,32+2*i,2,i===9?gold:i%4?'#93502c':'#442331')
+ box(x-2,y-43,3,35,ink)
+ for(let i=0;i<27;i++){
+ box(x+2,y-40+i,i*.67+1,1,i<22?'#ffebb2':'#ab402d')
+ box(x-4-i*.55,y-38+i,i*.55+1,1,'#f4ad5e')
+ }
+ box(x,y-44,12,4,'#fc624a')
+ }else if(cave){
+ oval(x,y-12,25,19,'#39384a');oval(x,y-12,16,15,'#080f22')
+ for(let n=0;n<9;n++){
+ const a=n*Math.PI/8
+ box(x+20*Math.cos(a)-4,y-14-16*Math.sin(a),9,9,'#76738b')
+ box(x+20*Math.cos(a)-4,y-14-16*Math.sin(a),9,2,'#bab9be')
+ }
+ for(let j=0;j<4;j++)box(x-7-2*j,y-10+j*3,14+j*4,2,'#8b9dcc')
+ glow(x,y-13,18,'#6274ff99')
+ }else{
+ for(let i of [-14,14]){
+ box(x+i-3,y-31,7,32,ink);box(x+i-2,y-30,4,29,'#945438')
+ box(x+i-4,y-34,9,5,gold)
+ }
+ box(x-21,y-30,42,9,'#523329');box(x-20,y-29,40,2,'#da9c52')
+ glow(x,y-13,22,'#ffcf5777')
+ }
+ title(x,near?y+21:y-(boat?49:39),(near?'[P] ':'')+rooms[r.to],near?'#89ffbf':gold)
+ }}))
+}
+function neighborhood(){
+ const owners=state.estate.list.filter(o=>o.town===p.room)
+ if(p.house===p.room)owners.unshift(p)
+ return [-150,-14,116].map((x,j)=>{
+ const owner=owners[j]
+ return {owner,x,y:-136,paint(u,v){
+ c.save();c.translate(u,v);c.scale(.62,.62);paintHouse(0,0);c.restore()
+ const color=p.room===3?'#66b594':'#5cc5fd'
+ box(u-29,v-28,57,3,color)
+ title(u,v+10,owner?owner.name+(owner===p?' · Lar':' · Visitar'):p.room===3?'Vila Alta':'Beira-Mar',owner?gold:'#cae8ed')
+ }}
+ })
+}
+function drawNative(a,x,y,t){
+ const i=a.room-6,wing=Math.round(5*Math.sin(t/105))
+ const f=['#70fbb2','#ffa545','#8ce5ff','#b8e55e','#ff5d3a','#95baff','#c587ff','#ffdc58'][i]
+ oval(x,y,19,5,'#0e142c80')
+ y-=16+Math.round(Math.sin(t/210)*3)
+ glow(x,y,25,f+'55')
+ for(const d of [-1,1]){
+ if([1,4,7].includes(i)){
+ for(let j=0;j<3;j++)box(x+d*14-5,y-5+j*6,11,3,ink)
+ oval(x+d*8,y,8,13,ink);oval(x+d*8,y,6,10,f)
+ box(x+d*8-1,y-9,2,11,'#ffefd4')
+ }else{
+ for(let j=0;j<4;j++){
+ const u=x+d*(10+4*j),v=y-5-j*2+wing
+ oval(u,v,6,11-j,ink);oval(u,v,4,9-j,f)
+ }
+ }
+ }
+ oval(x,y,9,12,ink);oval(x,y-2,7,8,'#44314e')
+ for(const d of [-1,1])box(x+d*4-2,y-5,4,3,f)
+ box(x-13,y-21,27,4,ink);box(x-12,y-20,Math.ceil(a.h/a.max*25),2,gold)
+}

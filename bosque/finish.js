@@ -38,7 +38,7 @@ function journal(j=journalTab){
  })
  }else if(j===1){
  lines.innerHTML='<p>Abates registrados desde a atualização. Uma coroa identifica a versão de elite, com o dobro de vida e saque de equipamento.</p>'
- for(const [name,region] of [['Limo verde','Bosque'],['Fagulha errante','Oeste de Éldor'],['Vigia do trovão','Oeste de Éldor'],['Limo azul','Norte e sul do bosque'],['Limo rubro','Fronteira'],['Invasor','Cidades'],['Tharos','Noroeste do bosque'],['Vesper','Fronteira'],['Guarda das cinzas',rooms[1]],['Vigia de cinzas',rooms[1]],['Guarda glacial',rooms[2]],['Rainha do gelo',rooms[2]],...rules.places.slice(0,8).map((region,i)=>[rules.species({room:i+6}),region])]){
+ for(const [name,region] of [['Limo verde','Bosque'],['Fagulha errante','Oeste de Éldor'],['Vigia do trovão','Oeste de Éldor'],['Limo azul','Norte e sul do bosque'],['Limo rubro','Fronteira'],['Invasor','Cidades'],['Tharos','Noroeste do bosque'],['Vesper','Fronteira'],['Guarda das cinzas',rooms[1]],['Vigia de cinzas',rooms[1]],['Guarda glacial',rooms[2]],['Rainha do gelo',rooms[2]],...rules.regional.map((name,i)=>[name,rules.places[i]]),...rules.places.slice(0,8).map((region,i)=>[rules.species({room:i+6}),region])]){
  lines.insertAdjacentHTML('beforeend',row((p.book[name]?'◆ ':'◇ ')+name,region,(p.book[name]||0)+' abates'))
  }
  }else{

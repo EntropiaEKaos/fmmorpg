@@ -213,3 +213,14 @@ A oitava classe usa cajado e raio. O Tempestário conjura disparos de mira 20% m
 Y prepara Lança prismática (14 PM, alcance 208, largura 30, recarga 3 s) e U prepara Chuva estelar (25 PM, alcance 175, raio 61, recarga 6,5 s) no catálogo inicial. N → Mira lista os disparos atuais. Clique para lançar. Esc ou botão direito cancelam a mira. O marcador mostra os alvos no instante da mira. O servidor calcula o acerto de até 12 inimigos após a conjuração e o atraso do impacto. Mover-se durante a conjuração interrompe o disparo.
 
 Siga a estrada a oeste do bosque. O Vale dos Raios começa depois de X −580 e as Ruínas do Farol depois de X −855. O limite ocidental passou a X −1060. Os 20 inimigos e 20 pontos de coleta aparecem no mapa M. Fagulhas e Vigias resistem ao raio. Use sombra ou peça ajuda para combinar ataques.
+
+### Rotas de Éldor
+
+Abra o mapa com **M** e escolha uma rota local para caminhar até a saída. Ao chegar, pressione **P** ou clique na passagem. O percurso entre zonas usa uma transição imediata. Os atalhos antigos continuam disponíveis.
+
+- O Bosque leva à Vila do Cedro e ao Porto da Lua. Há uma estrada entre as cidades. Clique nas fachadas para acessar seu lar ou uma galeria aberta. Cada bairro mostra até três fachadas. O painel de cidades lista as demais galerias abertas de jogadores online.
+- Na Vila ou nas Ruínas do Farol, entre na Gruta I. Derrote os guardiões de cada andar para descer.
+- No Porto, embarque para a Selva de Jade ou a Tundra Azul. Em terra, siga as passagens entre Selva, Dunas, Tundra e Pântano. Há uma criatura regional em cada uma das oito zonas de caça e grutas.
+- Pressione **O** para mirar o disparo exclusivo da classe. Clique para lançar ou use **Esc** para cancelar. **Y** e **U** continuam disponíveis. Consulte a aba de mira em **N** para conferir os detalhes.
+
+O endpoint público de leitura `GET /version` informa a versão, a revisão Git detectada no início do processo (quando disponível), o número de classes e o de rotas de ida e volta.

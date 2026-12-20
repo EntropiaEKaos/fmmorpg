@@ -24,7 +24,7 @@
 .codexCard{padding:12px 14px;background:linear-gradient(110deg,#1c3040,#121d2a);border:1px solid #344458;border-radius:10px;margin:10px 0;overflow-wrap:anywhere}
 .codexCard p{margin:5px 0 9px}.codexCard small{float:none}
 @media(max-width:900px){#chronicle{top:315px;right:9px;scale:.76;transform-origin:right top}#aimBar{left:calc(50% + 138px);bottom:90px;scale:.78;transform-origin:left bottom}}
-@media(max-width:535px){#chronicle{top:280px;scale:.6}#aimBar{left:calc(50% + 109px);bottom:75px;scale:.57;transform-origin:left bottom}}
+@media(max-width:535px){#chronicle{top:280px;scale:.6}#aimBar{left:auto;right:6px;bottom:100px;scale:.57;transform-origin:right bottom}}
 @media(max-height:540px){#chronicle{top:auto;bottom:8px;right:5px;width:140px}}
 #popup .sealCard{border-left:3px solid var(--gem);background:linear-gradient(115deg,color-mix(in srgb,var(--gem) 11%,#101c2d),#0c1623)}
 .sealCard em{color:var(--gem);font-size:16px}

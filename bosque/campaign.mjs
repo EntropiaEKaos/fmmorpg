@@ -95,7 +95,8 @@ export function campaign({players,mobs,world,messages,earn,home,stop,act,same}){
  }
  }
  function fire(p,{id,x,y},t,finished=false){
- const raw=catalog.shot.find(o=>o.id===id)
+ const signature=rules.signature(p.job)
+ const raw=id===signature.id?signature:catalog.shot.find(o=>o.id===id)
  const def=raw&&rules.aimedSkill(p,imbue(p,raw))
  if(!def||!Number.isFinite(x)||!Number.isFinite(y)||p.down||p.out||p.shotCD[id]>t||p.lock>t)return
  if(casting(p))return 'Já está conjurando.'
@@ -201,7 +202,7 @@ export function campaign({players,mobs,world,messages,earn,home,stop,act,same}){
  })
  return {balance:catalog.balance.map(c=>[c.hp,c.mp,c.reach,c.atk]),lore,leader:g?.lead,party:group(p).map(a=>({id:a.id,name:a.name,room:a.room,hp:a.hp})),invite:p.invite?.until>t?p.invite.by:null,
  online:all().map(a=>({id:a.id,name:a.name,group:!!a.squad})),raids:catalog.raid,run:run&&{phase:run.boss.phase,end:run.end,shield:run.boss.shield,won:run.won,name:run.boss.name},
- seals:catalog.seal,spells:catalog.shot.map(s=>imbue(p,s)),shots:shots.filter(s=>same(p,{id:s.source,room:s.room,match:s.match})),events:active.map(e=>e.name),
+ signature:imbue(p,rules.signature(p.job)),seals:catalog.seal,spells:catalog.shot.map(s=>imbue(p,s)),shots:shots.filter(s=>same(p,{id:s.source,room:s.room,match:s.match})),events:active.map(e=>e.name),
  inbox:desk.tickets.filter(o=>o.from===p.id).slice(0,10),mail:desk.mail.filter(m=>m.id===p.id).slice(0,8)}
  }
  function banned(p,key){return desk.bans.find(a=>a.until>Date.now()&&(a.id===p?.id||a.account&&a.account===owner(key)))}

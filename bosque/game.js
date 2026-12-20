@@ -214,9 +214,16 @@ function panel(i){
  }else if(i===2){
  popup.innerHTML+='<canvas id=atlas width=300 height=212></canvas>Branco · você　 Vermelho · inimigos　 Azul · minério　 Verde · ervas<hr>Ao leste da ponte começa o PvP livre. Os limos vermelhos dão o triplo de XP.'
  if(!p.room)popup.innerHTML+='<hr>Oeste · Siga a estrada até o Vale dos Raios e as Ruínas do Farol. As criaturas resistem a raio e são vulneráveis a sombra.'
+ popup.insertAdjacentHTML('beforeend','<hr>Rotas locais · Clique para caminhar. Use P ao chegar.<br>')
+ for(const r of rules.routes.filter(r=>r.from===p.room)){
+ const b=document.createElement('button')
+ b.textContent=(r.kind==='boat'?'⚓ ':r.kind==='cave'?'▼ ':'♜ ')+rooms[r.to]
+ b.onclick=()=>{closePanel();approach(r)}
+ popup.append(b)
+ }
  mini(atlas,p.room?0:-240,0,p.room?4:5.7)
  }else if(i===3){
- popup.innerHTML+='Clique em um aliado para selecionar ou em você para curar a si. E socorre. R e F são de Templários e Ocultistas. Só Necromantes ressuscitam com X. Y e U ativam a mira. N abre as Crônicas. Q atinge inimigos ao redor. O Necromante invoca com Z. Saia das áreas vermelhas antes do impacto.<hr>K　Missões de Éldor<br>L　Diário, bestiário e estatísticas<br>Tab　Alternar alvo · Espaço　Atacar<br>Elites têm coroa, vida dobrada e deixam equipamento. Mantenha os abates em sequência por até 15 s para ganhar ouro adicional.<hr>WASD ou clique para andar. Clique em um inimigo para atacar ou em cristais e plantas para coletar. Atravesse o rio pela ponte.<hr>'+classes[p.job].slice(5).map((v,k)=>(k+1)+'　'+v+' · '+hintText(k)).join('<br>')+'<br>5　Poção<hr>'+runes.map((v,k)=>shortcuts[k+5]+'　'+items[v]+' · '+effects[k]).join('<br>')+'<hr>Shift + R　Montar ou desmontar<br>T　Cidades · V　Mercado · J　Expedições<br>C　Oficina · B　Personagem · M　Mapa<br>Enter　Chat · Esc　Fechar<br>O equipamento criado é aplicado automaticamente. No PvP, vencer rende honra, ouro e experiência. Ao cair fora da arena, aguarde até 30 s por ressurreição ou volte ao bosque.'
+ popup.innerHTML+='Clique em um aliado para selecionar ou em você para curar a si. E socorre. R e F são de Templários e Ocultistas. Só Necromantes ressuscitam com X. Y e U ativam a mira. O usa a mira da classe. M mostra as rotas. P atravessa uma passagem próxima. N abre as Crônicas. Q atinge inimigos ao redor. O Necromante invoca com Z. Saia das áreas vermelhas antes do impacto.<hr>K　Missões de Éldor<br>L　Diário, bestiário e estatísticas<br>Tab　Alternar alvo · Espaço　Atacar<br>Elites têm coroa, vida dobrada e deixam equipamento. Mantenha os abates em sequência por até 15 s para ganhar ouro adicional.<hr>WASD ou clique para andar. Clique em um inimigo para atacar ou em cristais e plantas para coletar. Atravesse o rio pela ponte.<hr>'+classes[p.job].slice(5).map((v,k)=>(k+1)+'　'+v+' · '+hintText(k)).join('<br>')+'<br>5　Poção<hr>'+runes.map((v,k)=>shortcuts[k+5]+'　'+items[v]+' · '+effects[k]).join('<br>')+'<hr>Shift + R　Montar ou desmontar<br>T　Cidades · V　Mercado · J　Expedições<br>C　Oficina · B　Personagem · M　Mapa<br>Enter　Chat · Esc　Fechar<br>O equipamento criado é aplicado automaticamente. No PvP, vencer rende honra, ouro e experiência. Ao cair fora da arena, aguarde até 30 s por ressurreição ou volte ao bosque.'
  }else popup.innerHTML+='A cada três limos, ganhe 30 moedas e uma poção. Limos azuis ao norte e sul dão o dobro de experiência.<hr>Progresso　'+p.kills%3+' / 3'
 }
 function newHero(){
@@ -235,6 +242,8 @@ onkeydown=e=>{
  if(k==='r'&&e.shiftKey){if(!e.repeat){if(p.favorite>=0)lifeAction('animal',p.favorite);else{current=8;popup.hidden=false;city(4)}}return}
  if(k==='k'&&!e.repeat){current===4?closePanel():panel(4);return}
  if(k==='n'&&!e.repeat){current===11?closePanel():panel(11);return}
+ if(k==='o'&&!e.repeat){beginAim(-1);return}
+ if(k==='p'&&!e.repeat){useCrossing();return}
  if((k==='y'||k==='u')&&!e.repeat){beginAim(k==='y'?0:1);return}
  const rite=rules.rites(p).findIndex((s,i)=>rules.allowed(p,i)&&s.key.toLowerCase()===k)
  if(rite>=0&&!e.repeat){castRite(rite);return}
@@ -345,6 +354,10 @@ function mini(a,x,y,z){
  ctx.fillStyle='#a8f9ff'
  for(const n of [-726,-952])ctx.fillText('✦',w/2+(n-x)/z-5,h/2-y/z)
  }
+ for(const r of rules.routes)if(r.from===p.room){
+ ctx.fillStyle='#ffdc72';ctx.font='bold 12px Arial'
+ ctx.fillText(r.kind==='boat'?'⚓':r.kind==='cave'?'▼':'♜',w/2+(r.x-x)/z-6,h/2+(r.y-y)/z+4)
+ }
  drawSurveyMap(ctx,w,h,x,y,z,a===map)
 }
 function title(x,y,s,color='#fff'){
@@ -372,6 +385,7 @@ world.onpointerdown=e=>{
  let [x,y]=inverse(u,v)
  if(e.button===2){aim=null;return}
  if(aim){shoot(x,y);return}
+ if(pickCrossing(u,v))return
  if(state.adventure.lore.some(m=>m.x!=null&&Math.hypot(x-m.x,y-m.y)<20)){adventure(2);return}
  const guide=state.story.guide
  if(guide){const [gx,gy]=project(guide.x,guide.y);if(Math.hypot(u-gx,v-gy+23)<19){panel(4);return}}
@@ -426,7 +440,7 @@ function draw(){
  areaEffects(now);drawAdventure(now);drawSurveyBeacons(now)
  if(pointerMark&&now-pointerMark.time<750)marker(...project(pointerMark.x,pointerMark.y),now,gold)
  let list=[]
- for(let a of [...(p.room>=15?pillars:p.room>=6?wildObjects():p.room>=3?townObjects():p.room?pillars:scenery),...state.nodes,...state.mobs,...state.players,...(state.story.guide?[{...state.story.guide,paint:drawStoryGuide,service:true}]:[])]){
+ for(let a of [...(p.room>=15?pillars:p.room>=6?wildObjects():p.room>=3?townObjects():p.room?pillars:scenery),...crossingObjects(),...state.nodes,...state.mobs,...state.players,...(state.story.guide?[{...state.story.guide,paint:drawStoryGuide,service:true}]:[])]){
  let [x,y]=project(a.x,a.y)
  if(x+ox<-80||x+ox>w+80||y+oy<-30||y+oy>h+115)continue
  list.push({a,x:Math.round(x),y:Math.round(y)})
@@ -444,6 +458,7 @@ function draw(){
  if(a.elite)crown(x,y-(p.room?10:0))
  if(a.name&&a.tier){boss(a,x,y);continue}
  if(a.ward||a.design){sentinel(a,x,y);title(x,y-50,a.label||"Guardião",gold);continue}
+ if(a.native){drawNative(a,x,y,now);continue}
  if(a.tier&&p.room>=6){beast(a,x,y,now);continue}
  if(a.tier&&p.room){sentinel(a,x,y);continue}
  if(a.west){westSpirit(a,x,y,now);continue}

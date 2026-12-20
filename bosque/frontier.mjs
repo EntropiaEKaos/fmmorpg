@@ -22,6 +22,9 @@ export function frontier(players,mobs,nodes,world,messages,stop,home,earn){
  let invasion=false
  const mob=(room,x,y,tier,i)=>({x,y,x0:x,y0:y,room,tier,id:'wild'+room+'-'+i,h:55*tier,max:55*tier})
  for(let room=6;room<=13;room++){
+ const native=mob(room,107,-104,room<9?2:4,6)
+ Object.assign(native,{label:rules.regional[room-6],native:true,elite:true,max:native.max*2,h:native.h*2,power:15+(room-6)*3})
+ mobs.push(native)
  for(let j=0;j<6;j++){
  let x=[-165,-48,82,185,130,15][j],y=[-84,80,-67,20,95,-105][j]
  mobs.push(mob(room,x,y,1+Math.floor((room-6)/2),j))

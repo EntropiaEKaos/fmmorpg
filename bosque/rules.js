@@ -99,3 +99,38 @@ rules.inside=function(s,a){
  const k=Math.max(0,Math.min(1,((a.x-s.x)*dx+(a.y-s.y)*dy)/(dx*dx+dy*dy)))
  return Math.hypot(a.x-s.x-k*dx,a.y-s.y-k*dy)<=s.radius
 }
+
+// Each crossing has a physical entrance at both ends. IDs are stable across reloads.
+rules.routes=[]
+function connectEldor(id,kind,from,x,y,to,u,v){
+ rules.routes.push({id,kind,from,x,y,to,u,v},{id:id+'-back',kind,from:to,x:u,y:v,to:from,u:x,v:y})
+}
+connectEldor('cedro','gate',0,-113,5,3,-191,73)
+connectEldor('porto','gate',0,152,4,4,-192,73)
+connectEldor('estrada','gate',3,181,73,4,-182,-41)
+connectEldor('farol','cave',0,-914,-88,11,-194,1)
+connectEldor('pedreira','cave',3,-187,-36,11,-180,104)
+connectEldor('quartzo','cave',11,201,-94,12,-194,0)
+connectEldor('violeta','cave',12,201,-94,13,-194,0)
+connectEldor('mar','boat',4,194,-42,6,-198,0)
+connectEldor('balsa','boat',4,189,73,8,-198,0)
+connectEldor('areia','gate',6,191,-95,7,-199,0)
+connectEldor('gelo','gate',7,191,-95,8,193,-95)
+connectEldor('brejo','gate',8,191,104,9,-198,0)
+rules.regional=['Mariposa de jade','Escaravelho de âmbar','Corvo boreal','Vespa do brejo','Besouro de magma','Morcego de cristal','Mariposa espectral','Escaravelho solar']
+rules.signature=job=>{
+ // Name, area type, element, mana, cast cooldown, impact delay, radius, range, attack percentage.
+ const row=[
+ ['Ruptura de escudo',0,0,16,5200,420,23,143,195],
+ ['Solfatara',1,1,28,7600,1150,68,180,258],
+ ['Flecha polar',0,2,18,4900,270,11,250,195],
+ ['Punhal do eclipse',0,4,14,4100,200,10,148,220],
+ ['Aurora radiante',1,5,23,6000,720,62,160,190],
+ ['Poço do ocaso',1,4,26,6300,880,73,152,194],
+ ['Estilhaço sepulcral',0,4,19,5500,510,27,185,215],
+ ['Fenda elétrica',0,3,22,5100,310,17,232,215]
+ ][job]
+ if(!row)return
+ const [name,shape,element,cost,cd,delay,radius,reach,power]=row
+ return {name,shape,element,cost,cd,delay,radius,reach,power,id:'class-'+job,signature:true,color:rules.elementColors[element]}
+}

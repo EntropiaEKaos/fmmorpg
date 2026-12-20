@@ -1,4 +1,5 @@
 import {execFileSync} from 'node:child_process'
+import {lighthouseView,lighthouseAction,reachValley,lighthouseGuardian,strikeGuardian,winLighthouse,lighthousePulse} from './lighthouse.mjs'
 import {cross} from './crossings.mjs'
 import http from 'node:http'
 import fs from 'node:fs'
@@ -24,6 +25,8 @@ const {classes,recipes,runes,zone}=rules
 db.exec('CREATE TABLE IF NOT EXISTS heroes(token TEXT PRIMARY KEY,data TEXT)')
 const save=db.prepare('INSERT OR REPLACE INTO heroes VALUES (?,?)')
 const players=new Map(), messages=[]
+const heroTokens=new WeakMap()
+function saveLighthouse(p){const token=heroTokens.get(p);if(token)save.run(token,JSON.stringify(p))}
 const mobs=Array.from({length:55},(_,i)=>{
  const [x,y]=[[90,36],[-98,70],[146,-67],[-32,-108],[340,40],[-220,140],[30,160],[400,-140]][i]||[-510+i*173%1050,(i%2?1:-1)*(160+i*73%210)]
  let tier=x>310?3:Math.abs(y)>240?2:1
@@ -88,8 +91,13 @@ function craft(p,i){
  if([4,6].includes(id))p.practice[8]++;q=rules.yield(p,id,q);p.bag[id]+=q;p.crafts++;earn(p,6)
  return '+'+q+' '+rules.items[id]
 }
+function localMobs(p){
+ const list=mobs.filter(a=>same(p,a)),guardian=lighthouseGuardian(p)
+ if(guardian)list.push(guardian)
+ return list
+}
 function enemies(p){
- return [...mobs.filter(a=>same(p,a)&&a.h>0),...[...players.values()].filter(a=>a!==p&&!a.down&&!a.out&&same(p,a)&&rules.hostile(p,a))]
+ return [...localMobs(p).filter(a=>a.h>0),...[...players.values()].filter(a=>a!==p&&!a.down&&!a.out&&same(p,a)&&rules.hostile(p,a))]
 }
 function act(p,k,extra,finished=false){
  const t=now(),s=rules.stats(p)
@@ -125,7 +133,8 @@ function act(p,k,extra,finished=false){
  for(let a of targets.slice(0,area?12:1)){
  if(a.tier&&a.name&&!a.design&&!a.runBoss&&a.room&&mobs.some(m=>same(p,m)&&!m.name&&m.h>0))continue
  const result=elementalHit(p,a,k,skill,outgoingDamage(p,a,k,skill.damage,t),t)
- let damage=result.damage
+ let damage=a.farolGuardian?strikeGuardian(a,k,result,t):result.damage
+ if(a.farolGuardian&&!a.barrier)clearMark(a)
  if(k===6)p.iceUntil=t+4000
  if(k===1)p.iceUntil=0
  if(skill.rootMs)a.root=Math.max(a.root||0,t+(a.tier?skill.rootMs:skill.rootPvpMs))
@@ -142,6 +151,10 @@ function act(p,k,extra,finished=false){
  if(a.runBoss&&a.phase===1&&a.h-damage<=a.max*.7){damage=a.h-Math.floor(a.max*.7);a.shield=true}
  if(!servant)p.strikes.push([a.x,a.y,damage,a.h<=damage,result]);const applied=Math.max(0,Math.min(a.h,damage));a.h-=damage
  if(applied>0)appliedHits++;specialtyHit(p,a,k,applied,t)
+ if(a.farolGuardian){
+ if(winLighthouse(p,a))saveLighthouse(p)
+ continue
+ }
  if(a.h<=0){clearMark(a);rules.creditKill(p,a,t);a.respawn=t+8500;p.kills++
  adventures.distribute(p,a)
  if(a.x0!=null){a.x=a.x0;a.y=a.y0;a.respawn=t+(p.room>=11?90000:18000)}
@@ -197,6 +210,8 @@ setInterval(()=>{
  if(open(p,p.x+dx*s,p.y))p.x+=dx*s
  if(open(p,p.x,p.y+dy*s))p.y+=dy*s
  }
+ const pulse=lighthousePulse(p,t)
+ if(pulse){p.hp-=receivedDamage(p,rules.resisted(pulse,rules.battleStats(p),3),t,players.values());if(p.hp<=0){battle.down(p,t);continue}}
  if(t-(p.regen||0)>=1000){p.regen=t
  let stats=rules.stats(p)
  p.mp=Math.min(stats.mp,p.mp+5+(p.pet===3?2:0)+p.talents[2]*([1,5].includes(p.job)?2:1))
@@ -239,6 +254,7 @@ http.createServer(async(req,res)=>{
  const spawn=[[0,0],[-25,-11],[0,26],[22,-25]][players.size%4]
  p.x=p.gx=spawn[0];p.y=p.gy=spawn[1];p.mp=rules.stats(p).mp;players.set(token,p);save.run(token,JSON.stringify(p))
  }
+ heroTokens.set(p,token)
  p.cool??=Array(6).fill(0);world.prepare(p);prepareLife(p);prepare(p);adventures.init(p);p.last=now();rules.resetDaily(p,p.last)
  if(!limit('sync'+token,60,1000)){res.writeHead(429);return res.end()}
  if(p.down||p.out){
@@ -263,6 +279,12 @@ http.createServer(async(req,res)=>{
  if(Number.isInteger(k)&&k>=0&&k<=10)note=act(p,k)
  if(shot&&typeof shot==='object')note=adventures.fire(p,shot,p.last)
  if(rite!=null)note=battle.cast(p,rite,ally,now())
+ if(action&&['startLighthouse','finishLighthouse'].includes(action.op)){
+  const before=p.lighthouse?.stage
+  note=lighthouseAction(p,action.op,p.last,earn)
+  if(before!==p.lighthouse?.stage)saveLighthouse(p)
+  action=null
+ }
  if(action){note=action.op==='learn'?(casting(p)?'Aguarde a conjuração.':rules.learnPath(p,action.i)):action.op==='cross'?(casting(p)?'Aguarde a conjuração.':cross(p,action.id,mobs,p.last,stop)):action.op==='attribute'?(casting(p)?'Aguarde o fim da conjuração.':rules.investAttribute(p,action.i)):action.op==='finishSurvey'?finishSurvey(p,p.last,earn):action.op==='finishStory'?finishStory(p,p.last,earn):['seal','squad','invite','accept','leaveGroup','launch','exitRaid','mystery','report'].includes(action.op)?adventures.action(p,action,p.last):action.op==='daily'?rules.claim(p,action.i,p.last,earn):['queue','war','road','branch','tech','depth','forge','equip','recycle','refine','enchant','socket'].includes(action.op)?expansion.act(p,action):['sell','buy','cancel','join','leave','found','travel'].includes(action.op)?world.handle(p,action):life(p,action,earn,stop,players.values());world.persist();if(['display','house','publicHome','animal'].includes(action.op))save.run(token,JSON.stringify(p));if(action.op==='attribute'&&note?.endsWith(' +1'))save.run(token,JSON.stringify(p))}
  const hosts=[...players.values()].filter(a=>a.house&&a.publicHome&&a!==p)
  if(p.room!==5)p.visiting=null
@@ -270,10 +292,11 @@ http.createServer(async(req,res)=>{
  if(!host){p.room=3;p.visiting=null;p.x=p.y=0;stop(p);note='A visita terminou.'}
  const estate={list:[3,4].includes(p.room)?hosts.map(a=>({id:a.id,name:a.name,town:a.house,count:a.gallery.filter(Boolean).length})):[]}
  if(p.room===5){estate.name=host.name;estate.gallery=host.gallery}
+ if(reachValley(p)){saveLighthouse(p);note=note||'Vale dos Raios encontrado · Siga até as ruínas.'}
  const found=discoverLandmark(p,p.last)
  if(found){save.run(token,JSON.stringify(p));note=note||'Descoberta: '+found}
  const castingNote=castNote(p)
- res.end(JSON.stringify({token,id:p.id,estate,note:note||castingNote,casting:casting(p),story:storyView(p),survey:surveyView(p),adventure:adventures.view(p,p.last),wanted:[...players.values()].filter(a=>a.bounty).map(a=>[a.name,a.bounty]),players:[...players.values()].filter(a=>same(p,a)).map(a=>p===a?a:{...a,gallery:undefined,book:undefined,storyEldor:undefined,surveyEldor:undefined,day:undefined,strikes:undefined,bank:undefined,vault:undefined,defense:undefined}),front:expansion.view(p,now()),nodes:nodes.filter(a=>same(p,a)),mobs:mobs.filter(a=>same(p,a)),messages,now:now(),realm:world.view()}))
+ res.end(JSON.stringify({token,id:p.id,estate,note:note||castingNote,casting:casting(p),story:storyView(p),survey:surveyView(p),lighthouse:lighthouseView(p),adventure:adventures.view(p,p.last),wanted:[...players.values()].filter(a=>a.bounty).map(a=>[a.name,a.bounty]),players:[...players.values()].filter(a=>same(p,a)).map(a=>p===a?a:{...a,gallery:undefined,lighthouse:undefined,book:undefined,storyEldor:undefined,surveyEldor:undefined,day:undefined,strikes:undefined,bank:undefined,vault:undefined,defense:undefined}),front:expansion.view(p,now()),nodes:nodes.filter(a=>same(p,a)),mobs:localMobs(p),messages,now:now(),realm:world.view()}))
  }catch{res.writeHead(400);res.end()}return}
  let file={'/mounts.png':'mounts.png','/mounts.js':'mounts.js','/camera.js':'camera.js','/story.js':'story.js','/adventure.js':'adventure.js','/codex.js':'codex.js','/studio.js':'studio.js','/admin':'admin.html','/admin.js':'admin.js','/rites.js':'rites.js','/attributes.js':'attributes.js','/subclasses.js':'subclasses.js','/support.js':'support.js','/support.css':'support.css','/journal.js':'journal.js','/finish.js':'finish.js','/finish.css':'finish.css','/awakening.js':'awakening.js','/play.js':'play.js','/life.js':'life.js','/realm.js':'realm.js','/':'index.html','/game.js':'game.js','/rules.js':'rules.js','/ui.css':'ui.css'}[req.url]
  if(!file){res.writeHead(404);res.end();return}

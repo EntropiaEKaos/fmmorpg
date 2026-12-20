@@ -93,7 +93,7 @@ function huntUpdate(old,request,second){
  info.style.color=rules.elementColors[mark.type]
  info.textContent=rules.elementNames[mark.type]+' · '+((mark.until-state.now)/1000).toFixed(1)+' s · '+(mark.job===p.job?'Outra classe': 'Use')+' → '+next.join(' ou ')
  }
- targetName.textContent=(m.elite?'♛ ':'')+(m.tier?rules.species(m):m.name)
+ targetName.textContent=(m.elite?'♛ ':'')+(m.farolGuardian?m.label:m.tier?rules.species(m):m.name)
  targetLife.textContent=hp+' / '+max+' PV'
  targetFill.style.width=Math.max(0,Math.min(100,100*hp/max))+'%'
  const distance=Math.hypot(m.x-p.x,m.y-p.y)

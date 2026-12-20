@@ -146,6 +146,7 @@ function city(i){
  html+='<p>Shift + R · Montar ou desmontar no bosque e nas regiões de caça até o pântano. A raposa combina com '+gearLabel(11)+' e a coruja com '+gearLabel(13)+'.</p>'
  }else if(i===5){
  html+='<em>Capitã Lia · '+p.completed+' contratos concluídos</em><p>Recompensa por contrato · 55 moedas e 65 XP</p>'
+ if(p.room===3)html+=row('Expedição ao Farol','Contrato especial · nível 3','<button onclick="openLighthouse()">Ver expedição</button>')
  rules.quests.forEach(([name,key,goal,desc],j)=>{
  if(!p.quest||p.quest.i===j)html+=row(name,desc+(p.quest?' · '+Math.min(goal,p[key]-p.quest.start)+'/'+goal:''),btn(p.quest?'Entregar':'Aceitar','quest',j))
  })

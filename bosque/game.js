@@ -181,7 +181,7 @@ function panel(i){
  if(i===11)return adventure()
  if(i===10)return journal()
  if(i===9)return journey()
- if(i===4)return storyPanel(state.survey.unlocked?1:0)
+ if(i===4)return storyPanel(state.lighthouse.step>0?2:state.survey.unlocked?1:0)
  if(i===8)return city(0)
  if(i>=5)return expedition(i)
  popup.innerHTML='<button onclick="closePanel()">✕</button><b>'+['Oficina','Personagem','Mapa da região','Guia do aventureiro','Caçada'][i]+'</b><hr>'
@@ -374,6 +374,7 @@ function mini(a,x,y,z){
  ctx.fillText(r.kind==='boat'?'⚓':r.kind==='cave'?'▼':'♜',w/2+(r.x-x)/z-6,h/2+(r.y-y)/z+4)
  }
  drawSurveyMap(ctx,w,h,x,y,z,a===map)
+ lighthouseMap(ctx,w,h,x,y,z,a===map)
 }
 function title(x,y,s,color='#fff'){
  c.font='bold 12px Arial';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#0b181c';c.strokeText(s,x,y);c.fillStyle=color;c.fillText(s,x,y)
@@ -476,6 +477,7 @@ function draw(){
  if(a.native){drawNative(a,x,y,now);continue}
  if(a.tier&&p.room>=6){beast(a,x,y,now);continue}
  if(a.tier&&p.room){sentinel(a,x,y);continue}
+ if(a.farolGuardian){westSpirit(a,x,y,now);title(x,y-58,a.label,a.barrier?'#83ebff':gold);if(a.barrier)title(x,y-77,'◇ Barreira','#83ebff');continue}
  if(a.west){westSpirit(a,x,y,now);continue}
  if(a.tier){slime(a,x,y,now);continue}
  if(a.out||drawAlly(a,x,y,now))continue
@@ -502,6 +504,7 @@ function draw(){
  if(a.fx===0&&rules.stats(a).range<100)swordTrail(a,x,y,tx,ty,t,'#ffe9a2')
  glow(u,v-10,24,f);c.beginPath();c.ellipse(u,v-10,Math.max(2,t*([2,5,10].includes(a.fx)?105:20)),Math.max(2,t*([2,5,10].includes(a.fx)?78:15)),0,0,7);c.strokeStyle=f;c.lineWidth=2;c.stroke()
  }}
+ drawLighthouseBeacon(now)
  drawFeedback(now)
  if(aimLabel)title(...aimLabel)
  c.restore()

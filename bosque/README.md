@@ -249,3 +249,11 @@ O Caddy solicita certificados automaticamente. O jogo exige contas e usa cookies
 umask 077
 docker compose exec -T postgres pg_dump -U valdora -Fc valdora > "valdora-$(date +%Y%m%d-%H%M%S).dump"
 ```
+
+### Expedição ao Farol
+
+No nível 3, fale com Lia na Vila do Cedro (**T → Contratos** ou **K → Expedição ao Farol**). Saia para o Bosque e siga a estrela azul na estrada do oeste. Passar pelo Vale dos Raios libera o Sentinela de Aster, nas ruínas. O Corcel é opcional, mas agiliza o percurso.
+
+O guardião é um encontro solo, separado para cada personagem. Saia do círculo vermelho antes da descarga. A barreira reduz o dano recebido e pode ser quebrada acertando dois elementos compatíveis em até 6,5 segundos. Com o catálogo padrão, use a Lança prismática (**Y**) e a Runa de gelo (**7**) para formar Tempestade. Nesta luta a combinação pode ser feita por um único herói; as combinações normais do jogo continuam exigindo dois heróis de classes diferentes.
+
+Ao derrotar o guardião, volte a Lia para receber 140 moedas, 160 XP e o título da expedição, que fica registrado em **K**. As etapas e a entrega são salvas; se abandonar a luta antes de vencer, você pode recomeçá-la sem refazer a viagem ao Vale.

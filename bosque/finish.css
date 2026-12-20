@@ -52,3 +52,15 @@ header div:before,header div:after{content:"";display:inline-block;width:48px;bo
 .story-step progress::-webkit-progress-bar{background:#0b1821;border-radius:4px}
 .story-step progress::-webkit-progress-value{background:#e2be70;border-radius:4px}
 .story-step progress::-moz-progress-bar{background:#e2be70;border-radius:4px}
+
+.camera-options{padding-top:8px}
+.camera-options button{float:none;margin:5px 5px 0 0}
+#targetCard .target-heading{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem}
+#targetName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#targetLife{float:none;flex:none;color:#f5ded2}
+#targetCard .target-meter{border-radius:3px;background:#281f28;overflow:hidden;margin-top:5px}
+#targetFill{margin-top:0}
+#targetStatus{font-size:11px;line-height:1.25;margin-top:5px;color:#cbd8df}
+#targetStatus[data-range=in]{color:#b8e1a3}
+#targetStatus[data-range=edge]{color:#ffe29a}
+#targetStatus[data-range=out]{color:#ffc3a7}

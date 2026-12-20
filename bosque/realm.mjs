@@ -80,7 +80,12 @@ export function realm(db,players,mobs,messages,earn,stop,save){
  if(op==='leave'&&p.guild){
  const g=data.guilds.find(g=>g.name===p.guild)
  g.members=g.members.filter(id=>id!==p.id)
- if(!g.members.length){data.wars=data.wars.filter(w=>!w.includes(g.name));data.castles=data.castles.map(n=>n===g.name?'':n);data.guilds.splice(data.guilds.indexOf(g),1);if(data.owner===g.name)data.owner=''}
+ if(!g.members.length){
+ if(data.south){
+ if(data.south.owner===g.name)data.south.owner=''
+ data.south.scores=data.south.scores.filter(a=>a.guild!==g.name)
+ }
+ data.wars=data.wars.filter(w=>!w.includes(g.name));data.castles=data.castles.map(n=>n===g.name?'':n);data.guilds.splice(data.guilds.indexOf(g),1);if(data.owner===g.name)data.owner=''}
  p.guild='';return 'Você saiu da guilda.'
  }
  if(op==='travel'&&[0,1,2].includes(room)){

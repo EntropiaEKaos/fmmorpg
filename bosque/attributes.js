@@ -112,6 +112,11 @@ rules.aimedSkill=(p,s,details=false)=>{
  if(p.level>=2&&p.path===0&&!s.shape)boost('damage','Dano em linha',1.2,'','Fulminante · +20%')
  if(p.level>=2&&p.path===1&&s.shape)boost('radius','Raio',1.25,'','Tecelão dos ventos · +25%')
  }
+ if(s.signature)for(const [tier,i] of (p.discipline||[]).entries()){
+ const [key,label,mult]=rules.paths[i][tier],from=skill[key]
+ skill[key]=Math.round(from*mult)
+ if(details)skill.scaling.push({label,from,value:skill[key],unit:['cast','cd'].includes(key)?' ms':'',source:rules.disciplines[p.job][i]+' · '+Math.round((mult-1)*100)+'%'})
+ }
  return skill
 }
 
@@ -151,3 +156,20 @@ rules.defenses=m=>{
 rules.mitigation=(def,type,pen=0)=>!type?Math.max(0,def.armor-pen):
  def.type===type?25:def.weak===type?-20:def.ward
 rules.resisted=(damage,def,type,pen=0)=>Math.max(1,Math.round(damage*(100-rules.mitigation(def,type,pen))/100))
+
+// Three earned choices, separate from existing specialization points.
+rules.disciplines=[
+ ['Muralha partida','Guarda ágil'],['Caldeira','Fluxo astral'],['Inverno longo','Vento norte'],['Lua de sangue','Passo sombrio'],
+ ['Sol nascente','Vigília'],['Abismo','Eco noturno'],['Ossuário','Almas errantes'],['Sobrecarga','Vento livre']
+]
+rules.paths=[
+ [['damage','Dano',1.12],['radius','Área',1.18],['damage','Dano',1.16]],
+ [['cost','Mana',.85],['cast','Conjuração',.8],['cd','Recarga',.8]]
+]
+rules.learnPath=(p,i)=>{
+ const choices=p.discipline??=[]
+ if(![0,1].includes(i)||choices.length>=3||p.level<[3,6,10][choices.length])return 'Talento indisponível.'
+ if(choices.length===2&&choices[0]!==i&&choices[1]!==i)return 'Aprenda um talento desse ramo primeiro.'
+ choices.push(i)
+ return 'Talento aprendido · '+rules.disciplines[p.job][i]
+}

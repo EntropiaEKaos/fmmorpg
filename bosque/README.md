@@ -224,3 +224,28 @@ Abra o mapa com **M** e escolha uma rota local para caminhar até a saída. Ao c
 - Pressione **O** para mirar o disparo exclusivo da classe. Clique para lançar ou use **Esc** para cancelar. **Y** e **U** continuam disponíveis. Consulte a aba de mira em **N** para conferir os detalhes.
 
 O endpoint público de leitura `GET /version` informa a versão, a revisão Git detectada no início do processo (quando disponível), o número de classes e o de rotas de ida e volta.
+
+### Vigília do Sul
+
+No bosque, abra **M** e escolha **Caminhar para o sul**. A estrada segue até os Campos de Âmbar sem mudar de mapa. Se estiver além do rio, volte à margem oeste pela ponte. A ponte do sul leva à zona PvP e à Torre da Vigília (450, 655). As demais regiões continuam usando passagens.
+
+**B** abre a ficha de talentos. Nos níveis 3, 6 e 10, escolha um bônus permanente para a magia de **O**. O último exige pelo menos uma escolha prévia no mesmo ramo. Os pontos das especializações continuam separados.
+
+Em **I → Guerras**, consulte as campanhas de 30 minutos. Uma guilda precisa ficar 15 segundos sem rivais na torre para capturar. Para tomar a torre de outra guilda, declare guerra. A cada 30 segundos sem disputa, o domínio rende 1 ponto mais 1 por castelo da Caldeira. A guilda da torre ganha 2 unidades extras em cada coleta nos Campos. Em caso de empate, a campanha termina sem vencedor.
+
+### Hospedagem com HTTPS
+
+Em um servidor com Docker Compose v2, configure o DNS de um domínio para o servidor e libere TCP 80 e 443. Crie um arquivo local `.env` com permissão 600 no diretório bosque. Defina VALDORA_DOMAIN com o nome do domínio sem protocolo e VALDORA_DB_PASSWORD com uma senha aleatória longa. Não envie esse arquivo ao GitHub.
+
+```sh
+docker compose -f compose.yaml -f compose.public.yaml config -q
+docker compose -f compose.yaml -f compose.public.yaml up -d --build
+docker compose -f compose.yaml -f compose.public.yaml ps
+```
+
+O Caddy solicita certificados automaticamente. O jogo exige contas e usa cookies seguros. A porta 3000 fica restrita ao host. Verifique `/version` pelo domínio e siga o primeiro acesso de administrador. A imagem Docker não contém o histórico Git, então o campo revision pode ficar nulo. Use uma única instância do jogo. O volume PostgreSQL inicia um mundo separado do SQLite da prévia. Antes de atualizar, salve uma cópia externa do banco.
+
+```sh
+umask 077
+docker compose exec -T postgres pg_dump -U valdora -Fc valdora > "valdora-$(date +%Y%m%d-%H%M%S).dump"
+```

@@ -149,7 +149,7 @@ function drawAdventure(t){
  }
  aimLabel=[(u+project(p.x,p.y)[0])/2,(v+project(p.x,p.y)[1])/2+34,aim.name+' · '+Math.min(count,12)+' na mira',color]
  }
- for(const s of state.adventure.shots)drawSpell(s,s.source===p.id?(s.color||'#67eaff'):'#dd98ff',.42)
+ animateShots()
  for(const m of state.adventure.lore)if(m.x!=null){
  const [x,y]=project(m.x,m.y)
  const v=y-8+Math.sin(t/280)*2
@@ -162,6 +162,7 @@ function spellTip(raw){
  return s.damage+' dano · '+s.cost+' PM · '+s.cast+' ms de conjuração · '+(s.shape?'raio ':'largura ')+(s.shape?s.radius:s.radius*2)+' · '+s.cd/1000+' s'+(s.seal?' · '+s.seal:'')
 }
 function syncAdventure(old,request){
+ shotFrame=performance.now()
  const a=state.adventure
  const text=a.run?(a.run.won?'Vitória!':a.run.name+' · '+(a.run.shield?'Escudo':('Fase '+a.run.phase))):a.invite&&!p.squad?'Convite de '+a.invite:a.events[0]||'Crônicas'
  chronicle.textContent='✦ '+text+'　[N]'
@@ -271,7 +272,7 @@ function neighborhood(){
  })
 }
 function drawNative(a,x,y,t){
- const i=a.room-6,wing=Math.round(5*Math.sin(t/105))
+ const i=a.room?a.room-6:7,wing=Math.round(5*Math.sin(t/105))
  const f=['#70fbb2','#ffa545','#8ce5ff','#b8e55e','#ff5d3a','#95baff','#c587ff','#ffdc58'][i]
  oval(x,y,19,5,'#0e142c80')
  y-=16+Math.round(Math.sin(t/210)*3)
@@ -291,4 +292,36 @@ function drawNative(a,x,y,t){
  oval(x,y,9,12,ink);oval(x,y-2,7,8,'#44314e')
  for(const d of [-1,1])box(x+d*4-2,y-5,4,3,f)
  box(x-13,y-21,27,4,ink);box(x-12,y-20,Math.ceil(a.h/a.max*25),2,gold)
+}
+
+let shotFrame=0
+function animateShots(){
+ const t=state.now+Math.min(100,performance.now()-shotFrame)
+ for(const s of state.adventure.shots){
+ const color=s.source===p.id?(s.color||'#67eaff'):'#ff887f'
+ const f=Math.max(0,Math.min(1,(t-s.start)/(s.at-s.start)))
+ drawSpell(s,color,.24)
+ const [x,y]=project(s.x,s.y),[u,v]=project(s.u,s.v)
+ c.save()
+ c.globalCompositeOperation='lighter'
+ if(s.shape){
+ c.translate(u,v);c.transform(.84,.42,-.54,.65,0,0)
+ c.rotate(f*2.8)
+ for(let i=0;i<10;i++){
+ c.rotate(Math.PI/5)
+ const d=s.radius*(1-.83*f)
+ glow(d,0,9,color);box(d-2,-1,4,2,'#fff9cf')
+ }
+ c.strokeStyle=color;c.lineWidth=2;c.beginPath();c.arc(0,0,s.radius*f,0,Math.PI*2);c.stroke()
+ }else{
+ for(let i=9;i>=0;i--){
+ const a=Math.max(0,f-i*.035),px=x+(u-x)*a,py=y+(v-y)*a
+ c.globalAlpha=1-i*.095
+ glow(px,py,12-i*.5,color)
+ box(px-2,py-2,4,4,'#fff6bc')
+ for(const sign of [-1,1])box(px,py+sign*Math.sin(i+f*7)*i,2,2,color)
+ }
+ }
+ c.restore()
+ }
 }

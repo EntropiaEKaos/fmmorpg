@@ -35,7 +35,7 @@ const nodes=Array.from({length:62},(_,i)=>{
 })
 const dist=(p,m)=>Math.hypot(p.x-m.x,p.y-m.y)
 const river=y=>243+37*Math.sin(y/72)
-function walk(x,y){return x> -1060&&x<580&&Math.abs(y)<405&&(Math.abs(x-river(y))>42||Math.abs(y)<21)&&!(x>-230&&x<-119&&y>-140&&y<-36)}
+function walk(x,y){return x> -1060&&x<580&&y> -405&&y<910&&(Math.abs(x-river(y))>42||Math.abs(y)<21||Math.abs(y-655)<24)&&!(x>-230&&x<-119&&y>-140&&y<-36)}
 // Preserve starter encounters and keep the rest separated in projected space.
 const placed=[{x:0,y:0},{x:-380,y:-150},{x:485,y:235}]
 for(const [i,a] of [...mobs,...nodes].entries()){
@@ -55,6 +55,11 @@ for(let i=0;i<20;i++){
  const elite=i===11||i===3,h=elite?620:245
  mobs.push({x,y,id:'west'+i,west:true,label:elite?'Vigia do trovão':'Fagulha errante',tier:3,elite,h,max:h})
  nodes.push({x:x-38,y:y+52,type:i%2,id:'oreWest'+i,ready:0})
+}
+for(let i=0;i<12;i++){
+ const x=-930+i*127,y=i%2?805:513,h=x>310?525:310
+ mobs.push({id:'south'+i,x,y,h,max:h,tier:3,native:true,elite:x>310,label:'Vespa do âmbar'})
+ nodes.push({id:'amber'+i,x:x-32,y:y+36,type:i%2,ready:0})
 }
 const world=realm(db,players,mobs,messages,earn,stop,save)
 const expansion=frontier(players,mobs,nodes,world,messages,stop,home,earn)
@@ -182,7 +187,7 @@ setInterval(()=>{
  p.gx=p.x;p.gy=p.y
  if(a.type!=null){let j=[5,8,6,7][a.type];if(a.type!==1)p.practice[j]++
  if(a.type>=2)p.stock[a.type-2]+=1+rules.mastery(p,j)
- else p.bag[a.type]+=3+(a.type===0?rules.mastery(p,j):0)+(p.pet===2?1:0)+Math.floor(Math.sqrt(p.gathers/10));p.gathers++;a.ready=t+15000;earn(p,4);stop(p)}
+ else p.bag[a.type]+=3+(a.id.startsWith('amber')&&p.guild&&world.data.south?.owner===p.guild?2:0)+(a.type===0?rules.mastery(p,j):0)+(p.pet===2?1:0)+Math.floor(Math.sqrt(p.gathers/10));p.gathers++;a.ready=t+15000;earn(p,4);stop(p)}
  else act(p,0)
  }else{p.gx=a.x;p.gy=a.y}
  }
@@ -207,7 +212,7 @@ process.on('SIGTERM',async()=>{world.persist();await checkpoint();process.exit()
 let revision=null
 try{revision=execFileSync('git',['rev-parse','--short','HEAD'],{encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim()}catch{}
 http.createServer(async(req,res)=>{
- if(req.url==='/version'){res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});return res.end(JSON.stringify({build:'rotas-1',revision,classes:rules.classes.length,routes:rules.routes.length/2}))}
+ if(req.url==='/version'){res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});return res.end(JSON.stringify({build:'vigilia-1',revision,classes:rules.classes.length,routes:rules.routes.length/2}))}
  if(req.method==='POST'&&req.headers['sec-fetch-site']==='cross-site'){res.writeHead(403);return res.end()}
  if(req.url==='/staff'){try{await team.endpoint(req,res)}catch{res.writeHead(400);res.end()}return}
  if(req.url==='/account'&&req.method==='POST'){try{await account(req,res)}catch{res.writeHead(400);res.end()}return}
@@ -246,7 +251,7 @@ http.createServer(async(req,res)=>{
  p.talents??=[0,0,0]
  if(Number.isInteger(talent)&&talent>=0&&talent<3&&rules.points(p)>0)p.talents[talent]++
  if(cancelCast===true)breakCast(p,'Conjuração cancelada.')
- if(Number.isFinite(x)&&Number.isFinite(y)){if(Math.hypot(x-p.x,y-p.y)>1||auto)breakCast(p,'Conjuração interrompida ao se mover.');p.gx=Math.max(-1059,Math.min(x,579));p.gy=Math.max(-430,Math.min(430,y));p.target=p.auto=typeof auto==='string'?auto:null}
+ if(Number.isFinite(x)&&Number.isFinite(y)){if(Math.hypot(x-p.x,y-p.y)>1||auto)breakCast(p,'Conjuração interrompida ao se mover.');p.gx=Math.max(-1059,Math.min(x,579));p.gy=Math.max(-430,Math.min(909,y));p.target=p.auto=typeof auto==='string'?auto:null}
  if(typeof msg==='string'&&msg.trim()&&limit('chat'+token,5,4000)){
  if(team.muted(p))note='Chat suspenso temporariamente.'
  else messages.push((team.role(owns)?'[Equipe] ':'')+p.name+': '+msg.slice(0,120).replace(/[\r\n]/g,' '))
@@ -258,7 +263,7 @@ http.createServer(async(req,res)=>{
  if(Number.isInteger(k)&&k>=0&&k<=10)note=act(p,k)
  if(shot&&typeof shot==='object')note=adventures.fire(p,shot,p.last)
  if(rite!=null)note=battle.cast(p,rite,ally,now())
- if(action){note=action.op==='cross'?(casting(p)?'Aguarde a conjuração.':cross(p,action.id,mobs,p.last,stop)):action.op==='attribute'?(casting(p)?'Aguarde o fim da conjuração.':rules.investAttribute(p,action.i)):action.op==='finishSurvey'?finishSurvey(p,p.last,earn):action.op==='finishStory'?finishStory(p,p.last,earn):['seal','squad','invite','accept','leaveGroup','launch','exitRaid','mystery','report'].includes(action.op)?adventures.action(p,action,p.last):action.op==='daily'?rules.claim(p,action.i,p.last,earn):['queue','war','road','branch','tech','depth','forge','equip','recycle','refine','enchant','socket'].includes(action.op)?expansion.act(p,action):['sell','buy','cancel','join','leave','found','travel'].includes(action.op)?world.handle(p,action):life(p,action,earn,stop,players.values());world.persist();if(['display','house','publicHome','animal'].includes(action.op))save.run(token,JSON.stringify(p));if(action.op==='attribute'&&note?.endsWith(' +1'))save.run(token,JSON.stringify(p))}
+ if(action){note=action.op==='learn'?(casting(p)?'Aguarde a conjuração.':rules.learnPath(p,action.i)):action.op==='cross'?(casting(p)?'Aguarde a conjuração.':cross(p,action.id,mobs,p.last,stop)):action.op==='attribute'?(casting(p)?'Aguarde o fim da conjuração.':rules.investAttribute(p,action.i)):action.op==='finishSurvey'?finishSurvey(p,p.last,earn):action.op==='finishStory'?finishStory(p,p.last,earn):['seal','squad','invite','accept','leaveGroup','launch','exitRaid','mystery','report'].includes(action.op)?adventures.action(p,action,p.last):action.op==='daily'?rules.claim(p,action.i,p.last,earn):['queue','war','road','branch','tech','depth','forge','equip','recycle','refine','enchant','socket'].includes(action.op)?expansion.act(p,action):['sell','buy','cancel','join','leave','found','travel'].includes(action.op)?world.handle(p,action):life(p,action,earn,stop,players.values());world.persist();if(['display','house','publicHome','animal'].includes(action.op))save.run(token,JSON.stringify(p));if(action.op==='attribute'&&note?.endsWith(' +1'))save.run(token,JSON.stringify(p))}
  const hosts=[...players.values()].filter(a=>a.house&&a.publicHome&&a!==p)
  if(p.room!==5)p.visiting=null
  const host=p.visiting?hosts.find(a=>a.id===p.visiting):p

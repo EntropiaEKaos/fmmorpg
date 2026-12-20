@@ -132,6 +132,15 @@ function journey(j=0){
  add('<hr><strong>CLASSIFICAÇÃO</strong>')
  f.ranking.forEach((v,i)=>add(row((i+1)+' · '+v.name,v.wins+' vitórias',v.points+' pts')))
  }else if(j===4){
+ const south=f.south
+ if(south){
+ add('<strong>⚑ Torre da Vigília · '+Math.ceil((south.end-state.now)/60000)+' min</strong>')
+ add(row('Campos de Âmbar',south.owner||'Neutro',south.contested?'Disputa':south.attacker?south.attacker+' '+south.progress+'%':'450, 655'))
+ add('<p>Domine a torre por 15 s sem rivais. Para tomar uma torre ocupada, declare guerra. A cada 30 s sem disputa, ganhe 1 ponto mais 1 por castelo. O domínio dá +2 na coleta do sul.</p>')
+ for(const a of south.scores)add(row(a.guild,'Campanha atual',a.points+' pts'))
+ if(south.last)add('<p>Última vitória · '+south.last+'</p>')
+ add('<hr>')
+ }
  add('<p>Na Caldeira Rubra, permaneça 12 s sem rivais em um castelo. Declare guerra para tomar um castelo ocupado. A taxa é 5% das vendas, destinada ao fundador de um dos castelos por tipo de item.</p>')
  f.castles.forEach((s,i)=>add(row(i?'Baluarte Leste':'Baluarte Oeste',s||'Neutro',i?'110, 0':'−110, 0')))
  for(const g of state.realm.guilds)if(p.guild&&p.guild!==g.name){

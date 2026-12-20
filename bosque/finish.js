@@ -38,7 +38,7 @@ function journal(j=journalTab){
  })
  }else if(j===1){
  lines.innerHTML='<p>Abates registrados desde a atualização. Uma coroa identifica a versão de elite, com o dobro de vida e saque de equipamento.</p>'
- for(const [name,region] of [['Limo verde','Bosque'],['Fagulha errante','Oeste de Éldor'],['Vigia do trovão','Oeste de Éldor'],['Limo azul','Norte e sul do bosque'],['Limo rubro','Fronteira'],['Invasor','Cidades'],['Tharos','Noroeste do bosque'],['Vesper','Fronteira'],['Guarda das cinzas',rooms[1]],['Vigia de cinzas',rooms[1]],['Guarda glacial',rooms[2]],['Rainha do gelo',rooms[2]],...rules.regional.map((name,i)=>[name,rules.places[i]]),...rules.places.slice(0,8).map((region,i)=>[rules.species({room:i+6}),region])]){
+ for(const [name,region] of [['Limo verde','Bosque'],['Vespa do âmbar','Campos de Âmbar'],['Fagulha errante','Oeste de Éldor'],['Vigia do trovão','Oeste de Éldor'],['Limo azul','Norte e sul do bosque'],['Limo rubro','Fronteira'],['Invasor','Cidades'],['Tharos','Noroeste do bosque'],['Vesper','Fronteira'],['Guarda das cinzas',rooms[1]],['Vigia de cinzas',rooms[1]],['Guarda glacial',rooms[2]],['Rainha do gelo',rooms[2]],...rules.regional.map((name,i)=>[name,rules.places[i]]),...rules.places.slice(0,8).map((region,i)=>[rules.species({room:i+6}),region])]){
  lines.insertAdjacentHTML('beforeend',row((p.book[name]?'◆ ':'◇ ')+name,region,(p.book[name]||0)+' abates'))
  }
  }else{
@@ -231,7 +231,7 @@ function autoTarget(){
 
 // Extend the old ground texture to the west without changing Éldor's coordinates.
 function westlands(){
- const saved=c,land=canvas(2210,1100)
+ const saved=c,land=canvas(2210,1720)
  c.drawImage(ground,710,0)
  c.translate(1460,550)
  for(let y=-550;y<550;y+=3)for(let x=-1460;x< -580;x+=3){
@@ -277,6 +277,8 @@ function westlands(){
  }
  scenery.push({x:-948,y:-61,paint(u,v){spire(u,v,91);title(u,v-139,'Farol de Aster',gold)}})
  for(const x of [-608,-735,-811])scenery.push({x,y:road(x)-28,paint:lamp})
+ c=land.getContext("2d")
+ paintSouth()
  c=saved
  return land
 }
@@ -291,4 +293,43 @@ function westSpirit(a,x,y,t){
  for(const d of [-1,1])box(x+d*5-2,h+1,4,3,f)
  box(x-2,h-10,4,6,'#e8ffff')
  box(x-15,y-43,30,4,ink);box(x-14,y-42,Math.ceil(28*a.h/a.max),2,f)
+}
+
+function paintSouth(){
+ const soil=['#536534','#64763c','#748449','#839049']
+ const path=['#cc9653','#e3af68','#d9a55f','#bf864d']
+ for(let y=390;y<1170;y+=3)for(let x=-1460;x<750;x+=3){
+ const bank=Math.abs(x-river(y)),road=Math.abs(y-655)<21||Math.abs(x+35)<18
+ const shade=Math.max(0,Math.min(3,Math.floor(1.4+Math.cos(x/33+y/14)+Math.sin(y/30)+r())))
+ let color=(road?path:soil)[shade]
+ if(bank<48)color=bank<39?['#216c83','#247e91','#398da1','#399ea7'][shade]:'#ddc484'
+ if(bank<61&&Math.abs(y-655)<24)color=(x+1460)%12<3?'#633e2a':'#ac7542'
+ if(y<420&&R(30)>y-390)continue
+ box(x,y,3,3,color)
+ if(!road&&bank>55&&R(90)===0){
+ box(x,y,4,1,'#435834');box(x+1,y-2,1,3,'#b3b954');box(x,y-3,2,2,'#ffcb56')
+ }
+ }
+ for(let i=0;i<100;i++){
+ const x=R(1700)-1100,y=R(536)+400
+ if(Math.abs(y-655)<86||Math.abs(x+35)<65||Math.abs(x-river(y))<70)continue
+ scenery.push({x,y,paint:paintTree})
+ }
+ for(let x of [-510,-372,-230])scenery.push({x,y:596,paint:paintHouse})
+ for(let x of [-555,-262,-90,85,171,323])scenery.push({x,y:630,paint:lamp})
+ scenery.push({x:450,y:655,paint(u,v){
+ const s=state.front.south
+ if(!s)return
+ const hue=s.contested?'#ff635c':s.owner?'#71f5d1':gold
+ castZone(450,655,62,hue,.22)
+ oval(u,v,31,13,'#18253299')
+ for(let j=0;j<9;j++){
+ box(u-17,v-6-j*5,34,5,ink)
+ for(let h=0;h<4;h++)box(u-16+h*8,v-6-j*5,7,4,['#506078','#758395','#a2b5bf'][(j+h)%3])
+ }
+ for(let d=-2;d<=2;d++)box(u+d*9-3,v-55,7,10,'#b9c5c2')
+ box(u-5,v-24,10,22,ink);box(u-1,v-84,3,32,gold)
+ for(let j=0;j<26;j++)box(u+2+j,v-83+Math.sin(j/6+performance.now()/300)*2,1,16,hue)
+ title(u,v-93,s.contested?'Em disputa':s.attacker?s.attacker+' · '+s.progress+'%':s.owner||'Torre da Vigília',hue)
+ }})
 }

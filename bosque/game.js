@@ -205,7 +205,16 @@ function panel(i){
   rules.attributeCatalog.forEach(([name,info],i)=>{
    popup.innerHTML+='<div class=row><div>'+name+' · '+ranks[i]+'<small>'+info+'</small></div><button aria-label="Investir em '+name+'" '+(points&&ranks[i]<rules.attributeCap?'':'disabled')+' onclick="spendAttribute('+i+')">+</button></div>'
   })
-  popup.innerHTML+='<hr><strong>INVENTÁRIO</strong><p>'+inventory()+'</p><hr><button onclick="cmd.recall=true;closePanel()">Voltar ao bosque</button><button onclick="newHero()">Trocar herói</button>'
+  const learned=p.discipline||[]
+ popup.innerHTML+='<hr><em>Talentos · '+rules.signature(p.job).name+'</em><small class="talentNote">Uma escolha permanente por nível. O último talento exige um anterior do mesmo ramo.</small>'
+ for(const [tier,level] of [3,6,10].entries()){
+ popup.innerHTML+='<div class="talentTier"><b>Nv. '+level+'</b>'+rules.paths.map((path,i)=>{
+ const [,label,n]=path[tier],active=learned[tier]===i
+ const enabled=learned.length===tier&&p.level>=level&&(tier<2||learned.includes(i))
+ return '<button '+(active?'class="chosen" ':'')+(enabled?'':'disabled ')+'onclick="send(&quot;learn&quot;,{i:'+i+'})">'+(active?'✓ ':'')+rules.disciplines[p.job][i]+'<small>'+label+' '+(n>1?'+':'')+Math.round((n-1)*100)+'%</small></button>'
+ }).join('')+'</div>'
+ }
+ popup.innerHTML+='<hr><strong>INVENTÁRIO</strong><p>'+inventory()+'</p><hr><button onclick="cmd.recall=true;closePanel()">Voltar ao bosque</button><button onclick="newHero()">Trocar herói</button>'
   popup.innerHTML+='<hr><em>Especializações · '+rules.points(p)+' pts disponíveis</em>'
  rules.talents[p.job].forEach((v,j)=>{
  let n=[p.job===2||p.job===3?4:3,p.job===0||p.job===4?15:10,[1,5].includes(p.job)?2:1][j]
@@ -221,7 +230,12 @@ function panel(i){
  b.onclick=()=>{closePanel();approach(r)}
  popup.append(b)
  }
- mini(atlas,p.room?0:-240,0,p.room?4:5.7)
+ mini(atlas,p.room?0:-240,p.room?0:245,p.room?4:6.55)
+ if(!p.room){
+ node(popup,'p','Sul · Siga a estrada até os Campos de Âmbar. A ponte a leste leva à Torre da Vigília em PvP livre.')
+ const go=node(popup,'button','Caminhar para o sul')
+ go.onclick=()=>{closePanel();Object.assign(cmd,{x:-35,y:655,auto:null})}
+ }
  }else if(i===3){
  popup.innerHTML+='Clique em um aliado para selecionar ou em você para curar a si. E socorre. R e F são de Templários e Ocultistas. Só Necromantes ressuscitam com X. Y e U ativam a mira. O usa a mira da classe. M mostra as rotas. P atravessa uma passagem próxima. N abre as Crônicas. Q atinge inimigos ao redor. O Necromante invoca com Z. Saia das áreas vermelhas antes do impacto.<hr>K　Missões de Éldor<br>L　Diário, bestiário e estatísticas<br>Tab　Alternar alvo · Espaço　Atacar<br>Elites têm coroa, vida dobrada e deixam equipamento. Mantenha os abates em sequência por até 15 s para ganhar ouro adicional.<hr>WASD ou clique para andar. Clique em um inimigo para atacar ou em cristais e plantas para coletar. Atravesse o rio pela ponte.<hr>'+classes[p.job].slice(5).map((v,k)=>(k+1)+'　'+v+' · '+hintText(k)).join('<br>')+'<br>5　Poção<hr>'+runes.map((v,k)=>shortcuts[k+5]+'　'+items[v]+' · '+effects[k]).join('<br>')+'<hr>Shift + R　Montar ou desmontar<br>T　Cidades · V　Mercado · J　Expedições<br>C　Oficina · B　Personagem · M　Mapa<br>Enter　Chat · Esc　Fechar<br>O equipamento criado é aplicado automaticamente. No PvP, vencer rende honra, ouro e experiência. Ao cair fora da arena, aguarde até 30 s por ressurreição ou volte ao bosque.'
  }else popup.innerHTML+='A cada três limos, ganhe 30 moedas e uma poção. Limos azuis ao norte e sul dão o dobro de experiência.<hr>Progresso　'+p.kills%3+' / 3'
@@ -315,7 +329,7 @@ async function sync(){
  if(p.pack.length>old.pack.length)tell('Nova peça · '+pieceName(p.pack.at(-1))+' [I]')
  if(!old.owned.includes(0)&&p.owned.includes(0))tell('Corcel recebido! Shift + R para montar.')
  else if(p.level>old.level)tell('Nível '+p.level+' · B para especializar')
- if(current===1&&(rules.points(p)!==rules.points(old)||rules.attributePoints(p)!==rules.attributePoints(old))){const top=popup.scrollTop;panel(1);popup.scrollTop=top}
+ if(current===1&&(p.discipline?.length!==old.discipline?.length||rules.points(p)!==rules.points(old)||rules.attributePoints(p)!==rules.attributePoints(old))){const top=popup.scrollTop;panel(1);popup.scrollTop=top}
  if(current===0&&(p.crafts!==old.crafts||p.gathers!==old.gathers||p.kills!==old.kills)){let top=popup.scrollTop;panel(0);popup.scrollTop=top}
  }
  if(data.note)tell(data.note)
@@ -324,7 +338,7 @@ async function sync(){
  storyTracker()
  let s=rules.stats(p)
  document.querySelector('header div').textContent=p.match?(p.out?'ELIMINADO':p.team?'EQUIPE RUBRA':'EQUIPE AZUL'):state.front.raid?'⚔ INVASÃO NAS CIDADES':Math.sin(state.now/90000)<0?'☾ NOITE':'☀ DIA'
- document.querySelector('header h2').textContent=p.room===5?'Casa de '+state.estate.name:p.room?rooms[p.room]:rules.zone(p)?'⚔ Fronteira PvP':p.x>175?'Atenção • PvP a leste':p.x< -855?'Ruínas do Farol':p.x< -580?'Vale dos Raios':'Bosque de Éldor'
+ document.querySelector('header h2').textContent=p.room===5?'Casa de '+state.estate.name:p.room?rooms[p.room]:p.y>405?(p.x>310?'⚔ Torre da Vigília':p.x>160?'Atenção • PvP a leste':'Campos de Âmbar'):rules.zone(p)?'⚔ Fronteira PvP':p.x>175?'Atenção • PvP a leste':p.x< -855?'Ruínas do Farol':p.x< -580?'Vale dos Raios':'Bosque de Éldor'
  hero.textContent=p.name;lvl.textContent='Nv. '+p.level
  for(let [el,v,max,f] of [[life,p.hp,s.hp,'#de4044'],[mana,p.mp,s.mp,'#287dde']]){
  el.textContent=v+' / '+max;el.style.background='linear-gradient(90deg,'+f+' '+v/max*100+'%,#283037 0%)'}
@@ -352,6 +366,7 @@ function mini(a,x,y,z){
  if(guide&&!state.story.complete){ctx.fillStyle='#ffe17c';ctx.font='14px Arial';ctx.fillText('◆',w/2+(guide.x-x)/z-5,h/2+(guide.y-y)/z+4)}
  if(!p.room){
  ctx.fillStyle='#a8f9ff'
+ ctx.fillText('⚑',w/2+(450-x)/z,h/2+(655-y)/z)
  for(const n of [-726,-952])ctx.fillText('✦',w/2+(n-x)/z-5,h/2-y/z)
  }
  for(const r of rules.routes)if(r.from===p.room){

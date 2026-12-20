@@ -15,9 +15,11 @@ export function drop(p,tier,slot=rnd(6)){
  const o={id:randomUUID(),slot,rank,set:rnd(3),kind:[0,1,2,4][rnd(4)],plus:0,affix,roll:(1+rnd(2+rank))*(affix?3:1),sockets:[]}
  p.pack.push(o)
 }
+import {southernFront} from './south.mjs'
 export function frontier(players,mobs,nodes,world,messages,stop,home,earn){
  const data=world.data
  data.ladder??={};data.castles??=['',''];data.wars??=[]
+ const south=southernFront(data,messages)
  const matches=new Map(),flags=[-110,110].map((x,i)=>({x,y:0,room:10,i,ticks:0,side:''}))
  let invasion=false
  const mob=(room,x,y,tier,i)=>({x,y,x0:x,y0:y,room,tier,id:'wild'+room+'-'+i,h:55*tier,max:55*tier})
@@ -70,6 +72,7 @@ export function frontier(players,mobs,nodes,world,messages,stop,home,earn){
  }
  }
  const online=active()
+ south.tick(online,t)
  for(const a of mobs){
  if(a.x0==null||a.h<=0||a.root>t)continue
  const target=online.filter(p=>!p.down&&p.room===a.room&&distance(p,a)<155).sort((p,q)=>distance(a,p)-distance(a,q))[0]
@@ -145,7 +148,7 @@ export function frontier(players,mobs,nodes,world,messages,stop,home,earn){
  const s=rules.stats(p);p.hp=Math.min(p.hp,s.hp);p.mp=Math.min(p.mp,s.mp)
  }
  function view(p,t){
- return {castles:data.castles,flags,wars:data.wars,season:data.month,ranking:Object.values(data.ladder).sort((a,b)=>b.points-a.points).slice(0,20),raid:invasion,remaining:Math.ceil(((invasion?600000:480000)-t%600000)/1000),queues:[1,2,5].map(i=>active().filter(p=>p.queue===i).length),end:matches.get(p.match)?.end}
+ return {south:south.view(t),castles:data.castles,flags,wars:data.wars,season:data.month,ranking:Object.values(data.ladder).sort((a,b)=>b.points-a.points).slice(0,20),raid:invasion,remaining:Math.ceil(((invasion?600000:480000)-t%600000)/1000),queues:[1,2,5].map(i=>active().filter(p=>p.queue===i).length),end:matches.get(p.match)?.end}
  }
  return {tick,act,view}
 }

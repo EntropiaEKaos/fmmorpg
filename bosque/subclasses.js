@@ -15,3 +15,5 @@ rules.specialties=[
  ['Retorno protegido: Ressurreição (X) devolve 85% da vida e protege o aliado por 4,5 segundos.',
   'Servo voraz: o Servo espectral (Z) ataca a cada 1,2 segundo em vez de 1,5.']
 ]
+
+rules.specialties.push(['Fulminante · +20% de dano nos disparos em linha.','Tecelão dos ventos · +25% de raio nos disparos circulares.'])

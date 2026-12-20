@@ -82,3 +82,11 @@ game.tick(start+preview.cast+preview.delay)
 assert.equal(hits.at(-1).damage,preview.damage)
 assert.equal(preview.damage,Math.round(Math.round(rules.stats(p).atk*2.22)*1.16))
 console.log('Selo com Intelecto, Agilidade, Domínio e conjuração OK')
+
+// Existing seven-class catalogs retain their tuned values on upgrade.
+const legacy={data:{catalog:{...world.data.catalog,balance:world.data.catalog.balance.slice(0,7)}}}
+campaign({players:new Map(),mobs,world:legacy,messages:[]})
+assert.equal(legacy.data.catalog.balance.length,8)
+assert.equal(legacy.data.catalog.balance[6].atk,35)
+assert.equal(legacy.data.catalog.balance[7].name,'Tempestário')
+console.log('Migração do catálogo para oito classes OK')

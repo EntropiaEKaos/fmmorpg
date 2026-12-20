@@ -12,6 +12,9 @@ export function campaign({players,mobs,world,messages,earn,home,stop,act,same}){
  catalog.seal??=templates().seal
  const imbue=(p,s)=>rules.imbue(p,s,catalog.seal.find(o=>o.id===p.seal&&p.seals?.includes(o.id)))
  catalog.balance??=rules.classes.map(([name,hp,mp,reach,atk],i)=>({id:'job'+i,name,hp,mp,reach,atk}))
+ for(const [i,[name,hp,mp,reach,atk]] of rules.classes.entries()){
+ if(!catalog.balance.some(c=>c.id==='job'+i))catalog.balance.push({id:'job'+i,name,hp,mp,reach,atk})
+ }
  const balance=()=>catalog.balance.forEach(({hp,mp,reach,atk},i)=>rules.classes[i].splice(1,4,hp,mp,reach,atk))
  balance()
  const desk=data.desk??={tickets:[],bans:[],mail:[]}
@@ -246,9 +249,4 @@ export function campaign({players,mobs,world,messages,earn,home,stop,act,same}){
  return {tick,view,init,leave,fire,action,manage,staffView,banned,distribute}
 }
 
-export function inside(s,a){
- if(s.shape)return Math.hypot(a.x-s.u,a.y-s.v)<=s.radius
- const dx=s.u-s.x,dy=s.v-s.y
- const k=Math.max(0,Math.min(1,((a.x-s.x)*dx+(a.y-s.y)*dy)/(dx*dx+dy*dy)))
- return Math.hypot(a.x-s.x-k*dx,a.y-s.y-k*dy)<=s.radius
-}
+export const inside=(s,a)=>rules.inside(s,a)

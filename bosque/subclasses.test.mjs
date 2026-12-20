@@ -12,7 +12,7 @@ const hero=(job,path,extra={})=>({
  bag:Array(20).fill(0),talents:[0,0,0],practice:Array(9).fill(0),cool:Array(6).fill(0),...extra
 })
 const t=1000,enemy={x:30,y:0},other={x:30,y:0}
-assert.equal(rules.specialties.length,7)
+assert.equal(rules.specialties.length,8)
 assert(rules.specialties.every((pair,i)=>pair.length===rules.branches[i].length))
 
 const bastion=hero(0,0,{x:10,guard:t+5500}),friend=hero(4,0)
@@ -109,4 +109,13 @@ assert.match(encounter.cast(arenaNecro,4,null,t),/indisponível na arena/)
 assert.equal(arenaNecro.mp,100)
 const newHero=hero(0,-1,{guard:t+5000})
 receivedDamage(newHero,9,t,[]);assert.equal(outgoingDamage(newHero,enemy,1,100,t),100)
-console.log('14 especialidades: gatilhos, consumo, duração, proteção de aliados, arena e limites OK')
+console.log('Especialidades originais: gatilhos, consumo, duração, proteção de aliados, arena e limites OK')
+await import('./attributes.js')
+const storm=hero(7,0),bolt={name:'Teste',shape:0,reach:120,power:100,radius:20,cost:10,cd:1000}
+assert.equal(rules.aimedSkill(storm,bolt).cast,280)
+assert.equal(rules.aimedSkill(storm,bolt).damage,Math.round(rules.stats(storm).atk*1.2))
+storm.path=1
+assert.equal(rules.aimedSkill(storm,{...bolt,shape:1}).radius,25)
+assert.equal(rules.damageType(storm,11),3)
+assert(!rules.allowed(storm,4))
+console.log('Tempestário e duas especialidades OK')

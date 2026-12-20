@@ -83,7 +83,7 @@ rules.skill=(p,k,t,details=false)=>{
  const base=baseAttributeSkill(p,k,t)
  if(k===2)base.radius=115
  if(k===5||k===10)base.radius=195
- const magical=[1,5,6].includes(p.job)
+ const magical=[1,5,6,7].includes(p.job)
  const physical=k===0?rules.loadout(p).weapon!==4:k<3&&!magical
  const effects=[]
  if(k===3)effects.push(['guardMs','Proteção',p.job===0?5500:3200,p.job===0?27.5:16,' ms'])
@@ -99,8 +99,21 @@ rules.rites=(p,details=false)=>baseAttributeRites(p).map((s,i)=>{
  if(i===5)effects.push(['leechPct','Dreno do servo',25,.25,'%'])
  return attributeProfile(p,s,{name:s.name,heavy:i===0||i===5,cast:i===0?500:i===4?800:0,fixedHeal:i===1&&!rules.support(p),effects},details)
 })
-rules.aimedSkill=(p,s,details=false)=>attributeProfile(p,{...s,damage:Math.round(rules.stats(p).atk*s.power/100)},
+rules.aimedSkill=(p,s,details=false)=>{
+ const skill=attributeProfile(p,{...s,damage:Math.round(rules.stats(p).atk*s.power/100)},
  {name:s.name,heavy:true,cast:s.shape?650:350},details)
+ if(p.job===7){
+ const boost=(field,label,n,unit,source)=>{
+ const from=skill[field]
+ skill[field]=Math.round(from*n)
+ if(details)skill.scaling.push({label,from,value:skill[field],unit,source})
+ }
+ boost('cast','Conjuração',.8,' ms','Tempestário · −20%')
+ if(p.level>=2&&p.path===0&&!s.shape)boost('damage','Dano em linha',1.2,'','Fulminante · +20%')
+ if(p.level>=2&&p.path===1&&s.shape)boost('radius','Raio',1.25,'','Tecelão dos ventos · +25%')
+ }
+ return skill
+}
 
 // Indices 0–6 stay stable for legacy builds. Defenses are percentages.
 rules.attributeCatalog.push(
@@ -117,6 +130,7 @@ rules.damageType=(p,k,s={})=>{
  if(k===13)return s.shape?1:3
  if(k===12)return 4
  if(k>=5&&k<=10)return [1,2,0,4,3,5][k-5]
+ if(p.job===7)return 3
  if(k===0)return rules.loadout(p).weapon===4?4:0
  if(k===11)return [0,1,2,4,5,4,4][p.job]
  return [0,1,0,0,5,4,4][p.job]
@@ -128,7 +142,7 @@ rules.battleStats=p=>{
  return {crit:crit+(sets[1]>=2?5:0),pen:pen+(sets[2]>=2?5:0),
  armor:(plate?5+2*plate.rank:0)+(p.bag?.[12]?5:0),ward:ward+(sets[0]>=2?5:0)}
 }
-rules.affinity=m=>({1:1,2:2,6:3,7:1,8:2,9:4,10:1,11:3,12:4,13:5,15:4,16:5})[m.room]||0
+rules.affinity=m=>m.west?3:({1:1,2:2,6:3,7:1,8:2,9:4,10:1,11:3,12:4,13:5,15:4,16:5})[m.room]||0
 rules.defenses=m=>{
  if(!m.tier)return rules.battleStats(m)
  const type=rules.affinity(m)

@@ -32,7 +32,7 @@ Pressione **N** para abrir as Crônicas.
 - Y e U preparam as duas primeiras magias de mira. Clique para disparar, Esc ou botão direito para cancelar. Outras magias podem ser escolhidas em Mira. O servidor calcula o acerto na hora do impacto.
 - Ajuda recebe chamados, denúncias, respostas e advertências.
 
-Em **/admin → Editor**, ajuste atributos das sete classes ou crie, edite e remova equipamentos, criaturas, mistérios, raids, eventos e skillshots. Crie o equipamento antes de escolher o prêmio. Agende eventos em UTC com uma ocorrência ou repetição diária ou semanal. Alterar uma criatura reinicia seu encontro. As peças já entregues mantêm os atributos. O editor não altera terrenos, scripts ou habilidades básicas das classes.
+Em **/admin → Editor**, ajuste atributos das oito classes ou crie, edite e remova equipamentos, criaturas, mistérios, raids, eventos e skillshots. Crie o equipamento antes de escolher o prêmio. Agende eventos em UTC com uma ocorrência ou repetição diária ou semanal. Alterar uma criatura reinicia seu encontro. As peças já entregues mantêm os atributos. O editor não altera terrenos, scripts ou habilidades básicas das classes.
 
 GMs podem observar posições, ir até jogadores em áreas permitidas com um herói próprio online, responder chamados e enviar advertências. Só o administrador edita o catálogo e aplica ou remove suspensões de 1 hora, 24 horas, 7 ou 30 dias.
 
@@ -205,3 +205,11 @@ O golpe final ganha 30% contra criaturas e 15% contra jogadores. A magia Q do Ar
 Os atributos antigos são preservados. Em B, cada ponto de Precisão adiciona 1% de chance de crítico, cada ponto de Perfuração ignora um ponto percentual de armadura e cada ponto de Égide reduz o dano elemental em 1%. Críticos multiplicam o dano por 1,5 em PvE e 1,25 em PvP antes das defesas. Com duas peças de Brasa, Orvalho ou Eclipse, o personagem recebe respectivamente 5% de crítico, 5% de Égide ou 5 pontos de Perfuração. Peitorais oferecem entre 5% e 15% de armadura. Armadura protege contra dano físico e Égide contra elementos.
 
 Criaturas com afinidade recebem 25% menos dano de seu elemento e 20% mais do elemento indicado como fraqueza. Por exemplo, use fogo na Tundra e gelo nas Dunas. As explosões das criaturas usam o elemento da região. O dano de proximidade é físico.
+
+### Tempestário e a estrada oeste
+
+A oitava classe usa cajado e raio. O Tempestário conjura disparos de mira 20% mais rápido. No nível 2, escolha Fulminante para +20% de dano em linha ou Tecelão dos ventos para +25% de raio nos círculos. As especializações se aplicam também aos disparos configurados no editor. Q ativa Anel do trovão. Combine com gelo ou dano físico de um aliado de outra classe.
+
+Y prepara Lança prismática (14 PM, alcance 208, largura 30, recarga 3 s) e U prepara Chuva estelar (25 PM, alcance 175, raio 61, recarga 6,5 s) no catálogo inicial. N → Mira lista os disparos atuais. Clique para lançar. Esc ou botão direito cancelam a mira. O marcador mostra os alvos no instante da mira. O servidor calcula o acerto de até 12 inimigos após a conjuração e o atraso do impacto. Mover-se durante a conjuração interrompe o disparo.
+
+Siga a estrada a oeste do bosque. O Vale dos Raios começa depois de X −580 e as Ruínas do Farol depois de X −855. O limite ocidental passou a X −1060. Os 20 inimigos e 20 pontos de coleta aparecem no mapa M. Fagulhas e Vigias resistem ao raio. Use sombra ou peça ajuda para combinar ataques.

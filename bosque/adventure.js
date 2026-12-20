@@ -99,6 +99,7 @@ function adventure(j=adventureTab){
 function beginAim(i){
  const s=state.adventure.spells[i]
  if(!s||p.down||p.out)return
+ if(p.mp<s.cost)return tell('Mana insuficiente.')
  if(p.shotCD[s.id]>state.now)return tell('Magia em recarga.')
  closePanel();aim=rules.aimedSkill(p,s);world.style.cursor='crosshair'
  tell(s.name+' · Clique para disparar')
@@ -121,11 +122,28 @@ function drawSpell(s,color,alpha){
  c.restore()
  glow(u,v,13,color)
 }
+let aimLabel
 function drawAdventure(t){
+ aimLabel=null
  if(aim){
  let [a,b]=cursor||[p.x+80,p.y],x=a-p.x,y=b-p.y,d=Math.hypot(x,y)||1
  let r=(aim.shape?Math.min(aim.reach,d):aim.reach)/d
- drawSpell({...aim,x:p.x,y:p.y,u:p.x+x*r,v:p.y+y*r},aim.color||'#77fff5',.27)
+ const preview={...aim,x:p.x,y:p.y,u:p.x+x*r,v:p.y+y*r}
+ const color=aim.color||'#77fff5'
+ drawSpell(preview,color,.29)
+ const [u,v]=project(preview.u,preview.v)
+ c.save();c.translate(u,v)
+ c.strokeStyle=color;c.lineWidth=1.5
+ for(let j=0;j<4;j++){
+ c.rotate(Math.PI/2);c.beginPath();c.moveTo(5,0);c.lineTo(13,0);c.stroke()
+ }
+ c.restore()
+ const victims=[...state.mobs.filter(o=>o.h>0&&!o.shield),...state.players.filter(o=>o!==p&&!o.down&&!o.out&&rules.hostile(p,o))]
+ let count=0
+ for(const o of victims)if(rules.inside(preview,o)){
+   marker(...project(o.x,o.y),t,'#ffca58');count++
+ }
+ aimLabel=[(u+project(p.x,p.y)[0])/2,(v+project(p.x,p.y)[1])/2+34,aim.name+' · '+Math.min(count,12)+' na mira',color]
  }
  for(const s of state.adventure.shots)drawSpell(s,s.source===p.id?(s.color||'#67eaff'):'#dd98ff',.42)
  for(const m of state.adventure.lore)if(m.x!=null){

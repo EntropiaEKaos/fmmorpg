@@ -33,7 +33,7 @@ const nodes=Array.from({length:62},(_,i)=>{
 })
 const dist=(p,m)=>Math.hypot(p.x-m.x,p.y-m.y)
 const river=y=>243+37*Math.sin(y/72)
-function walk(x,y){return Math.abs(x)<580&&Math.abs(y)<405&&(Math.abs(x-river(y))>42||Math.abs(y)<21)&&!(x>-230&&x<-119&&y>-140&&y<-36)}
+function walk(x,y){return x> -1060&&x<580&&Math.abs(y)<405&&(Math.abs(x-river(y))>42||Math.abs(y)<21)&&!(x>-230&&x<-119&&y>-140&&y<-36)}
 // Preserve starter encounters and keep the rest separated in projected space.
 const placed=[{x:0,y:0},{x:-380,y:-150},{x:485,y:235}]
 for(const [i,a] of [...mobs,...nodes].entries()){
@@ -46,6 +46,13 @@ for(const [i,a] of [...mobs,...nodes].entries()){
  }
  if(a.tier){a.tier=a.x>310?3:Math.abs(a.y)>240?2:1;a.max=a.h=a.tier*75}
  placed.push(a)
+}
+// West of the old boundary. Keep existing IDs, roads and spawns unchanged.
+for(let i=0;i<20;i++){
+ const x=-637-(i%4)*115,y=[-337,-194,i%2?87:-87,212,345][Math.floor(i/4)]+(i%2?9:-9)
+ const elite=i===11||i===3,h=elite?620:245
+ mobs.push({x,y,id:'west'+i,west:true,label:elite?'Vigia do trovão':'Fagulha errante',tier:3,elite,h,max:h})
+ nodes.push({x:x-38,y:y+52,type:i%2,id:'oreWest'+i,ready:0})
 }
 const world=realm(db,players,mobs,messages,earn,stop,save)
 const expansion=frontier(players,mobs,nodes,world,messages,stop,home,earn)
@@ -186,7 +193,7 @@ setInterval(()=>{
  if(t-(p.regen||0)>=1000){p.regen=t
  let stats=rules.stats(p)
  p.mp=Math.min(stats.mp,p.mp+5+(p.pet===3?2:0)+p.talents[2]*([1,5].includes(p.job)?2:1))
- let n=mobs.reduce((v,m)=>v+(same(p,m)&&m.h>0&&!(m.root>t)&&dist(p,m)<(m.name?196:m.x0!=null?41:42+25*m.tier)?(m.name?2:m.tier):0),0)
+ let n=mobs.reduce((v,m)=>v+(same(p,m)&&m.h>0&&!(m.root>t)&&dist(p,m)<(m.name?196:m.west?54:m.x0!=null?41:42+25*m.tier)?(m.name?2:m.tier):0),0)
  if(n)p.practice[3]++
  if(n)p.hp-=receivedDamage(p,rules.resisted(Math.max(1,n*(p.guard>t?3:9)-rules.mastery(p,3)),rules.battleStats(p),0),t,players.values())
  else p.hp=Math.min(stats.hp,p.hp+(p.mount===1&&rules.riding(p)?6:4))
@@ -234,7 +241,7 @@ http.createServer(async(req,res)=>{
  p.talents??=[0,0,0]
  if(Number.isInteger(talent)&&talent>=0&&talent<3&&rules.points(p)>0)p.talents[talent]++
  if(cancelCast===true)breakCast(p,'Conjuração cancelada.')
- if(Number.isFinite(x)&&Number.isFinite(y)){if(Math.hypot(x-p.x,y-p.y)>1||auto)breakCast(p,'Conjuração interrompida ao se mover.');p.gx=Math.max(-600,Math.min(x,600));p.gy=Math.max(-430,Math.min(430,y));p.target=p.auto=typeof auto==='string'?auto:null}
+ if(Number.isFinite(x)&&Number.isFinite(y)){if(Math.hypot(x-p.x,y-p.y)>1||auto)breakCast(p,'Conjuração interrompida ao se mover.');p.gx=Math.max(-1059,Math.min(x,579));p.gy=Math.max(-430,Math.min(430,y));p.target=p.auto=typeof auto==='string'?auto:null}
  if(typeof msg==='string'&&msg.trim()&&limit('chat'+token,5,4000)){
  if(team.muted(p))note='Chat suspenso temporariamente.'
  else messages.push((team.role(owns)?'[Equipe] ':'')+p.name+': '+msg.slice(0,120).replace(/[\r\n]/g,' '))

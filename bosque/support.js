@@ -127,7 +127,7 @@ function drawAlly(a,x,y,t){
 function spellCircle(a,s,f){
  const [x,y]=project(a.rite.x,a.rite.y)
  const job=a.job,hue=s.color,turn=Math.PI*2,r=s.radius
- const count=[8,9,14,9,8,7,8][job]
+ const count=[8,9,14,9,8,7,8,9][job]
  const angle=f*(job===3?4:job===5?2:.55)
  c.save();c.translate(x,y)
  c.globalAlpha=Math.min(1,(1-f)*2.5)
@@ -187,6 +187,10 @@ function spellCircle(a,s,f){
      line([[0,0],[0,-65]],'#ffe57955',10)
      box(-3,-h-18,6,28,gold);box(-11,-h-11,22,6,gold)
      box(-1,-h-18,2,28,'white');box(-10,-h-9,20,2,'white')
+   }else if(job===7){
+     const bolt=[[0,0],[8,-17],[-3,-13],[6,-35],[-5,-32],[7,-52-h]]
+     line(bolt,'#388cff',5);line(bolt,'#afffff',3);line(bolt,'white',1)
+     glow(0,-2,15,'#9df9ffcc')
    }else if(job===5){
      for(let k=0;k<16;k++){const [dx,dy]=track(t-k*.02,r*(.77+.06*Math.sin(i*5)));box(dx-u,dy-v-h,3,3,hue)}
      oval(0,-h,11,11,hue);oval(1,-h,9,9,'#240934');oval(0,-h,6,2,'white');oval(0,-h,2,5,'#e850ff')

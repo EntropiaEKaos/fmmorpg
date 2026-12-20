@@ -86,3 +86,10 @@ rules.rideGoals=(p,i)=>{
  default:return []
  }
 }
+
+rules.inside=function(s,a){
+ if(s.shape)return Math.hypot(a.x-s.u,a.y-s.v)<=s.radius
+ const dx=s.u-s.x,dy=s.v-s.y
+ const k=Math.max(0,Math.min(1,((a.x-s.x)*dx+(a.y-s.y)*dy)/(dx*dx+dy*dy)))
+ return Math.hypot(a.x-s.x-k*dx,a.y-s.y-k*dy)<=s.radius
+}

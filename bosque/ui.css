@@ -75,3 +75,12 @@ button:disabled{opacity:.48;cursor:default}#hero{display:inline-block;max-width:
 #popup .tile span{position:static;background:transparent;line-height:28px}
 #popup .tile{overflow:hidden}
 #popup .tile.on{outline:1px solid currentColor}
+
+/* Attribute details, and a cast bar using the existing Valdora HUD palette. */
+.attr-terms{display:grid;grid-template-columns:1fr;gap:3px;margin-top:8px;border-top:1px solid #b799594f;padding-top:7px}
+.attr-terms div{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.attr-terms b{font:600 13px Arial;color:#fbe5a6}
+.attr-terms small{color:#aebabf;float:none;margin:0;width:100%;line-height:1.2}
+#castHud:not([hidden]){position:fixed;z-index:6;left:50%;bottom:112px;transform:translateX(-50%);width:min(265px,80vw);background:#0b1726ee;border:1px solid #a38652;border-radius:8px;color:#ffe2a2;text-align:center;padding:7px 11px;pointer-events:none;font-size:12px}
+#castProgress{display:block;width:100%;height:7px;margin-top:5px;accent-color:#67c5ef}
+@media(max-width:900px){#castHud:not([hidden]){bottom:85px}}

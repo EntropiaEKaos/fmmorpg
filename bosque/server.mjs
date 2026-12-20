@@ -7,6 +7,8 @@ import './rules.js'
 import './awakening.js'
 import './journal.js'
 import './rites.js'
+import './attributes.js'
+import {beginCast,breakCast,casting,castNote,tickCast} from './casting.mjs'
 import {clearSpecialty,guardSpecialty,footSpeed,receivedDamage,outgoingDamage,specialtyHit,finishSpecialtyAttack} from './subclasses.mjs'
 import {campaign,inside} from './campaign.mjs'
 import {staff} from './staff.mjs'
@@ -56,7 +58,7 @@ const team=staff(world,mobs,players,messages,adventures)
 const battle=encounters({players,mobs,stop,home,same,enemies,act,messages})
 const now=()=>Date.now()
 function stop(p){p.auto=null;p.gx=p.x;p.gy=p.y}
-function home(p){clearSpecialty(p);p.down=0;p.hot=null;p.summon=null;p.room=0;p.x=0;p.y=0;stop(p);p.hp=rules.stats(p).hp;p.root=0}
+function home(p){breakCast(p,'Conjuração interrompida.');clearSpecialty(p);p.down=0;p.hot=null;p.summon=null;p.room=0;p.x=0;p.y=0;stop(p);p.hp=rules.stats(p).hp;p.root=0}
 function earn(p,xp){
  p.xp+=xp
  while(p.xp>=100*p.level){p.xp-=100*p.level++;p.hp=rules.stats(p).hp}
@@ -74,10 +76,11 @@ function craft(p,i){
 function enemies(p){
  return [...mobs.filter(a=>same(p,a)&&a.h>0),...[...players.values()].filter(a=>a!==p&&!a.down&&!a.out&&same(p,a)&&rules.hostile(p,a))]
 }
-function act(p,k,extra){
+function act(p,k,extra,finished=false){
  const t=now(),s=rules.stats(p)
  const servant=k===12,shot=k===13
  if(p.out||p.down||!Number.isInteger(k)||k<0||k>13||k>=11&&!extra||p.cd[k]>t||!shot&&!servant&&p.lock>t)return
+ if(!shot&&!servant&&casting(p))return 'Já está conjurando.'
  const skill=extra||rules.skill(p,k,t),cost=skill.cost||0
  if(!shot&&p.mp<cost)return 'Mana insuficiente'
  const item=k===4?6:runes[k-5]
@@ -88,13 +91,18 @@ function act(p,k,extra){
  if([1,2].includes(p.room)&&targets.some(a=>a.name)&&mobs.some(a=>same(p,a)&&!a.name&&a.h>0))targets=targets.filter(a=>!a.name)
  const heal=k===3||k===4||k===7
  if(!heal&&!targets.length)return 'Sem alvo ao alcance'
+ if(!finished&&!shot&&!servant&&skill.cast){
+   if(p.root>t)return 'Imobilização impede a conjuração.'
+   stop(p)
+   return beginCast(p,skill,t,()=>act(p,k,k===11?rules.rites(p)[0]:undefined,true))
+ }
  if(k===11){p.cool[0]=t+skill.cd;p.rite={i:0,t,x:p.x,y:p.y}}
  else if(!servant&&!shot)p.cd[k]=t+skill.cd
  if(!servant){if(!shot){p.lock=t+260;p.mp-=cost}p.fx=shot?11:k;p.at=t;p.strikes=[]}
  if(item)p.bag[item]--
  const restore=n=>p.hp=Math.min(s.hp,p.hp+n)
  if(heal){
- if(k===3){p.guard=t+(p.job===0?5500:3200);guardSpecialty(p,t)}
+ if(k===3){p.guard=t+skill.guardMs;guardSpecialty(p,t)}
  restore(skill.heal);return
  }
  if(!servant){p.hits++;p.practice[k===0?rules.loadout(p).weapon:4]++}
@@ -103,12 +111,12 @@ function act(p,k,extra){
  let damage=outgoingDamage(p,a,k,skill.damage,t)
  if(k===6)p.iceUntil=t+4000
  if(k===1)p.iceUntil=0
- if(k===6||k===1&&p.job===2)a.root=t+2000
- if(k===8||k===1&&p.job===5||k===10||k===2&&p.job===4)restore(18)
+ if(skill.rootMs)a.root=Math.max(a.root||0,t+(a.tier?skill.rootMs:skill.rootPvpMs))
+ if(skill.restoreHit)restore(skill.restoreHit)
  if(servant){
- p.summon.tx=a.x;p.summon.ty=a.y;p.summon.hit=t;restore(Math.ceil(damage*.25))
+ p.summon.tx=a.x;p.summon.ty=a.y;p.summon.hit=t;restore(Math.ceil(damage*(skill.leechPct??25)/100))
  }else{p.tx=a.x;p.ty=a.y}
- if(p.job===6&&k===1)restore(Math.ceil(damage*.3))
+ if(!servant&&skill.leechPct)restore(Math.ceil(damage*skill.leechPct/100))
  a.flash=t
  if(a.tier){
  if(a.name&&!a.design&&!a.runBoss){
@@ -151,6 +159,7 @@ setInterval(()=>{
  }
  for(let [token,p] of players){
  if(t-p.last>12000){adventures.leave(p);save.run(token,JSON.stringify(p));players.delete(token);continue}
+ tickCast(p,t)
  if(p.out||battle.tickHero(p,t))continue
  if(p.auto){
  let a=[...nodes,...enemies(p)].find(a=>same(p,a)&&a.id===p.auto)
@@ -188,7 +197,7 @@ http.createServer(async(req,res)=>{
  if(req.url==='/sync'&&req.method==='POST'){
  try{
  let body='';for await(let chunk of req){body+=chunk;if(body.length>2048)throw Error()}
- let {shot,rite,ally,release,focus,action,token,x,y,k,msg,auto,create,recipe,recall,talent}=JSON.parse(body),p=players.get(token),note
+ let {cancelCast,shot,rite,ally,release,focus,action,token,x,y,k,msg,auto,create,recipe,recall,talent}=JSON.parse(body),p=players.get(token),note
  const login=user(req),owns=owner(token)
  if(owns&&owns!==login)return res.end(JSON.stringify({note:'Entre na conta do personagem.'}))
  if(process.env.ACCOUNTS_ONLY==='1'&&(!login||token&&!owns))return res.end(JSON.stringify({note:'Entre na sua conta.'}))
@@ -219,7 +228,8 @@ http.createServer(async(req,res)=>{
  if((action||recipe!=null||talent!=null||recall)&&!limit('act'+token,15,1000)){action=null;recipe=talent=null;recall=false;note='Aguarde um instante.'}
  p.talents??=[0,0,0]
  if(Number.isInteger(talent)&&talent>=0&&talent<3&&rules.points(p)>0)p.talents[talent]++
- if(Number.isFinite(x)&&Number.isFinite(y)){p.gx=Math.max(-600,Math.min(x,600));p.gy=Math.max(-430,Math.min(430,y));p.target=p.auto=typeof auto==='string'?auto:null}
+ if(cancelCast===true)breakCast(p,'Conjuração cancelada.')
+ if(Number.isFinite(x)&&Number.isFinite(y)){if(Math.hypot(x-p.x,y-p.y)>1||auto)breakCast(p,'Conjuração interrompida ao se mover.');p.gx=Math.max(-600,Math.min(x,600));p.gy=Math.max(-430,Math.min(430,y));p.target=p.auto=typeof auto==='string'?auto:null}
  if(typeof msg==='string'&&msg.trim()&&limit('chat'+token,5,4000)){
  if(team.muted(p))note='Chat suspenso temporariamente.'
  else messages.push((team.role(owns)?'[Equipe] ':'')+p.name+': '+msg.slice(0,120).replace(/[\r\n]/g,' '))
@@ -231,12 +241,13 @@ http.createServer(async(req,res)=>{
  if(Number.isInteger(k)&&k>=0&&k<=10)note=act(p,k)
  if(shot&&typeof shot==='object')note=adventures.fire(p,shot,p.last)
  if(rite!=null)note=battle.cast(p,rite,ally,now())
- if(action){note=action.op==='finishSurvey'?finishSurvey(p,p.last,earn):action.op==='finishStory'?finishStory(p,p.last,earn):['squad','invite','accept','leaveGroup','launch','exitRaid','mystery','report'].includes(action.op)?adventures.action(p,action,p.last):action.op==='daily'?rules.claim(p,action.i,p.last,earn):['queue','war','road','branch','tech','depth','forge','equip','recycle','refine','enchant','socket'].includes(action.op)?expansion.act(p,action):['sell','buy','cancel','join','leave','found','travel'].includes(action.op)?world.handle(p,action):life(p,action,earn,stop);world.persist()}
+ if(action){note=action.op==='attribute'?(casting(p)?'Aguarde o fim da conjuração.':rules.investAttribute(p,action.i)):action.op==='finishSurvey'?finishSurvey(p,p.last,earn):action.op==='finishStory'?finishStory(p,p.last,earn):['squad','invite','accept','leaveGroup','launch','exitRaid','mystery','report'].includes(action.op)?adventures.action(p,action,p.last):action.op==='daily'?rules.claim(p,action.i,p.last,earn):['queue','war','road','branch','tech','depth','forge','equip','recycle','refine','enchant','socket'].includes(action.op)?expansion.act(p,action):['sell','buy','cancel','join','leave','found','travel'].includes(action.op)?world.handle(p,action):life(p,action,earn,stop);world.persist();if(action.op==='attribute'&&note?.endsWith(' +1'))save.run(token,JSON.stringify(p))}
  const found=discoverLandmark(p,p.last)
  if(found){save.run(token,JSON.stringify(p));note=note||'Descoberta: '+found}
- res.end(JSON.stringify({token,id:p.id,note,story:storyView(p),survey:surveyView(p),adventure:adventures.view(p,p.last),wanted:[...players.values()].filter(a=>a.bounty).map(a=>[a.name,a.bounty]),players:[...players.values()].filter(a=>same(p,a)&&(p.room!==5||p===a)).map(a=>p===a?a:{...a,book:undefined,storyEldor:undefined,surveyEldor:undefined,day:undefined,strikes:undefined,bank:undefined,vault:undefined,defense:undefined}),front:expansion.view(p,now()),nodes:nodes.filter(a=>same(p,a)),mobs:mobs.filter(a=>same(p,a)),messages,now:now(),realm:world.view()}))
+ const castingNote=castNote(p)
+ res.end(JSON.stringify({token,id:p.id,note:note||castingNote,casting:casting(p),story:storyView(p),survey:surveyView(p),adventure:adventures.view(p,p.last),wanted:[...players.values()].filter(a=>a.bounty).map(a=>[a.name,a.bounty]),players:[...players.values()].filter(a=>same(p,a)&&(p.room!==5||p===a)).map(a=>p===a?a:{...a,book:undefined,storyEldor:undefined,surveyEldor:undefined,day:undefined,strikes:undefined,bank:undefined,vault:undefined,defense:undefined}),front:expansion.view(p,now()),nodes:nodes.filter(a=>same(p,a)),mobs:mobs.filter(a=>same(p,a)),messages,now:now(),realm:world.view()}))
  }catch{res.writeHead(400);res.end()}return}
- let file={'/camera.js':'camera.js','/story.js':'story.js','/adventure.js':'adventure.js','/codex.js':'codex.js','/studio.js':'studio.js','/admin':'admin.html','/admin.js':'admin.js','/rites.js':'rites.js','/subclasses.js':'subclasses.js','/support.js':'support.js','/support.css':'support.css','/journal.js':'journal.js','/finish.js':'finish.js','/finish.css':'finish.css','/awakening.js':'awakening.js','/play.js':'play.js','/life.js':'life.js','/realm.js':'realm.js','/':'index.html','/game.js':'game.js','/rules.js':'rules.js','/ui.css':'ui.css'}[req.url]
+ let file={'/camera.js':'camera.js','/story.js':'story.js','/adventure.js':'adventure.js','/codex.js':'codex.js','/studio.js':'studio.js','/admin':'admin.html','/admin.js':'admin.js','/rites.js':'rites.js','/attributes.js':'attributes.js','/subclasses.js':'subclasses.js','/support.js':'support.js','/support.css':'support.css','/journal.js':'journal.js','/finish.js':'finish.js','/finish.css':'finish.css','/awakening.js':'awakening.js','/play.js':'play.js','/life.js':'life.js','/realm.js':'realm.js','/':'index.html','/game.js':'game.js','/rules.js':'rules.js','/ui.css':'ui.css'}[req.url]
  if(!file){res.writeHead(404);res.end();return}
  res.setHeader('Content-Type',file.endsWith('js')?'text/javascript':file.endsWith('css')?'text/css':'text/html; charset=utf-8');fs.createReadStream(file).pipe(res)
 }).listen(Number(process.env.PORT)||3000)

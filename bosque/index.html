@@ -13,7 +13,7 @@ section{right:22px;top:213px;width:220px;padding:16px;background:#0b151ce0}stron
 <section id="missions" role="button" tabindex="0" onclick="panel(4)" aria-label="Missões de Éldor"><strong>◆　MISSÕES [K]</strong><hr><em id="storyName">Sinais na trilha</em><p><span id="storyHint">Capítulo I</span> <em id="storyCount"></em></p></section>
 <footer><strong>GERAL</strong><small id=online></small><hr><div id=log></div><input id=chat maxlength=120 placeholder="Enter para conversar"></footer>
 <nav id=bar><div id=xp></div></nav><div id=menus></div><article hidden id=popup></article>
-<div id=toast></div>
+<div id=toast></div><div id=castHud hidden><span id=castName></span><progress id=castProgress max=1 aria-label="Progresso da conjuração"></progress></div>
 <main id=createScreen hidden>
 <canvas id=sky></canvas>
 <a id=staffLink target="_blank" rel="noopener" href="/admin">Equipe</a><button id=accountBtn onclick="showAccount()">Minha conta</button><div class=brand>✦　 V A L D O R A　 ✦</div>
@@ -35,5 +35,5 @@ section{right:22px;top:213px;width:220px;padding:16px;background:#0b151ce0}stron
 </div>
 <div id=rituals hidden></div><div id=party hidden></div>
 <div id=fallen hidden><b id=revival></b><button onclick="cmd.release=true">Voltar ao bosque agora</button></div>
-<script src=rites.js></script><script src=subclasses.js></script><script src=support.js></script><script src=finish.js></script><script src=camera.js></script><script src=adventure.js></script><script src=story.js></script><script src=game.js></script>
+<script src=rites.js></script><script src=attributes.js></script><script src=subclasses.js></script><script src=support.js></script><script src=finish.js></script><script src=camera.js></script><script src=adventure.js></script><script src=story.js></script><script src=game.js></script>
 </body></html>

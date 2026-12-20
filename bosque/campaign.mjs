@@ -2,6 +2,7 @@ import {randomUUID} from 'node:crypto'
 import {templates,edit,running,prize} from './content.mjs'
 import {owner} from './storage.mjs'
 import {drop} from './frontier.mjs'
+import {beginCast,casting} from './casting.mjs'
 const dist=(p,a)=>Math.hypot(p.x-a.x,p.y-a.y)
 const norm=s=>String(s||'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().trim()
 const safe=s=>typeof s==='string'&&s.trim().length>0&&s.length<=240
@@ -86,14 +87,21 @@ export function campaign({players,mobs,world,messages,earn,home,stop,act,same}){
  }
  }
  }
- function fire(p,{id,x,y},t){
- const def=catalog.shot.find(o=>o.id===id)
+ function fire(p,{id,x,y},t,finished=false){
+ const raw=catalog.shot.find(o=>o.id===id)
+ const def=raw&&rules.aimedSkill(p,raw)
  if(!def||!Number.isFinite(x)||!Number.isFinite(y)||p.down||p.out||p.shotCD[id]>t||p.lock>t)return
+ if(casting(p))return 'Já está conjurando.'
  if(p.mp<def.cost)return 'Mana insuficiente.'
  let dx=x-p.x,dy=y-p.y,d=Math.hypot(dx,dy)
  if(!Number.isFinite(d)||d<1)return 'Aponte para outro local.'
+ if(!finished&&def.cast){
+   if(p.root>t)return 'Imobilização impede a conjuração.'
+   stop(p)
+   return beginCast(p,def,t,when=>fire(p,{id,x,y},when,true))
+ }
  const len=def.shape?Math.min(d,def.reach):def.reach
- const shot={...def,source:p.id,room:p.room,match:p.match,start:t,at:t+def.delay,x:p.x,y:p.y,u:p.x+dx/d*len,v:p.y+dy/d*len,damage:Math.round(rules.stats(p).atk*def.power/100)}
+ const shot={...def,source:p.id,room:p.room,match:p.match,start:t,at:t+def.delay,x:p.x,y:p.y,u:p.x+dx/d*len,v:p.y+dy/d*len}
  shots.push(shot);p.mp-=def.cost;p.lock=t+200;p.shotCD[id]=t+def.cd;stop(p)
  }
  function tick(t){

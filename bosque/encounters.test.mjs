@@ -9,6 +9,7 @@ import {DatabaseSync} from 'node:sqlite'
 import './rules.js'
 import './awakening.js'
 import './rites.js'
+import './attributes.js'
 import {encounters} from './encounters.mjs'
 
 const dummy={hp:120,x:0,y:0}
@@ -94,10 +95,13 @@ try{
  assert(down.down>Date.now());assert.equal(down.hp,0)
  assert.match((await healer({rite:4,ally:n.id})).note,/classe/)
  assert.match((await post('sync',{token:rune.token,rite:3},root)).note,/classe/)
- const saved=await post('sync',{token:rune.token,rite:4,ally:n.id},root)
+ const casting=await post('sync',{token:rune.token,rite:4,ally:n.id},root)
+ assert.equal(casting.casting.name,'Ressurreição');assert.equal(me(casting).mp,155)
+ await wait(910)
+ const saved=await post('sync',{token:rune.token},root)
  const raised=saved.players.find(a=>a.id===n.id)
  assert.equal(raised.down,0);assert.equal(raised.hp,Math.ceil(rules.stats(raised).hp*.7))
- assert.equal(me(saved).mp,115)
+ assert(me(saved).mp>=115&&me(saved).mp<=120)
  await wait(360)
  const cured=await healer({rite:1,ally:n.id})
  assert(cured.players.find(a=>a.id===n.id).hp>raised.hp)
@@ -107,7 +111,9 @@ try{
  assert(me(await healer({rite:3})).cool[3]>Date.now())
  await necro({recall:true})
  await wait(360)
- const aoe=me(await necro({rite:0}))
+ assert.equal((await necro({rite:0})).casting.name,'Erupção de ossos')
+ await wait(620)
+ const aoe=me(await necro({}))
  assert(aoe.strikes.length>=2)
  await wait(360)
  assert(me(await necro({rite:5})).summon)

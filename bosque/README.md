@@ -55,6 +55,21 @@ Ao cair, o personagem não pode lutar ou se deslocar. Fora das arenas, espere at
 
 Chefes, elites, invasores e algumas criaturas de níveis superiores marcam o chão antes de atacar. Saia do círculo vermelho para evitar o dano. Abaixo de 35% da vida, o ataque passa a causar 50% mais dano e o intervalo entre ataques diminui. A imobilização cancela a preparação do golpe.
 
+### Atributos de combate
+
+Em **Personagem (B)**, o herói recebe **2 pontos por nível acima do primeiro**, até 20 pontos por atributo. Personagens antigos recebem o saldo dos níveis já conquistados. A distribuição é separada dos talentos, técnicas e subclasses; cada ponto aplicado fica salvo.
+
+| Atributo | Efeito por ponto |
+| --- | --- |
+| **Força** | +1% de dano físico no ataque básico e +1,5% nas habilidades físicas de dano |
+| **Intelecto** | +1,2% em ataques mágicos simples, +1,6% em magias fortes e +1,4% em curas que escalam |
+| **Agilidade** | −0,85% no tempo de conjuração e −0,75% na recarga (não afeta a poção) |
+| **Domínio** | −0,4% no tempo de conjuração. Dependendo da habilidade, prolonga imobilização e proteção ou aumenta a cura ao acertar e o dreno |
+
+Os bônus dos atributos são aplicados sobre o valor atual da habilidade, que já considera equipamento, técnica, subclasse e sinergias aplicáveis **antes** de efeitos situacionais, resistência do alvo e redução de PvP. O painel de detalhes da habilidade mostra o valor antes e depois dos atributos, a origem do bônus, o custo e o que muda entre PvE e PvP. Passe o mouse ou use o foco do teclado nos ícones das habilidades, magias e magias de mira.
+
+Onda astral/Erupção de ossos, Ressurreição, magias de mira e algumas habilidades de classe têm uma **barra de conjuração**. Mover-se, usar Esc, ficar imobilizado, trocar de área ou cair interrompe o lançamento. Mana e recarga são aplicadas ao concluir a conjuração com sucesso. Nas magias de mira, o tempo até o impacto é separado da conjuração.
+
 ### Especialidades das subclasses
 
 A aba **Jornada (I) → Treino** mostra a especialidade de cada caminho antes da escolha no nível 2. Personagens antigos mantêm suas escolhas, técnicas e graus; recebem o novo efeito sem reaprender nada. Os bônus de atributos e as técnicas do nível 3 continuam valendo.

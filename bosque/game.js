@@ -187,7 +187,13 @@ function panel(i){
  }else if(i===1){
  let s=rules.stats(p)
  popup.innerHTML+='<strong>EQUIPAMENTO · '+(rules.trades[p.trade]||'Sem profissão')+'</strong><p>'+gearIds.map(j=>gearLabel(j,items[j]+(p.bag[j]?' ◆':' ◇'))).join('　')+'</p><hr>'
- popup.innerHTML+=(p.race?'Elfo':'Humano')+' · '+classes[p.job][0]+' · Nível '+p.level+'<br>XP '+p.xp+' / '+100*p.level+' · Ataque '+s.atk+' · Ouro '+p.gold+'<br>Abates '+p.kills+' · Honra PvP '+p.honor+'<hr>Domínio de combate +'+Math.floor(Math.sqrt(p.hits/5))+' · Coleta +'+Math.floor(Math.sqrt(p.gathers/10))+' · Ofício '+rules.craftLevel(p)+'<hr>'+inventory()+'<hr><button onclick="cmd.recall=true;closePanel()">Voltar ao bosque</button><button onclick="newHero()">Trocar herói</button>'
+ popup.innerHTML+=(p.race?'Elfo':'Humano')+' · '+classes[p.job][0]+' · Nível '+p.level+'<br>XP '+p.xp+' / '+100*p.level+' · Ataque '+s.atk+' · Ouro '+p.gold+'<br>Abates '+p.kills+' · Honra PvP '+p.honor+'<hr>Domínio de combate +'+Math.floor(Math.sqrt(p.hits/5))+' · Coleta +'+Math.floor(Math.sqrt(p.gathers/10))+' · Ofício '+rules.craftLevel(p)
+  const ranks=rules.attributeRanks(p),points=rules.attributePoints(p)
+  popup.innerHTML+='<hr><strong>ATRIBUTOS DE COMBATE</strong><p>'+points+' pontos disponíveis · 2 por nível · máximo '+rules.attributeCap+' por atributo</p>'
+  rules.attributeCatalog.forEach(([name,info],i)=>{
+   popup.innerHTML+='<div class=row><div>'+name+' · '+ranks[i]+'<small>'+info+'</small></div><button aria-label="Investir em '+name+'" '+(points&&ranks[i]<rules.attributeCap?'':'disabled')+' onclick="spendAttribute('+i+')">+</button></div>'
+  })
+  popup.innerHTML+='<hr><strong>INVENTÁRIO</strong><p>'+inventory()+'</p><hr><button onclick="cmd.recall=true;closePanel()">Voltar ao bosque</button><button onclick="newHero()">Trocar herói</button>'
   popup.innerHTML+='<hr><em>Especializações · '+rules.points(p)+' pts disponíveis</em>'
  rules.talents[p.job].forEach((v,j)=>{
  let n=[p.job===2||p.job===3?4:3,p.job===0||p.job===4?15:10,[1,5].includes(p.job)?2:1][j]
@@ -206,7 +212,7 @@ function newHero(){
 onkeydown=e=>{
  if(!p)return
  let k=e.key.toLowerCase()
- if(k==='escape'){aim=null;closePanel();document.activeElement.blur();return}
+ if(k==='escape'){if(!castHud.hidden)cmd.cancelCast=true;aim=null;closePanel();document.activeElement.blur();return}
  if(e.target.tagName==='SELECT')return
  if(e.target.tagName==='INPUT'){if(k==='enter'&&e.target===chat){cmd.msg=chat.value;chat.value='';chat.blur()}return}
  if((k==='enter'||k===' ')&&e.target.id==='missions'){e.preventDefault();panel(4);return}
@@ -284,10 +290,11 @@ async function sync(){
  if(p.honor>old.honor)tell('Vitória PvP · +1 honra')
  if(p.pack.length>old.pack.length)tell('Nova peça · '+pieceName(p.pack.at(-1))+' [I]')
  if(p.level>old.level)tell('Nível '+p.level+' · B para especializar')
- if(current===1&&rules.points(p)!==rules.points(old))panel(1)
+ if(current===1&&(rules.points(p)!==rules.points(old)||rules.attributePoints(p)!==rules.attributePoints(old))){const top=popup.scrollTop;panel(1);popup.scrollTop=top}
  if(current===0&&(p.crafts!==old.crafts||p.gathers!==old.gathers||p.kills!==old.kills)){let top=popup.scrollTop;panel(0);popup.scrollTop=top}
  }
  if(data.note)tell(data.note)
+ syncCastHud(data.casting,data.now)
  syncSupport();updateTip()
  storyTracker()
  let s=rules.stats(p)

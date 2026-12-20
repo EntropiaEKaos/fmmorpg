@@ -1,15 +1,15 @@
 let allyId=null
 function riteText(i){
- const s=rules.rites(p)[i]
+ const s=rules.rites(p,true)[i]
  const effect=[
  s.damage+' de dano em área · raio '+s.radius+'',
  '+'+s.heal+(rules.support(p)?' PV no aliado selecionado ou em você':' PV em você'),
  '+'+s.heal+(s.immediate?' PV agora e a cada segundo, por mais 5 pulsos.':' PV por segundo durante 6 s. Reaplicar renova a duração.'),
  '+'+s.heal+' PV em todos os aliados em um raio de 120',
- 'Reanima um aliado caído com '+s.percent+'% de vida e proteção por '+(s.guard/1000).toLocaleString('pt-BR')+' s. Indisponível em arenas.',
- s.damage+' de dano a monstros a cada '+(s.interval/1000).toLocaleString('pt-BR')+' s por 12 s. Cura o invocador em 25% do dano. Apenas PvE.'
+ 'Reanima um aliado caído com '+s.percent+'% de vida e proteção por '+combatSeconds(s.guard)+'. Indisponível em arenas.',
+ s.damage+' de dano a monstros a cada '+(s.interval/1000).toLocaleString('pt-BR')+' s por 12 s. Cura o invocador em '+s.leechPct+'% do dano. Apenas PvE.'
  ][i]
- return '<strong>MAGIA　['+s.key+']</strong><h3>'+s.name+'</h3>'+effect+'<p>'+s.cost+' PM · '+s.cd/1000+' s de recarga</p>'
+ return '<strong>MAGIA　['+s.key+']</strong><h3>'+s.name+'</h3>'+effect+'<p>'+s.cost+' PM'+(i===0?' · dano antes de proteção/PvP':'')+'</p>'+skillScaling(s)
 }
 function castRite(i){
  if(p.down||p.out)return
@@ -51,11 +51,12 @@ function syncSupport(){
  }
  }
  }
+ const spells=rules.rites(p)
  for(const b of rituals.children){
  const i=+b.dataset.rite
  const seconds=Math.ceil((p.cool[i]-state.now)/1000)
  b.lastChild.textContent=seconds>0?seconds:''
- b.classList.toggle('empty',!!p.down||!!p.out||rules.rites(p)[i].cost>p.mp||p.match!=null&&i>=4)
+ b.classList.toggle('empty',!!p.down||!!p.out||spells[i].cost>p.mp||p.match!=null&&i>=4)
  }
  fallen.hidden=!p.down
  if(p.down)revival.textContent='Aguarde ressurreição · '+Math.max(0,Math.ceil((p.down-state.now)/1000))+' s'

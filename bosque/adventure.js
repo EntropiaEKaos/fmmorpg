@@ -134,7 +134,7 @@ function syncAdventure(old,request){
  aimBar.dataset.list=names;aimBar.replaceChildren()
  a.spells.slice(0,2).forEach((s,i)=>{
  const el=node(aimBar,'button')
- el.onclick=()=>beginAim(i);el.title=s.name+' · '+s.cost+' PM'
+ el.onclick=()=>beginAim(i);el.dataset.shot=i;el.setAttribute('aria-label',s.name)
  node(el,'i',i?'U':'Y');node(el,'b',s.shape?'◎':'➶');node(el,'span')
  })
  }

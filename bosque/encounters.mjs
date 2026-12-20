@@ -1,4 +1,5 @@
 import {clearSpecialty,healingSpecialty,receivedDamage} from './subclasses.mjs'
+import {beginCast,casting,breakCast} from './casting.mjs'
 const dist=(p,a)=>Math.hypot(p.x-a.x,p.y-a.y)
 const restore=(a,n)=>{a.hp=Math.min(rules.stats(a).hp,a.hp+n)}
 export function defend(p,t){
@@ -7,7 +8,7 @@ export function defend(p,t){
 export function encounters({players,mobs,stop,home,same,enemies,act,messages}){
  function down(p,t){
  if(p.down||p.out)return
- clearSpecialty(p);stop(p);p.target=null;p.hp=0;p.hot=null;p.summon=null;p.queue=0;p.root=p.guard=0
+ breakCast(p,'Conjuração interrompida.');clearSpecialty(p);stop(p);p.target=null;p.hp=0;p.hot=null;p.summon=null;p.queue=0;p.root=p.guard=0
  if(p.match){p.out=true;return}
  p.down=t+30000
  }
@@ -15,11 +16,12 @@ export function encounters({players,mobs,stop,home,same,enemies,act,messages}){
  a.down=0;a.hp=Math.ceil(rules.stats(a).hp*percent/100);a.guard=t+guard
  a.blessed=t;a.regen=t
  }
- function cast(p,i,ally,t){
+ function cast(p,i,ally,t,finished=false){
  const s=Number.isInteger(i)&&rules.rites(p)[i]
  if(!rules.allowed(p,i))return 'Sua classe não possui esta magia.'
  if(!rules.support(p)&&i===1)ally=null
  if(!s||p.out||p.down||p.cool[i]>t)return
+ if(casting(p))return 'Já está conjurando.'
  if(p.lock>t)return 'Aguarde o fim do ataque.'
  if(p.mp<s.cost)return 'Mana insuficiente.'
  const friends=[...players.values()].filter(a=>rules.friend(p,a)&&dist(p,a)<=155&&!a.down)
@@ -27,15 +29,20 @@ export function encounters({players,mobs,stop,home,same,enemies,act,messages}){
  if(i===0)return act(p,11,s)
  if(i===4){
  if(p.match)return 'Ressurreição indisponível na arena.'
- target=[...players.values()].filter(a=>a.down>t&&dist(p,a)<=155&&rules.friend(p,a)).sort((a,b)=>(b.id===ally)-(a.id===ally)||dist(p,a)-dist(p,b))[0]
+ target=[...players.values()].filter(a=>a.down>t&&(!finished||a.id===ally)&&dist(p,a)<=155&&rules.friend(p,a)).sort((a,b)=>(b.id===ally)-(a.id===ally)||dist(p,a)-dist(p,b))[0]
  if(!target)return 'Nenhum aliado caído ao alcance.'
+ if(!finished&&s.cast){
+   if(p.root>t)return 'Imobilização impede a conjuração.'
+   stop(p);const targetId=target.id
+   return beginCast(p,s,t,when=>cast(p,i,targetId,when,true))
+ }
  revive(target,t,s);messages.push(p.name+' ressuscitou '+target.name+'.')
  }else if(i===3){
  for(const a of friends)if(dist(p,a)<=s.radius){restore(a,s.heal);a.blessed=t}
  target=p
  }else if(i===5){
  if(p.match)return 'O servo só ataca monstros fora da arena.'
- p.summon={until:t+12000,next:t+500,interval:s.interval,damage:s.damage};target=p
+ p.summon={until:t+12000,next:t+500,interval:s.interval,damage:s.damage,leechPct:s.leechPct};target=p
  }else{
  if(!target)return 'Selecione um aliado vivo a até 155 unidades.'
  healingSpecialty(p,target,i,t)
@@ -60,7 +67,7 @@ export function encounters({players,mobs,stop,home,same,enemies,act,messages}){
  if(p.summon.until<=t)p.summon=null
  else if(p.summon.next<=t){
  p.summon.next=t+(p.summon.interval??1500)
- if(!p.match)act(p,12,{damage:p.summon.damage})
+ if(!p.match)act(p,12,{damage:p.summon.damage,leechPct:p.summon.leechPct})
  }
  }
  return false

@@ -14,6 +14,17 @@ Escolha **Marcar no mapa** para acompanhar outro destino. O losango do destino a
 - O cartão do inimigo mostra PV, distância, escudo ativo e se o ataque básico está ao alcance. As demais habilidades têm alcances próprios.
 - Quando monstros ou recursos se sobrepõem, o clique escolhe o mais próximo do ponto apertado. Tab continua alternando alvos próximos.
 
+## Maestria de Especialização · Tempestário
+
+A partir do nível 2, escolha **Fulminante** ou **Tecelão dos ventos** em **I → Treino**. Em **B → Atributos de combate**, invista até 10 pontos em **Maestria de Especialização**, usando o saldo normal de atributos. Heróis antigos começam com zero Maestria e mantêm seus atributos e talentos.
+
+A Maestria altera **Fenda elétrica (O)** apenas contra criaturas:
+
+- **Fulminante:** +2% de dano por ponto, até +20%, se a criatura já tiver uma marca ativa de Raio. Um golpe do próprio herói, como a Runa de Raio, ou de um aliado pode preparar a marca.
+- **Tecelão dos ventos:** a partir do primeiro ponto, a Fenda salta do primeiro monstro atingido para mais um, fora da linha do disparo. Alcance 52 no primeiro ponto, +4 por ponto seguinte (até 88). O salto causa 35% do dano como Raio, sem crítico nem reação elemental. Alvos já atingidos pela Fenda não recebem o salto.
+
+O detalhe com o valor atual aparece na tooltip da Fenda e em **N → Mira**. A Maestria não altera a conjuração, a recarga nem o PvP nesta primeira versão.
+
 ## Versão 0.8 • Sinais na trilha
 
 **K** abre Missões de Éldor. O Capítulo I aparece também no painel lateral. Derrote três limos verdes, faça duas coletas e fabrique um item. Os objetivos podem ser feitos em qualquer ordem e o rastreador mostra o que falta.
@@ -249,3 +260,19 @@ O Caddy solicita certificados automaticamente. O jogo exige contas e usa cookies
 umask 077
 docker compose exec -T postgres pg_dump -U valdora -Fc valdora > "valdora-$(date +%Y%m%d-%H%M%S).dump"
 ```
+
+### Expedição ao Farol
+
+No nível 3, fale com Lia na Vila do Cedro (**T → Contratos** ou **K → Expedição ao Farol**). Saia para o Bosque e siga a estrela azul na estrada do oeste. Passar pelo Vale dos Raios libera o Sentinela de Aster, nas ruínas. O Corcel é opcional, mas agiliza o percurso.
+
+O guardião é um encontro solo, separado para cada personagem. Saia do círculo vermelho antes da descarga. A barreira reduz o dano recebido e pode ser quebrada acertando dois elementos compatíveis em até 6,5 segundos. Com o catálogo padrão, use a Lança prismática (**Y**) e a Runa de gelo (**7**) para formar Tempestade. Nesta luta a combinação pode ser feita por um único herói; as combinações normais do jogo continuam exigindo dois heróis de classes diferentes.
+
+Ao derrotar o guardião, volte a Lia para receber 140 moedas, 160 XP e o título da expedição, que fica registrado em **K**. As etapas e a entrega são salvas; se abandonar a luta antes de vencer, você pode recomeçá-la sem refazer a viagem ao Vale.
+
+## Chat, amigos e Casa de Leilões
+
+- **Enter** abre o chat. Use **Geral**, **Local** (até 240 unidades no mesmo espaço), **Guilda**, **Comércio** ou **Sussurros**. **Sistema** mostra avisos. O histórico de conversa é temporário, e sussurros só são entregues aos dois amigos conectados. O chat respeita silenciamentos da equipe.
+- Abra **Amigos** no chat para procurar heróis online pelo nome, enviar e aceitar pedidos, ver presença e sussurrar. Pedidos duram sete dias. Amizades e bloqueios pertencem ao herói e continuam após reconectar. Bloquear também remove a amizade e oculta mensagens desse herói.
+- **V** abre a Casa de Leilões. Anuncie materiais da mochila por preço fixo ou crie um leilão de 12, 24 ou 48 horas. O preço é do lote inteiro em ouro do jogo. Em leilão, pode haver um preço opcional de compra imediata.
+- O item anunciado sai da mochila até a venda ou devolução. O maior lance fica reservado, e o ouro de quem foi superado volta à carteira. No vencimento, o vencedor recebe o lote e o vendedor recebe o ouro, respeitando a regra de taxa dos castelos. Sem venda, o lote volta ao vendedor. A entrega funciona mesmo se os jogadores estavam offline. Lotes com lance não podem ser retirados.
+- O servidor mantém os anúncios de preço fixo que já existiam, com as condições antigas. As ofertas, reservas, amizades e entregas usam a persistência existente, sem migração manual. Faça backup antes de atualizar. **Não há transações com dinheiro real.**

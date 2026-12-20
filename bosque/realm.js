@@ -1,18 +1,9 @@
 const rooms=['Bosque de Éldor','Cripta das Cinzas','Salão Glacial']
 function send(op,fields={}){cmd.action={op,...fields}}
 function expedition(i){
- const {orders,guilds,fort,owner,bosses}=state.realm
- popup.innerHTML='<button onclick="closePanel()">✕</button><b>'+['Mercado','Guildas','Expedições'][i-5]+'</b><hr>'
- if(i===5){
- let goods=p.bag.map((n,j)=>n&&![11,12,13].includes(j)?'<option value="'+j+'">'+items[j]+' × '+n+'</option>':'').join('')
- popup.innerHTML+='<em>'+p.gold+' moedas</em> · Preço por lote<hr><select id=goods>'+goods+'</select><div class=deal><label>Quantidade<input type=number min=1 id=qty value=1></label><label>Preço total<input type=number min=1 id=price value=10></label></div><button onclick="sellLot()">Anunciar lote</button><hr><strong>OFERTAS</strong>'
- if(!orders.length)popup.innerHTML+='<p>O mercado está vazio. Anuncie o primeiro lote.</p>'
- for(let o of orders){
- const mine=o.seller===p.id
- popup.innerHTML+='<div class=row><div>'+items[o.item]+' × '+o.qty+'<small>'+o.name+' · '+o.price+' moedas</small></div><button data-order="'+o.id+'">'+(mine?'Retirar':'Comprar')+'</button></div>'
- }
- popup.querySelectorAll('[data-order]').forEach(b=>b.onclick=()=>send(b.textContent==='Comprar'?'buy':'cancel',{id:b.dataset.order}))
- }else if(i===6){
+ const {guilds,fort,owner,bosses}=state.realm
+ popup.innerHTML='<button onclick="closePanel()">✕</button><b>'+['Guildas','Expedições'][i-6]+'</b><hr>'
+ if(i===6){
  popup.innerHTML+='<em>⚑ Forte do Sol · '+(owner||'Neutro')+'</em><p>Cruze a ponte e siga até a bandeira no leste. Mantenha o círculo por 12 s sem rivais. A guilda dominante recebe +5 ouro por monstro. Aliados não se atacam.</p><hr>'
  if(p.guild)popup.innerHTML+='Sua guilda · '+p.guild+' <button onclick="send(\'leave\')">Sair</button>'
  else popup.innerHTML+='<input id=gname maxlength=18 placeholder="Nome da guilda"><button onclick="send(\'found\',{name:gname.value})">Fundar guilda</button>'
@@ -30,7 +21,6 @@ function expedition(i){
  }
 }
 function health(a){return a.disabled?'Suspenso':a.h>0?a.h+' / '+a.max+' PV':'Retorna em '+Math.ceil((a.respawn-state.now)/1000)+' s'}
-function sellLot(){send('sell',{item:+document.getElementById('goods').value,qty:+qty.value,price:+price.value})}
 function travel(room){send('travel',{room});closePanel()}
 function dungeon(room){
  let a=canvas(1500,1100);c.translate(750,550)

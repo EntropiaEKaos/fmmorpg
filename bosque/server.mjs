@@ -1,4 +1,5 @@
 import {execFileSync} from 'node:child_process'
+import {social} from './social.mjs'
 import {cross} from './crossings.mjs'
 import http from 'node:http'
 import fs from 'node:fs'
@@ -67,6 +68,8 @@ for(const m of mobs)if(m.id==='m2'||/^wild(6|7|8|9|10|11|12|13)-3$/.test(m.id)){
  m.elite=true;m.max*=2;m.h=m.max
 }
 const same=rules.sameSpace
+const community=social(world.data,players,same,limit)
+let marketTick=0
 const open=(p,x,y)=>p.room?Math.abs(x)<225&&Math.abs(y)<127:walk(x,y)
 const adventures=campaign({players,mobs,world,messages,earn,home,stop,act,same})
 const team=staff(world,mobs,players,messages,adventures)
@@ -169,7 +172,8 @@ function act(p,k,extra,finished=false){
 }
 setInterval(()=>{
  const t=now()
- world.tick(t);expansion.tick(t);adventures.tick(t);battle.tickMobs(t)
+ if(t>=marketTick){marketTick=t+1000;if(world.market.expire(t))world.persist()}
+ community.tick(t);world.tick(t);expansion.tick(t);adventures.tick(t);battle.tickMobs(t)
  for(const m of mobs)if(m.sigil?.until<=t)clearMark(m)
  for(let m of mobs)if(!m.disabled&&m.h<=0&&t>m.respawn){
  m.h=m.max
@@ -207,19 +211,19 @@ setInterval(()=>{
  if(p.hp<=0){if(p.room===10)p.bag[2]-=Math.ceil(p.bag[2]/4);battle.down(p,t)}}
  }
 },50)
-setInterval(()=>{world.persist();checkpoint()},2000)
+setInterval(()=>{world.persist();checkpoint()?.catch(error=>console.error('Falha no checkpoint:',error.message))},2000)
 process.on('SIGTERM',async()=>{world.persist();await checkpoint();process.exit()})
 let revision=null
 try{revision=execFileSync('git',['rev-parse','--short','HEAD'],{encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim()}catch{}
 http.createServer(async(req,res)=>{
- if(req.url==='/version'){res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});return res.end(JSON.stringify({build:'vigilia-1',revision,classes:rules.classes.length,routes:rules.routes.length/2}))}
+ if(req.url==='/version'){res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});return res.end(JSON.stringify({build:'mercado-social-1',revision,classes:rules.classes.length,routes:rules.routes.length/2}))}
  if(req.method==='POST'&&req.headers['sec-fetch-site']==='cross-site'){res.writeHead(403);return res.end()}
  if(req.url==='/staff'){try{await team.endpoint(req,res)}catch{res.writeHead(400);res.end()}return}
  if(req.url==='/account'&&req.method==='POST'){try{await account(req,res)}catch{res.writeHead(400);res.end()}return}
  if(req.url==='/sync'&&req.method==='POST'){
  try{
  let body='';for await(let chunk of req){body+=chunk;if(body.length>2048)throw Error()}
- let {cancelCast,shot,rite,ally,release,focus,action,token,x,y,k,msg,auto,create,recipe,recall,talent}=JSON.parse(body),p=players.get(token),note
+ let {cancelCast,shot,rite,ally,release,focus,action,token,x,y,k,msg,auto,create,recipe,recall,talent,community:communityRequest,market}=JSON.parse(body),p=players.get(token),note
  const login=user(req),owns=owner(token)
  if(owns&&owns!==login)return res.end(JSON.stringify({note:'Entre na conta do personagem.'}))
  if(process.env.ACCOUNTS_ONLY==='1'&&(!login||token&&!owns))return res.end(JSON.stringify({note:'Entre na sua conta.'}))
@@ -239,7 +243,7 @@ http.createServer(async(req,res)=>{
  const spawn=[[0,0],[-25,-11],[0,26],[22,-25]][players.size%4]
  p.x=p.gx=spawn[0];p.y=p.gy=spawn[1];p.mp=rules.stats(p).mp;players.set(token,p);save.run(token,JSON.stringify(p))
  }
- p.cool??=Array(6).fill(0);world.prepare(p);prepareLife(p);prepare(p);adventures.init(p);p.last=now();rules.resetDaily(p,p.last)
+ p.cool??=Array(6).fill(0);note=world.prepare(p);prepareLife(p);prepare(p);adventures.init(p);p.last=now();rules.resetDaily(p,p.last)
  if(!limit('sync'+token,60,1000)){res.writeHead(429);return res.end()}
  if(p.down||p.out){
  if(release===true&&p.down&&!p.match)home(p)
@@ -252,9 +256,11 @@ http.createServer(async(req,res)=>{
  if(Number.isInteger(talent)&&talent>=0&&talent<3&&rules.points(p)>0)p.talents[talent]++
  if(cancelCast===true)breakCast(p,'Conjuração cancelada.')
  if(Number.isFinite(x)&&Number.isFinite(y)){if(Math.hypot(x-p.x,y-p.y)>1||auto)breakCast(p,'Conjuração interrompida ao se mover.');p.gx=Math.max(-1059,Math.min(x,579));p.gy=Math.max(-430,Math.min(909,y));p.target=p.auto=typeof auto==='string'?auto:null}
- if(typeof msg==='string'&&msg.trim()&&limit('chat'+token,5,4000)){
- if(team.muted(p))note='Chat suspenso temporariamente.'
- else messages.push((team.role(owns)?'[Equipe] ':'')+p.name+': '+msg.slice(0,120).replace(/[\r\n]/g,' '))
+ if(msg!=null)note=community.send(p,msg,p.last,team.role(owns),team.muted(p))
+ if(communityRequest?.action){
+ const result=community.action(p,communityRequest.action,p.last)
+ note=result.note
+ if(result.changed){world.persist();await checkpoint()}
  }
  if(messages.length>20)messages.splice(0,messages.length-20)
  if(recall){if(zone(p))note='Saia da fronteira para retornar';else home(p)}
@@ -263,7 +269,7 @@ http.createServer(async(req,res)=>{
  if(Number.isInteger(k)&&k>=0&&k<=10)note=act(p,k)
  if(shot&&typeof shot==='object')note=adventures.fire(p,shot,p.last)
  if(rite!=null)note=battle.cast(p,rite,ally,now())
- if(action){note=action.op==='learn'?(casting(p)?'Aguarde a conjuração.':rules.learnPath(p,action.i)):action.op==='cross'?(casting(p)?'Aguarde a conjuração.':cross(p,action.id,mobs,p.last,stop)):action.op==='attribute'?(casting(p)?'Aguarde o fim da conjuração.':rules.investAttribute(p,action.i)):action.op==='finishSurvey'?finishSurvey(p,p.last,earn):action.op==='finishStory'?finishStory(p,p.last,earn):['seal','squad','invite','accept','leaveGroup','launch','exitRaid','mystery','report'].includes(action.op)?adventures.action(p,action,p.last):action.op==='daily'?rules.claim(p,action.i,p.last,earn):['queue','war','road','branch','tech','depth','forge','equip','recycle','refine','enchant','socket'].includes(action.op)?expansion.act(p,action):['sell','buy','cancel','join','leave','found','travel'].includes(action.op)?world.handle(p,action):life(p,action,earn,stop,players.values());world.persist();if(['display','house','publicHome','animal'].includes(action.op))save.run(token,JSON.stringify(p));if(action.op==='attribute'&&note?.endsWith(' +1'))save.run(token,JSON.stringify(p))}
+ if(action){note=action.op==='learn'?(casting(p)?'Aguarde a conjuração.':rules.learnPath(p,action.i)):action.op==='cross'?(casting(p)?'Aguarde a conjuração.':cross(p,action.id,mobs,p.last,stop)):action.op==='attribute'?(casting(p)?'Aguarde o fim da conjuração.':rules.investAttribute(p,action.i)):action.op==='finishSurvey'?finishSurvey(p,p.last,earn):action.op==='finishStory'?finishStory(p,p.last,earn):['seal','squad','invite','accept','leaveGroup','launch','exitRaid','mystery','report'].includes(action.op)?adventures.action(p,action,p.last):action.op==='daily'?rules.claim(p,action.i,p.last,earn):['queue','war','road','branch','tech','depth','forge','equip','recycle','refine','enchant','socket'].includes(action.op)?expansion.act(p,action):['sell','buy','cancel','bid','join','leave','found','travel'].includes(action.op)?world.handle(p,action,p.last):life(p,action,earn,stop,players.values());world.persist();if(['sell','buy','cancel','bid'].includes(action.op))await checkpoint();if(['display','house','publicHome','animal'].includes(action.op))save.run(token,JSON.stringify(p));if(action.op==='attribute'&&note?.endsWith(' +1'))save.run(token,JSON.stringify(p))}
  const hosts=[...players.values()].filter(a=>a.house&&a.publicHome&&a!==p)
  if(p.room!==5)p.visiting=null
  const host=p.visiting?hosts.find(a=>a.id===p.visiting):p
@@ -273,9 +279,9 @@ http.createServer(async(req,res)=>{
  const found=discoverLandmark(p,p.last)
  if(found){save.run(token,JSON.stringify(p));note=note||'Descoberta: '+found}
  const castingNote=castNote(p)
- res.end(JSON.stringify({token,id:p.id,estate,note:note||castingNote,casting:casting(p),story:storyView(p),survey:surveyView(p),adventure:adventures.view(p,p.last),wanted:[...players.values()].filter(a=>a.bounty).map(a=>[a.name,a.bounty]),players:[...players.values()].filter(a=>same(p,a)).map(a=>p===a?a:{...a,gallery:undefined,book:undefined,storyEldor:undefined,surveyEldor:undefined,day:undefined,strikes:undefined,bank:undefined,vault:undefined,defense:undefined}),front:expansion.view(p,now()),nodes:nodes.filter(a=>same(p,a)),mobs:mobs.filter(a=>same(p,a)),messages,now:now(),realm:world.view()}))
+ res.end(JSON.stringify({token,id:p.id,estate,note:note||castingNote,casting:casting(p),story:storyView(p),survey:surveyView(p),adventure:adventures.view(p,p.last),wanted:[...players.values()].filter(a=>a.bounty).map(a=>[a.name,a.bounty]),players:[...players.values()].filter(a=>same(p,a)).map(a=>p===a?a:{...a,gallery:undefined,book:undefined,storyEldor:undefined,surveyEldor:undefined,day:undefined,strikes:undefined,bank:undefined,vault:undefined,defense:undefined}),front:expansion.view(p,now()),nodes:nodes.filter(a=>same(p,a)),mobs:mobs.filter(a=>same(p,a)),messages,now:now(),realm:world.view(p,p.last,market!==false),...(communityRequest||msg!=null?{community:community.view(p,p.last,communityRequest?.find)}:{})}))
  }catch{res.writeHead(400);res.end()}return}
- let file={'/mounts.png':'mounts.png','/mounts.js':'mounts.js','/camera.js':'camera.js','/story.js':'story.js','/adventure.js':'adventure.js','/codex.js':'codex.js','/studio.js':'studio.js','/admin':'admin.html','/admin.js':'admin.js','/rites.js':'rites.js','/attributes.js':'attributes.js','/subclasses.js':'subclasses.js','/support.js':'support.js','/support.css':'support.css','/journal.js':'journal.js','/finish.js':'finish.js','/finish.css':'finish.css','/awakening.js':'awakening.js','/play.js':'play.js','/life.js':'life.js','/realm.js':'realm.js','/':'index.html','/game.js':'game.js','/rules.js':'rules.js','/ui.css':'ui.css'}[req.url]
+ let file={'/community.js':'community.js','/community.css':'community.css','/mounts.png':'mounts.png','/mounts.js':'mounts.js','/camera.js':'camera.js','/story.js':'story.js','/adventure.js':'adventure.js','/codex.js':'codex.js','/studio.js':'studio.js','/admin':'admin.html','/admin.js':'admin.js','/rites.js':'rites.js','/attributes.js':'attributes.js','/subclasses.js':'subclasses.js','/support.js':'support.js','/support.css':'support.css','/journal.js':'journal.js','/finish.js':'finish.js','/finish.css':'finish.css','/awakening.js':'awakening.js','/play.js':'play.js','/life.js':'life.js','/realm.js':'realm.js','/':'index.html','/game.js':'game.js','/rules.js':'rules.js','/ui.css':'ui.css'}[req.url]
  if(!file){res.writeHead(404);res.end();return}
  res.setHeader('Content-Type',file.endsWith('png')?'image/png':file.endsWith('js')?'text/javascript':file.endsWith('css')?'text/css':'text/html; charset=utf-8');fs.createReadStream(file).pipe(res)
 }).listen(Number(process.env.PORT)||3000)

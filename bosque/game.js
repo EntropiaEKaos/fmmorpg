@@ -172,12 +172,14 @@ function init(){
  buttons.push(b);(i<11?bar:menus).append(b)
  })
 }
-function closePanel(){current=-1;popup.hidden=true}
+function closePanel(){current=-1;popup.hidden=true;delete popup.dataset.view}
 function inventory(){return p.bag.map((n,i)=>n?(gearIds.includes(i)?gearLabel(i):items[i])+' × '+n:'').filter(Boolean).join(' · ')}
 function panel(i){
  if(!p)return
- current=i;popup.hidden=false
+ current=i;popup.hidden=false;popup.dataset.view=i
  aim=null
+ if(i===12)return socialPanel()
+ if(i===5)return marketPanel()
  if(i===11)return adventure()
  if(i===10)return journal()
  if(i===9)return journey()
@@ -248,10 +250,10 @@ onkeydown=e=>{
  let k=e.key.toLowerCase()
  if(k==='escape'){if(!castHud.hidden)cmd.cancelCast=true;aim=null;closePanel();document.activeElement.blur();return}
  if(e.target.tagName==='SELECT')return
- if(e.target.tagName==='INPUT'){if(k==='enter'&&e.target===chat){cmd.msg=chat.value;chat.value='';chat.blur()}return}
+ if(e.target.tagName==='INPUT')return
  if((k==='enter'||k===' ')&&e.target.id==='missions'){e.preventDefault();panel(4);return}
  if(k==='enter'&&e.target.tagName==='BUTTON')return
- if(k==='enter'){chat.focus();return}
+ if(k==='enter'){if(byEl('chatBody').hidden)byEl('chatFold').click();if(chat.disabled)chooseChannel('all');chat.focus();return}
  if(k===' '&&popup.hidden&&e.target===document.body){e.preventDefault();autoTarget();return}
  if(k==='r'&&e.shiftKey){if(!e.repeat){if(p.favorite>=0)lifeAction('animal',p.favorite);else{current=8;popup.hidden=false;city(4)}}return}
  if(k==='k'&&!e.repeat){current===4?closePanel():panel(4);return}
@@ -271,7 +273,7 @@ onkeydown=e=>{
 }
 onkeyup=e=>delete keys[e.key.toLowerCase()]
 onblur=()=>keys={}
-let prev='',archive=JSON.parse(localStorage.heroes||'[]')
+let archive=JSON.parse(localStorage.heroes||'[]')
 function roster(){
  document.querySelector('#roster')?.remove()
  if(!archive.length)return
@@ -287,7 +289,8 @@ async function sync(){
  let dx=(keys.d||0)-(keys.a||0),dy=(keys.s||0)-(keys.w||0)
  if(dx||dy){let [x,y]=inverse(dx*9,dy*9);Object.assign(cmd,{x:p.x+x,y:p.y+y,auto:null})}
  }
- let request={...cmd,token},body=JSON.stringify(request),lastSecond=Math.floor(state?.now/1000);cmd={}
+ let request={...cmd,token};communityRequest(request)
+ let body=JSON.stringify(request),lastSecond=Math.floor(state?.now/1000);cmd={}
  try{
  let data=await (await fetch('/sync',{method:'POST',body})).json()
  if(!data.id){
@@ -303,7 +306,7 @@ async function sync(){
  if(!old){
  token=localStorage.valdora=data.token
  if(!archive.some(h=>h.token===token)){archive.push({token,name:p.name});if(!accountName)localStorage.heroes=JSON.stringify(archive)}
- init();initSupport();awaken.hidden=false;applyHud()
+ init();initSupport();initCommunity();awaken.hidden=false;applyHud()
  }else{
  if(current===9&&(request.action||old.room!==p.room||old.pack.length!==p.pack.length||journeyTab>0&&journeyTab<5&&lastSecond!==Math.floor(state.now/1000))){
  let top=popup.scrollTop;journey(journeyTab);popup.scrollTop=top
@@ -314,10 +317,9 @@ async function sync(){
  if(old.room!==5&&p.room===5)closePanel()
  else{city(old.room!==p.room?0:tab);popup.scrollTop=top}
  }
- if(current>=5&&current<8&&(request.action||current===7&&Math.floor(state.now/1000)!==lastSecond)){
+ if(current>=6&&current<8&&(request.action||current===7&&Math.floor(state.now/1000)!==lastSecond)){
  let top=popup.scrollTop;panel(current);popup.scrollTop=top
  }
- if(current===5&&!popup.contains(document.activeElement)&&popup.querySelectorAll('[data-order]').length!==state.realm.orders.length)panel(5)
  if(current===6&&!popup.contains(document.activeElement)&&!document.getElementById('gname')?.value&&popup.querySelectorAll('.row').length!==state.realm.guilds.length)panel(6)
  
  if(p.x>175&&old.x<=175)tell('Atenção! PvP livre após a linha vermelha')
@@ -344,8 +346,7 @@ async function sync(){
  el.textContent=v+' / '+max;el.style.background='linear-gradient(90deg,'+f+' '+v/max*100+'%,#283037 0%)'}
  xp.style.background='linear-gradient(90deg,#bd86ff '+p.xp/p.level+'%,#211930 0%)'
  online.textContent=data.players.length+' na área'
- let lines=['C · Oficina　 B · Herói　 H · Guia','Tab · Alvo　 L · Diário　 I · Jornada',...data.messages].join('\n')
- if(prev!==lines){log.style.whiteSpace='pre-line';log.textContent=prev=lines;log.scrollTop=log.scrollHeight}
+ communitySync(data)
  p.cd.forEach((t,i)=>{
  buttons[i].lastChild.textContent=t>data.now?Math.ceil((t-data.now)/1000):''
  if(i>=4)buttons[i].querySelector('u').textContent=p.bag[i===4?6:runes[i-5]]

@@ -249,3 +249,11 @@ O Caddy solicita certificados automaticamente. O jogo exige contas e usa cookies
 umask 077
 docker compose exec -T postgres pg_dump -U valdora -Fc valdora > "valdora-$(date +%Y%m%d-%H%M%S).dump"
 ```
+
+## Chat, amigos e Casa de Leilões
+
+- **Enter** abre o chat. Use **Geral**, **Local** (até 240 unidades no mesmo espaço), **Guilda**, **Comércio** ou **Sussurros**. **Sistema** mostra avisos. O histórico de conversa é temporário, e sussurros só são entregues aos dois amigos conectados. O chat respeita silenciamentos da equipe.
+- Abra **Amigos** no chat para procurar heróis online pelo nome, enviar e aceitar pedidos, ver presença e sussurrar. Pedidos duram sete dias. Amizades e bloqueios pertencem ao herói e continuam após reconectar. Bloquear também remove a amizade e oculta mensagens desse herói.
+- **V** abre a Casa de Leilões. Anuncie materiais da mochila por preço fixo ou crie um leilão de 12, 24 ou 48 horas. O preço é do lote inteiro em ouro do jogo. Em leilão, pode haver um preço opcional de compra imediata.
+- O item anunciado sai da mochila até a venda ou devolução. O maior lance fica reservado, e o ouro de quem foi superado volta à carteira. No vencimento, o vencedor recebe o lote e o vendedor recebe o ouro, respeitando a regra de taxa dos castelos. Sem venda, o lote volta ao vendedor. A entrega funciona mesmo se os jogadores estavam offline. Lotes com lance não podem ser retirados.
+- O servidor mantém os anúncios de preço fixo que já existiam, com as condições antigas. As ofertas, reservas, amizades e entregas usam a persistência existente, sem migração manual. Faça backup antes de atualizar. **Não há transações com dinheiro real.**

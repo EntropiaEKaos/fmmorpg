@@ -33,7 +33,7 @@ if(process.env.DATABASE_URL||process.env.PGHOST){
 export function checkpoint(){
  if(!client)return
  const json=JSON.stringify(Object.fromEntries(tables.map(t=>[t,db.prepare('SELECT * FROM '+t).all()])))
- flight=flight.then(()=>client.query('INSERT INTO valdora_state VALUES (1,$1,now()) ON CONFLICT(id) DO UPDATE SET snapshot=excluded.snapshot,updated=now()',[json]))
+ flight=flight.catch(()=>{}).then(()=>client.query('INSERT INTO valdora_state VALUES (1,$1,now()) ON CONFLICT(id) DO UPDATE SET snapshot=excluded.snapshot,updated=now()',[json]))
  return flight
 }
 const sessions=new Map(),rates=new Map()

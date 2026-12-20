@@ -35,7 +35,7 @@ Abra [localhost:3000](http://localhost:3000), crie seu herói e pressione **K** 
 
 - **Sete classes**, incluindo Necromante, com subclasses, habilidades de suporte e magias de mira.
 - **Exploração e progressão** com biomas, coleta, runas, fabricação, equipamento e bestiário.
-- **Multijogador** com grupos, raids, chefes mundiais, guildas, mercado e arenas.
+- **Multijogador** com grupos, raids, chefes mundiais, guildas, canais de chat, amigos, leilões e arenas.
 - **Equipe do reino** com painel de administração, editor de conteúdo e moderação por GMs.
 
 ## Desenvolvimento

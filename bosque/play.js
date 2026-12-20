@@ -144,9 +144,33 @@ function journey(j=0){
  }
  add('<p>Escala da barra de habilidades</p><input id=barSize type=range min=65 max=125 value="'+(hud.scale||100)+'">')
  barSize.oninput=()=>{hud.scale=+barSize.value;applyHud()}
+ const cameraOptions=document.createElement('div');cameraOptions.className='camera-options'
+ const label=document.createElement('p');label.textContent='Câmera · roda do mouse sobre o mapa'
+ cameraOptions.append(label)
+ for(const zoom of cameraView.levels){
+  const b=control(zoom===100?'Padrão (100%)':zoom+'%')
+  b.type='button';b.dataset.cameraZoom=String(zoom)
+  b.onclick=()=>setCameraZoom(zoom)
+  cameraOptions.append(b)
+ }
+ area.append(cameraOptions);syncCameraOptions()
  }
 }
 const hud=JSON.parse(localStorage.hud||'{}')
+function syncCameraOptions(){
+ for(const b of document.querySelectorAll('[data-camera-zoom]')){
+  const selected=+b.dataset.cameraZoom===cameraView.normalize(hud.cameraZoom)
+  b.classList.toggle('on',selected);b.setAttribute('aria-pressed',String(selected))
+ }
+}
+function setCameraZoom(zoom){
+ const selected=cameraView.normalize(zoom)
+ if(selected===cameraView.normalize(hud.cameraZoom))return false
+ hud.cameraZoom=selected
+ localStorage.hud=JSON.stringify(hud)
+ syncCameraOptions()
+ return true
+}
 function applyHud(){
  for(let key of ['footer','section','#map','#realmMenu','header'])document.querySelector(key).hidden=!!hud[key]
  north.hidden=!!hud['#map']

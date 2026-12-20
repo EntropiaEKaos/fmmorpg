@@ -88,7 +88,7 @@ function beginAim(i){
  tell(s.name+' · Clique para disparar')
 }
 function point(e){
- return inverse(e.clientX*world.width/world.clientWidth-ox,e.clientY*world.height/world.clientHeight-oy)
+ return inverse(...worldPointer(e))
 }
 world.addEventListener('pointermove',e=>{if(p)cursor=point(e)})
 world.oncontextmenu=e=>{e.preventDefault();aim=null}

@@ -2,6 +2,12 @@
 
 Versão alpha para testes. No diretório bosque, execute `node server.mjs` com Node.js 24 e abra http://localhost:3000. O modo local usa SQLite e funciona sem instalar dependências. Os dados do jogo ficam fora do ZIP.
 
+## Visão do jogador
+
+- Passe a roda do mouse sobre o cenário para alternar entre 85%, 100% e 120%. Em **I → HUD**, os botões funcionam também sem mouse. A preferência fica salva no navegador.
+- O cartão do inimigo mostra PV, distância, escudo ativo e se o ataque básico está ao alcance. As demais habilidades têm alcances próprios.
+- Quando monstros ou recursos se sobrepõem, o clique escolhe o mais próximo do ponto apertado. Tab continua alternando alvos próximos.
+
 ## Versão 0.8 • Sinais na trilha
 
 **K** abre Missões de Éldor. O Capítulo I aparece também no painel lateral. Derrote três limos verdes, faça duas coletas e fabrique um item. Os objetivos podem ser feitos em qualquer ordem e o rastreador mostra o que falta.

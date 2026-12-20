@@ -324,11 +324,23 @@ function title(x,y,s,color='#fff'){
 }
 const project=(x,y)=>[.84*x-.54*y,.42*x+.65*y]
 const inverse=(x,y)=>[(.65*x+.54*y)/.7728,(-.42*x+.84*y)/.7728]
-let ox,oy
+let ox,oy,lastCameraWheel=-Infinity
+function worldPointer(e){
+ return cameraView.pointer(e.clientX,e.clientY,world.getBoundingClientRect(),world.width,world.height,ox,oy)
+}
+world.addEventListener('wheel',e=>{
+ if(!p||e.ctrlKey||e.metaKey||!e.deltaY||Math.abs(e.deltaY)<Math.abs(e.deltaX))return
+ e.preventDefault()
+ const time=performance.now()
+ if(time-lastCameraWheel<150)return
+ lastCameraWheel=time
+ const zoom=cameraView.step(hud.cameraZoom,e.deltaY<0?1:-1)
+ if(setCameraZoom(zoom))tell('Câmera · '+zoom+'%')
+},{passive:false})
 world.onpointerdown=e=>{
  if(!p)return
  document.activeElement.blur();closePanel()
- let u=e.clientX*world.width/innerWidth-ox,v=e.clientY*world.height/world.clientHeight-oy
+ const [u,v]=worldPointer(e)
  let [x,y]=inverse(u,v)
  if(e.button===2){aim=null;return}
  if(aim){shoot(x,y);return}
@@ -340,9 +352,8 @@ world.onpointerdown=e=>{
  const [sx,sy]=project(npc.x,npc.y)
  if(npc.service&&Math.hypot(u-sx,v-sy+15)<29){current=8;popup.hidden=false;city(npc.service);return}
  }
- let a=[...state.players.filter(a=>a!==p&&!a.down&&!a.out&&rules.hostile(p,a)),...state.mobs.filter(a=>a.h>0),...state.nodes.filter(a=>a.ready<=state.now)].find(a=>{
- let [b,d]=project(a.x,a.y)
- return Math.hypot(b-u,d-v-(a.name?20:a.hp?17:8))<(a.name?27:17)})
+ const a=cameraView.targetAt([...state.players.filter(a=>a!==p&&!a.down&&!a.out&&rules.hostile(p,a)),
+ ...state.mobs.filter(a=>a.h>0),...state.nodes.filter(a=>a.ready<=state.now)],u,v,project)
  pointerMark=a?null:{x,y,time:state.now};Object.assign(cmd,{x,y,auto:a?.id||null})
 }
 c=ground.getContext('2d')
@@ -374,12 +385,11 @@ const floors=[ground,dungeon(1),dungeon(2),village(3),village(4),village(5),...t
 scenery.push({x:445,y:0,paint:fortress})
 function draw(){
  requestAnimationFrame(draw);if(!p)return
- let scale=Math.max(1.42,Math.min(2.4,innerWidth/600))
- let w=Math.round(innerWidth/scale),h=Math.round(world.clientHeight/scale)
+ const {w,h,fixedRoom}=cameraView.dimensions(world.clientWidth,world.clientHeight,hud.cameraZoom)
  if(world.width!==w||world.height!==h){world.width=w;world.height=h}
  c=world.getContext('2d');c.imageSmoothingEnabled=false
  let [px,py]=project(p.x,p.y)
- if(p.room&&w>=500){px*=.28;py*=.32}
+ if(p.room&&fixedRoom){px*=.28;py*=.32}
  ox=Math.round(w/2-px);oy=Math.round(h/2-py+13)
  box(0,0,w,h,'#132f2b');c.save();c.translate(ox,oy)
  c.save();c.transform(.84,.42,-.54,.65,0,0);c.drawImage(floors[p.room],-750,-550);c.restore()

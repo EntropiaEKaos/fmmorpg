@@ -47,6 +47,8 @@ const fieldScout={job:2,race:1,skin:1,hair:0,color:2,facing:1,bag:[]}
 function drawStoryGuide(x,y){
  oval(x,y,16,6,'#101b2999')
  sprite(fieldScout,x,y,1.6)
- if(!state.story.complete)title(x,y-61,state.story.ready?'◆':'◇','#ffe197')
- title(x,y-47,'Maia · Batedora','#fff1b7')
+ const [px,py]=project(p.x,p.y)
+ const labelY=Math.abs(x-px)<99&&Math.abs(y-py)<19?Math.min(y-47,py-66):y-47
+ if(!state.story.complete)title(x,labelY-14,state.story.ready?'◆':'◇','#ffe197')
+ title(x,labelY,'Maia · Batedora','#fff1b7')
 }

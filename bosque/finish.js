@@ -50,7 +50,7 @@ function journal(j=journalTab){
  }
 }
 function cycleTarget(){
- const choices=[...state.mobs.filter(a=>a.h>0),...state.players.filter(a=>!a.out&&!a.down&&rules.hostile(p,a))]
+ const choices=[...state.mobs.filter(a=>a.h>0),...state.players.filter(a=>a!==p&&!a.out&&!a.down&&rules.hostile(p,a))]
  .map(a=>({a,d:Math.hypot(a.x-p.x,a.y-p.y)})).filter(v=>v.d<235).sort((a,b)=>a.d-b.d)
  if(!choices.length)return tell('Nenhum alvo próximo.')
  cmd.focus=choices[(choices.findIndex(v=>v.a.id===p.target)+1)%choices.length].a.id
@@ -76,13 +76,17 @@ function huntUpdate(old,request,second){
  diary.textContent=ready?'✦ Diário　+'+ready:'✦ Diário　[L]'
  diary.classList.toggle('ready',ready>0)
  chainText.textContent=p.chainEnd>state.now?'⚔　'+p.chain+'×　·　'+Math.ceil((p.chainEnd-state.now)/1000)+' s　·　+'+Math.min(p.chain*2,18)+' ouro no próximo abate':''
- const m=state.mobs.find(a=>a.id===p.target&&a.h>0)||state.players.find(a=>a.id===p.target&&!a.out&&rules.hostile(p,a))
+ const m=state.mobs.find(a=>a.id===p.target&&a.h>0)||state.players.find(a=>a!==p&&a.id===p.target&&!a.out&&!a.down&&rules.hostile(p,a))
  targetCard.hidden=!m
  if(m){
  const hp=m.h??m.hp,max=m.max??rules.stats(m).hp
  targetName.textContent=(m.elite?'♛ ':'')+(m.tier?rules.species(m):m.name)
- targetLife.textContent=hp+' / '+max
- targetFill.style.width=(100*hp/max)+'%'
+ targetLife.textContent=hp+' / '+max+' PV'
+ targetFill.style.width=Math.max(0,Math.min(100,100*hp/max))+'%'
+ const distance=Math.hypot(m.x-p.x,m.y-p.y)
+ const [range,status]=cameraView.basicRange(distance,rules.stats(p).range)
+ targetStatus.dataset.range=status
+ targetStatus.textContent=(m.shield?'Escudo ativo · ':'')+range+' · '+Math.round(distance)+' un.'
  }
 }
 function drawFeedback(now){

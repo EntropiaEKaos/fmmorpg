@@ -1,3 +1,4 @@
+import {clearSpecialty,healingSpecialty,receivedDamage} from './subclasses.mjs'
 const dist=(p,a)=>Math.hypot(p.x-a.x,p.y-a.y)
 const restore=(a,n)=>{a.hp=Math.min(rules.stats(a).hp,a.hp+n)}
 export function defend(p,t){
@@ -6,12 +7,12 @@ export function defend(p,t){
 export function encounters({players,mobs,stop,home,same,enemies,act,messages}){
  function down(p,t){
  if(p.down||p.out)return
- stop(p);p.target=null;p.hp=0;p.hot=null;p.summon=null;p.queue=0;p.root=p.guard=0
+ clearSpecialty(p);stop(p);p.target=null;p.hp=0;p.hot=null;p.summon=null;p.queue=0;p.root=p.guard=0
  if(p.match){p.out=true;return}
  p.down=t+30000
  }
- function revive(a,t,percent){
- a.down=0;a.hp=Math.ceil(rules.stats(a).hp*percent/100);a.guard=t+3000
+ function revive(a,t,{percent,guard}){
+ a.down=0;a.hp=Math.ceil(rules.stats(a).hp*percent/100);a.guard=t+guard
  a.blessed=t;a.regen=t
  }
  function cast(p,i,ally,t){
@@ -28,17 +29,19 @@ export function encounters({players,mobs,stop,home,same,enemies,act,messages}){
  if(p.match)return 'Ressurreição indisponível na arena.'
  target=[...players.values()].filter(a=>a.down>t&&dist(p,a)<=155&&rules.friend(p,a)).sort((a,b)=>(b.id===ally)-(a.id===ally)||dist(p,a)-dist(p,b))[0]
  if(!target)return 'Nenhum aliado caído ao alcance.'
- revive(target,t,s.percent);messages.push(p.name+' ressuscitou '+target.name+'.')
+ revive(target,t,s);messages.push(p.name+' ressuscitou '+target.name+'.')
  }else if(i===3){
  for(const a of friends)if(dist(p,a)<=s.radius){restore(a,s.heal);a.blessed=t}
  target=p
  }else if(i===5){
  if(p.match)return 'O servo só ataca monstros fora da arena.'
- p.summon={until:t+12000,next:t+500,damage:s.damage};target=p
+ p.summon={until:t+12000,next:t+500,interval:s.interval,damage:s.damage};target=p
  }else{
  if(!target)return 'Selecione um aliado vivo a até 155 unidades.'
- if(i===1)restore(target,s.heal)
- if(i===2)target.hot={amount:s.heal,next:t+1000,left:6}
+ healingSpecialty(p,target,i,t)
+ const immediate=i===2&&s.immediate
+ if(i===1||immediate)restore(target,s.heal)
+ if(i===2)target.hot={amount:s.heal,next:t+1000,left:immediate?5:6}
  target.blessed=t
  }
  p.lock=t+300;p.mp-=s.cost;p.cool[i]=t+s.cd
@@ -56,7 +59,7 @@ export function encounters({players,mobs,stop,home,same,enemies,act,messages}){
  if(p.summon){
  if(p.summon.until<=t)p.summon=null
  else if(p.summon.next<=t){
- p.summon.next=t+1500
+ p.summon.next=t+(p.summon.interval??1500)
  if(!p.match)act(p,12,{damage:p.summon.damage})
  }
  }
@@ -71,7 +74,7 @@ export function encounters({players,mobs,stop,home,same,enemies,act,messages}){
  const b=m.blast
  for(const a of players.values()){
  if(a.down||a.out||!same(a,m)||dist(a,b)>b.radius)continue
- a.hp-=Math.ceil(b.damage*defend(a,t));a.flash=t
+ a.hp-=receivedDamage(a,Math.ceil(b.damage*defend(a,t)),t,players.values());a.flash=t
  if(a.hp<=0){if(a.room===10)a.bag[2]-=Math.ceil(a.bag[2]/4);down(a,t)}
  }
  m.impact={...b,at:t};m.blast=null

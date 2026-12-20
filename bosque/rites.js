@@ -10,13 +10,15 @@ rules.rites=p=>{
  const bonus=p.job===4?1.45:p.job===5?1.25:1
  const heal=n=>Math.round((n+p.level*2+rules.mastery(p,4))*bonus)
  const atk=rules.stats(p).atk
+ const soul=p.job===6&&p.level>=2&&p.path===0
+ const voracious=p.job===6&&p.level>=2&&p.path===1
  return [
  {key:'Q',name:p.job===6?'Erupção de ossos':'Onda astral',cost:20,cd:5000,radius:125,damage:Math.round(atk*(p.job===6?1.9:1.6)),icon:'✹',color:'#ff9650'},
  {key:'E',name:rules.support(p)?'Cura maior':'Primeiros socorros',cost:12,cd:rules.support(p)?2200:5000,heal:rules.support(p)?heal(40):18,icon:'✚',color:'#64f0a1'},
- {key:'R',name:'Renovação',cost:18,cd:8500,heal:heal(10),icon:'❧',color:'#83ecce'},
+ {key:'R',name:'Renovação',cost:18,cd:8500,heal:heal(10),immediate:p.job===5&&p.level>=2&&p.path===0,icon:'❧',color:'#83ecce'},
  {key:'F',name:'Santuário',radius:120,cost:30,cd:10500,heal:heal(42),icon:'✥',color:'#ffdc76'},
- {key:'X',name:'Ressurreição',cost:40,cd:30000,percent:70,icon:'☥',color:'#a3ddff'},
- ...(p.job===6?[{key:'Z',name:'Servo espectral',cost:28,cd:18000,damage:Math.round(atk*.72),icon:'☠',color:'#bb95ff'}]:[])
+ {key:'X',name:'Ressurreição',cost:40,cd:30000,percent:soul?85:70,guard:soul?4500:3000,icon:'☥',color:'#a3ddff'},
+ ...(p.job===6?[{key:'Z',name:'Servo espectral',cost:28,cd:18000,damage:Math.round(atk*.72),interval:voracious?1200:1500,icon:'☠',color:'#bb95ff'}]:[])
  ]
 }
 rules.friend=(p,a)=>p.room===a.room&&!a.out&&(p.id===a.id||(p.room===14?p.match===a.match&&p.team===a.team:(!rules.zone(p)&&!rules.zone(a))||!!p.squad&&p.squad===a.squad||!!p.guild&&p.guild===a.guild))

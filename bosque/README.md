@@ -46,14 +46,30 @@ O Necromante é a sétima classe. Crie um herói novo para escolhê-la. Seu segu
 | E | Cura maior ou primeiros socorros | Suportes curam a si ou a um aliado. Outras classes recuperam 18 PV próprios |
 | R | Renovação | Só suportes. Seis pulsos de cura, um por segundo. Reaplicar renova a duração |
 | F | Santuário | Só suportes. Cura o grupo em um raio de 120 unidades |
-| X | Ressurreição | Só o Necromante reanima um aliado caído com 70% da vida |
-| Z | Servo espectral | Exclusivo do Necromante. Por 12 segundos, ataca monstros a cada 1,5 segundo e devolve 25% do dano como vida |
+| X | Ressurreição | Só o Necromante reanima um aliado caído com 70% da vida (85% com Guardião das almas) |
+| Z | Servo espectral | Exclusivo do Necromante. Por 12 segundos, ataca monstros a cada 1,5 segundo (1,2 segundo com Senhor dos mortos) e devolve 25% do dano como vida |
 
 Clique em um aliado ou no nome dele na lista lateral. Selecione seu próprio personagem para voltar à autocura. Fora do PvP, todos os jogadores na mesma área são aliados. No PvP aberto, a cura entre jogadores exige o mesmo grupo ou guilda. Na arena, exige a mesma equipe. A lista lateral inclui quem está a até 155 unidades. A tecla X prioriza o aliado caído selecionado e depois o mais próximo.
 
 Ao cair, o personagem não pode lutar ou se deslocar. Fora das arenas, espere até 30 segundos por ajuda ou escolha voltar imediatamente ao bosque. O aliado reanimado recebe 3 segundos de proteção parcial. As perdas da Caldeira e as consequências de PvP são aplicadas na queda. Não há invocação nem ressurreição na arena.
 
 Chefes, elites, invasores e algumas criaturas de níveis superiores marcam o chão antes de atacar. Saia do círculo vermelho para evitar o dano. Abaixo de 35% da vida, o ataque passa a causar 50% mais dano e o intervalo entre ataques diminui. A imobilização cancela a preparação do golpe.
+
+### Especialidades das subclasses
+
+A aba **Jornada (I) → Treino** mostra a especialidade de cada caminho antes da escolha no nível 2. Personagens antigos mantêm suas escolhas, técnicas e graus; recebem o novo efeito sem reaprender nada. Os bônus de atributos e as técnicas do nível 3 continuam valendo.
+
+| Classe | Primeiro caminho | Segundo caminho |
+| --- | --- | --- |
+| Guardião | **Bastião** divide um golpe contra um aliado próximo após erguer a guarda | **Gladiador** fortalece o próximo Impacto ao sofrer dano enquanto se defende |
+| Arcanista | **Oráculo** recupera mana ao acertar mais de um inimigo com a Onda astral | **Piromante** prepara um Meteoro mais forte com a Onda astral |
+| Patrulheiro | **Batedor** corre mais rápido após prender um alvo com Perfuração | **Atirador** ganha dano na Flecha a longa distância |
+| Assassino | **Fantasma** desfaz imobilização e acelera com Evasão, sem ficar invisível | **Duelista** combina Estocada e Emboscada no mesmo alvo |
+| Templário | **Hospitalário** protege um aliado ferido ao usar Cura maior | **Inquisidor** adianta a próxima Cura maior ao acertar Juízo |
+| Ocultista | **Médium** antecipa o primeiro pulso de Renovação | **Ceifador** recupera mais vida com Drenagem |
+| Necromante | **Guardião das almas** reforça vida e proteção na ressurreição | **Senhor dos mortos** faz o servo atacar mais depressa |
+
+O servo e a ressurreição continuam indisponíveis na arena. As cargas de combate das subclasses são temporárias e não fazem parte do save.
 
 ### Primeiro acesso da equipe
 

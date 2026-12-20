@@ -7,6 +7,7 @@ import './rules.js'
 import './awakening.js'
 import './journal.js'
 import './rites.js'
+import {clearSpecialty,guardSpecialty,footSpeed,receivedDamage,outgoingDamage,specialtyHit,finishSpecialtyAttack} from './subclasses.mjs'
 import {campaign,inside} from './campaign.mjs'
 import {staff} from './staff.mjs'
 import {encounters} from './encounters.mjs'
@@ -55,7 +56,7 @@ const team=staff(world,mobs,players,messages,adventures)
 const battle=encounters({players,mobs,stop,home,same,enemies,act,messages})
 const now=()=>Date.now()
 function stop(p){p.auto=null;p.gx=p.x;p.gy=p.y}
-function home(p){p.down=0;p.hot=null;p.summon=null;p.room=0;p.x=0;p.y=0;stop(p);p.hp=rules.stats(p).hp;p.root=0}
+function home(p){clearSpecialty(p);p.down=0;p.hot=null;p.summon=null;p.room=0;p.x=0;p.y=0;stop(p);p.hp=rules.stats(p).hp;p.root=0}
 function earn(p,xp){
  p.xp+=xp
  while(p.xp>=100*p.level){p.xp-=100*p.level++;p.hp=rules.stats(p).hp}
@@ -93,12 +94,13 @@ function act(p,k,extra){
  if(item)p.bag[item]--
  const restore=n=>p.hp=Math.min(s.hp,p.hp+n)
  if(heal){
- if(k===3)p.guard=t+(p.job===0?5500:3200)
+ if(k===3){p.guard=t+(p.job===0?5500:3200);guardSpecialty(p,t)}
  restore(skill.heal);return
  }
  if(!servant){p.hits++;p.practice[k===0?rules.loadout(p).weapon:4]++}
+ let appliedHits=0
  for(let a of targets.slice(0,area?12:1)){
- let damage=skill.damage
+ let damage=outgoingDamage(p,a,k,skill.damage,t)
  if(k===6)p.iceUntil=t+4000
  if(k===1)p.iceUntil=0
  if(k===6||k===1&&p.job===2)a.root=t+2000
@@ -114,7 +116,8 @@ function act(p,k,extra){
  a.contributors??={};a.contributors[p.id]=t
  }
  if(a.runBoss&&a.phase===1&&a.h-damage<=a.max*.7){damage=a.h-Math.floor(a.max*.7);a.shield=true}
- if(!servant)p.strikes.push([a.x,a.y,damage,a.h<=damage]);a.h-=damage
+ if(!servant)p.strikes.push([a.x,a.y,damage,a.h<=damage]);const applied=Math.max(0,Math.min(a.h,damage));a.h-=damage
+ if(applied>0)appliedHits++;specialtyHit(p,a,k,applied,t)
  if(a.h<=0){rules.creditKill(p,a,t);a.respawn=t+8500;p.kills++
  adventures.distribute(p,a)
  if(a.x0!=null){a.x=a.x0;a.y=a.y0;a.respawn=t+(p.room>=11?90000:18000)}
@@ -129,13 +132,15 @@ function act(p,k,extra){
  if(!(p.defense?.[a.id]>t)){
  a.defense??={};a.defense[p.id]=t+30000
  }
- damage=Math.ceil(damage*(a.guard>t?.22:.57));p.strikes.push([a.x,a.y,damage]);a.hp-=damage
+ damage=receivedDamage(a,Math.ceil(damage*(a.guard>t?.22:.57)),t,players.values());p.strikes.push([a.x,a.y,damage]);const applied=Math.max(0,Math.min(a.hp,damage));a.hp-=damage
+ if(applied>0)appliedHits++;specialtyHit(p,a,k,applied,t)
  a.practice[3]++
  if(a.hp<=0&&p.match){battle.down(a,t);continue}
  if(a.hp<=0){if(p.room===10){const loss=Math.ceil(a.bag[2]/4);p.bag[2]+=loss;a.bag[2]-=loss}
  justice(p,a,t,messages);battle.down(a,t);p.honor++;p.gold+=25;earn(p,45);messages.push(p.name+' venceu '+a.name+' na fronteira.')}
  }
  }
+ finishSpecialtyAttack(p,k,appliedHits,t)
 }
 setInterval(()=>{
  const t=now()
@@ -158,7 +163,7 @@ setInterval(()=>{
  else act(p,0)
  }else{p.gx=a.x;p.gy=a.y}
  }
- let dx=p.gx-p.x,dy=p.gy-p.y,speed=!p.room&&p.mount>=0?(p.mount===0?6:5.5):4,s=speed/Math.max(speed,Math.hypot(dx,dy))
+ let dx=p.gx-p.x,dy=p.gy-p.y,speed=!p.room&&p.mount>=0?(p.mount===0?6:5.5):4*footSpeed(p,t),s=speed/Math.max(speed,Math.hypot(dx,dy))
  if(!(p.root>t)){
  if(dx||dy)p.facing=Math.atan2(.42*dx+.65*dy,.84*dx-.54*dy)
  if(open(p,p.x+dx*s,p.y))p.x+=dx*s
@@ -169,7 +174,8 @@ setInterval(()=>{
  p.mp=Math.min(stats.mp,p.mp+5+(p.pet===3?2:0)+p.talents[2]*([1,5].includes(p.job)?2:1))
  let n=mobs.reduce((v,m)=>v+(same(p,m)&&m.h>0&&!(m.root>t)&&dist(p,m)<(m.name?196:m.x0!=null?41:42+25*m.tier)?(m.name?2:m.tier):0),0)
  if(n)p.practice[3]++
- p.hp=Math.min(stats.hp,p.hp+(n?-Math.max(1,n*(p.guard>t?3:9)-rules.mastery(p,3)):p.mount===1&&!p.room?6:4))
+ if(n)p.hp-=receivedDamage(p,Math.max(1,n*(p.guard>t?3:9)-rules.mastery(p,3)),t,players.values())
+ else p.hp=Math.min(stats.hp,p.hp+(p.mount===1&&!p.room?6:4))
  if(p.hp<=0){if(p.room===10)p.bag[2]-=Math.ceil(p.bag[2]/4);battle.down(p,t)}}
  }
 },50)
@@ -230,7 +236,7 @@ http.createServer(async(req,res)=>{
  if(found){save.run(token,JSON.stringify(p));note=note||'Descoberta: '+found}
  res.end(JSON.stringify({token,id:p.id,note,story:storyView(p),survey:surveyView(p),adventure:adventures.view(p,p.last),wanted:[...players.values()].filter(a=>a.bounty).map(a=>[a.name,a.bounty]),players:[...players.values()].filter(a=>same(p,a)&&(p.room!==5||p===a)).map(a=>p===a?a:{...a,book:undefined,storyEldor:undefined,surveyEldor:undefined,day:undefined,strikes:undefined,bank:undefined,vault:undefined,defense:undefined}),front:expansion.view(p,now()),nodes:nodes.filter(a=>same(p,a)),mobs:mobs.filter(a=>same(p,a)),messages,now:now(),realm:world.view()}))
  }catch{res.writeHead(400);res.end()}return}
- let file={'/camera.js':'camera.js','/story.js':'story.js','/adventure.js':'adventure.js','/codex.js':'codex.js','/studio.js':'studio.js','/admin':'admin.html','/admin.js':'admin.js','/rites.js':'rites.js','/support.js':'support.js','/support.css':'support.css','/journal.js':'journal.js','/finish.js':'finish.js','/finish.css':'finish.css','/awakening.js':'awakening.js','/play.js':'play.js','/life.js':'life.js','/realm.js':'realm.js','/':'index.html','/game.js':'game.js','/rules.js':'rules.js','/ui.css':'ui.css'}[req.url]
+ let file={'/camera.js':'camera.js','/story.js':'story.js','/adventure.js':'adventure.js','/codex.js':'codex.js','/studio.js':'studio.js','/admin':'admin.html','/admin.js':'admin.js','/rites.js':'rites.js','/subclasses.js':'subclasses.js','/support.js':'support.js','/support.css':'support.css','/journal.js':'journal.js','/finish.js':'finish.js','/finish.css':'finish.css','/awakening.js':'awakening.js','/play.js':'play.js','/life.js':'life.js','/realm.js':'realm.js','/':'index.html','/game.js':'game.js','/rules.js':'rules.js','/ui.css':'ui.css'}[req.url]
  if(!file){res.writeHead(404);res.end();return}
  res.setHeader('Content-Type',file.endsWith('js')?'text/javascript':file.endsWith('css')?'text/css':'text/html; charset=utf-8');fs.createReadStream(file).pipe(res)
 }).listen(Number(process.env.PORT)||3000)

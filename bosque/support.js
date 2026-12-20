@@ -4,10 +4,10 @@ function riteText(i){
  const effect=[
  s.damage+' de dano em área · raio '+s.radius+'',
  '+'+s.heal+(rules.support(p)?' PV no aliado selecionado ou em você':' PV em você'),
- '+'+s.heal+' PV por segundo durante 6 s. Reaplicar renova a duração.',
+ '+'+s.heal+(s.immediate?' PV agora e a cada segundo, por mais 5 pulsos.':' PV por segundo durante 6 s. Reaplicar renova a duração.'),
  '+'+s.heal+' PV em todos os aliados em um raio de 120',
- 'Reanima um aliado caído com '+s.percent+'% de vida e proteção por 3 s. Indisponível em arenas.',
- s.damage+' de dano a monstros a cada 1,5 s por 12 s. Cura o invocador em 25% do dano. Apenas PvE.'
+ 'Reanima um aliado caído com '+s.percent+'% de vida e proteção por '+(s.guard/1000).toLocaleString('pt-BR')+' s. Indisponível em arenas.',
+ s.damage+' de dano a monstros a cada '+(s.interval/1000).toLocaleString('pt-BR')+' s por 12 s. Cura o invocador em 25% do dano. Apenas PvE.'
  ][i]
  return '<strong>MAGIA　['+s.key+']</strong><h3>'+s.name+'</h3>'+effect+'<p>'+s.cost+' PM · '+s.cd/1000+' s de recarga</p>'
 }

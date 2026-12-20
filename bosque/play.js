@@ -101,8 +101,9 @@ function journey(j=0){
  }else if(j===1){
  add('<strong>'+classes[p.job][0].toUpperCase()+' · NÍVEL '+p.level+'</strong><p>Escolha permanente no nível 2. Aprimore nos níveis 4, 6 e 8.</p>')
  rules.branches[p.job].forEach((name,i)=>{
- add('<div class=bond>'+name+' · '+(i?'Ataque +4 e '+rules.skillName(p,p.job%3)+' +15% de dano. Por grau, +2 ataque e +3%.':'Vida +20 e '+rules.skillName(p,3)+' +'+(10+p.job*2)+' de cura. Por grau, +8 PV.')+'</div>')
- if(p.path<0)area.append(control('Escolher '+name,'branch',i))
+ add('<div class=bond><strong>'+name+(p.path===i?' · ATIVA':'')+'</strong><br>'+(i?'Ataque +4 e '+rules.skillName(p,p.job%3)+' +15% de dano. Por grau, +2 ataque e +3%.':'Vida +20 e '+rules.skillName(p,3)+' +'+(10+p.job*2)+' de cura. Por grau, +8 PV.')+'</div>')
+ add('<p>'+rules.specialties[p.job][i]+'</p>')
+ if(p.path<0){const choose=control(p.level>=2?'Escolher '+name:'Libera no nível 2','branch',i);choose.disabled=p.level<2;area.append(choose)}
  else if(p.path===i)area.append(control('Aprimorar · '+p.depth+'/3','depth'))
  })
  if(p.path>=0){

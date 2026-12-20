@@ -37,13 +37,13 @@ function syncCastHud(cast,now){
  drawCast()
 }
 function aimedText(i){
- const raw=state.adventure.spells[i]
+ const raw=i===-1?state.adventure.signature:state.adventure.spells[i]
  if(!raw)return ''
  const s=rules.aimedSkill(p,raw,true)
  const heading=document.createElement('span');heading.textContent=s.name
  const seal=document.createElement('span');seal.textContent=s.seal||''
  return '<strong>MAGIA DE MIRA</strong><h3>'+heading.innerHTML+'</h3>'+s.cost+' PM · alcance '+s.reach+' · raio '+s.radius+
- (s.seal?'<p>'+seal.innerHTML+'</p>':'')+'<p>Impacto '+combatSeconds(s.delay)+' após lançar. Dano antes de proteção e redução de PvP.</p>'+skillScaling(s)
+ (s.seal?'<p>'+seal.innerHTML+'</p>':'')+'<p>Impacto '+combatSeconds(s.delay)+' após lançar. Dano antes de proteção e redução de PvP.</p>'+elementTip(13,s)+skillScaling(s)
 }
 function describe(el){
  if(el.dataset.shot!=null)return aimedText(+el.dataset.shot)
@@ -55,7 +55,7 @@ function describe(el){
  html='<strong>EQUIPAMENTO · '+(p.bag[i]?'EQUIPADO':'AUSENTE')+'</strong><h3>'+items[i]+'</h3>'+rules.gear[i]+' · '+p.bag[i]+' em uso ou na bolsa'
  }else{
  const s=rules.skill(p,i,state.now,true)
- html='<strong>'+([i<4?'HABILIDADE':i===4?'CONSUMÍVEL':'RUNA'])+'　['+shortcuts[i]+']</strong><h3>'+rules.skillName(p,i)+'</h3>'+hintText(i)+'<p>'+s.cost+' PM'+(i>=4?' · '+p.bag[i===4?6:runes[i-5]]+' disponíveis':'')+(s.damage?' · dano antes de proteção/PvP':'')+'</p>'+skillScaling(s)
+ html='<strong>'+([i<4?'HABILIDADE':i===4?'CONSUMÍVEL':'RUNA'])+'　['+shortcuts[i]+']</strong><h3>'+rules.skillName(p,i)+'</h3>'+hintText(i)+'<p>'+s.cost+' PM'+(i>=4?' · '+p.bag[i===4?6:runes[i-5]]+' disponíveis':'')+(s.damage?' · dano antes de proteção/PvP':'')+'</p>'+elementTip(i,s)+skillScaling(s)
  if(p.tech!=null&&rules.node(p,p.tech).key===i)html+='<div class="bond active">◆ '+rules.node(p,p.tech).name+' · '+rules.node(p,p.tech).effect+'</div>'
  if(p.path>=0&&i===(p.path===0?3:p.job%3))html+='<p>◆ '+rules.branches[p.job][p.path]+' · grau '+p.depth+'</p>'
  if(i===6)html+='<p>Abre Quebra-gelo por 4 s para '+rules.skillName(p,1)+'.</p>'
@@ -200,7 +200,7 @@ function village(i){
  }
  return a
 }
-const people=[[-112,-20,'Yara',1],[-30,-94,'Ivo',2],[65,-70,'Banco',3],[119,13,'Estábulo',4],[22,84,'Lia',5],[-92,74,'Imóveis',6]]
+const people=[[-112,-20,'Yara',1],[-29,-26,'Ivo',2],[65,-42,'Banco',3],[119,13,'Estábulo',4],[22,84,'Lia',5],[-92,74,'Imóveis',6]]
 function townObjects(){
  if(p.room===5)return [...exhibits(),{x:-170,y:0,paint(x,y){
  box(x-25,y-25,50,42,'#613523');box(x-21,y-22,42,35,'#cb5651');box(x-18,y-22,36,9,'#fff2ce');if(!p.visiting)title(x,y-31,'Descansar',gold)
@@ -211,7 +211,7 @@ function townObjects(){
  oval(u,v,14,4,'#10232d88')
  sprite({job:j,color:(j+p.room)%6,hair:j%5,skin:j%4,race:j%2},u,v,1.4)
  title(u,v-39,name,gold)
- }})),...[-180,-46,92].map(x=>({x,y:-145,paint:paintHouse})),...[-200,-140,174].map(x=>({x,y:118,paint:paintTree})),{x:-160,y:97,paint:lamp},{x:155,y:90,paint:lamp}]
+ }})),...neighborhood(),...[-50,99].map(x=>({x,y:118,paint:paintTree})),{x:-124,y:117,paint:lamp},{x:136,y:55,paint:lamp}]
 }
 function companions(a,x,y,t){
  if(a.pet>=0){
@@ -300,4 +300,14 @@ function exhibits(){
  }
  }})
  return list
+}
+
+function elementTip(k,s){
+ if(!s.damage)return ''
+ const type=rules.damageType(p,k,s),stats=rules.battleStats(p)
+ const target=[...state.mobs,...state.players].find(o=>o.id===p.target)
+ const detail=target?' · Defesa do alvo '+rules.mitigation(rules.defenses(target),type,stats.pen)+'%':''
+ const pairs=rules.reactions.filter(([a,b])=>a===type||b===type).map(([a,b,name])=>rules.elementNames[a===type?b:a]+' → '+name)
+ return '<div class="bond active"><strong style="color:'+rules.elementColors[type]+'">'+rules.elementNames[type]+'</strong> · Crítico '+stats.crit+'%'+(!type?' · Perfuração '+stats.pen+' pp':'')+detail+
+ (k!==0&&k!==12?'<small>Combine em 4 s com outra classe · +30% PvE / +15% PvP<br>'+pairs.join('<br>')+'</small>':'')+'</div>'
 }

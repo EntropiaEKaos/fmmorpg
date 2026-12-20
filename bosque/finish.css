@@ -64,3 +64,4 @@ header div:before,header div:after{content:"";display:inline-block;width:48px;bo
 #targetStatus[data-range=in]{color:#b8e1a3}
 #targetStatus[data-range=edge]{color:#ffe29a}
 #targetStatus[data-range=out]{color:#ffc3a7}
+#defenseInfo,#markInfo{font-size:11px;line-height:1.45;color:#cfdbed}#markInfo{font-weight:bold}

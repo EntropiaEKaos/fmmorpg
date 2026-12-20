@@ -1,3 +1,5 @@
+import {execFileSync} from 'node:child_process'
+import {cross} from './crossings.mjs'
 import http from 'node:http'
 import fs from 'node:fs'
 import {randomUUID} from 'node:crypto'
@@ -8,6 +10,7 @@ import './awakening.js'
 import './journal.js'
 import './rites.js'
 import './attributes.js'
+import {elementalHit,clearMark} from './elements.mjs'
 import {beginCast,breakCast,casting,castNote,tickCast} from './casting.mjs'
 import {clearSpecialty,guardSpecialty,footSpeed,receivedDamage,outgoingDamage,specialtyHit,finishSpecialtyAttack} from './subclasses.mjs'
 import {campaign,inside} from './campaign.mjs'
@@ -32,7 +35,7 @@ const nodes=Array.from({length:62},(_,i)=>{
 })
 const dist=(p,m)=>Math.hypot(p.x-m.x,p.y-m.y)
 const river=y=>243+37*Math.sin(y/72)
-function walk(x,y){return Math.abs(x)<580&&Math.abs(y)<405&&(Math.abs(x-river(y))>42||Math.abs(y)<21)&&!(x>-230&&x<-119&&y>-140&&y<-36)}
+function walk(x,y){return x> -1060&&x<580&&y> -405&&y<910&&(Math.abs(x-river(y))>42||Math.abs(y)<21||Math.abs(y-655)<24)&&!(x>-230&&x<-119&&y>-140&&y<-36)}
 // Preserve starter encounters and keep the rest separated in projected space.
 const placed=[{x:0,y:0},{x:-380,y:-150},{x:485,y:235}]
 for(const [i,a] of [...mobs,...nodes].entries()){
@@ -46,19 +49,31 @@ for(const [i,a] of [...mobs,...nodes].entries()){
  if(a.tier){a.tier=a.x>310?3:Math.abs(a.y)>240?2:1;a.max=a.h=a.tier*75}
  placed.push(a)
 }
+// West of the old boundary. Keep existing IDs, roads and spawns unchanged.
+for(let i=0;i<20;i++){
+ const x=-637-(i%4)*115,y=[-337,-194,i%2?87:-87,212,345][Math.floor(i/4)]+(i%2?9:-9)
+ const elite=i===11||i===3,h=elite?620:245
+ mobs.push({x,y,id:'west'+i,west:true,label:elite?'Vigia do trovão':'Fagulha errante',tier:3,elite,h,max:h})
+ nodes.push({x:x-38,y:y+52,type:i%2,id:'oreWest'+i,ready:0})
+}
+for(let i=0;i<12;i++){
+ const x=-930+i*127,y=i%2?805:513,h=x>310?525:310
+ mobs.push({id:'south'+i,x,y,h,max:h,tier:3,native:true,elite:x>310,label:'Vespa do âmbar'})
+ nodes.push({id:'amber'+i,x:x-32,y:y+36,type:i%2,ready:0})
+}
 const world=realm(db,players,mobs,messages,earn,stop,save)
 const expansion=frontier(players,mobs,nodes,world,messages,stop,home,earn)
 for(const m of mobs)if(m.id==='m2'||/^wild(6|7|8|9|10|11|12|13)-3$/.test(m.id)){
  m.elite=true;m.max*=2;m.h=m.max
 }
-const same=(p,a)=>p.room===(a.room||0)&&(!p.match||a.match===p.match)
+const same=rules.sameSpace
 const open=(p,x,y)=>p.room?Math.abs(x)<225&&Math.abs(y)<127:walk(x,y)
 const adventures=campaign({players,mobs,world,messages,earn,home,stop,act,same})
 const team=staff(world,mobs,players,messages,adventures)
 const battle=encounters({players,mobs,stop,home,same,enemies,act,messages})
 const now=()=>Date.now()
 function stop(p){p.auto=null;p.gx=p.x;p.gy=p.y}
-function home(p){breakCast(p,'Conjuração interrompida.');clearSpecialty(p);p.down=0;p.hot=null;p.summon=null;p.room=0;p.x=0;p.y=0;stop(p);p.hp=rules.stats(p).hp;p.root=0}
+function home(p){clearMark(p);breakCast(p,'Conjuração interrompida.');clearSpecialty(p);p.down=0;p.hot=null;p.summon=null;p.room=0;p.x=0;p.y=0;stop(p);p.hp=rules.stats(p).hp;p.root=0}
 function earn(p,xp){
  p.xp+=xp
  while(p.xp>=100*p.level){p.xp-=100*p.level++;p.hp=rules.stats(p).hp}
@@ -86,7 +101,7 @@ function act(p,k,extra,finished=false){
  const item=k===4?6:runes[k-5]
  if(item&&!p.bag[item])return 'Crie mais na oficina'
  const area=[2,5,10,11,13].includes(k)
- let targets=enemies(p).filter(a=>!a.shield&&(shot?inside(extra,a):(!servant||a.tier)&&dist(a,p)<(k===0?s.range:k===2?115:extra?.radius||195)))
+ let targets=enemies(p).filter(a=>!a.shield&&(shot?inside(extra,a):(!servant||a.tier)&&dist(a,p)<(k===0?s.range:skill.radius||195)))
  .sort((a,b)=>(b.id===p.target)-(a.id===p.target)||dist(p,a)-dist(p,b))
  if([1,2].includes(p.room)&&targets.some(a=>a.name)&&mobs.some(a=>same(p,a)&&!a.name&&a.h>0))targets=targets.filter(a=>!a.name)
  const heal=k===3||k===4||k===7
@@ -108,7 +123,9 @@ function act(p,k,extra,finished=false){
  if(!servant){p.hits++;p.practice[k===0?rules.loadout(p).weapon:4]++}
  let appliedHits=0
  for(let a of targets.slice(0,area?12:1)){
- let damage=outgoingDamage(p,a,k,skill.damage,t)
+ if(a.tier&&a.name&&!a.design&&!a.runBoss&&a.room&&mobs.some(m=>same(p,m)&&!m.name&&m.h>0))continue
+ const result=elementalHit(p,a,k,skill,outgoingDamage(p,a,k,skill.damage,t),t)
+ let damage=result.damage
  if(k===6)p.iceUntil=t+4000
  if(k===1)p.iceUntil=0
  if(skill.rootMs)a.root=Math.max(a.root||0,t+(a.tier?skill.rootMs:skill.rootPvpMs))
@@ -120,13 +137,12 @@ function act(p,k,extra,finished=false){
  a.flash=t
  if(a.tier){
  if(a.name&&!a.design&&!a.runBoss){
- if(a.room&&mobs.some(m=>same(p,m)&&!m.name&&m.h>0))continue
  a.contributors??={};a.contributors[p.id]=t
  }
  if(a.runBoss&&a.phase===1&&a.h-damage<=a.max*.7){damage=a.h-Math.floor(a.max*.7);a.shield=true}
- if(!servant)p.strikes.push([a.x,a.y,damage,a.h<=damage]);const applied=Math.max(0,Math.min(a.h,damage));a.h-=damage
+ if(!servant)p.strikes.push([a.x,a.y,damage,a.h<=damage,result]);const applied=Math.max(0,Math.min(a.h,damage));a.h-=damage
  if(applied>0)appliedHits++;specialtyHit(p,a,k,applied,t)
- if(a.h<=0){rules.creditKill(p,a,t);a.respawn=t+8500;p.kills++
+ if(a.h<=0){clearMark(a);rules.creditKill(p,a,t);a.respawn=t+8500;p.kills++
  adventures.distribute(p,a)
  if(a.x0!=null){a.x=a.x0;a.y=a.y0;a.respawn=t+(p.room>=11?90000:18000)}
  if(a.x0!=null&&Math.sin(t/90000)<0)earn(p,10*a.tier)
@@ -140,9 +156,10 @@ function act(p,k,extra,finished=false){
  if(!(p.defense?.[a.id]>t)){
  a.defense??={};a.defense[p.id]=t+30000
  }
- damage=receivedDamage(a,Math.ceil(damage*(a.guard>t?.22:.57)),t,players.values());p.strikes.push([a.x,a.y,damage]);const applied=Math.max(0,Math.min(a.hp,damage));a.hp-=damage
+ damage=receivedDamage(a,Math.ceil(damage*(a.guard>t?.22:.57)),t,players.values());p.strikes.push([a.x,a.y,damage,false,result]);const applied=Math.max(0,Math.min(a.hp,damage));a.hp-=damage
  if(applied>0)appliedHits++;specialtyHit(p,a,k,applied,t)
  a.practice[3]++
+ if(a.hp<=0)clearMark(a)
  if(a.hp<=0&&p.match){battle.down(a,t);continue}
  if(a.hp<=0){if(p.room===10){const loss=Math.ceil(a.bag[2]/4);p.bag[2]+=loss;a.bag[2]-=loss}
  justice(p,a,t,messages);battle.down(a,t);p.honor++;p.gold+=25;earn(p,45);messages.push(p.name+' venceu '+a.name+' na fronteira.')}
@@ -153,11 +170,13 @@ function act(p,k,extra,finished=false){
 setInterval(()=>{
  const t=now()
  world.tick(t);expansion.tick(t);adventures.tick(t);battle.tickMobs(t)
+ for(const m of mobs)if(m.sigil?.until<=t)clearMark(m)
  for(let m of mobs)if(!m.disabled&&m.h<=0&&t>m.respawn){
  m.h=m.max
  if(!m.design&&m.room&&m.name)for(let n of mobs)if(n.room===m.room)n.h=n.max
  }
  for(let [token,p] of players){
+ if(p.sigil?.until<=t)clearMark(p)
  if(t-p.last>12000){adventures.leave(p);save.run(token,JSON.stringify(p));players.delete(token);continue}
  tickCast(p,t)
  if(p.out||battle.tickHero(p,t))continue
@@ -168,7 +187,7 @@ setInterval(()=>{
  p.gx=p.x;p.gy=p.y
  if(a.type!=null){let j=[5,8,6,7][a.type];if(a.type!==1)p.practice[j]++
  if(a.type>=2)p.stock[a.type-2]+=1+rules.mastery(p,j)
- else p.bag[a.type]+=3+(a.type===0?rules.mastery(p,j):0)+(p.pet===2?1:0)+Math.floor(Math.sqrt(p.gathers/10));p.gathers++;a.ready=t+15000;earn(p,4);stop(p)}
+ else p.bag[a.type]+=3+(a.id.startsWith('amber')&&p.guild&&world.data.south?.owner===p.guild?2:0)+(a.type===0?rules.mastery(p,j):0)+(p.pet===2?1:0)+Math.floor(Math.sqrt(p.gathers/10));p.gathers++;a.ready=t+15000;earn(p,4);stop(p)}
  else act(p,0)
  }else{p.gx=a.x;p.gy=a.y}
  }
@@ -181,16 +200,19 @@ setInterval(()=>{
  if(t-(p.regen||0)>=1000){p.regen=t
  let stats=rules.stats(p)
  p.mp=Math.min(stats.mp,p.mp+5+(p.pet===3?2:0)+p.talents[2]*([1,5].includes(p.job)?2:1))
- let n=mobs.reduce((v,m)=>v+(same(p,m)&&m.h>0&&!(m.root>t)&&dist(p,m)<(m.name?196:m.x0!=null?41:42+25*m.tier)?(m.name?2:m.tier):0),0)
+ let n=mobs.reduce((v,m)=>v+(same(p,m)&&m.h>0&&!(m.root>t)&&dist(p,m)<(m.name?196:m.west?54:m.x0!=null?41:42+25*m.tier)?(m.name?2:m.tier):0),0)
  if(n)p.practice[3]++
- if(n)p.hp-=receivedDamage(p,Math.max(1,n*(p.guard>t?3:9)-rules.mastery(p,3)),t,players.values())
+ if(n)p.hp-=receivedDamage(p,rules.resisted(Math.max(1,n*(p.guard>t?3:9)-rules.mastery(p,3)),rules.battleStats(p),0),t,players.values())
  else p.hp=Math.min(stats.hp,p.hp+(p.mount===1&&rules.riding(p)?6:4))
  if(p.hp<=0){if(p.room===10)p.bag[2]-=Math.ceil(p.bag[2]/4);battle.down(p,t)}}
  }
 },50)
 setInterval(()=>{world.persist();checkpoint()},2000)
 process.on('SIGTERM',async()=>{world.persist();await checkpoint();process.exit()})
+let revision=null
+try{revision=execFileSync('git',['rev-parse','--short','HEAD'],{encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim()}catch{}
 http.createServer(async(req,res)=>{
+ if(req.url==='/version'){res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});return res.end(JSON.stringify({build:'vigilia-1',revision,classes:rules.classes.length,routes:rules.routes.length/2}))}
  if(req.method==='POST'&&req.headers['sec-fetch-site']==='cross-site'){res.writeHead(403);return res.end()}
  if(req.url==='/staff'){try{await team.endpoint(req,res)}catch{res.writeHead(400);res.end()}return}
  if(req.url==='/account'&&req.method==='POST'){try{await account(req,res)}catch{res.writeHead(400);res.end()}return}
@@ -205,7 +227,7 @@ http.createServer(async(req,res)=>{
  if(ban||login&&world.data.desk.bans.some(a=>a.account===login&&a.until>Date.now()))return res.end(JSON.stringify({note:'Acesso suspenso pela equipe.'}))
  if(!p&&typeof token==='string'){
  const row=db.prepare('SELECT data FROM heroes WHERE token=?').get(token)
- if(row){p=JSON.parse(row.data);if(adventures.banned(p,token))return res.end(JSON.stringify({note:'Acesso suspenso pela equipe.'}));p.queue=0;if(p.match){p.match=null;p.out=false;home(p)}p.talents??=[0,0,0];stop(p);players.set(token,p)}
+ if(row){p=JSON.parse(row.data);if(adventures.banned(p,token))return res.end(JSON.stringify({note:'Acesso suspenso pela equipe.'}));p.queue=0;if(p.match){p.match=null;p.out=false;home(p)}p.talents??=[0,0,0];stop(p);clearMark(p);players.set(token,p)}
  }
  if(!p){
  if(!create)return res.end('{}')
@@ -229,7 +251,7 @@ http.createServer(async(req,res)=>{
  p.talents??=[0,0,0]
  if(Number.isInteger(talent)&&talent>=0&&talent<3&&rules.points(p)>0)p.talents[talent]++
  if(cancelCast===true)breakCast(p,'Conjuração cancelada.')
- if(Number.isFinite(x)&&Number.isFinite(y)){if(Math.hypot(x-p.x,y-p.y)>1||auto)breakCast(p,'Conjuração interrompida ao se mover.');p.gx=Math.max(-600,Math.min(x,600));p.gy=Math.max(-430,Math.min(430,y));p.target=p.auto=typeof auto==='string'?auto:null}
+ if(Number.isFinite(x)&&Number.isFinite(y)){if(Math.hypot(x-p.x,y-p.y)>1||auto)breakCast(p,'Conjuração interrompida ao se mover.');p.gx=Math.max(-1059,Math.min(x,579));p.gy=Math.max(-430,Math.min(909,y));p.target=p.auto=typeof auto==='string'?auto:null}
  if(typeof msg==='string'&&msg.trim()&&limit('chat'+token,5,4000)){
  if(team.muted(p))note='Chat suspenso temporariamente.'
  else messages.push((team.role(owns)?'[Equipe] ':'')+p.name+': '+msg.slice(0,120).replace(/[\r\n]/g,' '))
@@ -241,17 +263,17 @@ http.createServer(async(req,res)=>{
  if(Number.isInteger(k)&&k>=0&&k<=10)note=act(p,k)
  if(shot&&typeof shot==='object')note=adventures.fire(p,shot,p.last)
  if(rite!=null)note=battle.cast(p,rite,ally,now())
- if(action){note=action.op==='attribute'?(casting(p)?'Aguarde o fim da conjuração.':rules.investAttribute(p,action.i)):action.op==='finishSurvey'?finishSurvey(p,p.last,earn):action.op==='finishStory'?finishStory(p,p.last,earn):['seal','squad','invite','accept','leaveGroup','launch','exitRaid','mystery','report'].includes(action.op)?adventures.action(p,action,p.last):action.op==='daily'?rules.claim(p,action.i,p.last,earn):['queue','war','road','branch','tech','depth','forge','equip','recycle','refine','enchant','socket'].includes(action.op)?expansion.act(p,action):['sell','buy','cancel','join','leave','found','travel'].includes(action.op)?world.handle(p,action):life(p,action,earn,stop,players.values());world.persist();if(['display','house','publicHome','animal'].includes(action.op))save.run(token,JSON.stringify(p));if(action.op==='attribute'&&note?.endsWith(' +1'))save.run(token,JSON.stringify(p))}
+ if(action){note=action.op==='learn'?(casting(p)?'Aguarde a conjuração.':rules.learnPath(p,action.i)):action.op==='cross'?(casting(p)?'Aguarde a conjuração.':cross(p,action.id,mobs,p.last,stop)):action.op==='attribute'?(casting(p)?'Aguarde o fim da conjuração.':rules.investAttribute(p,action.i)):action.op==='finishSurvey'?finishSurvey(p,p.last,earn):action.op==='finishStory'?finishStory(p,p.last,earn):['seal','squad','invite','accept','leaveGroup','launch','exitRaid','mystery','report'].includes(action.op)?adventures.action(p,action,p.last):action.op==='daily'?rules.claim(p,action.i,p.last,earn):['queue','war','road','branch','tech','depth','forge','equip','recycle','refine','enchant','socket'].includes(action.op)?expansion.act(p,action):['sell','buy','cancel','join','leave','found','travel'].includes(action.op)?world.handle(p,action):life(p,action,earn,stop,players.values());world.persist();if(['display','house','publicHome','animal'].includes(action.op))save.run(token,JSON.stringify(p));if(action.op==='attribute'&&note?.endsWith(' +1'))save.run(token,JSON.stringify(p))}
  const hosts=[...players.values()].filter(a=>a.house&&a.publicHome&&a!==p)
  if(p.room!==5)p.visiting=null
  const host=p.visiting?hosts.find(a=>a.id===p.visiting):p
  if(!host){p.room=3;p.visiting=null;p.x=p.y=0;stop(p);note='A visita terminou.'}
- const estate={list:[3,4].includes(p.room)?hosts.map(a=>({id:a.id,name:a.name,count:a.gallery.filter(Boolean).length})):[]}
+ const estate={list:[3,4].includes(p.room)?hosts.map(a=>({id:a.id,name:a.name,town:a.house,count:a.gallery.filter(Boolean).length})):[]}
  if(p.room===5){estate.name=host.name;estate.gallery=host.gallery}
  const found=discoverLandmark(p,p.last)
  if(found){save.run(token,JSON.stringify(p));note=note||'Descoberta: '+found}
  const castingNote=castNote(p)
- res.end(JSON.stringify({token,id:p.id,estate,note:note||castingNote,casting:casting(p),story:storyView(p),survey:surveyView(p),adventure:adventures.view(p,p.last),wanted:[...players.values()].filter(a=>a.bounty).map(a=>[a.name,a.bounty]),players:[...players.values()].filter(a=>same(p,a)&&(p.room!==5||p===a)).map(a=>p===a?a:{...a,gallery:undefined,book:undefined,storyEldor:undefined,surveyEldor:undefined,day:undefined,strikes:undefined,bank:undefined,vault:undefined,defense:undefined}),front:expansion.view(p,now()),nodes:nodes.filter(a=>same(p,a)),mobs:mobs.filter(a=>same(p,a)),messages,now:now(),realm:world.view()}))
+ res.end(JSON.stringify({token,id:p.id,estate,note:note||castingNote,casting:casting(p),story:storyView(p),survey:surveyView(p),adventure:adventures.view(p,p.last),wanted:[...players.values()].filter(a=>a.bounty).map(a=>[a.name,a.bounty]),players:[...players.values()].filter(a=>same(p,a)).map(a=>p===a?a:{...a,gallery:undefined,book:undefined,storyEldor:undefined,surveyEldor:undefined,day:undefined,strikes:undefined,bank:undefined,vault:undefined,defense:undefined}),front:expansion.view(p,now()),nodes:nodes.filter(a=>same(p,a)),mobs:mobs.filter(a=>same(p,a)),messages,now:now(),realm:world.view()}))
  }catch{res.writeHead(400);res.end()}return}
  let file={'/mounts.png':'mounts.png','/mounts.js':'mounts.js','/camera.js':'camera.js','/story.js':'story.js','/adventure.js':'adventure.js','/codex.js':'codex.js','/studio.js':'studio.js','/admin':'admin.html','/admin.js':'admin.js','/rites.js':'rites.js','/attributes.js':'attributes.js','/subclasses.js':'subclasses.js','/support.js':'support.js','/support.css':'support.css','/journal.js':'journal.js','/finish.js':'finish.js','/finish.css':'finish.css','/awakening.js':'awakening.js','/play.js':'play.js','/life.js':'life.js','/realm.js':'realm.js','/':'index.html','/game.js':'game.js','/rules.js':'rules.js','/ui.css':'ui.css'}[req.url]
  if(!file){res.writeHead(404);res.end();return}

@@ -32,7 +32,7 @@ Pressione **N** para abrir as Crônicas.
 - Y e U preparam as duas primeiras magias de mira. Clique para disparar, Esc ou botão direito para cancelar. Outras magias podem ser escolhidas em Mira. O servidor calcula o acerto na hora do impacto.
 - Ajuda recebe chamados, denúncias, respostas e advertências.
 
-Em **/admin → Editor**, ajuste atributos das sete classes ou crie, edite e remova equipamentos, criaturas, mistérios, raids, eventos e skillshots. Crie o equipamento antes de escolher o prêmio. Agende eventos em UTC com uma ocorrência ou repetição diária ou semanal. Alterar uma criatura reinicia seu encontro. As peças já entregues mantêm os atributos. O editor não altera terrenos, scripts ou habilidades básicas das classes.
+Em **/admin → Editor**, ajuste atributos das oito classes ou crie, edite e remova equipamentos, criaturas, mistérios, raids, eventos e skillshots. Crie o equipamento antes de escolher o prêmio. Agende eventos em UTC com uma ocorrência ou repetição diária ou semanal. Alterar uma criatura reinicia seu encontro. As peças já entregues mantêm os atributos. O editor não altera terrenos, scripts ou habilidades básicas das classes.
 
 GMs podem observar posições, ir até jogadores em áreas permitidas com um herói próprio online, responder chamados e enviar advertências. Só o administrador edita o catálogo e aplica ou remove suspensões de 1 hora, 24 horas, 7 ou 30 dias.
 
@@ -42,7 +42,7 @@ O Necromante é a sétima classe. Crie um herói novo para escolhê-la. Seu segu
 
 | Tecla | Habilidade | Efeito |
 |---|---|---|
-| Q | Onda astral ou Erupção de ossos | Dano a até 12 inimigos em um raio de 125 unidades |
+| Q | Ataque de área da classe | Dano a até 12 inimigos em um raio de 125 unidades |
 | E | Cura maior ou primeiros socorros | Suportes curam a si ou a um aliado. Outras classes recuperam 18 PV próprios |
 | R | Renovação | Só suportes. Seis pulsos de cura, um por segundo. Reaplicar renova a duração |
 | F | Santuário | Só suportes. Cura o grupo em um raio de 120 unidades |
@@ -65,10 +65,13 @@ Em **Personagem (B)**, o herói recebe **2 pontos por nível acima do primeiro**
 | **Intelecto** | +1,2% em ataques mágicos simples, +1,6% em magias fortes e +1,4% em curas que escalam |
 | **Agilidade** | −0,85% no tempo de conjuração e −0,75% na recarga (não afeta a poção) |
 | **Domínio** | −0,4% no tempo de conjuração. Dependendo da habilidade, prolonga imobilização e proteção ou aumenta a cura ao acertar e o dreno |
+| **Foco** | Reduz em 1% o custo de mana. Com pelo menos 5 pontos de Foco e 5 de Intelecto, Sintonia arcana acrescenta 5% ao dano mágico já calculado |
+| **Expansão** | Aumenta em 1% o raio das áreas e a largura dos disparos em linha |
+| **Vitalidade** | +4 PV máximos e +40 ms de proteção na habilidade 4 |
 
 Os bônus dos atributos são aplicados sobre o valor atual da habilidade, que já considera equipamento, técnica, subclasse e sinergias aplicáveis **antes** de efeitos situacionais, resistência do alvo e redução de PvP. O painel de detalhes da habilidade mostra o valor antes e depois dos atributos, a origem do bônus, o custo e o que muda entre PvE e PvP. Passe o mouse ou use o foco do teclado nos ícones das habilidades, magias e magias de mira.
 
-Onda astral/Erupção de ossos, Ressurreição, magias de mira e algumas habilidades de classe têm uma **barra de conjuração**. Mover-se, usar Esc, ficar imobilizado, trocar de área ou cair interrompe o lançamento. Mana e recarga são aplicadas ao concluir a conjuração com sucesso. Nas magias de mira, o tempo até o impacto é separado da conjuração.
+A magia Q, Ressurreição, magias de mira e algumas habilidades de classe têm uma **barra de conjuração**. Mover-se, usar Esc, ficar imobilizado, trocar de área ou cair interrompe o lançamento. Mana e recarga são aplicadas ao concluir a conjuração com sucesso. Nas magias de mira, o tempo até o impacto é separado da conjuração.
 
 ### Especialidades das subclasses
 
@@ -77,7 +80,7 @@ A aba **Jornada (I) → Treino** mostra a especialidade de cada caminho antes da
 | Classe | Primeiro caminho | Segundo caminho |
 | --- | --- | --- |
 | Guardião | **Bastião** divide um golpe contra um aliado próximo após erguer a guarda | **Gladiador** fortalece o próximo Impacto ao sofrer dano enquanto se defende |
-| Arcanista | **Oráculo** recupera mana ao acertar mais de um inimigo com a Onda astral | **Piromante** prepara um Meteoro mais forte com a Onda astral |
+| Arcanista | **Oráculo** recupera mana ao acertar mais de um inimigo com a Chuva de brasas | **Piromante** prepara um Meteoro mais forte com a Chuva de brasas |
 | Patrulheiro | **Batedor** corre mais rápido após prender um alvo com Perfuração | **Atirador** ganha dano na Flecha a longa distância |
 | Assassino | **Fantasma** desfaz imobilização e acelera com Evasão, sem ficar invisível | **Duelista** combina Estocada e Emboscada no mesmo alvo |
 | Templário | **Hospitalário** protege um aliado ferido ao usar Cura maior | **Inquisidor** adianta a próxima Cura maior ao acertar Juízo |
@@ -164,8 +167,8 @@ Pressione T ou clique em Cidades. Viaje para a Vila do Cedro ou o Porto da Lua e
 - Yara ensina Ferreiro, Alquimista ou Runista. A primeira escolha é gratuita e cada troca custa 30 moedas. A profissão aumenta a produção de lingotes, poções ou runas, respectivamente.
 - Ivo vende ingredientes e consumíveis em lotes de uma ou cinco unidades. Lia oferece contratos repetíveis de combate, coleta e fabricação por 55 moedas e 65 XP. Apenas ações após a aceitação contam.
 - Use o banco para guardar ouro e itens. O baú é individual e também pode ser acessado na sua casa. Melhorias básicas são vinculadas. Guardar um equipamento raro retira seus bônus se não houver outra cópia na bolsa.
-- O serviço de imóveis vende uma casa por personagem, por 120 moedas. Visite-a pelo menu de cidades para acessar o baú e descansar. A casa começa privada. Clique em um dos seis pedestais para expor ou retirar uma peça da mochila. A peça precisa estar desequipada e ocupa o pedestal até a retirada. Para retirar, deixe uma vaga livre na mochila. Em Imóveis, escolha Abrir visitas para mostrar a coleção enquanto estiver online. Outros personagens encontram a casa em T → Cidades nos centros urbanos. Cada visitante explora uma cópia visual da galeria sem acesso ao baú.
-- O corcel, o alce, a raposa e a coruja custam 45 moedas cada. Ative uma montaria e um pet ao mesmo tempo. O corcel aumenta a velocidade em 50%. O alce aumenta a velocidade em 37,5% e regenera 2 PV extras por segundo quando não há dano de monstros. Use Shift + R para chamar ou dispensar a última montaria escolhida. Montarias funcionam no bosque, na selva, nas dunas, na tundra e no pântano. O Lobo de geada exige 180 moedas e três lobos glaciais no bestiário. O Draco de cinzas exige 300 moedas e dois núcleos ancestrais. A raposa dá um recurso extra por coleta. A coruja recupera 2 PM extras por segundo.
+- O Corcel é concedido automaticamente no nível 3. O Alce exige nível 5, dois contratos concluídos com Lia e 45 moedas. A raposa e a coruja custam 45 moedas cada. Ative uma montaria e um pet ao mesmo tempo. O corcel aumenta a velocidade em 50%. O alce aumenta a velocidade em 37,5% e regenera 2 PV extras por segundo quando não há dano de monstros. Use Shift + R para chamar ou dispensar a última montaria escolhida. Montarias funcionam no bosque, na selva, nas dunas, na tundra e no pântano. O Lobo de geada exige nível 8, 180 moedas e doze lobos glaciais no bestiário. O Draco de cinzas exige nível 12, dois mistérios resolvidos, 300 moedas e dois núcleos ancestrais. A raposa dá um recurso extra por coleta. A coruja recupera 2 PM extras por segundo.
+- O serviço de imóveis vende uma casa por personagem, por 120 moedas. Visite-a pelo menu de cidades para acessar o baú e descansar. A casa começa privada. Clique em um dos seis pedestais para expor ou retirar uma peça da mochila. A peça precisa estar desequipada e ocupa o pedestal até a retirada. Para retirar, deixe uma vaga livre na mochila. Em Imóveis, escolha Abrir visitas para mostrar a coleção enquanto estiver online. Outros personagens encontram a casa em T → Cidades nos centros urbanos. Cada visitante explora uma cópia individual da galeria sem acesso ao baú. Magias de apoio e disparos não atravessam para outras cópias, inclusive quando os personagens visitam a mesma coleção.
 - Em Procurados, consulte os alvos online. Abater um jogador sem recompensa fora de legítima defesa aumenta a recompensa pela sua cabeça em 50 moedas. O jogador atacado pode revidar contra o agressor por 30 segundos. Abater um procurado concede a recompensa acumulada e limpa a marca dele. O valor da recompensa persiste fora da sessão.
 - Passe o mouse ou use Tab na barra de habilidades ou sobre os equipamentos em B e C. Um losango preenchido indica efeito ativo e um círculo vazio indica requisito pendente. Cada tooltip mostra os efeitos usando os atributos atuais. O dano exibido é anterior à redução de PvP e à proteção do defensor. Os bônus percentuais de dano são somados antes do arredondamento final.
 - Para experimentar, aprenda Ferreiro, fabrique duas vezes lingotes, uma vez pedras lisas e duas vezes poções. Com ofício 2, fabrique a arma. A segunda habilidade recebe +10% por Têmpera. Acertar a runa de gelo (tecla 7) adiciona 35% à próxima segunda habilidade (tecla 2) por até quatro segundos.
@@ -185,3 +188,64 @@ Abra N → Forja. O primeiro desbloqueio desconta materiais e rende 10 XP. Troca
 - Véu do vazio usa uma runa do vazio e duas essências. Economiza 20% da mana, ou 30% com Eclipse.
 
 O administrador pode ajustar custos, requisitos e efeitos em /admin → Editor → Selos. Mudanças de efeito valem também para personagens que já têm o selo. Excluir um selo remove seu efeito sem reembolso.
+
+### Combate elemental
+
+Use Tab para selecionar um inimigo. O painel mostra armadura, resistência e fraqueza. Uma habilidade ofensiva, runa ou magia de mira deixa uma marca por quatro segundos. Um aliado de outra classe pode consumi-la com o tipo complementar, em qualquer ordem. Golpes básicos e ataques do servo não alteram marcas. Um golpe incompatível substitui a marca. Na arena, a combinação exige a mesma equipe.
+
+| Combinação | Tipos |
+| --- | --- |
+| Choque térmico | Fogo e gelo |
+| Tempestade | Gelo e raio |
+| Crepúsculo | Sombra e luz |
+| Aço condutor | Físico e raio |
+
+O golpe final ganha 30% contra criaturas e 15% contra jogadores. A magia Q do Arcanista aplica fogo, a do Patrulheiro aplica gelo, a do Guardião aplica físico e a do Templário aplica luz. As demais aplicam sombra. Magias de mira em linha aplicam raio e as circulares aplicam fogo.
+
+Os atributos antigos são preservados. Em B, cada ponto de Precisão adiciona 1% de chance de crítico, cada ponto de Perfuração ignora um ponto percentual de armadura e cada ponto de Égide reduz o dano elemental em 1%. Críticos multiplicam o dano por 1,5 em PvE e 1,25 em PvP antes das defesas. Com duas peças de Brasa, Orvalho ou Eclipse, o personagem recebe respectivamente 5% de crítico, 5% de Égide ou 5 pontos de Perfuração. Peitorais oferecem entre 5% e 15% de armadura. Armadura protege contra dano físico e Égide contra elementos.
+
+Criaturas com afinidade recebem 25% menos dano de seu elemento e 20% mais do elemento indicado como fraqueza. Por exemplo, use fogo na Tundra e gelo nas Dunas. As explosões das criaturas usam o elemento da região. O dano de proximidade é físico.
+
+### Tempestário e a estrada oeste
+
+A oitava classe usa cajado e raio. O Tempestário conjura disparos de mira 20% mais rápido. No nível 2, escolha Fulminante para +20% de dano em linha ou Tecelão dos ventos para +25% de raio nos círculos. As especializações se aplicam também aos disparos configurados no editor. Q ativa Anel do trovão. Combine com gelo ou dano físico de um aliado de outra classe.
+
+Y prepara Lança prismática (14 PM, alcance 208, largura 30, recarga 3 s) e U prepara Chuva estelar (25 PM, alcance 175, raio 61, recarga 6,5 s) no catálogo inicial. N → Mira lista os disparos atuais. Clique para lançar. Esc ou botão direito cancelam a mira. O marcador mostra os alvos no instante da mira. O servidor calcula o acerto de até 12 inimigos após a conjuração e o atraso do impacto. Mover-se durante a conjuração interrompe o disparo.
+
+Siga a estrada a oeste do bosque. O Vale dos Raios começa depois de X −580 e as Ruínas do Farol depois de X −855. O limite ocidental passou a X −1060. Os 20 inimigos e 20 pontos de coleta aparecem no mapa M. Fagulhas e Vigias resistem ao raio. Use sombra ou peça ajuda para combinar ataques.
+
+### Rotas de Éldor
+
+Abra o mapa com **M** e escolha uma rota local para caminhar até a saída. Ao chegar, pressione **P** ou clique na passagem. O percurso entre zonas usa uma transição imediata. Os atalhos antigos continuam disponíveis.
+
+- O Bosque leva à Vila do Cedro e ao Porto da Lua. Há uma estrada entre as cidades. Clique nas fachadas para acessar seu lar ou uma galeria aberta. Cada bairro mostra até três fachadas. O painel de cidades lista as demais galerias abertas de jogadores online.
+- Na Vila ou nas Ruínas do Farol, entre na Gruta I. Derrote os guardiões de cada andar para descer.
+- No Porto, embarque para a Selva de Jade ou a Tundra Azul. Em terra, siga as passagens entre Selva, Dunas, Tundra e Pântano. Há uma criatura regional em cada uma das oito zonas de caça e grutas.
+- Pressione **O** para mirar o disparo exclusivo da classe. Clique para lançar ou use **Esc** para cancelar. **Y** e **U** continuam disponíveis. Consulte a aba de mira em **N** para conferir os detalhes.
+
+O endpoint público de leitura `GET /version` informa a versão, a revisão Git detectada no início do processo (quando disponível), o número de classes e o de rotas de ida e volta.
+
+### Vigília do Sul
+
+No bosque, abra **M** e escolha **Caminhar para o sul**. A estrada segue até os Campos de Âmbar sem mudar de mapa. Se estiver além do rio, volte à margem oeste pela ponte. A ponte do sul leva à zona PvP e à Torre da Vigília (450, 655). As demais regiões continuam usando passagens.
+
+**B** abre a ficha de talentos. Nos níveis 3, 6 e 10, escolha um bônus permanente para a magia de **O**. O último exige pelo menos uma escolha prévia no mesmo ramo. Os pontos das especializações continuam separados.
+
+Em **I → Guerras**, consulte as campanhas de 30 minutos. Uma guilda precisa ficar 15 segundos sem rivais na torre para capturar. Para tomar a torre de outra guilda, declare guerra. A cada 30 segundos sem disputa, o domínio rende 1 ponto mais 1 por castelo da Caldeira. A guilda da torre ganha 2 unidades extras em cada coleta nos Campos. Em caso de empate, a campanha termina sem vencedor.
+
+### Hospedagem com HTTPS
+
+Em um servidor com Docker Compose v2, configure o DNS de um domínio para o servidor e libere TCP 80 e 443. Crie um arquivo local `.env` com permissão 600 no diretório bosque. Defina VALDORA_DOMAIN com o nome do domínio sem protocolo e VALDORA_DB_PASSWORD com uma senha aleatória longa. Não envie esse arquivo ao GitHub.
+
+```sh
+docker compose -f compose.yaml -f compose.public.yaml config -q
+docker compose -f compose.yaml -f compose.public.yaml up -d --build
+docker compose -f compose.yaml -f compose.public.yaml ps
+```
+
+O Caddy solicita certificados automaticamente. O jogo exige contas e usa cookies seguros. A porta 3000 fica restrita ao host. Verifique `/version` pelo domínio e siga o primeiro acesso de administrador. A imagem Docker não contém o histórico Git, então o campo revision pode ficar nulo. Use uma única instância do jogo. O volume PostgreSQL inicia um mundo separado do SQLite da prévia. Antes de atualizar, salve uma cópia externa do banco.
+
+```sh
+umask 077
+docker compose exec -T postgres pg_dump -U valdora -Fc valdora > "valdora-$(date +%Y%m%d-%H%M%S).dump"
+```

@@ -38,7 +38,7 @@ function journal(j=journalTab){
  })
  }else if(j===1){
  lines.innerHTML='<p>Abates registrados desde a atualização. Uma coroa identifica a versão de elite, com o dobro de vida e saque de equipamento.</p>'
- for(const [name,region] of [['Limo verde','Bosque'],['Limo azul','Norte e sul do bosque'],['Limo rubro','Fronteira'],['Invasor','Cidades'],['Tharos','Noroeste do bosque'],['Vesper','Fronteira'],['Guarda das cinzas',rooms[1]],['Vigia de cinzas',rooms[1]],['Guarda glacial',rooms[2]],['Rainha do gelo',rooms[2]],...rules.places.slice(0,8).map((region,i)=>[rules.species({room:i+6}),region])]){
+ for(const [name,region] of [['Limo verde','Bosque'],['Vespa do âmbar','Campos de Âmbar'],['Fagulha errante','Oeste de Éldor'],['Vigia do trovão','Oeste de Éldor'],['Limo azul','Norte e sul do bosque'],['Limo rubro','Fronteira'],['Invasor','Cidades'],['Tharos','Noroeste do bosque'],['Vesper','Fronteira'],['Guarda das cinzas',rooms[1]],['Vigia de cinzas',rooms[1]],['Guarda glacial',rooms[2]],['Rainha do gelo',rooms[2]],...rules.regional.map((name,i)=>[name,rules.places[i]]),...rules.places.slice(0,8).map((region,i)=>[rules.species({room:i+6}),region])]){
  lines.insertAdjacentHTML('beforeend',row((p.book[name]?'◆ ':'◇ ')+name,region,(p.book[name]||0)+' abates'))
  }
  }else{
@@ -62,7 +62,10 @@ function huntUpdate(old,request,second){
  }else{
  if(old.room!==p.room){feedback=[];pointerMark=null}
  if(p.at!==old.at&&p.room===old.room){
- for(const [x,y,damage,kill] of p.strikes||[])feedback.push({x,y,kill,s:'−'+damage,f:p.fx===0?'#fff7d5':'#ffe05d',time:state.now})
+ for(const [x,y,damage,kill,hit] of p.strikes||[]){
+ const label=hit?.combo?hit.combo+'! ':''
+ feedback.push({x,y,kill,s:label+(hit?.critical?'CRÍTICO! ':'')+'−'+damage,f:hit?.critical?'#ffce41':rules.elementColors[hit?.type]||'#ffe05d',time:state.now})
+ }
  tone(p.fx===0?240:740,p.fx===0?65:220,.15,'triangle')
  }
  if(p.hp!==old.hp&&p.room===old.room&&(p.hp<old.hp||p.hp-old.hp>6))feedback.push({x:p.x,y:p.y,s:p.hp<old.hp?'−'+(old.hp-p.hp):'+'+(p.hp-old.hp),f:p.hp<old.hp?'#ff7066':'#7dffbf',time:state.now,hero:true})
@@ -80,6 +83,16 @@ function huntUpdate(old,request,second){
  targetCard.hidden=!m
  if(m){
  const hp=m.h??m.hp,max=m.max??rules.stats(m).hp
+ const def=rules.defenses(m),mark=m.sigil
+ const affinity=def.type?' · '+rules.elementNames[def.type]+' +25% · '+rules.elementNames[def.weak]+' −20%':m.tier?'':' · Égide '+def.ward+'%'
+ document.getElementById('defenseInfo').textContent='Armadura '+def.armor+'%'+affinity
+ const info=document.getElementById('markInfo')
+ info.textContent=''
+ if(mark?.until>state.now){
+ const next=rules.reactions.filter(([a,b])=>a===mark.type||b===mark.type).map(([a,b])=>rules.elementNames[a===mark.type?b:a])
+ info.style.color=rules.elementColors[mark.type]
+ info.textContent=rules.elementNames[mark.type]+' · '+((mark.until-state.now)/1000).toFixed(1)+' s · '+(mark.job===p.job?'Outra classe': 'Use')+' → '+next.join(' ou ')
+ }
  targetName.textContent=(m.elite?'♛ ':'')+(m.tier?rules.species(m):m.name)
  targetLife.textContent=hp+' / '+max+' PV'
  targetFill.style.width=Math.max(0,Math.min(100,100*hp/max))+'%'
@@ -214,4 +227,109 @@ function autoTarget(){
  const m=[...state.mobs,...state.players].find(a=>a.id===p.target&&(a.h>0||(!a.out&&a.hp&&rules.hostile(p,a))))
  if(!m)return tell('Selecione um alvo com Tab.')
  Object.assign(cmd,{auto:m.id,x:m.x,y:m.y})
+}
+
+// Extend the old ground texture to the west without changing Éldor's coordinates.
+function westlands(){
+ const saved=c,land=canvas(2210,1720)
+ c.drawImage(ground,710,0)
+ c.translate(1460,550)
+ for(let y=-550;y<550;y+=3)for(let x=-1460;x< -580;x+=3){
+   const d=Math.abs(y-road(x))+R(7)
+   const i=Math.max(0,Math.min(3,Math.floor(1.8+Math.sin(x/29+y/19)+Math.sin(y/21)+r()-.5)))
+   const lawn=x+R(105)<-814?['#234446','#295453','#32635c','#417467']:['#275136','#356638','#497938','#619342']
+   box(x,y,3,3,d<28?['#bd8451','#c69154','#d6a364','#d7b070'][i]:d<32?'#837d43':lawn[i])
+ }
+ for(let i=0;i<12500;i++){
+   const x=-582-R(870),y=R(1090)-545
+   if(Math.abs(y-road(x))<25){oval(x,y,3,1,'#91573160');box(x-1,y-1,3,1,'#eed294');continue}
+   box(x,y,5,1,'#1f413a');box(x+1,y-3,1,3,'#89b64a');box(x+3,y-2,1,2,'#639354')
+   if(i%9===0){box(x,y-4,2,2,'#64ebf7');box(x+3,y-6,2,2,'#d9fffe')}
+ }
+ for(let n=0;n<110;n++){
+   const x=-595-R(670),y=R(940)-470
+   if(Math.abs(y-road(x))<65||x< -830&&Math.abs(y)<126)continue
+   const tile=canvas(90,106)
+   if(n%4===0)broadleaf(45,99,63,true)
+   else pine(45,99,55+R(33))
+   scenery.push({x,y,paint:(u,v)=>c.drawImage(tile,u-45,v-99)})
+ }
+ function spire(u,v,h){
+   oval(u,v,22,6,'#0c172585')
+   for(let j=0;j<h;j+=7){
+     const w=j<10||j>=h-7?16:12
+     box(u-w,v-j-7,w*2,8,'#1d2433')
+     box(u-w+1,v-j-6,w*2-2,6,'#515673')
+     box(u-w+1,v-j-6,w,5,'#858697')
+     box(u-w+1,v-j-6,w*2-2,1,'#beb497')
+     box(u+(j%2?4:-6),v-j-6,1,6,'#33364b')
+   }
+   const top=v-h-8
+   box(u-15,top,30,3,'#d9ad60')
+   glow(u,top-13,31,'#44eaffb0')
+   for(let j=-11;j<=11;j++){
+     const w=7-Math.floor(Math.abs(j)*.6)
+     box(u-w,top-14+j,w*2,1,'#28afee');box(u-w,top-14+j,w,1,'#aeffff')
+   }
+ }
+ for(const x of [-873,-1018])for(const y of [-52,55]){
+   scenery.push({x,y,paint:(u,v)=>spire(u,v,y<0?49:21)})
+ }
+ scenery.push({x:-948,y:-61,paint(u,v){spire(u,v,91);title(u,v-139,'Farol de Aster',gold)}})
+ for(const x of [-608,-735,-811])scenery.push({x,y:road(x)-28,paint:lamp})
+ c=land.getContext("2d")
+ paintSouth()
+ c=saved
+ return land
+}
+function westSpirit(a,x,y,t){
+ const h=y-18+Math.round(3*Math.sin(t/230+x)),f=a.elite?'#ffb258':'#65f7ff'
+ oval(x,y,13,4,'#0c182966');glow(x,h,27,f+'77')
+ for(const d of [-1,1])for(let i=0;i<4;i++){
+   box(x+d*(10+3*i)-2,h-10-i*3,5,13-i*2,ink)
+   box(x+d*(10+3*i)-1,h-9-i*3,3,9-i*2,f)
+ }
+ oval(x,h,12,13,ink);oval(x,h,10,11,'#514677');oval(x,h+2,9,6,ink)
+ for(const d of [-1,1])box(x+d*5-2,h+1,4,3,f)
+ box(x-2,h-10,4,6,'#e8ffff')
+ box(x-15,y-43,30,4,ink);box(x-14,y-42,Math.ceil(28*a.h/a.max),2,f)
+}
+
+function paintSouth(){
+ const soil=['#536534','#64763c','#748449','#839049']
+ const path=['#cc9653','#e3af68','#d9a55f','#bf864d']
+ for(let y=390;y<1170;y+=3)for(let x=-1460;x<750;x+=3){
+ const bank=Math.abs(x-river(y)),road=Math.abs(y-655)<21||Math.abs(x+35)<18
+ const shade=Math.max(0,Math.min(3,Math.floor(1.4+Math.cos(x/33+y/14)+Math.sin(y/30)+r())))
+ let color=(road?path:soil)[shade]
+ if(bank<48)color=bank<39?['#216c83','#247e91','#398da1','#399ea7'][shade]:'#ddc484'
+ if(bank<61&&Math.abs(y-655)<24)color=(x+1460)%12<3?'#633e2a':'#ac7542'
+ if(y<420&&R(30)>y-390)continue
+ box(x,y,3,3,color)
+ if(!road&&bank>55&&R(90)===0){
+ box(x,y,4,1,'#435834');box(x+1,y-2,1,3,'#b3b954');box(x,y-3,2,2,'#ffcb56')
+ }
+ }
+ for(let i=0;i<100;i++){
+ const x=R(1700)-1100,y=R(536)+400
+ if(Math.abs(y-655)<86||Math.abs(x+35)<65||Math.abs(x-river(y))<70)continue
+ scenery.push({x,y,paint:paintTree})
+ }
+ for(let x of [-510,-372,-230])scenery.push({x,y:596,paint:paintHouse})
+ for(let x of [-555,-262,-90,85,171,323])scenery.push({x,y:630,paint:lamp})
+ scenery.push({x:450,y:655,paint(u,v){
+ const s=state.front.south
+ if(!s)return
+ const hue=s.contested?'#ff635c':s.owner?'#71f5d1':gold
+ castZone(450,655,62,hue,.22)
+ oval(u,v,31,13,'#18253299')
+ for(let j=0;j<9;j++){
+ box(u-17,v-6-j*5,34,5,ink)
+ for(let h=0;h<4;h++)box(u-16+h*8,v-6-j*5,7,4,['#506078','#758395','#a2b5bf'][(j+h)%3])
+ }
+ for(let d=-2;d<=2;d++)box(u+d*9-3,v-55,7,10,'#b9c5c2')
+ box(u-5,v-24,10,22,ink);box(u-1,v-84,3,32,gold)
+ for(let j=0;j<26;j++)box(u+2+j,v-83+Math.sin(j/6+performance.now()/300)*2,1,16,hue)
+ title(u,v-93,s.contested?'Em disputa':s.attacker?s.attacker+' · '+s.progress+'%':s.owner||'Torre da Vigília',hue)
+ }})
 }

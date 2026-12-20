@@ -84,3 +84,9 @@ button:disabled{opacity:.48;cursor:default}#hero{display:inline-block;max-width:
 #castHud:not([hidden]){position:fixed;z-index:6;left:50%;bottom:112px;transform:translateX(-50%);width:min(265px,80vw);background:#0b1726ee;border:1px solid #a38652;border-radius:8px;color:#ffe2a2;text-align:center;padding:7px 11px;pointer-events:none;font-size:12px}
 #castProgress{display:block;width:100%;height:7px;margin-top:5px;accent-color:#67c5ef}
 @media(max-width:900px){#castHud:not([hidden]){bottom:85px}}
+.talentTier{display:grid;grid-template-columns:40px 1fr 1fr;align-items:center;gap:5px;margin:6px 0}
+.talentTier button{margin:0;padding:7px 2px;white-space:normal}
+.talentTier button.chosen:disabled{color:#ffe199;opacity:1;border-color:#f2c05c;background:#463321}
+#popup .talentNote,#popup .talentTier small{display:block;float:none;margin:5px 0 0;line-height:1.35}
+#popup .talentTier{clear:both;grid-template-columns:46px repeat(2,minmax(0,1fr))}
+#popup .talentTier b{font:600 13px Arial}

@@ -1,10 +1,13 @@
 // Shared by Valdora's authoritative server and the in-game tooltips.
-// Existing heroes without a build use four zeros: levels already earned grant unspent points.
+// Existing heroes without a build use zero ranks: levels already earned grant unspent points.
 rules.attributeCatalog=[
  ['Força','Aumenta dano físico. Pesa mais nos golpes fortes.'],
  ['Intelecto','Aumenta dano mágico e cura por habilidades.'],
  ['Agilidade','Reduz recarga e tempo de conjuração.'],
- ['Domínio','Acelera conjuração e fortalece certos efeitos, como imobilização, guarda e dreno.']
+ ['Domínio','Acelera conjuração e fortalece certos efeitos, como imobilização, guarda e dreno.'],
+ ['Foco','−1% de custo de mana por ponto. Com 5 de Foco e Intelecto, +5% de dano mágico.'],
+ ['Expansão','+1% de raio por ponto em Q, Santuário, ataques em área e disparos de mira.'],
+ ['Vitalidade','+4 PV e +40 ms de proteção na habilidade 4 por ponto.']
 ]
 rules.attributeCap=20
 rules.attributeRanks=p=>rules.attributeCatalog.map((_,i)=>{
@@ -21,9 +24,15 @@ rules.investAttribute=(p,i)=>{
  p.attributes=ranks
  return rules.attributeCatalog[i][0]+' +1'
 }
+const originalStats=rules.stats
+rules.stats=function(p){
+ const s=originalStats.call(this,p)
+ s.hp+=4*rules.attributeRanks(p)[6]
+ return s
+}
 const baseAttributeSkill=rules.skill,baseAttributeRites=rules.rites
 function attributeProfile(p,base,config,details){
- const [str,int,agi,mastery]=rules.attributeRanks(p)
+ const [str,int,agi,mastery,focus,area,vit]=rules.attributeRanks(p)
  const rate=config.physical?(config.heavy?1.5:1):(config.heavy?1.6:1.2)
  const investment=config.physical?str:int
  const pct=investment*rate
@@ -34,10 +43,23 @@ function attributeProfile(p,base,config,details){
    cd:ms(base.cd,1-cdPct/100),scaling:[]}
  const row=(label,from,value,unit,source)=>{if(details)skill.scaling.push({label,from,value,unit,source})}
  const coeff=n=>String(n).replace('.',',')
+ if(base.cost>0){
+   skill.cost=Math.max(1,ms(base.cost,1-focus*.01))
+   row('Mana',base.cost,skill.cost,' PM','Foco '+focus+' × 1% de redução')
+ }
+ if(base.radius){
+   skill.radius=ms(base.radius,1+area*.01)
+   row('Raio',base.radius,skill.radius,'','Expansão '+area+' × 1%')
+ }
  if(base.damage>0){
    skill.damage=ms(base.damage,1+pct/100)
    const key=config.physical?0:1
    row('Dano',base.damage,skill.damage,'',rules.attributeCatalog[key][0]+' '+investment+' × '+coeff(rate)+'%')
+ }
+ if(base.damage>0&&!config.physical&&focus>=5&&int>=5){
+   const before=skill.damage
+   skill.damage=ms(before,1.05)
+   row('Sintonia arcana',before,skill.damage,'','Intelecto e Foco ≥ 5 · +5% de dano mágico')
  }
  if(base.heal>0&&!config.fixed&&!config.fixedHeal){
    skill.heal=ms(base.heal,1+int*.014)
@@ -50,11 +72,18 @@ function attributeProfile(p,base,config,details){
    skill[prop]=unit==='%'?Math.round((value+mastery*coefficient)*10)/10:Math.round(value+mastery*coefficient)
    row(label,value,skill[prop],unit,'Domínio '+mastery+' × '+coeff(coefficient)+(unit==='%'?' ponto percentual':unit))
  }
+ if(skill.guardMs&&vit){
+   const guard=skill.guardMs
+   skill.guardMs+=40*vit
+   row('Guarda reforçada',guard,skill.guardMs,' ms','Vitalidade '+vit+' × 40 ms')
+ }
  return skill
 }
 rules.skill=(p,k,t,details=false)=>{
  const base=baseAttributeSkill(p,k,t)
- const magical=[1,5,6].includes(p.job)
+ if(k===2)base.radius=115
+ if(k===5||k===10)base.radius=195
+ const magical=[1,5,6,7].includes(p.job)
  const physical=k===0?rules.loadout(p).weapon!==4:k<3&&!magical
  const effects=[]
  if(k===3)effects.push(['guardMs','Proteção',p.job===0?5500:3200,p.job===0?27.5:16,' ms'])
@@ -70,5 +99,77 @@ rules.rites=(p,details=false)=>baseAttributeRites(p).map((s,i)=>{
  if(i===5)effects.push(['leechPct','Dreno do servo',25,.25,'%'])
  return attributeProfile(p,s,{name:s.name,heavy:i===0||i===5,cast:i===0?500:i===4?800:0,fixedHeal:i===1&&!rules.support(p),effects},details)
 })
-rules.aimedSkill=(p,s,details=false)=>attributeProfile(p,{...s,damage:Math.round(rules.stats(p).atk*s.power/100)},
+rules.aimedSkill=(p,s,details=false)=>{
+ const skill=attributeProfile(p,{...s,damage:Math.round(rules.stats(p).atk*s.power/100)},
  {name:s.name,heavy:true,cast:s.shape?650:350},details)
+ if(p.job===7){
+ const boost=(field,label,n,unit,source)=>{
+ const from=skill[field]
+ skill[field]=Math.round(from*n)
+ if(details)skill.scaling.push({label,from,value:skill[field],unit,source})
+ }
+ boost('cast','Conjuração',.8,' ms','Tempestário · −20%')
+ if(p.level>=2&&p.path===0&&!s.shape)boost('damage','Dano em linha',1.2,'','Fulminante · +20%')
+ if(p.level>=2&&p.path===1&&s.shape)boost('radius','Raio',1.25,'','Tecelão dos ventos · +25%')
+ }
+ if(s.signature)for(const [tier,i] of (p.discipline||[]).entries()){
+ const [key,label,mult]=rules.paths[i][tier],from=skill[key]
+ skill[key]=Math.round(from*mult)
+ if(details)skill.scaling.push({label,from,value:skill[key],unit:['cast','cd'].includes(key)?' ms':'',source:rules.disciplines[p.job][i]+' · '+Math.round((mult-1)*100)+'%'})
+ }
+ return skill
+}
+
+// Indices 0–6 stay stable for legacy builds. Defenses are percentages.
+rules.attributeCatalog.push(
+ ['Precisão','+1% de chance de crítico por ponto. Críticos causam +50% no PvE e +25% no PvP.'],
+ ['Perfuração','Penetra 1 ponto percentual de armadura por ponto nos golpes físicos.'],
+ ['Égide','+1% de resistência a todos os elementos por ponto.']
+)
+rules.elementNames=['Físico','Fogo','Gelo','Raio','Sombra','Luz']
+rules.elementColors=['#ffe5c5','#ff9460','#8ef2ff','#cbb4ff','#e6a1ff','#ffe473']
+rules.reactions=[
+ [1,2,'Choque térmico'],[2,3,'Tempestade'],[4,5,'Crepúsculo'],[0,3,'Aço condutor']
+]
+rules.damageType=(p,k,s={})=>{
+ if(k===13)return s.element??(s.shape?1:3)
+ if(k===12)return 4
+ if(k>=5&&k<=10)return [1,2,0,4,3,5][k-5]
+ if(p.job===7)return 3
+ if(k===0)return rules.loadout(p).weapon===4?4:0
+ if(k===11)return [0,1,2,4,5,4,4][p.job]
+ return [0,1,0,0,5,4,4][p.job]
+}
+rules.battleStats=p=>{
+ const [,,,,,,,crit,pen,ward]=rules.attributeRanks(p)
+ const {sets,equipped}=rules.loadout(p)
+ const plate=equipped.find(o=>o.slot===2)
+ return {crit:crit+(sets[1]>=2?5:0),pen:pen+(sets[2]>=2?5:0),
+ armor:(plate?5+2*plate.rank:0)+(p.bag?.[12]?5:0),ward:ward+(sets[0]>=2?5:0)}
+}
+rules.affinity=m=>m.west?3:({1:1,2:2,6:3,7:1,8:2,9:4,10:1,11:3,12:4,13:5,15:4,16:5})[m.room]||0
+rules.defenses=m=>{
+ if(!m.tier)return rules.battleStats(m)
+ const type=rules.affinity(m)
+ return {armor:Math.min(30,(m.tier-1)*4+(m.name?10:0)),ward:0,type,weak:[0,2,1,4,5,4][type]}
+}
+rules.mitigation=(def,type,pen=0)=>!type?Math.max(0,def.armor-pen):
+ def.type===type?25:def.weak===type?-20:def.ward
+rules.resisted=(damage,def,type,pen=0)=>Math.max(1,Math.round(damage*(100-rules.mitigation(def,type,pen))/100))
+
+// Three earned choices, separate from existing specialization points.
+rules.disciplines=[
+ ['Muralha partida','Guarda ágil'],['Caldeira','Fluxo astral'],['Inverno longo','Vento norte'],['Lua de sangue','Passo sombrio'],
+ ['Sol nascente','Vigília'],['Abismo','Eco noturno'],['Ossuário','Almas errantes'],['Sobrecarga','Vento livre']
+]
+rules.paths=[
+ [['damage','Dano',1.12],['radius','Área',1.18],['damage','Dano',1.16]],
+ [['cost','Mana',.85],['cast','Conjuração',.8],['cd','Recarga',.8]]
+]
+rules.learnPath=(p,i)=>{
+ const choices=p.discipline??=[]
+ if(![0,1].includes(i)||choices.length>=3||p.level<[3,6,10][choices.length])return 'Talento indisponível.'
+ if(choices.length===2&&choices[0]!==i&&choices[1]!==i)return 'Aprenda um talento desse ramo primeiro.'
+ choices.push(i)
+ return 'Talento aprendido · '+rules.disciplines[p.job][i]
+}

@@ -4,6 +4,11 @@ rules.colors.push('#4de1b1')
 rules.talents.push(['Entropia','Ossatura','Canalização'])
 rules.branches.push(['Guardião das almas','Senhor dos mortos'])
 rules.techniques.push(['Véu espectral','Colapso'])
+rules.colors.push('#4bcdff')
+rules.classes.push(['Tempestário',110,150,173,22,'Faísca','Arco voltaico','Ciclone','Manto de vento'])
+rules.talents.push(['Condutor','Casca de nuvem','Corrente'])
+rules.branches.push(['Fulminante','Tecelão dos ventos'])
+rules.techniques.push(['Olho do ciclone','Sobrecarga'])
 rules.support=p=>p.job===4||p.job===5
 rules.allowed=(p,i)=>i===4||i===5?p.job===6:i===2||i===3?rules.support(p):i===0||i===1
 rules.rites=p=>{
@@ -13,7 +18,7 @@ rules.rites=p=>{
  const soul=p.job===6&&p.level>=2&&p.path===0
  const voracious=p.job===6&&p.level>=2&&p.path===1
  return [
- {key:'Q',name:p.job===6?'Erupção de ossos':'Onda astral',cost:20,cd:5000,radius:125,damage:Math.round(atk*(p.job===6?1.9:1.6)),icon:'✹',color:'#ff9650'},
+ {key:'Q',name:['Círculo de aço','Chuva de brasas','Salva silvestre','Dança das lâminas','Juízo solar','Eclipse das almas','Erupção de ossos','Anel do trovão'][p.job],cost:20,cd:5000,radius:125,damage:Math.round(atk*(p.job===6?1.9:1.6)),icon:'✹',color:['#6edaff','#ff792d','#67ff91','#ff3869','#ffcf52','#c886ff','#49ffce','#83daff'][p.job]},
  {key:'E',name:rules.support(p)?'Cura maior':'Primeiros socorros',cost:12,cd:rules.support(p)?2200:5000,heal:rules.support(p)?heal(40):18,icon:'✚',color:'#64f0a1'},
  {key:'R',name:'Renovação',cost:18,cd:8500,heal:heal(10),immediate:p.job===5&&p.level>=2&&p.path===0,icon:'❧',color:'#83ecce'},
  {key:'F',name:'Santuário',radius:120,cost:30,cd:10500,heal:heal(42),icon:'✥',color:'#ffdc76'},
@@ -21,7 +26,7 @@ rules.rites=p=>{
  ...(p.job===6?[{key:'Z',name:'Servo espectral',cost:28,cd:18000,damage:Math.round(atk*.72),interval:voracious?1200:1500,icon:'☠',color:'#bb95ff'}]:[])
  ]
 }
-rules.friend=(p,a)=>p.room===a.room&&!a.out&&(p.id===a.id||(p.room===14?p.match===a.match&&p.team===a.team:(!rules.zone(p)&&!rules.zone(a))||!!p.squad&&p.squad===a.squad||!!p.guild&&p.guild===a.guild))
+rules.friend=(p,a)=>rules.sameSpace(p,a)&&!a.out&&(p.id===a.id||(p.room===14?p.match===a.match&&p.team===a.team:(!rules.zone(p)&&!rules.zone(a))||!!p.squad&&p.squad===a.squad||!!p.guild&&p.guild===a.guild))
 
 // The preview and the authoritative cast use the same equipment check.
 rules.sealInfo=(p,s)=>{

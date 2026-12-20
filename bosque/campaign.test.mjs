@@ -11,7 +11,7 @@ const {campaign,inside}=await import('./campaign.mjs')
 const t=Date.now(),mobs=[],world={data:{}},hits=[]
 const hero=id=>({id,name:id,job:6,hits:0,race:0,talents:[0,0,0],level:1,last:t,bag:Array(30).fill(0),pack:[],kills:1,x:0,y:0,room:0,gold:0,xp:0,mp:14})
 const p=hero('A'),q=hero('B')
-const game=campaign({players:new Map([['a',p],['b',q]]),world,mobs,messages:[],earn:(p,n)=>p.xp+=n,stop:()=>{},same:(p,q)=>p.room===q.room,act:(p,k,s)=>hits.push(s)})
+const game=campaign({players:new Map([['a',p],['b',q]]),world,mobs,messages:[],earn:(p,n)=>p.xp+=n,stop:()=>{},same:rules.sameSpace,act:(p,k,s)=>hits.push(s)})
 game.init(p);game.init(q)
 const act=(op,id,text,who=p)=>game.action(who,{op,id,text},t)
 act('squad');act('invite','B');act('accept',null,null,q)
@@ -82,3 +82,39 @@ game.tick(start+preview.cast+preview.delay)
 assert.equal(hits.at(-1).damage,preview.damage)
 assert.equal(preview.damage,Math.round(Math.round(rules.stats(p).atk*2.22)*1.16))
 console.log('Selo com Intelecto, Agilidade, Domínio e conjuração OK')
+
+// Existing seven-class catalogs retain their tuned values on upgrade.
+const legacy={data:{catalog:{...world.data.catalog,balance:world.data.catalog.balance.slice(0,7)}}}
+campaign({players:new Map(),mobs,world:legacy,messages:[]})
+assert.equal(legacy.data.catalog.balance.length,8)
+assert.equal(legacy.data.catalog.balance[6].atk,35)
+assert.equal(legacy.data.catalog.balance[7].name,'Tempestário')
+console.log('Migração do catálogo para oito classes OK')
+const {cross}=await import('./crossings.mjs')
+for(const route of rules.routes){
+ const a={room:route.from,x:route.x+40,y:route.y}
+ const go=()=>cross(a,route.id,[],t,()=>{})
+ go();assert.equal(a.room,route.from)
+ a.x=route.x;go();assert.equal(a.room,route.to)
+ assert(rules.routes.some(r=>r.from===a.room&&r.x===a.x&&r.y===a.y&&r.to===route.from))
+}
+const miner={room:11,x:201,y:-94}
+assert.match(cross(miner,'quartzo',[{room:11,h:1}],t,()=>{}),/Derrote/)
+assert.equal(miner.room,11)
+for(let job=0;job<8;job++){
+ const caster={...hero('arco'+job),job,mp:100}
+ const registry=new Map([[caster.id,caster]])
+ const impacts=[]
+ const local=campaign({players:registry,mobs:[],world:{data:{}},messages:[],stop:()=>{},same:rules.sameSpace,act:(_,k,s)=>impacts.push(s)})
+ local.init(caster)
+ const spell=local.view(caster,t).signature
+ local.fire(caster,{id:'class-'+((job+1)%8),x:12,y:7},t)
+ assert(!casting(caster))
+ local.fire(caster,{id:spell.id,x:12,y:7},t)
+ assert(casting(caster))
+ tickCast(caster,t+1000);local.tick(t+3000)
+ assert.equal(impacts.length,1)
+ assert.equal(impacts[0].id,spell.id)
+ assert.equal(caster.mp,100-spell.cost)
+}
+console.log('Rotas bidirecionais, bloqueios e oito disparos exclusivos OK')

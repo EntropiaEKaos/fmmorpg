@@ -8,11 +8,11 @@ Object.assign(rules,{
  places:['Selva de Jade','Dunas de Sol','Tundra Azul','Pântano Violeta','Caldeira Rubra','Gruta I','Gruta II','Gruta III','Arena'],
  affixes:['Ataque','Vida','Mana'],
  zone:p=>p.room===10||(!p.room&&p.x>310),
- hostile:(p,a)=>p.room===14?p.match===a.match&&p.team!==a.team:rules.zone(p)&&rules.zone(a)&&(!p.squad||p.squad!==a.squad)&&(!p.guild||p.guild!==a.guild),
+ hostile:(p,a)=>rules.sameSpace(p,a)&&(p.room===14?p.team!==a.team:rules.zone(p)&&rules.zone(a)&&(!p.squad||p.squad!==a.squad)&&(!p.guild||p.guild!==a.guild)),
  mastery:(p,i)=>Math.floor(Math.sqrt((p.practice?.[i]||0)/3))
 })
 rules.loadout=(p,alternative)=>{
- let v=[0,0,0],sets=[0,0,0],weapon=[0,4,2,0,1,4,4][p.job],equipped=[]
+ let v=[0,0,0],sets=[0,0,0],weapon=[0,4,2,0,1,4,4,4][p.job],equipped=[]
  for(let i=0;i<6;i++){
  const piece=alternative?.slot===i?alternative:p.pack?.find(o=>o.id===p.worn[i])
  if(!piece)continue

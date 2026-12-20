@@ -5,11 +5,11 @@ function riteText(i){
  s.damage+' de dano em área · raio '+s.radius+'',
  '+'+s.heal+(rules.support(p)?' PV no aliado selecionado ou em você':' PV em você'),
  '+'+s.heal+(s.immediate?' PV agora e a cada segundo, por mais 5 pulsos.':' PV por segundo durante 6 s. Reaplicar renova a duração.'),
- '+'+s.heal+' PV em todos os aliados em um raio de 120',
+ '+'+s.heal+' PV em todos os aliados em um raio de '+s.radius,
  'Reanima um aliado caído com '+s.percent+'% de vida e proteção por '+combatSeconds(s.guard)+'. Indisponível em arenas.',
  s.damage+' de dano a monstros a cada '+(s.interval/1000).toLocaleString('pt-BR')+' s por 12 s. Cura o invocador em '+s.leechPct+'% do dano. Apenas PvE.'
  ][i]
- return '<strong>MAGIA　['+s.key+']</strong><h3>'+s.name+'</h3>'+effect+'<p>'+s.cost+' PM'+(i===0?' · dano antes de proteção/PvP':'')+'</p>'+skillScaling(s)
+ return '<strong>MAGIA　['+s.key+']</strong><h3>'+s.name+'</h3>'+effect+'<p>'+s.cost+' PM'+(i===0?' · dano antes de proteção/PvP':'')+'</p>'+elementTip(i===5?12:11,s)+skillScaling(s)
 }
 function castRite(i){
  if(p.down||p.out)return
@@ -88,10 +88,11 @@ function areaEffects(t){
  if(m.impact&&t-m.impact.at<400)castZone(m.impact.x,m.impact.y,m.impact.radius,'#ff8344',.48)
  }
  for(const a of state.players){
- if(!a.rite||t-a.rite.t>700)continue
+ if(!a.rite||t-a.rite.t>950)continue
  const s=rules.rites(a)[a.rite.i]
- let f=(t-a.rite.t)/700
- if(s.radius)castZone(a.rite.x,a.rite.y,s.radius*Math.min(1,.1+1.4*f),s.color,.23*(1-f))
+ let f=(t-a.rite.t)/950
+ if(a.rite.i===0)spellCircle(a,s,f)
+ else if(s.radius)castZone(a.rite.x,a.rite.y,s.radius*Math.min(1,.1+1.4*f),s.color,.23*(1-f))
  else{
  const [u,v]=project(a.rite.x,a.rite.y)
  glow(u,v-15,35,s.color+'99')
@@ -120,4 +121,86 @@ function drawAlly(a,x,y,t){
  }
  }
  return false
+}
+
+// Effects follow the caster’s recorded impact position and authoritative radius.
+function spellCircle(a,s,f){
+ const [x,y]=project(a.rite.x,a.rite.y)
+ const job=a.job,hue=s.color,turn=Math.PI*2,r=s.radius
+ const count=[8,9,14,9,8,7,8,9][job]
+ const angle=f*(job===3?4:job===5?2:.55)
+ c.save();c.translate(x,y)
+ c.globalAlpha=Math.min(1,(1-f)*2.5)
+ function track(theta,d){
+   return project(Math.cos(theta)*d,Math.sin(theta)*d)
+ }
+ function line(points,color,width){
+   c.beginPath()
+   for(const [u,v] of points)c.lineTo(u,v)
+   c.strokeStyle=color;c.lineWidth=width;c.stroke()
+ }
+ function arc(d,start,len,color,width){
+   const points=[]
+   for(let n=0;n<=64;n++)points.push(track(start+len*n/64,d))
+   line(points,color,width)
+ }
+ c.save();c.transform(.84,.42,-.54,.65,0,0)
+ const pool=c.createRadialGradient(0,0,0,0,0,r)
+ pool.addColorStop(0,'#07152110');pool.addColorStop(.72,hue+'25');pool.addColorStop(1,hue+'69')
+ c.fillStyle=pool;c.beginPath();c.arc(0,0,r,0,turn);c.fill()
+ c.restore()
+ arc(r,0,turn,hue,1.6);arc(r-4,0,turn,'#fffde9bb',.8)
+ arc(r*Math.min(.93,f*1.6),0,turn,hue+'99',2)
+ for(let i=0;i<6;i++){
+   const t=i*turn/6-angle
+   arc(.69*r,t,.84,hue,2)
+   line([track(t,.69*r),track(t+.42,.32*r),track(t+.84,.69*r)],hue+'99',1)
+ }
+ for(let i=0;i<48;i++){
+   const theta=turn*i/48+angle,[u,v]=track(theta,r-8)
+   line([[u,v],track(theta,r-(i%4?11:17))],'#fff9cfcc',1)
+   const [px,py]=track(i*2.4,r*(.3+(i%11)/16))
+   box(px,py-(i*3+f*52)%41,2,2,i%2?hue:'#fffedc')
+ }
+ for(let i=0;i<count;i++){
+   const t=i*turn/count+angle,[u,v]=track(t,r*(.77+.06*Math.sin(i*5)))
+   const h=14+8*Math.sin(t*3+f*8)
+   c.save();c.translate(u,v)
+   glow(0,-6,23,hue+'ab')
+   if(job===0||job===3||job===2){
+     if(job===3)c.rotate(t+1)
+     else c.rotate(job===2?.52:.08*Math.sin(t))
+     const len=job===2?36:29
+     c.translate(0,-Math.max(0,.48-f)*85)
+     line([[0,0],[0,-len]],hue,job===2?3:6)
+     line([[0,0],[0,-len]],'#fffde9',1.5)
+     if(job===2){
+       line([[-4,-6],[0,0],[4,-6]],'#caff9a',2)
+       line([[-5,-len],[0,-len+6],[5,-len]],hue,3)
+     }else{
+       box(-8,-len+4,16,3,gold);box(-2,-len-6,4,10,'#563449');box(-3,-len-8,6,4,gold)
+     }
+   }else if(job===1){
+     for(let k=8;k>=0;k--)oval(k*2,-h-k*4,9-k,11-k,k>3?'#ff4f22aa':'#ff8a1c')
+     oval(0,-h,6,7,'#ffe457');oval(-1,-h,3,5,'white')
+   }else if(job===4){
+     line([[0,0],[0,-65]],'#ffe57955',10)
+     box(-3,-h-18,6,28,gold);box(-11,-h-11,22,6,gold)
+     box(-1,-h-18,2,28,'white');box(-10,-h-9,20,2,'white')
+   }else if(job===7){
+     const bolt=[[0,0],[8,-17],[-3,-13],[6,-35],[-5,-32],[7,-52-h]]
+     line(bolt,'#388cff',5);line(bolt,'#afffff',3);line(bolt,'white',1)
+     glow(0,-2,15,'#9df9ffcc')
+   }else if(job===5){
+     for(let k=0;k<16;k++){const [dx,dy]=track(t-k*.02,r*(.77+.06*Math.sin(i*5)));box(dx-u,dy-v-h,3,3,hue)}
+     oval(0,-h,11,11,hue);oval(1,-h,9,9,'#240934');oval(0,-h,6,2,'white');oval(0,-h,2,5,'#e850ff')
+   }else{
+     for(let k=1;k<5;k++)box(-k*2,-h+k*4,k*4,4,'#56ffd580')
+     oval(0,-h,10,9,'#123840');oval(0,-h-1,9,8,'#b1ffe4')
+     for(let d of [-1,1])oval(d*4,-h,3,3,'#102234')
+     for(let k=-1;k<=1;k++)box(k*4-1,-h+5,3,6,'#e4fff2')
+   }
+   c.restore()
+ }
+ c.restore()
 }

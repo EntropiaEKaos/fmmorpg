@@ -88,7 +88,7 @@ function sprite(a,x,y,z,seated=false){
  if(a.job===3)art(['kaaaaaaaaak',' kdaaaaadk'],-5,-15)
  if(a.job===0||a.job===4)art(['   kgggk','  kglllgk',' kgvaaavgk',' kgvaaavgk','  kgvavkg','   kgggk','     g'],-12,-12)
  if(!a.worn?.[0]&&a.job===2)art(['   g','  gw',' gw','gw','gw','gw','gw',' gw','  gw','   g'],-11,-15)
- if(!a.worn?.[0]&&[1,5,4,6].includes(a.job))art(['   g','  gag',' gaway'.replace('y','g'),'  gag',' ggggg','   g','   g','   g','   g','   g','   g','   g','   g','   g','   g','   g','   g','   g','   g'],6,-20)
+ if(!a.worn?.[0]&&[1,5,4,6,7].includes(a.job))art(['   g','  gag',' gaway'.replace('y','g'),'  gag',' ggggg','   g','   g','   g','   g','   g','   g','   g','   g','   g','   g','   g','   g','   g','   g'],6,-20)
  else if(!a.worn?.[0]&&a.job!==2)art(['   w','  wv','  wv','  wv','  wv','  wv','  wv','gglgg','  g'],6,a.job===3?-13:-15)
  if(a.bag?.[11]||a.bag?.[17]){
  let f=a.bag[17]?gold:'#6af6ff'
@@ -99,6 +99,11 @@ function sprite(a,x,y,z,seated=false){
  }
  if(a.bag?.[13]||a.bag?.[19])oval(0,-10,1,1,a.bag[19]?gold:'#40ffdf')
  if(a.bag?.[12])for(let i of [-1,1])box(i*6-1,-12,4,2,gold)
+ if(a.job===7){
+ art(['w    g    w','vw  glg  wv',' vgggwgggv','  bbbgbbb','    wew'.replace('e','l')],-5,-25)
+ glow(9,-18,7,'#40daffbb')
+ art(['  wv',' wv','www',' v','v'],7,-21)
+ }
  if(a.job===6){
  art(['  g       g','  ag     ga','  kagaaagak',' kaaaaaaaaak','kaddwwwwwddak','kadvwwwwwvdak','kadvkkwkkvdak','kadwkawakwdak','kadwwwkwwwdak',' kadwkwkwdak','  kdwwwwwdk','   kdaaadk'],-6,-26)
  glow(9,-18,6,'#41ffb4aa')
@@ -131,7 +136,7 @@ function refresh(){
  }
  trait.textContent=a.race?'Afinidade arcana · +20 mana':'Vigor natural · +15 vida'
  jobName.textContent=classes[a.job][0]
- role.textContent=['Linha de frente • Defesa prolongada','Magia • Explosões em área','Longo alcance • Imobilização','Corpo a corpo • Dano explosivo','Suporte • Cura e proteção','Suporte • Cura e drenagem','Mortos-vivos • Drenagem de vida'][a.job]
+ role.textContent=['Linha de frente • Defesa prolongada','Magia • Explosões em área','Longo alcance • Imobilização','Corpo a corpo • Dano explosivo','Suporte • Cura e proteção','Suporte • Cura e drenagem','Mortos-vivos • Drenagem de vida','Raio • Mira com conjuração 20% mais rápida'][a.job]
  let s=rules.stats({...a,level:1,hits:0,talents:[0,0,0],bag:Array(16).fill(0)})
  stats.textContent='♥ '+s.hp+' PV　　 ✦ '+s.mp+' PM　　 ⚔ '+s.atk
  c=avatar.getContext('2d');c.clearRect(0,0,200,190)
@@ -195,10 +200,21 @@ function panel(i){
  popup.innerHTML+=(p.race?'Elfo':'Humano')+' · '+classes[p.job][0]+' · Nível '+p.level+'<br>XP '+p.xp+' / '+100*p.level+' · Ataque '+s.atk+' · Ouro '+p.gold+'<br>Abates '+p.kills+' · Honra PvP '+p.honor+'<hr>Domínio de combate +'+Math.floor(Math.sqrt(p.hits/5))+' · Coleta +'+Math.floor(Math.sqrt(p.gathers/10))+' · Ofício '+rules.craftLevel(p)
   const ranks=rules.attributeRanks(p),points=rules.attributePoints(p)
   popup.innerHTML+='<hr><strong>ATRIBUTOS DE COMBATE</strong><p>'+points+' pontos disponíveis · 2 por nível · máximo '+rules.attributeCap+' por atributo</p>'
+  const bstats=rules.battleStats(p)
+  popup.innerHTML+='<div class="codexCard">Crítico '+bstats.crit+'% · Perfuração '+bstats.pen+' pp<br>Armadura '+bstats.armor+'% · Égide '+bstats.ward+'%</div>'
   rules.attributeCatalog.forEach(([name,info],i)=>{
    popup.innerHTML+='<div class=row><div>'+name+' · '+ranks[i]+'<small>'+info+'</small></div><button aria-label="Investir em '+name+'" '+(points&&ranks[i]<rules.attributeCap?'':'disabled')+' onclick="spendAttribute('+i+')">+</button></div>'
   })
-  popup.innerHTML+='<hr><strong>INVENTÁRIO</strong><p>'+inventory()+'</p><hr><button onclick="cmd.recall=true;closePanel()">Voltar ao bosque</button><button onclick="newHero()">Trocar herói</button>'
+  const learned=p.discipline||[]
+ popup.innerHTML+='<hr><em>Talentos · '+rules.signature(p.job).name+'</em><small class="talentNote">Uma escolha permanente por nível. O último talento exige um anterior do mesmo ramo.</small>'
+ for(const [tier,level] of [3,6,10].entries()){
+ popup.innerHTML+='<div class="talentTier"><b>Nv. '+level+'</b>'+rules.paths.map((path,i)=>{
+ const [,label,n]=path[tier],active=learned[tier]===i
+ const enabled=learned.length===tier&&p.level>=level&&(tier<2||learned.includes(i))
+ return '<button '+(active?'class="chosen" ':'')+(enabled?'':'disabled ')+'onclick="send(&quot;learn&quot;,{i:'+i+'})">'+(active?'✓ ':'')+rules.disciplines[p.job][i]+'<small>'+label+' '+(n>1?'+':'')+Math.round((n-1)*100)+'%</small></button>'
+ }).join('')+'</div>'
+ }
+ popup.innerHTML+='<hr><strong>INVENTÁRIO</strong><p>'+inventory()+'</p><hr><button onclick="cmd.recall=true;closePanel()">Voltar ao bosque</button><button onclick="newHero()">Trocar herói</button>'
   popup.innerHTML+='<hr><em>Especializações · '+rules.points(p)+' pts disponíveis</em>'
  rules.talents[p.job].forEach((v,j)=>{
  let n=[p.job===2||p.job===3?4:3,p.job===0||p.job===4?15:10,[1,5].includes(p.job)?2:1][j]
@@ -206,9 +222,22 @@ function panel(i){
  })
  }else if(i===2){
  popup.innerHTML+='<canvas id=atlas width=300 height=212></canvas>Branco · você　 Vermelho · inimigos　 Azul · minério　 Verde · ervas<hr>Ao leste da ponte começa o PvP livre. Os limos vermelhos dão o triplo de XP.'
- mini(atlas,0,0,4)
+ if(!p.room)popup.innerHTML+='<hr>Oeste · Siga a estrada até o Vale dos Raios e as Ruínas do Farol. As criaturas resistem a raio e são vulneráveis a sombra.'
+ popup.insertAdjacentHTML('beforeend','<hr>Rotas locais · Clique para caminhar. Use P ao chegar.<br>')
+ for(const r of rules.routes.filter(r=>r.from===p.room)){
+ const b=document.createElement('button')
+ b.textContent=(r.kind==='boat'?'⚓ ':r.kind==='cave'?'▼ ':'♜ ')+rooms[r.to]
+ b.onclick=()=>{closePanel();approach(r)}
+ popup.append(b)
+ }
+ mini(atlas,p.room?0:-240,p.room?0:245,p.room?4:6.55)
+ if(!p.room){
+ node(popup,'p','Sul · Siga a estrada até os Campos de Âmbar. A ponte a leste leva à Torre da Vigília em PvP livre.')
+ const go=node(popup,'button','Caminhar para o sul')
+ go.onclick=()=>{closePanel();Object.assign(cmd,{x:-35,y:655,auto:null})}
+ }
  }else if(i===3){
- popup.innerHTML+='Clique em um aliado para selecionar ou em você para curar a si. E socorre. R e F são de Templários e Ocultistas. Só Necromantes ressuscitam com X. Y e U ativam a mira. N abre as Crônicas. Q atinge inimigos ao redor. O Necromante invoca com Z. Saia das áreas vermelhas antes do impacto.<hr>K　Missões de Éldor<br>L　Diário, bestiário e estatísticas<br>Tab　Alternar alvo · Espaço　Atacar<br>Elites têm coroa, vida dobrada e deixam equipamento. Mantenha os abates em sequência por até 15 s para ganhar ouro adicional.<hr>WASD ou clique para andar. Clique em um inimigo para atacar ou em cristais e plantas para coletar. Atravesse o rio pela ponte.<hr>'+classes[p.job].slice(5).map((v,k)=>(k+1)+'　'+v+' · '+hintText(k)).join('<br>')+'<br>5　Poção<hr>'+runes.map((v,k)=>shortcuts[k+5]+'　'+items[v]+' · '+effects[k]).join('<br>')+'<hr>Shift + R　Montar ou desmontar<br>T　Cidades · V　Mercado · J　Expedições<br>C　Oficina · B　Personagem · M　Mapa<br>Enter　Chat · Esc　Fechar<br>O equipamento criado é aplicado automaticamente. No PvP, vencer rende honra, ouro e experiência. Ao cair fora da arena, aguarde até 30 s por ressurreição ou volte ao bosque.'
+ popup.innerHTML+='Clique em um aliado para selecionar ou em você para curar a si. E socorre. R e F são de Templários e Ocultistas. Só Necromantes ressuscitam com X. Y e U ativam a mira. O usa a mira da classe. M mostra as rotas. P atravessa uma passagem próxima. N abre as Crônicas. Q atinge inimigos ao redor. O Necromante invoca com Z. Saia das áreas vermelhas antes do impacto.<hr>K　Missões de Éldor<br>L　Diário, bestiário e estatísticas<br>Tab　Alternar alvo · Espaço　Atacar<br>Elites têm coroa, vida dobrada e deixam equipamento. Mantenha os abates em sequência por até 15 s para ganhar ouro adicional.<hr>WASD ou clique para andar. Clique em um inimigo para atacar ou em cristais e plantas para coletar. Atravesse o rio pela ponte.<hr>'+classes[p.job].slice(5).map((v,k)=>(k+1)+'　'+v+' · '+hintText(k)).join('<br>')+'<br>5　Poção<hr>'+runes.map((v,k)=>shortcuts[k+5]+'　'+items[v]+' · '+effects[k]).join('<br>')+'<hr>Shift + R　Montar ou desmontar<br>T　Cidades · V　Mercado · J　Expedições<br>C　Oficina · B　Personagem · M　Mapa<br>Enter　Chat · Esc　Fechar<br>O equipamento criado é aplicado automaticamente. No PvP, vencer rende honra, ouro e experiência. Ao cair fora da arena, aguarde até 30 s por ressurreição ou volte ao bosque.'
  }else popup.innerHTML+='A cada três limos, ganhe 30 moedas e uma poção. Limos azuis ao norte e sul dão o dobro de experiência.<hr>Progresso　'+p.kills%3+' / 3'
 }
 function newHero(){
@@ -227,6 +256,8 @@ onkeydown=e=>{
  if(k==='r'&&e.shiftKey){if(!e.repeat){if(p.favorite>=0)lifeAction('animal',p.favorite);else{current=8;popup.hidden=false;city(4)}}return}
  if(k==='k'&&!e.repeat){current===4?closePanel():panel(4);return}
  if(k==='n'&&!e.repeat){current===11?closePanel():panel(11);return}
+ if(k==='o'&&!e.repeat){beginAim(-1);return}
+ if(k==='p'&&!e.repeat){useCrossing();return}
  if((k==='y'||k==='u')&&!e.repeat){beginAim(k==='y'?0:1);return}
  const rite=rules.rites(p).findIndex((s,i)=>rules.allowed(p,i)&&s.key.toLowerCase()===k)
  if(rite>=0&&!e.repeat){castRite(rite);return}
@@ -296,8 +327,9 @@ async function sync(){
  if(p.kills>old.kills)tell('+'+(p.gold-old.gold)+' ouro · +Essência')
  if(p.honor>old.honor)tell('Vitória PvP · +1 honra')
  if(p.pack.length>old.pack.length)tell('Nova peça · '+pieceName(p.pack.at(-1))+' [I]')
- if(p.level>old.level)tell('Nível '+p.level+' · B para especializar')
- if(current===1&&(rules.points(p)!==rules.points(old)||rules.attributePoints(p)!==rules.attributePoints(old))){const top=popup.scrollTop;panel(1);popup.scrollTop=top}
+ if(!old.owned.includes(0)&&p.owned.includes(0))tell('Corcel recebido! Shift + R para montar.')
+ else if(p.level>old.level)tell('Nível '+p.level+' · B para especializar')
+ if(current===1&&(p.discipline?.length!==old.discipline?.length||rules.points(p)!==rules.points(old)||rules.attributePoints(p)!==rules.attributePoints(old))){const top=popup.scrollTop;panel(1);popup.scrollTop=top}
  if(current===0&&(p.crafts!==old.crafts||p.gathers!==old.gathers||p.kills!==old.kills)){let top=popup.scrollTop;panel(0);popup.scrollTop=top}
  }
  if(data.note)tell(data.note)
@@ -306,7 +338,7 @@ async function sync(){
  storyTracker()
  let s=rules.stats(p)
  document.querySelector('header div').textContent=p.match?(p.out?'ELIMINADO':p.team?'EQUIPE RUBRA':'EQUIPE AZUL'):state.front.raid?'⚔ INVASÃO NAS CIDADES':Math.sin(state.now/90000)<0?'☾ NOITE':'☀ DIA'
- document.querySelector('header h2').textContent=p.room===5?'Casa de '+state.estate.name:p.room?rooms[p.room]:rules.zone(p)?'⚔ Fronteira PvP':p.x>175?'Atenção • PvP a leste':'Bosque de Éldor'
+ document.querySelector('header h2').textContent=p.room===5?'Casa de '+state.estate.name:p.room?rooms[p.room]:p.y>405?(p.x>310?'⚔ Torre da Vigília':p.x>160?'Atenção • PvP a leste':'Campos de Âmbar'):rules.zone(p)?'⚔ Fronteira PvP':p.x>175?'Atenção • PvP a leste':p.x< -855?'Ruínas do Farol':p.x< -580?'Vale dos Raios':'Bosque de Éldor'
  hero.textContent=p.name;lvl.textContent='Nv. '+p.level
  for(let [el,v,max,f] of [[life,p.hp,s.hp,'#de4044'],[mana,p.mp,s.mp,'#287dde']]){
  el.textContent=v+' / '+max;el.style.background='linear-gradient(90deg,'+f+' '+v/max*100+'%,#283037 0%)'}
@@ -323,7 +355,7 @@ async function sync(){
 }
 function mini(a,x,y,z){
  let ctx=a.getContext('2d'),w=a.width,h=a.height
- ctx.drawImage(floors[p.room],750+x-w*z/2,550+y-h*z/2,w*z,h*z,0,0,w,h)
+ ctx.drawImage(floors[p.room],(p.room?750:1460)+x-w*z/2,550+y-h*z/2,w*z,h*z,0,0,w,h)
  ctx.fillStyle='#071c25aa';ctx.fillRect(0,0,w,h)
  if(!p.room){ctx.fillStyle=gold;ctx.font='14px Arial';ctx.fillText('⚑',w/2+(445-x)/z,h/2-y/z)}
  for(let m of [...state.nodes,...state.mobs,...state.players])if(m.h>0||m.hp||m.ready<=state.now){
@@ -332,6 +364,15 @@ function mini(a,x,y,z){
  ctx.fillRect(w/2+(m.x-x)/z-2,h/2+(m.y-y)/z-2,5,5)}
  const guide=state.story.guide
  if(guide&&!state.story.complete){ctx.fillStyle='#ffe17c';ctx.font='14px Arial';ctx.fillText('◆',w/2+(guide.x-x)/z-5,h/2+(guide.y-y)/z+4)}
+ if(!p.room){
+ ctx.fillStyle='#a8f9ff'
+ ctx.fillText('⚑',w/2+(450-x)/z,h/2+(655-y)/z)
+ for(const n of [-726,-952])ctx.fillText('✦',w/2+(n-x)/z-5,h/2-y/z)
+ }
+ for(const r of rules.routes)if(r.from===p.room){
+ ctx.fillStyle='#ffdc72';ctx.font='bold 12px Arial'
+ ctx.fillText(r.kind==='boat'?'⚓':r.kind==='cave'?'▼':'♜',w/2+(r.x-x)/z-6,h/2+(r.y-y)/z+4)
+ }
  drawSurveyMap(ctx,w,h,x,y,z,a===map)
 }
 function title(x,y,s,color='#fff'){
@@ -359,6 +400,7 @@ world.onpointerdown=e=>{
  let [x,y]=inverse(u,v)
  if(e.button===2){aim=null;return}
  if(aim){shoot(x,y);return}
+ if(pickCrossing(u,v))return
  if(state.adventure.lore.some(m=>m.x!=null&&Math.hypot(x-m.x,y-m.y)<20)){adventure(2);return}
  const guide=state.story.guide
  if(guide){const [gx,gy]=project(guide.x,guide.y);if(Math.hypot(u-gx,v-gy+23)<19){panel(4);return}}
@@ -396,7 +438,7 @@ function resource(x,y,t){
  }
  glow(x,y-7,15,t?'#ffe84c44':'#44faff66')
 }
-const floors=[ground,dungeon(1),dungeon(2),village(3),village(4),village(5),...terrain.map((_,i)=>wildFloor(i)),dungeon(1),dungeon(2)]
+const floors=[westlands(),dungeon(1),dungeon(2),village(3),village(4),village(5),...terrain.map((_,i)=>wildFloor(i)),dungeon(1),dungeon(2)]
 scenery.push({x:445,y:0,paint:fortress})
 function draw(){
  requestAnimationFrame(draw);if(!p)return
@@ -407,13 +449,13 @@ function draw(){
  if(p.room&&fixedRoom){px*=.28;py*=.32}
  ox=Math.round(w/2-px);oy=Math.round(h/2-py+13)
  box(0,0,w,h,'#132f2b');c.save();c.translate(ox,oy)
- c.save();c.transform(.84,.42,-.54,.65,0,0);c.drawImage(floors[p.room],-750,-550);c.restore()
+ c.save();c.transform(.84,.42,-.54,.65,0,0);c.drawImage(floors[p.room],p.room?-750:-1460,-550);c.restore()
  let now=state.now
  if(!p.room)water(now)
  areaEffects(now);drawAdventure(now);drawSurveyBeacons(now)
  if(pointerMark&&now-pointerMark.time<750)marker(...project(pointerMark.x,pointerMark.y),now,gold)
  let list=[]
- for(let a of [...(p.room>=15?pillars:p.room>=6?wildObjects():p.room>=3?townObjects():p.room?pillars:scenery),...state.nodes,...state.mobs,...state.players,...(state.story.guide?[{...state.story.guide,paint:drawStoryGuide,service:true}]:[])]){
+ for(let a of [...(p.room>=15?pillars:p.room>=6?wildObjects():p.room>=3?townObjects():p.room?pillars:scenery),...crossingObjects(),...state.nodes,...state.mobs,...state.players,...(state.story.guide?[{...state.story.guide,paint:drawStoryGuide,service:true}]:[])]){
  let [x,y]=project(a.x,a.y)
  if(x+ox<-80||x+ox>w+80||y+oy<-30||y+oy>h+115)continue
  list.push({a,x:Math.round(x),y:Math.round(y)})
@@ -431,8 +473,10 @@ function draw(){
  if(a.elite)crown(x,y-(p.room?10:0))
  if(a.name&&a.tier){boss(a,x,y);continue}
  if(a.ward||a.design){sentinel(a,x,y);title(x,y-50,a.label||"Guardião",gold);continue}
+ if(a.native){drawNative(a,x,y,now);continue}
  if(a.tier&&p.room>=6){beast(a,x,y,now);continue}
  if(a.tier&&p.room){sentinel(a,x,y);continue}
+ if(a.west){westSpirit(a,x,y,now);continue}
  if(a.tier){slime(a,x,y,now);continue}
  if(a.out||drawAlly(a,x,y,now))continue
  companions(a,x,y,now)
@@ -459,6 +503,7 @@ function draw(){
  glow(u,v-10,24,f);c.beginPath();c.ellipse(u,v-10,Math.max(2,t*([2,5,10].includes(a.fx)?105:20)),Math.max(2,t*([2,5,10].includes(a.fx)?78:15)),0,0,7);c.strokeStyle=f;c.lineWidth=2;c.stroke()
  }}
  drawFeedback(now)
+ if(aimLabel)title(...aimLabel)
  c.restore()
  ambience(w,h,now)
  let g=c.createRadialGradient(w/2,h/2,h*.23,w/2,h/2,Math.hypot(w,h)/2);g.addColorStop(0,'transparent');g.addColorStop(1,'#04121bf0');box(0,0,w,h,g)

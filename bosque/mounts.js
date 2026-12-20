@@ -96,9 +96,11 @@ function stablePanel(town){
  if(stableChoice==null)stableChoice=mounts[p.favorite]?p.favorite:0
  const i=stableChoice,owned=p.owned.includes(i),active=p.mount===i
  const [price,,desc]=rules.stable[i]
- const controls=owned?btn(active?'Desmontar':'Chamar','animal',i):town?btn('Comprar · '+price,'animal',i):price+' moedas na cidade'
+ const goals=rules.rideGoals(p,i)
+ const progress=owned?'':goals.map(([label,n,total])=>'<small style="color:'+(n>=total?'#8aebc0':'#ffc589')+'">'+label+' · '+Math.min(n,total)+'/'+total+'</small>').join('')
+ const controls=!owned&&(i===0||goals.some(([,n,total])=>n<total))?(i===0?'Grátis':price+' moedas'):owned?btn(active?'Desmontar':'Chamar','animal',i):town?btn('Comprar · '+price,'animal',i):price+' moedas na cidade'
  const options=Object.keys(mounts).map(id=>'<button aria-pressed="'+(+id===i)+'" onclick="stableChoice='+id+';city(4)">'+rules.animals[id]+'</button>').join('')
- return '<div class="stableChoices">'+options+'</div><div class="paddock"><canvas width="360" height="196" id="stableView" aria-label="Prévia de '+rules.animals[i]+'"></canvas><button onclick="stableMoving=!stableMoving;city(4)">'+(stableMoving?'Parar':'Galopar')+'</button></div>'+row(rules.animals[i]+(active?' · Ativa':''),desc,controls)
+ return '<div class="stableChoices">'+options+'</div><div class="paddock"><canvas width="360" height="196" id="stableView" aria-label="Prévia de '+rules.animals[i]+'"></canvas><button onclick="stableMoving=!stableMoving;city(4)">'+(stableMoving?'Parar':'Galopar')+'</button></div>'+row(rules.animals[i]+(active?' · Ativa':''),desc+progress,controls)
 }
 function drawStable(t){
  const view=document.getElementById('stableView')

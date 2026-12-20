@@ -50,6 +50,12 @@ rules.buffs=[
  {name:'Olhar da noite',gear:[13],pet:3,keys:[1,2,3],mana:3},
  {name:'Quebra-gelo',gear:[11],combo:6,keys:[1],power:35}
 ]
+// Room 5 is a private copy per player, even when two players view the same gallery.
+rules.sameSpace=(p,a)=>{
+ const room=p.room??0
+ if(room!==(a.room??0)||(p.match??null)!==(a.match??null))return false
+ return room!==5||p===a||p.id!=null&&p.id===a.id
+}
 rules.skillName=(p,k)=>k<4?rules.classes[p.job][k+5]:k===4?'Poção':rules.items[rules.runes[k-5]]
 rules.bonus=(p,b,t)=>b.gear.every(i=>p.bag[i]>0)&&(b.trade==null||p.trade===b.trade)&&(b.pet==null||p.pet===b.pet)&&(b.combo==null||p.iceUntil>t)
 rules.skill=(p,k,t)=>{
@@ -70,9 +76,61 @@ rules.quests=[['Limpeza das trilhas','kills',5,'Derrote 5 monstros'],['Cestos da
 
 rules.animals.push('Lobo de geada','Draco de cinzas')
 rules.stable=[
- [45,6,'+50% de velocidade'],[45,5.5,'+37,5% de velocidade e +2 PV/s em repouso'],
+ [0,6,'+50% de velocidade · presente do nível 3'],[45,5.5,'+37,5% de velocidade e +2 PV/s em repouso'],
  [45,0,'Pet · +1 recurso por coleta'],[45,0,'Pet · +2 PM/s'],
- [180,6.5,'+62,5% de velocidade · 3 lobos glaciais no bestiário'],
- [300,7,'+75% de velocidade · 2 núcleos ancestrais']
+ [180,6.5,'+62,5% de velocidade'],
+ [300,7,'+75% de velocidade']
 ]
 rules.riding=p=>p.mount>=0&&(!p.room||p.room>=6&&p.room<=9)
+rules.rideGoals=(p,i)=>{
+ const level=n=>['Nível',p.level,n]
+ switch(i){
+ case 0:return [level(3)]
+ case 1:return [level(5),['Contratos de Lia',p.completed||0,2]]
+ case 4:return [level(8),['Lobos glaciais',p.book?.['Lobo glacial']||0,12]]
+ case 5:return [level(12),['Mistérios resolvidos',Object.values(p.lore||{}).filter(s=>s===2).length,2],['Núcleos consumidos',p.bag[16]||0,2]]
+ default:return []
+ }
+}
+
+rules.inside=function(s,a){
+ if(s.shape)return Math.hypot(a.x-s.u,a.y-s.v)<=s.radius
+ const dx=s.u-s.x,dy=s.v-s.y
+ const k=Math.max(0,Math.min(1,((a.x-s.x)*dx+(a.y-s.y)*dy)/(dx*dx+dy*dy)))
+ return Math.hypot(a.x-s.x-k*dx,a.y-s.y-k*dy)<=s.radius
+}
+
+// Each crossing has a physical entrance at both ends. IDs are stable across reloads.
+rules.routes=[]
+function connectEldor(id,kind,from,x,y,to,u,v){
+ rules.routes.push({id,kind,from,x,y,to,u,v},{id:id+'-back',kind,from:to,x:u,y:v,to:from,u:x,v:y})
+}
+connectEldor('cedro','gate',0,-113,5,3,-191,73)
+connectEldor('porto','gate',0,152,4,4,-192,73)
+connectEldor('estrada','gate',3,181,73,4,-182,-41)
+connectEldor('farol','cave',0,-914,-88,11,-194,1)
+connectEldor('pedreira','cave',3,-187,-36,11,-180,104)
+connectEldor('quartzo','cave',11,201,-94,12,-194,0)
+connectEldor('violeta','cave',12,201,-94,13,-194,0)
+connectEldor('mar','boat',4,194,-42,6,-198,0)
+connectEldor('balsa','boat',4,189,73,8,-198,0)
+connectEldor('areia','gate',6,191,-95,7,-199,0)
+connectEldor('gelo','gate',7,191,-95,8,193,-95)
+connectEldor('brejo','gate',8,191,104,9,-198,0)
+rules.regional=['Mariposa de jade','Escaravelho de âmbar','Corvo boreal','Vespa do brejo','Besouro de magma','Morcego de cristal','Mariposa espectral','Escaravelho solar']
+rules.signature=job=>{
+ // Name, area type, element, mana, cast cooldown, impact delay, radius, range, attack percentage.
+ const row=[
+ ['Ruptura de escudo',0,0,16,5200,420,23,143,195],
+ ['Solfatara',1,1,28,7600,1150,68,180,258],
+ ['Flecha polar',0,2,18,4900,270,11,250,195],
+ ['Punhal do eclipse',0,4,14,4100,200,10,148,220],
+ ['Aurora radiante',1,5,23,6000,720,62,160,190],
+ ['Poço do ocaso',1,4,26,6300,880,73,152,194],
+ ['Estilhaço sepulcral',0,4,19,5500,510,27,185,215],
+ ['Fenda elétrica',0,3,22,5100,310,17,232,215]
+ ][job]
+ if(!row)return
+ const [name,shape,element,cost,cd,delay,radius,reach,power]=row
+ return {name,shape,element,cost,cd,delay,radius,reach,power,id:'class-'+job,signature:true,color:rules.elementColors[element]}
+}

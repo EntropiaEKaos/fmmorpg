@@ -12,6 +12,9 @@ export function campaign({players,mobs,world,messages,earn,home,stop,act,same}){
  catalog.seal??=templates().seal
  const imbue=(p,s)=>rules.imbue(p,s,catalog.seal.find(o=>o.id===p.seal&&p.seals?.includes(o.id)))
  catalog.balance??=rules.classes.map(([name,hp,mp,reach,atk],i)=>({id:'job'+i,name,hp,mp,reach,atk}))
+ for(const [i,[name,hp,mp,reach,atk]] of rules.classes.entries()){
+ if(!catalog.balance.some(c=>c.id==='job'+i))catalog.balance.push({id:'job'+i,name,hp,mp,reach,atk})
+ }
  const balance=()=>catalog.balance.forEach(({hp,mp,reach,atk},i)=>rules.classes[i].splice(1,4,hp,mp,reach,atk))
  balance()
  const desk=data.desk??={tickets:[],bans:[],mail:[]}
@@ -92,7 +95,8 @@ export function campaign({players,mobs,world,messages,earn,home,stop,act,same}){
  }
  }
  function fire(p,{id,x,y},t,finished=false){
- const raw=catalog.shot.find(o=>o.id===id)
+ const signature=rules.signature(p.job)
+ const raw=id===signature.id?signature:catalog.shot.find(o=>o.id===id)
  const def=raw&&rules.aimedSkill(p,imbue(p,raw))
  if(!def||!Number.isFinite(x)||!Number.isFinite(y)||p.down||p.out||p.shotCD[id]>t||p.lock>t)return
  if(casting(p))return 'Já está conjurando.'
@@ -198,7 +202,7 @@ export function campaign({players,mobs,world,messages,earn,home,stop,act,same}){
  })
  return {balance:catalog.balance.map(c=>[c.hp,c.mp,c.reach,c.atk]),lore,leader:g?.lead,party:group(p).map(a=>({id:a.id,name:a.name,room:a.room,hp:a.hp})),invite:p.invite?.until>t?p.invite.by:null,
  online:all().map(a=>({id:a.id,name:a.name,group:!!a.squad})),raids:catalog.raid,run:run&&{phase:run.boss.phase,end:run.end,shield:run.boss.shield,won:run.won,name:run.boss.name},
- seals:catalog.seal,spells:catalog.shot.map(s=>imbue(p,s)),shots:shots.filter(s=>s.room===p.room&&s.match===p.match),events:active.map(e=>e.name),
+ signature:imbue(p,rules.signature(p.job)),seals:catalog.seal,spells:catalog.shot.map(s=>imbue(p,s)),shots:shots.filter(s=>same(p,{id:s.source,room:s.room,match:s.match})),events:active.map(e=>e.name),
  inbox:desk.tickets.filter(o=>o.from===p.id).slice(0,10),mail:desk.mail.filter(m=>m.id===p.id).slice(0,8)}
  }
  function banned(p,key){return desk.bans.find(a=>a.until>Date.now()&&(a.id===p?.id||a.account&&a.account===owner(key)))}
@@ -246,9 +250,4 @@ export function campaign({players,mobs,world,messages,earn,home,stop,act,same}){
  return {tick,view,init,leave,fire,action,manage,staffView,banned,distribute}
 }
 
-export function inside(s,a){
- if(s.shape)return Math.hypot(a.x-s.u,a.y-s.v)<=s.radius
- const dx=s.u-s.x,dy=s.v-s.y
- const k=Math.max(0,Math.min(1,((a.x-s.x)*dx+(a.y-s.y)*dy)/(dx*dx+dy*dy)))
- return Math.hypot(a.x-s.x-k*dx,a.y-s.y-k*dy)<=s.radius
-}
+export const inside=(s,a)=>rules.inside(s,a)

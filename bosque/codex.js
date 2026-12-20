@@ -1,5 +1,6 @@
 // Form metadata is shared with the server-side validator.
 globalThis.codex={
+ seal:['Selos',{name:['Nome',32],effect:['Efeito',['Dano','Raio','Economia de mana']],value:['Bônus base (%)',5,35],set:['Conjunto',['Orvalho','Brasa','Eclipse']],bonus:['Bônus de conjunto (%)',1,15],rune:['Runa',['Fogo','Gelo','Vital','Vazio']],qty:['Quantidade',1,30],essence:['Essências',1,100],wolves:['Lobos glaciais abatidos',0,100]}],
  balance:['Classes',{hp:['Vida base',50,500],mp:['Mana base',40,500],reach:['Alcance',40,250],atk:['Ataque base',5,100]}],
  item:['Equipamentos',{name:['Nome',48],slot:['Espaço',['Arma','Elmo','Peitoral','Luvas','Botas','Anel']],kind:['Arma',['Espada','Machado','Arco','Cajado']],set:['Conjunto',['Orvalho','Brasa','Eclipse']],rank:['Raridade',['Comum','Incomum','Raro','Épico','Lendário','Mítico']],affix:['Atributo',['Ataque','Vida','Mana']],roll:['Valor do atributo',1,250]}],
  beast:['Criaturas',{name:['Nome',40],room:['Mapa',['Bosque','Selva','Dunas','Tundra','Pântano','Caldeira']],x:['Posição X',-210,210],y:['Posição Y',-120,120],hp:['Vida',10,100000],power:['Dano de impacto',1,250],tier:['Nível de ameaça',1,5],boss:['Categoria',['Monstro','Chefe']],seconds:['Retorno em segundos',10,3600],xp:['Experiência',0,5000],gold:['Ouro',0,5000],item:['Equipamento','item']}],

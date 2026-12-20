@@ -15,7 +15,7 @@ function adventure(j=adventureTab){
  el.onclick=typeof action==='function'?action:()=>{cmd.action=action}
  return el
  }
- ;['Grupo','Raids','Mistérios','Mira','Ajuda'].forEach((v,i)=>btn(popup,v,()=>adventure(i)).classList.toggle('on',i===j))
+ ;['Grupo','Raids','Mistérios','Mira','Ajuda','Forja'].forEach((v,i)=>btn(popup,v,()=>adventure(i)).classList.toggle('on',i===j))
  node(popup,'hr')
  function card(title,desc){
  const el=node(popup,'div',null,'codexCard')
@@ -65,9 +65,25 @@ function adventure(j=adventureTab){
  }else if(j===3){
  node(popup,'p','Escolha um disparo, aponte e clique no chão. Esc ou botão direito cancela. Inimigos podem desviar durante a preparação.')
  info.spells.forEach((s,i)=>{
- const c=card((['Y · ','U · '][i]||'')+s.name,(s.shape?'Círculo':'Linha')+' · '+Math.round(rules.stats(p).atk*s.power/100)+' dano · '+s.cost+' PM · '+s.delay+' ms até atingir · alcance '+s.reach)
+ const c=card((['Y · ','U · '][i]||'')+s.name,(s.shape?'Círculo':'Linha')+' · '+s.delay+' ms após conjurar · alcance '+s.reach)
+ node(c,'small',spellTip(s))
  btn(c,'Mirar',()=>beginAim(i))
  })
+ }else if(j===5){
+ node(popup,'p','Forje uma vez e alterne livremente. Um selo modifica todos os disparos de mira.')
+ for(const s of info.seals){
+ const own=p.seals.includes(s.id),on=p.seal===s.id
+ const {color,text}=rules.sealInfo(p,s)
+ const c=card((on?'◆  ':'◇  ')+s.name,text)
+ c.classList.add('sealCard');c.style.setProperty('--gem',color)
+ const count=p.book['Lobo glacial']||0
+ const needs=[[rules.items[7+s.rune],p.bag[7+s.rune],s.qty],['Essência',p.bag[2],s.essence]]
+ if(s.wolves)needs.push(['Lobo glacial · Tundra Azul',count,s.wolves])
+ if(!own)for(const [label,n,min] of needs)node(c,'span',label+' '+n+'/'+min,n>=min?'enough':'missing')
+ const button=btn(c,on?'Ativo · Remover':own?'Ativar':'Forjar e ativar',{op:'seal',id:on?null:s.id})
+ button.disabled=!own&&needs.some(([,n,min])=>n<min)
+ if(!own&&count<s.wolves)btn(c,'Atlas',()=>journey(2))
+ }
  }else{
  const c=card('Falar com um GM','Selecione um personagem para denunciar ou envie uma dúvida.')
  const target=node(c,'select')
@@ -109,15 +125,19 @@ function drawAdventure(t){
  if(aim){
  let [a,b]=cursor||[p.x+80,p.y],x=a-p.x,y=b-p.y,d=Math.hypot(x,y)||1
  let r=(aim.shape?Math.min(aim.reach,d):aim.reach)/d
- drawSpell({...aim,x:p.x,y:p.y,u:p.x+x*r,v:p.y+y*r},'#77fff5',.27)
+ drawSpell({...aim,x:p.x,y:p.y,u:p.x+x*r,v:p.y+y*r},aim.color||'#77fff5',.27)
  }
- for(const s of state.adventure.shots)drawSpell(s,s.source===p.id?'#67eaff':'#dd98ff',.42)
+ for(const s of state.adventure.shots)drawSpell(s,s.source===p.id?(s.color||'#67eaff'):'#dd98ff',.42)
  for(const m of state.adventure.lore)if(m.x!=null){
  const [x,y]=project(m.x,m.y)
  const v=y-8+Math.sin(t/280)*2
  glow(x,v,23,'#e7b74acc');oval(x,v,5,8,ink);oval(x,v,3,6,gold);box(x-1,v-4,2,5,'white')
  title(x,v-14,'◆ N',gold)
  }
+}
+function spellTip(raw){
+ const s=rules.aimedSkill(p,raw)
+ return s.damage+' dano · '+s.cost+' PM · '+s.cast+' ms de conjuração · '+(s.shape?'raio ':'largura ')+(s.shape?s.radius:s.radius*2)+' · '+s.cd/1000+' s'+(s.seal?' · '+s.seal:'')
 }
 function syncAdventure(old,request){
  const a=state.adventure
@@ -129,6 +149,8 @@ function syncAdventure(old,request){
  const top=popup.scrollTop;adventure();popup.scrollTop=top
  }
  lastInvite=a.invite;lastCount=a.party.length
+ if(aim)aim=a.spells.find(s=>s.id===aim.id)
+ if(current===11&&adventureTab===5&&old&&(old.kills!==p.kills||old.crafts!==p.crafts)&&!request.action)adventure()
  let names=a.spells.slice(0,2).map(o=>o.id+o.name).join()
  if(aimBar.dataset.list!==names){
  aimBar.dataset.list=names;aimBar.replaceChildren()
@@ -140,6 +162,9 @@ function syncAdventure(old,request){
  }
  for(let i=0;i<aimBar.children.length;i++){
  const s=a.spells[i],left=(p.shotCD[s.id]-state.now)/1000
+ const button=aimBar.children[i]
+ button.style.borderColor=s.color||''
+ button.querySelector('b').style.color=s.color||''
  aimBar.children[i].lastChild.textContent=left>0?Math.ceil(left):''
  }
 }

@@ -1,6 +1,10 @@
 import './codex.js'
 import {randomUUID} from 'node:crypto'
 export const templates=()=>({
+ seal:[
+ {id:'ember',name:'Brasa viva',effect:0,value:15,set:1,bonus:5,rune:0,qty:1,essence:2,wolves:0},
+ {id:'frost',name:'Lua glacial',effect:1,value:30,set:0,bonus:10,rune:1,qty:2,essence:4,wolves:3},
+ {id:'veil',name:'Véu do vazio',effect:2,value:20,set:2,bonus:10,rune:3,qty:1,essence:2,wolves:0}],
  item:[{id:'echo',name:'Anel do último sino',slot:5,kind:0,set:2,rank:3,affix:2,roll:16}],
  beast:[],
  mystery:[

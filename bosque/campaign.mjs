@@ -9,6 +9,8 @@ const safe=s=>typeof s==='string'&&s.trim().length>0&&s.length<=240
 export function campaign({players,mobs,world,messages,earn,home,stop,act,same}){
  const data=world.data
  const catalog=data.catalog??=templates()
+ catalog.seal??=templates().seal
+ const imbue=(p,s)=>rules.imbue(p,s,catalog.seal.find(o=>o.id===p.seal&&p.seals?.includes(o.id)))
  catalog.balance??=rules.classes.map(([name,hp,mp,reach,atk],i)=>({id:'job'+i,name,hp,mp,reach,atk}))
  const balance=()=>catalog.balance.forEach(({hp,mp,reach,atk},i)=>rules.classes[i].splice(1,4,hp,mp,reach,atk))
  balance()
@@ -31,6 +33,8 @@ export function campaign({players,mobs,world,messages,earn,home,stop,act,same}){
  if(p.room>=15&&!runs.get(p.room)?.ids.includes(p.id))home(p)
  p.lore??={}
  p.shotCD??={}
+ p.seals??=[]
+ if(p.seal&&!catalog.seal.some(s=>s.id===p.seal))p.seal=null
  }
  function eligible(p){return group(p).filter(a=>same(p,a)&&!a.down&&!a.out&&dist(p,a)<240)}
  function distribute(p,m){
@@ -89,7 +93,7 @@ export function campaign({players,mobs,world,messages,earn,home,stop,act,same}){
  }
  function fire(p,{id,x,y},t,finished=false){
  const raw=catalog.shot.find(o=>o.id===id)
- const def=raw&&rules.aimedSkill(p,raw)
+ const def=raw&&rules.aimedSkill(p,imbue(p,raw))
  if(!def||!Number.isFinite(x)||!Number.isFinite(y)||p.down||p.out||p.shotCD[id]>t||p.lock>t)return
  if(casting(p))return 'Já está conjurando.'
  if(p.mp<def.cost)return 'Mana insuficiente.'
@@ -132,6 +136,20 @@ export function campaign({players,mobs,world,messages,earn,home,stop,act,same}){
  function enabled(a){return !catalog.event.some(e=>e.beast===a.id)||active.some(e=>e.beast===a.id)}
  function action(p,a,t){
  const q=find(a.id),g=groups.get(p.squad)
+ if(a.op==='seal'){
+ if(casting(p))return "Aguarde o fim da conjuração."
+ if(p.down||p.out||p.match)return 'Forja indisponível.'
+ if(a.id===null){p.seal=null;return 'Selo desativado.'}
+ const s=catalog.seal.find(o=>o.id===a.id)
+ if(!s)return 'Selo desconhecido.'
+ if(!p.seals.includes(s.id)){
+ if((p.book?.['Lobo glacial']||0)<s.wolves)return 'Continue a caçada na Tundra Azul.'
+ if(!(p.bag[7+s.rune]>=s.qty&&p.bag[2]>=s.essence))return 'Faltam materiais.'
+ p.bag[7+s.rune]-=s.qty;p.bag[2]-=s.essence
+ p.seals.push(s.id);p.crafts++;earn(p,10)
+ }
+ p.seal=s.id;return s.name+' ativado.'
+ }
  if(a.op==='squad'){
  if(p.squad)return 'Você já está em um grupo.'
  p.squad=randomUUID();groups.set(p.squad,{lead:p.id,turn:0});return 'Grupo criado.'
@@ -180,7 +198,7 @@ export function campaign({players,mobs,world,messages,earn,home,stop,act,same}){
  })
  return {balance:catalog.balance.map(c=>[c.hp,c.mp,c.reach,c.atk]),lore,leader:g?.lead,party:group(p).map(a=>({id:a.id,name:a.name,room:a.room,hp:a.hp})),invite:p.invite?.until>t?p.invite.by:null,
  online:all().map(a=>({id:a.id,name:a.name,group:!!a.squad})),raids:catalog.raid,run:run&&{phase:run.boss.phase,end:run.end,shield:run.boss.shield,won:run.won,name:run.boss.name},
- spells:catalog.shot,shots:shots.filter(s=>s.room===p.room&&s.match===p.match),events:active.map(e=>e.name),
+ seals:catalog.seal,spells:catalog.shot.map(s=>imbue(p,s)),shots:shots.filter(s=>s.room===p.room&&s.match===p.match),events:active.map(e=>e.name),
  inbox:desk.tickets.filter(o=>o.from===p.id).slice(0,10),mail:desk.mail.filter(m=>m.id===p.id).slice(0,8)}
  }
  function banned(p,key){return desk.bans.find(a=>a.until>Date.now()&&(a.id===p?.id||a.account&&a.account===owner(key)))}

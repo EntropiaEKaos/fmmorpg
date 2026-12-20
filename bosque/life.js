@@ -41,8 +41,9 @@ function aimedText(i){
  if(!raw)return ''
  const s=rules.aimedSkill(p,raw,true)
  const heading=document.createElement('span');heading.textContent=s.name
+ const seal=document.createElement('span');seal.textContent=s.seal||''
  return '<strong>MAGIA DE MIRA</strong><h3>'+heading.innerHTML+'</h3>'+s.cost+' PM · alcance '+s.reach+' · raio '+s.radius+
- '<p>Impacto '+combatSeconds(s.delay)+' após lançar. Dano antes de proteção e redução de PvP.</p>'+skillScaling(s)
+ (s.seal?'<p>'+seal.innerHTML+'</p>':'')+'<p>Impacto '+combatSeconds(s.delay)+' após lançar. Dano antes de proteção e redução de PvP.</p>'+skillScaling(s)
 }
 function describe(el){
  if(el.dataset.shot!=null)return aimedText(+el.dataset.shot)

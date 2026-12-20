@@ -21,6 +21,7 @@ function studio(area){
  for(const o of rows)side.append(button(o.name,()=>{selectedId=o.id;redraw()},o===record?'active':''))
  block(form,'h2',record?.name||'Criar · '+codex[category][0])
  block(form,'p',({
+ seal:'Cada personagem pode ativar um selo por vez. Uma peça equipada do conjunto libera o bônus extra. Alterações também afetam os selos já forjados.',
  balance:'Ajustes globais aplicados ao salvar. Os papéis de suporte e ressurreição continuam exclusivos.',
  item:'Equipamentos podem ser vinculados a criaturas, mistérios e raids. Peças entregues permanecem como estavam.',
  beast:'A criatura nasce ao salvar. Para limitar sua presença, vincule-a a um evento. Editar reinicia o encontro.',

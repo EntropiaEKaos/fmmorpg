@@ -175,3 +175,13 @@ Testes adicionais: execute `node life.test.mjs` para conferir serviços, progres
 ## Dependências da imagem
 
 O Dockerfile instala o driver PostgreSQL e suas dependências com `npm ci --omit=dev --ignore-scripts`, a partir de `package-lock.json`. A construção precisa de acesso ao registro npm. O modo local com SQLite não usa esse driver.
+
+## Versão 0.8 • Forja de Selos
+
+Abra N → Forja. O primeiro desbloqueio desconta materiais e rende 10 XP. Trocar ou remover um selo é grátis. Apenas um fica ativo por personagem e afeta todos os disparos de mira, inclusive os criados no editor. O efeito é calculado ao disparar. Passe o mouse sobre Y ou U para conferir os valores finais.
+
+- Brasa viva usa uma runa de fogo e duas essências. Aumenta o dano em 15%, ou 20% com uma peça de Brasa equipada.
+- Lua glacial usa duas runas de gelo e quatro essências. Exige três lobos glaciais no bestiário. Amplia o raio ou a largura em 30%, ou 40% com Orvalho.
+- Véu do vazio usa uma runa do vazio e duas essências. Economiza 20% da mana, ou 30% com Eclipse.
+
+O administrador pode ajustar custos, requisitos e efeitos em /admin → Editor → Selos. Mudanças de efeito valem também para personagens que já têm o selo. Excluir um selo remove seu efeito sem reembolso.

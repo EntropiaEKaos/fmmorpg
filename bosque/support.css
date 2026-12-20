@@ -28,3 +28,9 @@
 @media(max-width:900px){#chronicle{top:315px;right:9px;scale:.76;transform-origin:right top}#aimBar{left:calc(50% + 138px);bottom:90px;scale:.78;transform-origin:left bottom}}
 @media(max-width:535px){#chronicle{top:280px;scale:.6}#aimBar{left:calc(50% + 109px);bottom:75px;scale:.57;transform-origin:left bottom}}
 @media(max-height:540px){#chronicle{top:auto;bottom:8px;right:5px;width:140px}}
+#popup .sealCard{border-left:3px solid var(--gem);background:linear-gradient(115deg,color-mix(in srgb,var(--gem) 11%,#101c2d),#0c1623)}
+.sealCard em{color:var(--gem);font-size:16px}
+.sealCard span{display:inline-block;padding:4px 7px;margin:0 6px 6px 0;background:#0b1421;border-radius:4px;font-size:12px}
+.sealCard .enough{color:#95edc5}.sealCard .missing{color:#ffab94}
+#popup .sealCard button{display:block;margin:5px 0 0}
+#popup .sealCard button:disabled{opacity:.55;cursor:default}

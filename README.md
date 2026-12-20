@@ -22,6 +22,7 @@ Abra [localhost:3000](http://localhost:3000), crie seu herói e pressione **K** 
 | Tab / Espaço | Selecionar alvo / atacar |
 | K / C / M | Missões / Oficina / Mapa |
 | L / I / N | Diário / Jornada / Crônicas |
+| N → Forja | Forjar e ativar selos para os disparos de Y e U |
 | Y / U | Mirar magias |
 
 ## Capturas do jogo
@@ -46,3 +47,7 @@ A aplicação está em [`bosque/`](bosque). O servidor Node.js comanda a simula�
 - [Como trabalhar neste repositório](CONTRIBUTING.md)
 
 Da pasta `bosque/`, execute `npm test` em um ambiente local sem conexão ao banco de jogadores. Esta alpha é para testes; a publicação deste repositório não coloca um servidor de jogo no ar.
+
+### Forja de Selos
+
+Use **N → Forja** e escolha Brasa viva para testar com os materiais iniciais. Passe o mouse em Y ou U para conferir o selo e a escala por atributos. O jogo calcula o bônus do selo antes dos atributos e bloqueia a troca durante a conjuração. Personagens antigos recebem a coleção de selos ao entrar no jogo, sem migração manual. Faça uma cópia do banco antes de atualizar o servidor.

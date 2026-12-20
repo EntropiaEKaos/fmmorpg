@@ -22,3 +22,19 @@ rules.rites=p=>{
  ]
 }
 rules.friend=(p,a)=>p.room===a.room&&!a.out&&(p.id===a.id||(p.room===14?p.match===a.match&&p.team===a.team:(!rules.zone(p)&&!rules.zone(a))||!!p.squad&&p.squad===a.squad||!!p.guild&&p.guild===a.guild))
+
+// The preview and the authoritative cast use the same equipment check.
+rules.sealInfo=(p,s)=>{
+ const linked=rules.loadout(p).sets[s.set]>0
+ const value=s.value+(linked?s.bonus:0)
+ const effect=['dano','raio','economia de mana'][s.effect]
+ const set=rules.sets[s.set]
+ return {linked,value,text:'+'+value+'% de '+effect+' · '+set+' '+(linked?'ativo':'inativo')+' (+'+s.bonus+'%)',color:['#ff9557','#79e4ff','#cda2ff'][s.effect]}
+}
+rules.imbue=(p,spell,s)=>{
+ if(!s)return spell
+ const {value,color,text}=rules.sealInfo(p,s)
+ const field=['power','radius','cost'][s.effect]
+ const amount=spell[field]*(1+(s.effect===2?-1:1)*value/100)
+ return {...spell,[field]:Math.round(amount),color,seal:s.name+' · '+text}
+}

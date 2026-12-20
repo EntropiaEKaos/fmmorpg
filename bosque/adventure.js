@@ -100,7 +100,7 @@ function beginAim(i){
  const s=state.adventure.spells[i]
  if(!s||p.down||p.out)return
  if(p.shotCD[s.id]>state.now)return tell('Magia em recarga.')
- closePanel();aim=s;world.style.cursor='crosshair'
+ closePanel();aim=rules.aimedSkill(p,s);world.style.cursor='crosshair'
  tell(s.name+' · Clique para disparar')
 }
 function point(e){
@@ -149,7 +149,7 @@ function syncAdventure(old,request){
  const top=popup.scrollTop;adventure();popup.scrollTop=top
  }
  lastInvite=a.invite;lastCount=a.party.length
- if(aim)aim=a.spells.find(s=>s.id===aim.id)
+ if(aim){const raw=a.spells.find(s=>s.id===aim.id);aim=raw&&rules.aimedSkill(p,raw)}
  if(current===11&&adventureTab===5&&old&&(old.kills!==p.kills||old.crafts!==p.crafts)&&!request.action)adventure()
  let names=a.spells.slice(0,2).map(o=>o.id+o.name).join()
  if(aimBar.dataset.list!==names){

@@ -1,10 +1,13 @@
 // Shared by Valdora's authoritative server and the in-game tooltips.
-// Existing heroes without a build use four zeros: levels already earned grant unspent points.
+// Existing heroes without a build use zero ranks: levels already earned grant unspent points.
 rules.attributeCatalog=[
  ['Força','Aumenta dano físico. Pesa mais nos golpes fortes.'],
  ['Intelecto','Aumenta dano mágico e cura por habilidades.'],
  ['Agilidade','Reduz recarga e tempo de conjuração.'],
- ['Domínio','Acelera conjuração e fortalece certos efeitos, como imobilização, guarda e dreno.']
+ ['Domínio','Acelera conjuração e fortalece certos efeitos, como imobilização, guarda e dreno.'],
+ ['Foco','−1% de custo de mana por ponto. Com 5 de Foco e Intelecto, +5% de dano mágico.'],
+ ['Expansão','+1% de raio por ponto em Q, Santuário, ataques em área e disparos de mira.'],
+ ['Vitalidade','+4 PV e +40 ms de proteção na habilidade 4 por ponto.']
 ]
 rules.attributeCap=20
 rules.attributeRanks=p=>rules.attributeCatalog.map((_,i)=>{
@@ -21,9 +24,15 @@ rules.investAttribute=(p,i)=>{
  p.attributes=ranks
  return rules.attributeCatalog[i][0]+' +1'
 }
+const originalStats=rules.stats
+rules.stats=function(p){
+ const s=originalStats.call(this,p)
+ s.hp+=4*rules.attributeRanks(p)[6]
+ return s
+}
 const baseAttributeSkill=rules.skill,baseAttributeRites=rules.rites
 function attributeProfile(p,base,config,details){
- const [str,int,agi,mastery]=rules.attributeRanks(p)
+ const [str,int,agi,mastery,focus,area,vit]=rules.attributeRanks(p)
  const rate=config.physical?(config.heavy?1.5:1):(config.heavy?1.6:1.2)
  const investment=config.physical?str:int
  const pct=investment*rate
@@ -34,10 +43,23 @@ function attributeProfile(p,base,config,details){
    cd:ms(base.cd,1-cdPct/100),scaling:[]}
  const row=(label,from,value,unit,source)=>{if(details)skill.scaling.push({label,from,value,unit,source})}
  const coeff=n=>String(n).replace('.',',')
+ if(base.cost>0){
+   skill.cost=Math.max(1,ms(base.cost,1-focus*.01))
+   row('Mana',base.cost,skill.cost,' PM','Foco '+focus+' × 1% de redução')
+ }
+ if(base.radius){
+   skill.radius=ms(base.radius,1+area*.01)
+   row('Raio',base.radius,skill.radius,'','Expansão '+area+' × 1%')
+ }
  if(base.damage>0){
    skill.damage=ms(base.damage,1+pct/100)
    const key=config.physical?0:1
    row('Dano',base.damage,skill.damage,'',rules.attributeCatalog[key][0]+' '+investment+' × '+coeff(rate)+'%')
+ }
+ if(base.damage>0&&!config.physical&&focus>=5&&int>=5){
+   const before=skill.damage
+   skill.damage=ms(before,1.05)
+   row('Sintonia arcana',before,skill.damage,'','Intelecto e Foco ≥ 5 · +5% de dano mágico')
  }
  if(base.heal>0&&!config.fixed&&!config.fixedHeal){
    skill.heal=ms(base.heal,1+int*.014)
@@ -50,10 +72,17 @@ function attributeProfile(p,base,config,details){
    skill[prop]=unit==='%'?Math.round((value+mastery*coefficient)*10)/10:Math.round(value+mastery*coefficient)
    row(label,value,skill[prop],unit,'Domínio '+mastery+' × '+coeff(coefficient)+(unit==='%'?' ponto percentual':unit))
  }
+ if(skill.guardMs&&vit){
+   const guard=skill.guardMs
+   skill.guardMs+=40*vit
+   row('Guarda reforçada',guard,skill.guardMs,' ms','Vitalidade '+vit+' × 40 ms')
+ }
  return skill
 }
 rules.skill=(p,k,t,details=false)=>{
  const base=baseAttributeSkill(p,k,t)
+ if(k===2)base.radius=115
+ if(k===5||k===10)base.radius=195
  const magical=[1,5,6].includes(p.job)
  const physical=k===0?rules.loadout(p).weapon!==4:k<3&&!magical
  const effects=[]

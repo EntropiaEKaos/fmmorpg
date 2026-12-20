@@ -3,6 +3,10 @@ export function prepareLife(p){
  p.gallery??=Array(6).fill(null)
  p.publicHome??=false
  p.favorite??=p.mount
+ if(p.level>=3&&!p.owned.includes(0)){
+ p.owned.push(0)
+ if(p.favorite<0)p.favorite=0
+ }
  p.bounty??=0;p.quest??=null;p.completed??=0;p.house??=0
 }
 export function life(p,a,earn,stop,players=[]){
@@ -78,8 +82,11 @@ export function life(p,a,earn,stop,players=[]){
  }
  if(op==='animal'&&Number.isInteger(i)&&rules.animals[i]){
  const [price,speed]=rules.stable[i]
+ const missing=rules.rideGoals(p,i).find(([,n,goal])=>n<goal)
+ if(missing)return missing[0]+' · '+missing[1]+'/'+missing[2]
+ if(i===0)return 'O Corcel é entregue no nível 3.'
  if(p.gold<price)return 'Você precisa de '+price+' moedas.'
- if(i===4&&!(p.book?.['Lobo glacial']>=3))return 'Derrote três lobos glaciais.'
+
  if(i===5){if(!(p.bag[16]>=2))return 'Faltam núcleos ancestrais.';p.bag[16]-=2}
  p.gold-=price;p.owned.push(i);p[speed?'mount':'pet']=i
  if(speed)p.favorite=i

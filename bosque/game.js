@@ -296,7 +296,8 @@ async function sync(){
  if(p.kills>old.kills)tell('+'+(p.gold-old.gold)+' ouro · +Essência')
  if(p.honor>old.honor)tell('Vitória PvP · +1 honra')
  if(p.pack.length>old.pack.length)tell('Nova peça · '+pieceName(p.pack.at(-1))+' [I]')
- if(p.level>old.level)tell('Nível '+p.level+' · B para especializar')
+ if(!old.owned.includes(0)&&p.owned.includes(0))tell('Corcel recebido! Shift + R para montar.')
+ else if(p.level>old.level)tell('Nível '+p.level+' · B para especializar')
  if(current===1&&(rules.points(p)!==rules.points(old)||rules.attributePoints(p)!==rules.attributePoints(old))){const top=popup.scrollTop;panel(1);popup.scrollTop=top}
  if(current===0&&(p.crafts!==old.crafts||p.gathers!==old.gathers||p.kills!==old.kills)){let top=popup.scrollTop;panel(0);popup.scrollTop=top}
  }

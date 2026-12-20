@@ -13,7 +13,7 @@ rules.rites=p=>{
  const soul=p.job===6&&p.level>=2&&p.path===0
  const voracious=p.job===6&&p.level>=2&&p.path===1
  return [
- {key:'Q',name:p.job===6?'Erupção de ossos':'Onda astral',cost:20,cd:5000,radius:125,damage:Math.round(atk*(p.job===6?1.9:1.6)),icon:'✹',color:'#ff9650'},
+ {key:'Q',name:['Círculo de aço','Chuva de brasas','Salva silvestre','Dança das lâminas','Juízo solar','Eclipse das almas','Erupção de ossos'][p.job],cost:20,cd:5000,radius:125,damage:Math.round(atk*(p.job===6?1.9:1.6)),icon:'✹',color:['#6edaff','#ff792d','#67ff91','#ff3869','#ffcf52','#c886ff','#49ffce'][p.job]},
  {key:'E',name:rules.support(p)?'Cura maior':'Primeiros socorros',cost:12,cd:rules.support(p)?2200:5000,heal:rules.support(p)?heal(40):18,icon:'✚',color:'#64f0a1'},
  {key:'R',name:'Renovação',cost:18,cd:8500,heal:heal(10),immediate:p.job===5&&p.level>=2&&p.path===0,icon:'❧',color:'#83ecce'},
  {key:'F',name:'Santuário',radius:120,cost:30,cd:10500,heal:heal(42),icon:'✥',color:'#ffdc76'},

@@ -70,9 +70,19 @@ rules.quests=[['Limpeza das trilhas','kills',5,'Derrote 5 monstros'],['Cestos da
 
 rules.animals.push('Lobo de geada','Draco de cinzas')
 rules.stable=[
- [45,6,'+50% de velocidade'],[45,5.5,'+37,5% de velocidade e +2 PV/s em repouso'],
+ [0,6,'+50% de velocidade · presente do nível 3'],[45,5.5,'+37,5% de velocidade e +2 PV/s em repouso'],
  [45,0,'Pet · +1 recurso por coleta'],[45,0,'Pet · +2 PM/s'],
- [180,6.5,'+62,5% de velocidade · 3 lobos glaciais no bestiário'],
- [300,7,'+75% de velocidade · 2 núcleos ancestrais']
+ [180,6.5,'+62,5% de velocidade'],
+ [300,7,'+75% de velocidade']
 ]
 rules.riding=p=>p.mount>=0&&(!p.room||p.room>=6&&p.room<=9)
+rules.rideGoals=(p,i)=>{
+ const level=n=>['Nível',p.level,n]
+ switch(i){
+ case 0:return [level(3)]
+ case 1:return [level(5),['Contratos de Lia',p.completed||0,2]]
+ case 4:return [level(8),['Lobos glaciais',p.book?.['Lobo glacial']||0,12]]
+ case 5:return [level(12),['Mistérios resolvidos',Object.values(p.lore||{}).filter(s=>s===2).length,2],['Núcleos consumidos',p.bag[16]||0,2]]
+ default:return []
+ }
+}

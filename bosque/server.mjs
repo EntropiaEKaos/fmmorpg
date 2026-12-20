@@ -86,7 +86,7 @@ function act(p,k,extra,finished=false){
  const item=k===4?6:runes[k-5]
  if(item&&!p.bag[item])return 'Crie mais na oficina'
  const area=[2,5,10,11,13].includes(k)
- let targets=enemies(p).filter(a=>!a.shield&&(shot?inside(extra,a):(!servant||a.tier)&&dist(a,p)<(k===0?s.range:k===2?115:extra?.radius||195)))
+ let targets=enemies(p).filter(a=>!a.shield&&(shot?inside(extra,a):(!servant||a.tier)&&dist(a,p)<(k===0?s.range:skill.radius||195)))
  .sort((a,b)=>(b.id===p.target)-(a.id===p.target)||dist(p,a)-dist(p,b))
  if([1,2].includes(p.room)&&targets.some(a=>a.name)&&mobs.some(a=>same(p,a)&&!a.name&&a.h>0))targets=targets.filter(a=>!a.name)
  const heal=k===3||k===4||k===7

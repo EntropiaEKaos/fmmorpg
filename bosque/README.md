@@ -42,7 +42,7 @@ O Necromante é a sétima classe. Crie um herói novo para escolhê-la. Seu segu
 
 | Tecla | Habilidade | Efeito |
 |---|---|---|
-| Q | Onda astral ou Erupção de ossos | Dano a até 12 inimigos em um raio de 125 unidades |
+| Q | Ataque de área da classe | Dano a até 12 inimigos em um raio de 125 unidades |
 | E | Cura maior ou primeiros socorros | Suportes curam a si ou a um aliado. Outras classes recuperam 18 PV próprios |
 | R | Renovação | Só suportes. Seis pulsos de cura, um por segundo. Reaplicar renova a duração |
 | F | Santuário | Só suportes. Cura o grupo em um raio de 120 unidades |
@@ -65,10 +65,13 @@ Em **Personagem (B)**, o herói recebe **2 pontos por nível acima do primeiro**
 | **Intelecto** | +1,2% em ataques mágicos simples, +1,6% em magias fortes e +1,4% em curas que escalam |
 | **Agilidade** | −0,85% no tempo de conjuração e −0,75% na recarga (não afeta a poção) |
 | **Domínio** | −0,4% no tempo de conjuração. Dependendo da habilidade, prolonga imobilização e proteção ou aumenta a cura ao acertar e o dreno |
+| **Foco** | Reduz em 1% o custo de mana. Com pelo menos 5 pontos de Foco e 5 de Intelecto, Sintonia arcana acrescenta 5% ao dano mágico já calculado |
+| **Expansão** | Aumenta em 1% o raio das áreas e a largura dos disparos em linha |
+| **Vitalidade** | +4 PV máximos e +40 ms de proteção na habilidade 4 |
 
 Os bônus dos atributos são aplicados sobre o valor atual da habilidade, que já considera equipamento, técnica, subclasse e sinergias aplicáveis **antes** de efeitos situacionais, resistência do alvo e redução de PvP. O painel de detalhes da habilidade mostra o valor antes e depois dos atributos, a origem do bônus, o custo e o que muda entre PvE e PvP. Passe o mouse ou use o foco do teclado nos ícones das habilidades, magias e magias de mira.
 
-Onda astral/Erupção de ossos, Ressurreição, magias de mira e algumas habilidades de classe têm uma **barra de conjuração**. Mover-se, usar Esc, ficar imobilizado, trocar de área ou cair interrompe o lançamento. Mana e recarga são aplicadas ao concluir a conjuração com sucesso. Nas magias de mira, o tempo até o impacto é separado da conjuração.
+A magia Q, Ressurreição, magias de mira e algumas habilidades de classe têm uma **barra de conjuração**. Mover-se, usar Esc, ficar imobilizado, trocar de área ou cair interrompe o lançamento. Mana e recarga são aplicadas ao concluir a conjuração com sucesso. Nas magias de mira, o tempo até o impacto é separado da conjuração.
 
 ### Especialidades das subclasses
 
@@ -77,7 +80,7 @@ A aba **Jornada (I) → Treino** mostra a especialidade de cada caminho antes da
 | Classe | Primeiro caminho | Segundo caminho |
 | --- | --- | --- |
 | Guardião | **Bastião** divide um golpe contra um aliado próximo após erguer a guarda | **Gladiador** fortalece o próximo Impacto ao sofrer dano enquanto se defende |
-| Arcanista | **Oráculo** recupera mana ao acertar mais de um inimigo com a Onda astral | **Piromante** prepara um Meteoro mais forte com a Onda astral |
+| Arcanista | **Oráculo** recupera mana ao acertar mais de um inimigo com a Chuva de brasas | **Piromante** prepara um Meteoro mais forte com a Chuva de brasas |
 | Patrulheiro | **Batedor** corre mais rápido após prender um alvo com Perfuração | **Atirador** ganha dano na Flecha a longa distância |
 | Assassino | **Fantasma** desfaz imobilização e acelera com Evasão, sem ficar invisível | **Duelista** combina Estocada e Emboscada no mesmo alvo |
 | Templário | **Hospitalário** protege um aliado ferido ao usar Cura maior | **Inquisidor** adianta a próxima Cura maior ao acertar Juízo |
@@ -165,7 +168,7 @@ Pressione T ou clique em Cidades. Viaje para a Vila do Cedro ou o Porto da Lua e
 - Ivo vende ingredientes e consumíveis em lotes de uma ou cinco unidades. Lia oferece contratos repetíveis de combate, coleta e fabricação por 55 moedas e 65 XP. Apenas ações após a aceitação contam.
 - Use o banco para guardar ouro e itens. O baú é individual e também pode ser acessado na sua casa. Melhorias básicas são vinculadas. Guardar um equipamento raro retira seus bônus se não houver outra cópia na bolsa.
 - O serviço de imóveis vende uma casa por personagem, por 120 moedas. Visite-a pelo menu de cidades para acessar o baú e descansar. A casa começa privada. Clique em um dos seis pedestais para expor ou retirar uma peça da mochila. A peça precisa estar desequipada e ocupa o pedestal até a retirada. Para retirar, deixe uma vaga livre na mochila. Em Imóveis, escolha Abrir visitas para mostrar a coleção enquanto estiver online. Outros personagens encontram a casa em T → Cidades nos centros urbanos. Cada visitante explora uma cópia visual da galeria sem acesso ao baú.
-- O corcel, o alce, a raposa e a coruja custam 45 moedas cada. Ative uma montaria e um pet ao mesmo tempo. O corcel aumenta a velocidade em 50%. O alce aumenta a velocidade em 37,5% e regenera 2 PV extras por segundo quando não há dano de monstros. Use Shift + R para chamar ou dispensar a última montaria escolhida. Montarias funcionam no bosque, na selva, nas dunas, na tundra e no pântano. O Lobo de geada exige 180 moedas e três lobos glaciais no bestiário. O Draco de cinzas exige 300 moedas e dois núcleos ancestrais. A raposa dá um recurso extra por coleta. A coruja recupera 2 PM extras por segundo.
+- O Corcel é concedido automaticamente no nível 3. O Alce exige nível 5, dois contratos concluídos com Lia e 45 moedas. A raposa e a coruja custam 45 moedas cada. Ative uma montaria e um pet ao mesmo tempo. O corcel aumenta a velocidade em 50%. O alce aumenta a velocidade em 37,5% e regenera 2 PV extras por segundo quando não há dano de monstros. Use Shift + R para chamar ou dispensar a última montaria escolhida. Montarias funcionam no bosque, na selva, nas dunas, na tundra e no pântano. O Lobo de geada exige nível 8, 180 moedas e doze lobos glaciais no bestiário. O Draco de cinzas exige nível 12, dois mistérios resolvidos, 300 moedas e dois núcleos ancestrais. A raposa dá um recurso extra por coleta. A coruja recupera 2 PM extras por segundo.
 - Em Procurados, consulte os alvos online. Abater um jogador sem recompensa fora de legítima defesa aumenta a recompensa pela sua cabeça em 50 moedas. O jogador atacado pode revidar contra o agressor por 30 segundos. Abater um procurado concede a recompensa acumulada e limpa a marca dele. O valor da recompensa persiste fora da sessão.
 - Passe o mouse ou use Tab na barra de habilidades ou sobre os equipamentos em B e C. Um losango preenchido indica efeito ativo e um círculo vazio indica requisito pendente. Cada tooltip mostra os efeitos usando os atributos atuais. O dano exibido é anterior à redução de PvP e à proteção do defensor. Os bônus percentuais de dano são somados antes do arredondamento final.
 - Para experimentar, aprenda Ferreiro, fabrique duas vezes lingotes, uma vez pedras lisas e duas vezes poções. Com ofício 2, fabrique a arma. A segunda habilidade recebe +10% por Têmpera. Acertar a runa de gelo (tecla 7) adiciona 35% à próxima segunda habilidade (tecla 2) por até quatro segundos.

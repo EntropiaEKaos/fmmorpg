@@ -2,8 +2,8 @@
 rules.specialties=[
  ['Interposição: depois de usar Bastião (4), absorva 40% do próximo golpe contra um aliado próximo, até 24 PV. O dano transferido não pode derrubar você.',
   'Revide: sofrer dano durante Bastião (4) fortalece o próximo Impacto (2) em 30%. A carga dura 5 segundos.'],
- ['Ressonância: acertar dois ou mais inimigos com Onda astral (Q) recupera 8 PM.',
-  'Brasa viva: acertar Onda astral (Q) prepara o próximo Meteoro (2), que causa +25% de dano. A carga dura 5 segundos.'],
+ ['Ressonância: acertar dois ou mais inimigos com Chuva de brasas (Q) recupera 8 PM.',
+  'Brasa viva: acertar Chuva de brasas (Q) prepara o próximo Meteoro (2), que causa +25% de dano. A carga dura 5 segundos.'],
  ['Escaramuça: acertar Perfuração (2) aumenta sua velocidade a pé em 30% por 2,5 segundos.',
   'Mira longa: Flecha (1) causa +20% de dano a partir de 135 unidades de distância.'],
  ['Fuga das sombras: Evasão (4) desfaz imobilização e aumenta sua velocidade a pé em 20% por 2 segundos.',

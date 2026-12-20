@@ -101,3 +101,39 @@ rules.rites=(p,details=false)=>baseAttributeRites(p).map((s,i)=>{
 })
 rules.aimedSkill=(p,s,details=false)=>attributeProfile(p,{...s,damage:Math.round(rules.stats(p).atk*s.power/100)},
  {name:s.name,heavy:true,cast:s.shape?650:350},details)
+
+// Indices 0–6 stay stable for legacy builds. Defenses are percentages.
+rules.attributeCatalog.push(
+ ['Precisão','+1% de chance de crítico por ponto. Críticos causam +50% no PvE e +25% no PvP.'],
+ ['Perfuração','Penetra 1 ponto percentual de armadura por ponto nos golpes físicos.'],
+ ['Égide','+1% de resistência a todos os elementos por ponto.']
+)
+rules.elementNames=['Físico','Fogo','Gelo','Raio','Sombra','Luz']
+rules.elementColors=['#ffe5c5','#ff9460','#8ef2ff','#cbb4ff','#e6a1ff','#ffe473']
+rules.reactions=[
+ [1,2,'Choque térmico'],[2,3,'Tempestade'],[4,5,'Crepúsculo'],[0,3,'Aço condutor']
+]
+rules.damageType=(p,k,s={})=>{
+ if(k===13)return s.shape?1:3
+ if(k===12)return 4
+ if(k>=5&&k<=10)return [1,2,0,4,3,5][k-5]
+ if(k===0)return rules.loadout(p).weapon===4?4:0
+ if(k===11)return [0,1,2,4,5,4,4][p.job]
+ return [0,1,0,0,5,4,4][p.job]
+}
+rules.battleStats=p=>{
+ const [,,,,,,,crit,pen,ward]=rules.attributeRanks(p)
+ const {sets,equipped}=rules.loadout(p)
+ const plate=equipped.find(o=>o.slot===2)
+ return {crit:crit+(sets[1]>=2?5:0),pen:pen+(sets[2]>=2?5:0),
+ armor:(plate?5+2*plate.rank:0)+(p.bag?.[12]?5:0),ward:ward+(sets[0]>=2?5:0)}
+}
+rules.affinity=m=>({1:1,2:2,6:3,7:1,8:2,9:4,10:1,11:3,12:4,13:5,15:4,16:5})[m.room]||0
+rules.defenses=m=>{
+ if(!m.tier)return rules.battleStats(m)
+ const type=rules.affinity(m)
+ return {armor:Math.min(30,(m.tier-1)*4+(m.name?10:0)),ward:0,type,weak:[0,2,1,4,5,4][type]}
+}
+rules.mitigation=(def,type,pen=0)=>!type?Math.max(0,def.armor-pen):
+ def.type===type?25:def.weak===type?-20:def.ward
+rules.resisted=(damage,def,type,pen=0)=>Math.max(1,Math.round(damage*(100-rules.mitigation(def,type,pen))/100))

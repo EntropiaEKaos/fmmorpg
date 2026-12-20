@@ -195,6 +195,8 @@ function panel(i){
  popup.innerHTML+=(p.race?'Elfo':'Humano')+' · '+classes[p.job][0]+' · Nível '+p.level+'<br>XP '+p.xp+' / '+100*p.level+' · Ataque '+s.atk+' · Ouro '+p.gold+'<br>Abates '+p.kills+' · Honra PvP '+p.honor+'<hr>Domínio de combate +'+Math.floor(Math.sqrt(p.hits/5))+' · Coleta +'+Math.floor(Math.sqrt(p.gathers/10))+' · Ofício '+rules.craftLevel(p)
   const ranks=rules.attributeRanks(p),points=rules.attributePoints(p)
   popup.innerHTML+='<hr><strong>ATRIBUTOS DE COMBATE</strong><p>'+points+' pontos disponíveis · 2 por nível · máximo '+rules.attributeCap+' por atributo</p>'
+  const bstats=rules.battleStats(p)
+  popup.innerHTML+='<div class="codexCard">Crítico '+bstats.crit+'% · Perfuração '+bstats.pen+' pp<br>Armadura '+bstats.armor+'% · Égide '+bstats.ward+'%</div>'
   rules.attributeCatalog.forEach(([name,info],i)=>{
    popup.innerHTML+='<div class=row><div>'+name+' · '+ranks[i]+'<small>'+info+'</small></div><button aria-label="Investir em '+name+'" '+(points&&ranks[i]<rules.attributeCap?'':'disabled')+' onclick="spendAttribute('+i+')">+</button></div>'
   })

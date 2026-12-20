@@ -188,3 +188,20 @@ Abra N → Forja. O primeiro desbloqueio desconta materiais e rende 10 XP. Troca
 - Véu do vazio usa uma runa do vazio e duas essências. Economiza 20% da mana, ou 30% com Eclipse.
 
 O administrador pode ajustar custos, requisitos e efeitos em /admin → Editor → Selos. Mudanças de efeito valem também para personagens que já têm o selo. Excluir um selo remove seu efeito sem reembolso.
+
+### Combate elemental
+
+Use Tab para selecionar um inimigo. O painel mostra armadura, resistência e fraqueza. Uma habilidade ofensiva, runa ou magia de mira deixa uma marca por quatro segundos. Um aliado de outra classe pode consumi-la com o tipo complementar, em qualquer ordem. Golpes básicos e ataques do servo não alteram marcas. Um golpe incompatível substitui a marca. Na arena, a combinação exige a mesma equipe.
+
+| Combinação | Tipos |
+| --- | --- |
+| Choque térmico | Fogo e gelo |
+| Tempestade | Gelo e raio |
+| Crepúsculo | Sombra e luz |
+| Aço condutor | Físico e raio |
+
+O golpe final ganha 30% contra criaturas e 15% contra jogadores. A magia Q do Arcanista aplica fogo, a do Patrulheiro aplica gelo, a do Guardião aplica físico e a do Templário aplica luz. As demais aplicam sombra. Magias de mira em linha aplicam raio e as circulares aplicam fogo.
+
+Os atributos antigos são preservados. Em B, cada ponto de Precisão adiciona 1% de chance de crítico, cada ponto de Perfuração ignora um ponto percentual de armadura e cada ponto de Égide reduz o dano elemental em 1%. Críticos multiplicam o dano por 1,5 em PvE e 1,25 em PvP antes das defesas. Com duas peças de Brasa, Orvalho ou Eclipse, o personagem recebe respectivamente 5% de crítico, 5% de Égide ou 5 pontos de Perfuração. Peitorais oferecem entre 5% e 15% de armadura. Armadura protege contra dano físico e Égide contra elementos.
+
+Criaturas com afinidade recebem 25% menos dano de seu elemento e 20% mais do elemento indicado como fraqueza. Por exemplo, use fogo na Tundra e gelo nas Dunas. As explosões das criaturas usam o elemento da região. O dano de proximidade é físico.

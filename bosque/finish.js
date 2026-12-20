@@ -62,7 +62,10 @@ function huntUpdate(old,request,second){
  }else{
  if(old.room!==p.room){feedback=[];pointerMark=null}
  if(p.at!==old.at&&p.room===old.room){
- for(const [x,y,damage,kill] of p.strikes||[])feedback.push({x,y,kill,s:'−'+damage,f:p.fx===0?'#fff7d5':'#ffe05d',time:state.now})
+ for(const [x,y,damage,kill,hit] of p.strikes||[]){
+ const label=hit?.combo?hit.combo+'! ':''
+ feedback.push({x,y,kill,s:label+(hit?.critical?'CRÍTICO! ':'')+'−'+damage,f:hit?.critical?'#ffce41':rules.elementColors[hit?.type]||'#ffe05d',time:state.now})
+ }
  tone(p.fx===0?240:740,p.fx===0?65:220,.15,'triangle')
  }
  if(p.hp!==old.hp&&p.room===old.room&&(p.hp<old.hp||p.hp-old.hp>6))feedback.push({x:p.x,y:p.y,s:p.hp<old.hp?'−'+(old.hp-p.hp):'+'+(p.hp-old.hp),f:p.hp<old.hp?'#ff7066':'#7dffbf',time:state.now,hero:true})
@@ -80,6 +83,16 @@ function huntUpdate(old,request,second){
  targetCard.hidden=!m
  if(m){
  const hp=m.h??m.hp,max=m.max??rules.stats(m).hp
+ const def=rules.defenses(m),mark=m.sigil
+ const affinity=def.type?' · '+rules.elementNames[def.type]+' +25% · '+rules.elementNames[def.weak]+' −20%':m.tier?'':' · Égide '+def.ward+'%'
+ document.getElementById('defenseInfo').textContent='Armadura '+def.armor+'%'+affinity
+ const info=document.getElementById('markInfo')
+ info.textContent=''
+ if(mark?.until>state.now){
+ const next=rules.reactions.filter(([a,b])=>a===mark.type||b===mark.type).map(([a,b])=>rules.elementNames[a===mark.type?b:a])
+ info.style.color=rules.elementColors[mark.type]
+ info.textContent=rules.elementNames[mark.type]+' · '+((mark.until-state.now)/1000).toFixed(1)+' s · '+(mark.job===p.job?'Outra classe': 'Use')+' → '+next.join(' ou ')
+ }
  targetName.textContent=(m.elite?'♛ ':'')+(m.tier?rules.species(m):m.name)
  targetLife.textContent=hp+' / '+max+' PV'
  targetFill.style.width=Math.max(0,Math.min(100,100*hp/max))+'%'

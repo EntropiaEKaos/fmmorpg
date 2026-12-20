@@ -43,7 +43,7 @@ function aimedText(i){
  const heading=document.createElement('span');heading.textContent=s.name
  const seal=document.createElement('span');seal.textContent=s.seal||''
  return '<strong>MAGIA DE MIRA</strong><h3>'+heading.innerHTML+'</h3>'+s.cost+' PM · alcance '+s.reach+' · raio '+s.radius+
- (s.seal?'<p>'+seal.innerHTML+'</p>':'')+'<p>Impacto '+combatSeconds(s.delay)+' após lançar. Dano antes de proteção e redução de PvP.</p>'+skillScaling(s)
+ (s.seal?'<p>'+seal.innerHTML+'</p>':'')+'<p>Impacto '+combatSeconds(s.delay)+' após lançar. Dano antes de proteção e redução de PvP.</p>'+elementTip(13,s)+skillScaling(s)
 }
 function describe(el){
  if(el.dataset.shot!=null)return aimedText(+el.dataset.shot)
@@ -55,7 +55,7 @@ function describe(el){
  html='<strong>EQUIPAMENTO · '+(p.bag[i]?'EQUIPADO':'AUSENTE')+'</strong><h3>'+items[i]+'</h3>'+rules.gear[i]+' · '+p.bag[i]+' em uso ou na bolsa'
  }else{
  const s=rules.skill(p,i,state.now,true)
- html='<strong>'+([i<4?'HABILIDADE':i===4?'CONSUMÍVEL':'RUNA'])+'　['+shortcuts[i]+']</strong><h3>'+rules.skillName(p,i)+'</h3>'+hintText(i)+'<p>'+s.cost+' PM'+(i>=4?' · '+p.bag[i===4?6:runes[i-5]]+' disponíveis':'')+(s.damage?' · dano antes de proteção/PvP':'')+'</p>'+skillScaling(s)
+ html='<strong>'+([i<4?'HABILIDADE':i===4?'CONSUMÍVEL':'RUNA'])+'　['+shortcuts[i]+']</strong><h3>'+rules.skillName(p,i)+'</h3>'+hintText(i)+'<p>'+s.cost+' PM'+(i>=4?' · '+p.bag[i===4?6:runes[i-5]]+' disponíveis':'')+(s.damage?' · dano antes de proteção/PvP':'')+'</p>'+elementTip(i,s)+skillScaling(s)
  if(p.tech!=null&&rules.node(p,p.tech).key===i)html+='<div class="bond active">◆ '+rules.node(p,p.tech).name+' · '+rules.node(p,p.tech).effect+'</div>'
  if(p.path>=0&&i===(p.path===0?3:p.job%3))html+='<p>◆ '+rules.branches[p.job][p.path]+' · grau '+p.depth+'</p>'
  if(i===6)html+='<p>Abre Quebra-gelo por 4 s para '+rules.skillName(p,1)+'.</p>'
@@ -300,4 +300,14 @@ function exhibits(){
  }
  }})
  return list
+}
+
+function elementTip(k,s){
+ if(!s.damage)return ''
+ const type=rules.damageType(p,k,s),stats=rules.battleStats(p)
+ const target=[...state.mobs,...state.players].find(o=>o.id===p.target)
+ const detail=target?' · Defesa do alvo '+rules.mitigation(rules.defenses(target),type,stats.pen)+'%':''
+ const pairs=rules.reactions.filter(([a,b])=>a===type||b===type).map(([a,b,name])=>rules.elementNames[a===type?b:a]+' → '+name)
+ return '<div class="bond active"><strong style="color:'+rules.elementColors[type]+'">'+rules.elementNames[type]+'</strong> · Crítico '+stats.crit+'%'+(!type?' · Perfuração '+stats.pen+' pp':'')+detail+
+ (k!==0&&k!==12?'<small>Combine em 4 s com outra classe · +30% PvE / +15% PvP<br>'+pairs.join('<br>')+'</small>':'')+'</div>'
 }

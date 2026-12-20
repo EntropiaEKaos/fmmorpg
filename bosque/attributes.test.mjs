@@ -13,7 +13,7 @@ import './attributes.js'
 import {beginCast,tickCast,casting,castNote} from './casting.mjs'
 const build=(job,attributes)=>({job,attributes,race:0,level:32,hits:0,room:0,x:0,y:0,talents:[0,0,0],bag:Array(20).fill(0)})
 const base=build(1,undefined), mage=build(1,[0,20,20,20]), guard=build(0,[18,0,20,20])
-assert.deepEqual(rules.attributeRanks(base),[0,0,0,0,0,0,0])
+assert.deepEqual(rules.attributeRanks(base),[0,0,0,0,0,0,0,0,0,0])
 assert.equal(rules.attributePoints(base),62)
 assert.equal(rules.attributePoints(mage),2)
 assert.match(rules.investAttribute(mage,1),/limite/)
@@ -115,9 +115,9 @@ try{
  assert.equal(me(done).strikes[0][2],preview.damage)
  assert.equal(me(done).cd[2]-me(done).at,preview.cd)
  assert.equal(Math.max(0,done.mobs.find(m=>m.id==='m0').h),Math.max(0,75-preview.damage))
- assert.deepEqual(me(done).attributes,[0,6,4,6,0,0,0])
+ assert.deepEqual(me(done).attributes,[0,6,4,6,0,0,0,0,0,0])
  assert.equal(me(done).path,0);assert.equal(me(done).tech,0);assert.equal(me(done).depth,1)
  await stop();await boot()
- assert.deepEqual(me(await update({})).attributes,[0,6,4,6,0,0,0])
+ assert.deepEqual(me(await update({})).attributes,[0,6,4,6,0,0,0,0,0,0])
  console.log('Atributos: escala, tooltip, interrupção sem gasto, dano e recarga reais e save legado OK')
 }finally{await stop();await rm(dir,{recursive:true,force:true})}

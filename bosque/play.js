@@ -48,7 +48,8 @@ function comparison(el){
  if(previous&&previous.set!==o.set)text+='<p>'+rules.sets[previous.set]+' · '+old.sets[previous.set]+' → '+next.sets[previous.set]+' peças</p>'
  const n=next.sets[o.set]
  text+='<div class=bond>'+rules.sets[o.set]+' · '+old.sets[o.set]+' → '+n+' peças</div>'
- ;['+25 PV','+10 ataque','+50 PM'].forEach((v,i)=>text+='<div class="'+(n>=2*i+2?'met':'')+'">'+(2*i+2)+' peças · '+v+'</div>')
+ if(o.slot===2)text+='<div>Armadura física · '+(5+2*o.rank)+'%</div>'
+ ;['+25 PV · '+['+5% de Égide','+5% de crítico','+5 pp de perfuração'][o.set],'+10 ataque','+50 PM'].forEach((v,i)=>text+='<div class="'+(n>=2*i+2?'met':'')+'">'+(2*i+2)+' peças · '+v+'</div>')
  return text
 }
 function invoke(op,i,id,n){cmd.action={op,i,id,n}}

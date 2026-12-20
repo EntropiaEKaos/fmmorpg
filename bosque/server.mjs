@@ -8,6 +8,7 @@ import './awakening.js'
 import './journal.js'
 import './rites.js'
 import './attributes.js'
+import {elementalHit,clearMark} from './elements.mjs'
 import {beginCast,breakCast,casting,castNote,tickCast} from './casting.mjs'
 import {clearSpecialty,guardSpecialty,footSpeed,receivedDamage,outgoingDamage,specialtyHit,finishSpecialtyAttack} from './subclasses.mjs'
 import {campaign,inside} from './campaign.mjs'
@@ -58,7 +59,7 @@ const team=staff(world,mobs,players,messages,adventures)
 const battle=encounters({players,mobs,stop,home,same,enemies,act,messages})
 const now=()=>Date.now()
 function stop(p){p.auto=null;p.gx=p.x;p.gy=p.y}
-function home(p){breakCast(p,'Conjuração interrompida.');clearSpecialty(p);p.down=0;p.hot=null;p.summon=null;p.room=0;p.x=0;p.y=0;stop(p);p.hp=rules.stats(p).hp;p.root=0}
+function home(p){clearMark(p);breakCast(p,'Conjuração interrompida.');clearSpecialty(p);p.down=0;p.hot=null;p.summon=null;p.room=0;p.x=0;p.y=0;stop(p);p.hp=rules.stats(p).hp;p.root=0}
 function earn(p,xp){
  p.xp+=xp
  while(p.xp>=100*p.level){p.xp-=100*p.level++;p.hp=rules.stats(p).hp}
@@ -108,7 +109,9 @@ function act(p,k,extra,finished=false){
  if(!servant){p.hits++;p.practice[k===0?rules.loadout(p).weapon:4]++}
  let appliedHits=0
  for(let a of targets.slice(0,area?12:1)){
- let damage=outgoingDamage(p,a,k,skill.damage,t)
+ if(a.tier&&a.name&&!a.design&&!a.runBoss&&a.room&&mobs.some(m=>same(p,m)&&!m.name&&m.h>0))continue
+ const result=elementalHit(p,a,k,skill,outgoingDamage(p,a,k,skill.damage,t),t)
+ let damage=result.damage
  if(k===6)p.iceUntil=t+4000
  if(k===1)p.iceUntil=0
  if(skill.rootMs)a.root=Math.max(a.root||0,t+(a.tier?skill.rootMs:skill.rootPvpMs))
@@ -120,13 +123,12 @@ function act(p,k,extra,finished=false){
  a.flash=t
  if(a.tier){
  if(a.name&&!a.design&&!a.runBoss){
- if(a.room&&mobs.some(m=>same(p,m)&&!m.name&&m.h>0))continue
  a.contributors??={};a.contributors[p.id]=t
  }
  if(a.runBoss&&a.phase===1&&a.h-damage<=a.max*.7){damage=a.h-Math.floor(a.max*.7);a.shield=true}
- if(!servant)p.strikes.push([a.x,a.y,damage,a.h<=damage]);const applied=Math.max(0,Math.min(a.h,damage));a.h-=damage
+ if(!servant)p.strikes.push([a.x,a.y,damage,a.h<=damage,result]);const applied=Math.max(0,Math.min(a.h,damage));a.h-=damage
  if(applied>0)appliedHits++;specialtyHit(p,a,k,applied,t)
- if(a.h<=0){rules.creditKill(p,a,t);a.respawn=t+8500;p.kills++
+ if(a.h<=0){clearMark(a);rules.creditKill(p,a,t);a.respawn=t+8500;p.kills++
  adventures.distribute(p,a)
  if(a.x0!=null){a.x=a.x0;a.y=a.y0;a.respawn=t+(p.room>=11?90000:18000)}
  if(a.x0!=null&&Math.sin(t/90000)<0)earn(p,10*a.tier)
@@ -140,9 +142,10 @@ function act(p,k,extra,finished=false){
  if(!(p.defense?.[a.id]>t)){
  a.defense??={};a.defense[p.id]=t+30000
  }
- damage=receivedDamage(a,Math.ceil(damage*(a.guard>t?.22:.57)),t,players.values());p.strikes.push([a.x,a.y,damage]);const applied=Math.max(0,Math.min(a.hp,damage));a.hp-=damage
+ damage=receivedDamage(a,Math.ceil(damage*(a.guard>t?.22:.57)),t,players.values());p.strikes.push([a.x,a.y,damage,false,result]);const applied=Math.max(0,Math.min(a.hp,damage));a.hp-=damage
  if(applied>0)appliedHits++;specialtyHit(p,a,k,applied,t)
  a.practice[3]++
+ if(a.hp<=0)clearMark(a)
  if(a.hp<=0&&p.match){battle.down(a,t);continue}
  if(a.hp<=0){if(p.room===10){const loss=Math.ceil(a.bag[2]/4);p.bag[2]+=loss;a.bag[2]-=loss}
  justice(p,a,t,messages);battle.down(a,t);p.honor++;p.gold+=25;earn(p,45);messages.push(p.name+' venceu '+a.name+' na fronteira.')}
@@ -153,11 +156,13 @@ function act(p,k,extra,finished=false){
 setInterval(()=>{
  const t=now()
  world.tick(t);expansion.tick(t);adventures.tick(t);battle.tickMobs(t)
+ for(const m of mobs)if(m.sigil?.until<=t)clearMark(m)
  for(let m of mobs)if(!m.disabled&&m.h<=0&&t>m.respawn){
  m.h=m.max
  if(!m.design&&m.room&&m.name)for(let n of mobs)if(n.room===m.room)n.h=n.max
  }
  for(let [token,p] of players){
+ if(p.sigil?.until<=t)clearMark(p)
  if(t-p.last>12000){adventures.leave(p);save.run(token,JSON.stringify(p));players.delete(token);continue}
  tickCast(p,t)
  if(p.out||battle.tickHero(p,t))continue
@@ -183,7 +188,7 @@ setInterval(()=>{
  p.mp=Math.min(stats.mp,p.mp+5+(p.pet===3?2:0)+p.talents[2]*([1,5].includes(p.job)?2:1))
  let n=mobs.reduce((v,m)=>v+(same(p,m)&&m.h>0&&!(m.root>t)&&dist(p,m)<(m.name?196:m.x0!=null?41:42+25*m.tier)?(m.name?2:m.tier):0),0)
  if(n)p.practice[3]++
- if(n)p.hp-=receivedDamage(p,Math.max(1,n*(p.guard>t?3:9)-rules.mastery(p,3)),t,players.values())
+ if(n)p.hp-=receivedDamage(p,rules.resisted(Math.max(1,n*(p.guard>t?3:9)-rules.mastery(p,3)),rules.battleStats(p),0),t,players.values())
  else p.hp=Math.min(stats.hp,p.hp+(p.mount===1&&rules.riding(p)?6:4))
  if(p.hp<=0){if(p.room===10)p.bag[2]-=Math.ceil(p.bag[2]/4);battle.down(p,t)}}
  }
@@ -205,7 +210,7 @@ http.createServer(async(req,res)=>{
  if(ban||login&&world.data.desk.bans.some(a=>a.account===login&&a.until>Date.now()))return res.end(JSON.stringify({note:'Acesso suspenso pela equipe.'}))
  if(!p&&typeof token==='string'){
  const row=db.prepare('SELECT data FROM heroes WHERE token=?').get(token)
- if(row){p=JSON.parse(row.data);if(adventures.banned(p,token))return res.end(JSON.stringify({note:'Acesso suspenso pela equipe.'}));p.queue=0;if(p.match){p.match=null;p.out=false;home(p)}p.talents??=[0,0,0];stop(p);players.set(token,p)}
+ if(row){p=JSON.parse(row.data);if(adventures.banned(p,token))return res.end(JSON.stringify({note:'Acesso suspenso pela equipe.'}));p.queue=0;if(p.match){p.match=null;p.out=false;home(p)}p.talents??=[0,0,0];stop(p);clearMark(p);players.set(token,p)}
  }
  if(!p){
  if(!create)return res.end('{}')

@@ -50,6 +50,12 @@ rules.buffs=[
  {name:'Olhar da noite',gear:[13],pet:3,keys:[1,2,3],mana:3},
  {name:'Quebra-gelo',gear:[11],combo:6,keys:[1],power:35}
 ]
+// Room 5 is a private copy per player, even when two players view the same gallery.
+rules.sameSpace=(p,a)=>{
+ const room=p.room??0
+ if(room!==(a.room??0)||(p.match??null)!==(a.match??null))return false
+ return room!==5||p===a||p.id!=null&&p.id===a.id
+}
 rules.skillName=(p,k)=>k<4?rules.classes[p.job][k+5]:k===4?'Poção':rules.items[rules.runes[k-5]]
 rules.bonus=(p,b,t)=>b.gear.every(i=>p.bag[i]>0)&&(b.trade==null||p.trade===b.trade)&&(b.pet==null||p.pet===b.pet)&&(b.combo==null||p.iceUntil>t)
 rules.skill=(p,k,t)=>{

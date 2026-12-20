@@ -8,7 +8,7 @@ Object.assign(rules,{
  places:['Selva de Jade','Dunas de Sol','Tundra Azul','Pântano Violeta','Caldeira Rubra','Gruta I','Gruta II','Gruta III','Arena'],
  affixes:['Ataque','Vida','Mana'],
  zone:p=>p.room===10||(!p.room&&p.x>310),
- hostile:(p,a)=>p.room===14?p.match===a.match&&p.team!==a.team:rules.zone(p)&&rules.zone(a)&&(!p.squad||p.squad!==a.squad)&&(!p.guild||p.guild!==a.guild),
+ hostile:(p,a)=>rules.sameSpace(p,a)&&(p.room===14?p.team!==a.team:rules.zone(p)&&rules.zone(a)&&(!p.squad||p.squad!==a.squad)&&(!p.guild||p.guild!==a.guild)),
  mastery:(p,i)=>Math.floor(Math.sqrt((p.practice?.[i]||0)/3))
 })
 rules.loadout=(p,alternative)=>{

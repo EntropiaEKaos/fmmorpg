@@ -225,7 +225,7 @@ function drawBurst(x,y,t){
 }
 function autoTarget(){
  const m=[...state.mobs,...state.players].find(a=>a.id===p.target&&(a.h>0||(!a.out&&a.hp&&rules.hostile(p,a))))
- if(!m)return tell('Selecione um alvo com Tab.')
+ if(!m)return tell(matchMedia('(pointer: coarse)').matches?'Selecione um alvo em Ações → Alternar alvo.':'Selecione um alvo com Tab.')
  Object.assign(cmd,{auto:m.id,x:m.x,y:m.y})
 }
 

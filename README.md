@@ -1,4 +1,5 @@
 # Valdora: O Despertar
+[Atualizações do Códice de Éldor](docs/CODICE.md) · mudanças de jogo e controles.
 
 MMORPG isométrico em pixel art para navegador. Crie um herói, explore o Bosque de Éldor e avance por uma aventura de combate, coleta e fabricação. **Alpha 0.8 · Sinais na Trilha.**
 

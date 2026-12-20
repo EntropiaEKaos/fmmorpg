@@ -36,6 +36,15 @@ section{right:22px;top:213px;width:220px;padding:16px;background:#0b151ce0}stron
 <button id=chronicle onclick="panel(11)">Crônicas [N]</button><div id=aimBar></div><div id=track><button onclick="panel(10)" id=diary>✦ Diário　[L]</button><button id=music title="Efeitos sonoros" onclick="toggleSound()">Som</button></div>
 <div id=targetCard hidden><div class=target-heading><strong id=targetName></strong><span id=targetLife></span></div><div class=target-meter><div id=targetFill></div></div><div id=targetStatus></div><div id=defenseInfo></div><div id=markInfo></div></div>
 <div id=chainText></div>
+<div id="touchActions" aria-label="Controles por toque">
+<button type="button" id="touchToggle" aria-controls="touchMenu" aria-expanded="false">Ações</button>
+<div id="touchMenu" hidden role="group" aria-label="Atalhos da aventura">
+<button type="button" data-touch="target">Alternar alvo</button><button type="button" data-touch="attack">Atacar alvo</button>
+<button type="button" data-touch="cross">Travessia</button><button type="button" data-touch="mount">Montaria</button>
+<button type="button" data-touch="quest">Missões</button><button type="button" data-touch="journal">Diário</button>
+</div><button type="button" id="touchCancel" hidden>Cancelar magia</button>
+</div>
+
 </div>
 <div id=rituals hidden></div><div id=party hidden></div>
 <div id=fallen hidden><b id=revival></b><button onclick="cmd.release=true">Voltar ao bosque agora</button></div>

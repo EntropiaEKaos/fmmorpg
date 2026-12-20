@@ -108,7 +108,8 @@ function beginAim(i){
  if(p.mp<s.cost)return tell('Mana insuficiente.')
  if(p.shotCD[s.id]>state.now)return tell('Magia em recarga.')
  closePanel();aim=rules.aimedSkill(p,s);world.style.cursor='crosshair'
- tell(s.name+' · Clique para disparar')
+ tell(s.name+' · '+(matchMedia('(pointer: coarse)').matches?'Toque no chão para disparar':'Clique para disparar'))
+ syncTouchActions()
 }
 function point(e){
  return inverse(...worldPointer(e))
@@ -116,7 +117,7 @@ function point(e){
 world.addEventListener('pointermove',e=>{if(p)cursor=point(e)})
 world.oncontextmenu=e=>{e.preventDefault();aim=null}
 function shoot(x,y){
- cmd.shot={id:aim.id,x,y};aim=null
+ cmd.shot={id:aim.id,x,y};aim=null;syncTouchActions()
 }
 function drawSpell(s,color,alpha){
  const [x,y]=project(s.x,s.y),[u,v]=project(s.u,s.v)

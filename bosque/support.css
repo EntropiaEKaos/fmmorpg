@@ -39,3 +39,28 @@
 .paddock{position:relative;background:radial-gradient(ellipse at 50% 65%,#315069,#152539 58%,#0b1624);border:1px solid #35495c;border-radius:9px;margin-top:9px}
 #popup .paddock canvas{display:block;width:100%;max-height:216px;object-fit:contain;margin:auto}
 #popup .paddock button{position:absolute;right:7px;top:7px;margin:0;padding:5px 8px;font-size:11px}
+
+/* Touch shortcuts supplement the normal combat HUD; they do not replace it. */
+#touchActions{display:none}
+#touchActions [hidden]{display:none}
+@media (pointer:coarse){
+ #touchActions:not([hidden]){
+  display:flex;position:fixed;right:max(10px,env(safe-area-inset-right));bottom:calc(172px + env(safe-area-inset-bottom));
+  z-index:7;gap:6px;align-items:flex-end;flex-direction:column
+ }
+ body:has(#popup:not([hidden])) #touchActions{visibility:hidden}
+ #touchActions button{
+  min-height:44px;padding:8px 12px;font-weight:bold;color:#ffe8b3;background:#10232d;border-color:#b99661;
+  box-shadow:0 4px 12px #020910aa;touch-action:manipulation
+ }
+ #touchActions button:focus-visible{outline:2px solid #ffe19a;outline-offset:2px}
+ #touchMenu:not([hidden]){
+  display:grid;position:absolute;bottom:calc(100% + 6px);right:0;grid-template-columns:repeat(2,minmax(0,1fr));
+  width:min(270px,calc(100vw - 24px));max-height:min(205px,42dvh);overflow:auto;
+  gap:5px;padding:7px;border:1px solid #b99661;border-radius:10px;background:#091720f5
+ }
+ #touchMenu button{text-align:left;box-shadow:none}
+}
+@media (pointer:coarse) and (max-height:540px){
+ #touchActions:not([hidden]){bottom:calc(112px + env(safe-area-inset-bottom))}
+}

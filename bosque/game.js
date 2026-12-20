@@ -152,6 +152,36 @@ start.onclick=()=>{cmd.create={...choice,name:nickname.value};start.disabled=tru
 let timer
 function tell(s){toast.textContent=s;clearTimeout(timer);timer=setTimeout(()=>toast.textContent='',2100)}
 const shortcuts='1234567890-'
+function toggleMount(){
+ if(p.favorite>=0)lifeAction('animal',p.favorite)
+ else{current=8;popup.hidden=false;city(4)}
+}
+function cancelMagic(){
+ if(!castHud.hidden)cmd.cancelCast=true
+ aim=null
+}
+function syncTouchActions(){
+ const busy=!popup.hidden||!!p.down||!!p.out
+ touchActions.toggleAttribute('hidden',busy)
+ const magic=!!aim||!castHud.hidden
+ touchCancel.hidden=!magic||busy
+ if(magic||busy)setTouchMenu(false)
+ touchToggle.hidden=magic
+}
+function setTouchMenu(open){
+ touchToggle.setAttribute('aria-expanded',String(open))
+ touchMenu.hidden=!open
+}
+function initTouchActions(){
+ touchToggle.onclick=()=>setTouchMenu(touchMenu.hidden)
+ touchCancel.onclick=()=>{cancelMagic();syncTouchActions()}
+ const actions={target:cycleTarget,attack:autoTarget,cross:useCrossing,mount:toggleMount,quest:()=>panel(4),journal:()=>panel(10)}
+ touchMenu.onclick=e=>{
+  const action=e.target.closest('button[data-touch]')?.dataset.touch
+  if(!action||!p||p.down||p.out)return
+  setTouchMenu(false);actions[action]();syncTouchActions()
+ }
+}
 function init(){
  createScreen.hidden=true
  c=face.getContext('2d');sprite(p,18,41,1.5)
@@ -255,14 +285,14 @@ function newHero(){
 onkeydown=e=>{
  if(!p)return
  let k=e.key.toLowerCase()
- if(k==='escape'){if(!castHud.hidden)cmd.cancelCast=true;aim=null;closePanel();document.activeElement.blur();return}
+ if(k==='escape'){cancelMagic();setTouchMenu(false);closePanel();document.activeElement.blur();return}
  if(e.target.tagName==='SELECT')return
  if(e.target.tagName==='INPUT')return
  if((k==='enter'||k===' ')&&e.target.id==='missions'){e.preventDefault();panel(4);return}
  if(k==='enter'&&e.target.tagName==='BUTTON')return
  if(k==='enter'){if(byEl('chatBody').hidden)byEl('chatFold').click();if(chat.disabled)chooseChannel('all');chat.focus();return}
  if(k===' '&&popup.hidden&&e.target===document.body){e.preventDefault();autoTarget();return}
- if(k==='r'&&e.shiftKey){if(!e.repeat){if(p.favorite>=0)lifeAction('animal',p.favorite);else{current=8;popup.hidden=false;city(4)}}return}
+ if(k==='r'&&e.shiftKey){if(!e.repeat)toggleMount();return}
  if(k==='k'&&!e.repeat){current===4?closePanel():panel(4);return}
  if(k==='n'&&!e.repeat){current===11?closePanel():panel(11);return}
  if(k==='o'&&!e.repeat){beginAim(-1);return}
@@ -313,7 +343,7 @@ async function sync(){
  if(!old){
  token=localStorage.valdora=data.token
  if(!archive.some(h=>h.token===token)){archive.push({token,name:p.name});if(!accountName)localStorage.heroes=JSON.stringify(archive)}
- init();initSupport();initCommunity();awaken.hidden=false;applyHud()
+ init();initSupport();initCommunity();initTouchActions();awaken.hidden=false;applyHud()
  }else{
  if(current===9&&(request.action||old.room!==p.room||old.pack.length!==p.pack.length||journeyTab>0&&journeyTab<5&&lastSecond!==Math.floor(state.now/1000))){
  let top=popup.scrollTop;journey(journeyTab);popup.scrollTop=top
@@ -342,7 +372,7 @@ async function sync(){
  if(current===0&&(p.crafts!==old.crafts||p.gathers!==old.gathers||p.kills!==old.kills)){let top=popup.scrollTop;panel(0);popup.scrollTop=top}
  }
  if(data.note)tell(data.note)
- syncCastHud(data.casting,data.now)
+ syncCastHud(data.casting,data.now);syncTouchActions()
  syncSupport();updateTip()
  storyTracker()
  let s=rules.stats(p)
@@ -404,7 +434,7 @@ world.addEventListener('wheel',e=>{
 },{passive:false})
 world.onpointerdown=e=>{
  if(!p)return
- document.activeElement.blur();closePanel()
+ document.activeElement.blur();setTouchMenu(false);closePanel()
  const [u,v]=worldPointer(e)
  let [x,y]=inverse(u,v)
  if(e.button===2){aim=null;return}

@@ -71,13 +71,18 @@ function icon(i){
 c=ground.getContext("2d");trees.push([-95,-57,66],[89,-55,72],[116,-49,55],[-163,92,72],[-136,111,65],[179,100,76],[156,118,57])
 const {classes,items,recipes,runes,effects}=rules
 let choice={job:0,race:0,skin:0,hair:1,color:0},p,state,keys={},cmd={},token=localStorage.valdora,buttons=[],current=-1
-function sprite(a,x,y,z){
+function sprite(a,x,y,z,seated=false){
  let accent=rules.colors[a.color],skin=rules.skin[a.skin],hair=rules.hair[a.hair]
  c.save();c.translate(x,y);c.scale(a.facing!=null&&Math.cos(a.facing)<0?-z:z,z)
  if(a.bag?.[18])accent='#9a60dc'
  let pal={k:'#0b1224',a:accent,s:skin,g:'#ffc562',l:'#fff0ab',h:hair,b:'#344061',w:'#f4fbff',v:'#93b5d6',d:'#18233f'}
  function art(rows,x,y){rows.forEach((line,j)=>[...line].forEach((ch,i)=>{if(pal[ch])box(x+i,y+j,1,1,pal[ch])}))}
  art(['     kkkkkkk','   kkhhhhhhhkk','  khhhllhhhhhhk','  khhhhhhhhhhhk',' khhhhhhsshhhhhkk',' khhhsssss shhhk'.replace(' ',' ').replace('s s','sss'),' khhskkssskkshhk','  khswkssswkshk','  khssssssssshk','  kkhssssssshkk','  kggkaaaaakggk',' kgllgkgggkgllgk','kvvvvgkalakgvvvvk','kbbbkavvgvvakbbbk',' kddkaavvvaakddk',' kggkggglgggkggk',' ksskdddgdddkssk',' kkkkvvvkvvvkkkk',' kabkbbbkbbbkbak','kadkgggkkkgggkdak','kakkdddkkkdddkkak','kkkbbbbkkkbbbbkkk','  kkkkk   kkkkk'], -8,-23)
+ if(seated){
+ // Three-quarter profile and a bent arm on the near side of the saddle.
+ art(['hhhhhsssssshh','hhhhskssswksh','hhhhskssssksk','khhhssssssss ',' khhhssssssk '],-6,-18)
+ art(['kkgggkk    ','kglllgkk   ','kvvvvgvkk  ','kbbbkavvkgk',' kddkkggksk','  kkkk  kk '],-7,-13)
+ }
  if(a.race){art(['ksk',' kssk','  kgk'],-10,-18);art(['  ksk',' kssk',' kgk'],6,-18)}
  if([1,5,6].includes(a.job))art(['      kk','    kkagk','   kaaaak','  kaagaaak',' kaggkggaak','kagk   kggak'],-6,-26)
  if(a.job===3)art(['kaaaaaaaaak',' kdaaaaadk'],-5,-15)
@@ -430,9 +435,13 @@ function draw(){
  if(a.tier&&p.room){sentinel(a,x,y);continue}
  if(a.tier){slime(a,x,y,now);continue}
  if(a.out||drawAlly(a,x,y,now))continue
+ companions(a,x,y,now)
+ const walking=Math.hypot(a.x-a.gx,a.y-a.gy)>2
+ if(mountedHeight(a)&&mountSheet.naturalWidth)y-=paintMount(a,x,y,performance.now(),riderMoving(a))
+ else{
  oval(x+Math.round(Math.cos(now/90000)*9),y,17,6,'#101b2999')
- y-=companions(a,x,y,now)
- sprite(a,x,y+(Math.hypot(a.x-a.gx,a.y-a.gy)>2?Math.round(Math.sin(now/65)*2):0),1.6)
+ sprite(a,x,y+(walking?Math.round(Math.sin(now/65)*2):0),1.6)
+ }
  title(x,y-48,(a.bounty?'☠ '+a.bounty+' ':'')+(a.guild?'['+a.guild+'] ':'')+a.name,a===p?'#fff5c7':rules.zone(a)?'#ff7564':'#75eaff')
  if(a.match)title(x,y-61,a.team?'Rubro':'Azul',a.team?'#ff6855':'#81d3ff')
  if(a!==p){box(x-14,y-45,28,3,ink);box(x-14,y-45,Math.ceil(28*a.hp/rules.stats(a).hp),2,'#fd5851')}
@@ -458,5 +467,6 @@ function draw(){
  if(light){let shade=c.createRadialGradient(w/2,h/2,20,w/2,h/2,190);shade.addColorStop(0,'transparent');shade.addColorStop(1,'rgba(6,9,45,'+light*.49+')');box(0,0,w,h,shade)}
  }
  mini(map,p.x,p.y,3)
+ if(current===8&&tab===4)drawStable(performance.now())
 }
 boot()

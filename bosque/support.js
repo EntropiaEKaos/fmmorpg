@@ -64,7 +64,7 @@ function syncSupport(){
 function selectFriend(u,v){
  const a=allies().find(a=>{
  const [x,y]=project(a.x,a.y)
- return Math.hypot(u-x,v-y+17)<16
+ return Math.hypot(u-x,v-y+17)<16||Math.hypot(u-x,v-y+17+mountedHeight(a))<16
  })
  if(!a)return false
  pickAlly(a.id);tell(a===p?'Cura em si mesmo':'Aliado · '+a.name);return true

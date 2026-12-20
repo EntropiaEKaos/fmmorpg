@@ -29,3 +29,11 @@ assert.deepEqual(cam.basicRange(40,50),['Alcance básico','in'])
 assert.equal(cam.basicRange(48,50)[1],'edge')
 assert.equal(cam.basicRange(50,50)[1],'out')
 console.log('Zoom, ponteiro, seleção com sobreposição e alcance OK')
+
+// A rider can be targeted both at the mount's feet and at the raised seat.
+globalThis.mountedHeight=a=>a.mount===5?26:0
+const rider={x:15,y:70,hp:80,name:'Alyra',mount:5}
+assert.equal(cam.targetAt([rider],15,17,worldPos),rider)
+assert.equal(cam.targetAt([rider],15,50,worldPos),rider)
+assert.equal(cam.targetAt([{...rider,mount:-1}],15,17,worldPos),null)
+delete globalThis.mountedHeight

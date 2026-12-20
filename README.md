@@ -55,3 +55,5 @@ Use **N → Forja** e escolha Brasa viva para testar com os materiais iniciais. 
 ### Montarias e galerias
 
 Em **T → Cidades**, viaje para a Vila do Cedro ou o Porto da Lua. Em **Estábulo**, escolha uma montaria e use **Shift + R** para chamar ou dispensar. Em **Imóveis**, compre sua casa por 120 moedas. Clique em cada pedestal para organizar sua coleção. A opção **Abrir visitas** permite que outros jogadores visitem a galeria pelo menu das cidades enquanto você estiver online. Casas e animais existentes são mantidos automaticamente.
+
+No **Estábulo**, selecione uma das quatro montarias para ver como seu herói fica na sela. Use **Galopar** e **Parar** para comparar as poses antes de comprar. Cada prévia é gratuita. As montarias já adquiridas recebem a nova aparência automaticamente.

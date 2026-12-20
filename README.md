@@ -51,3 +51,7 @@ Da pasta `bosque/`, execute `npm test` em um ambiente local sem conexão ao banc
 ### Forja de Selos
 
 Use **N → Forja** e escolha Brasa viva para testar com os materiais iniciais. Passe o mouse em Y ou U para conferir o selo e a escala por atributos. O jogo calcula o bônus do selo antes dos atributos e bloqueia a troca durante a conjuração. Personagens antigos recebem a coleção de selos ao entrar no jogo, sem migração manual. Faça uma cópia do banco antes de atualizar o servidor.
+
+### Montarias e galerias
+
+Em **T → Cidades**, viaje para a Vila do Cedro ou o Porto da Lua. Em **Estábulo**, escolha uma montaria e use **Shift + R** para chamar ou dispensar. Em **Imóveis**, compre sua casa por 120 moedas. Clique em cada pedestal para organizar sua coleção. A opção **Abrir visitas** permite que outros jogadores visitem a galeria pelo menu das cidades enquanto você estiver online. Casas e animais existentes são mantidos automaticamente.

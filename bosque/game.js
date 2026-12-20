@@ -203,7 +203,7 @@ function panel(i){
  popup.innerHTML+='<canvas id=atlas width=300 height=212></canvas>Branco · você　 Vermelho · inimigos　 Azul · minério　 Verde · ervas<hr>Ao leste da ponte começa o PvP livre. Os limos vermelhos dão o triplo de XP.'
  mini(atlas,0,0,4)
  }else if(i===3){
- popup.innerHTML+='Clique em um aliado para selecionar ou em você para curar a si. E socorre. R e F são de Templários e Ocultistas. Só Necromantes ressuscitam com X. Y e U ativam a mira. N abre as Crônicas. Q atinge inimigos ao redor. O Necromante invoca com Z. Saia das áreas vermelhas antes do impacto.<hr>K　Missões de Éldor<br>L　Diário, bestiário e estatísticas<br>Tab　Alternar alvo · Espaço　Atacar<br>Elites têm coroa, vida dobrada e deixam equipamento. Mantenha os abates em sequência por até 15 s para ganhar ouro adicional.<hr>WASD ou clique para andar. Clique em um inimigo para atacar ou em cristais e plantas para coletar. Atravesse o rio pela ponte.<hr>'+classes[p.job].slice(5).map((v,k)=>(k+1)+'　'+v+' · '+hintText(k)).join('<br>')+'<br>5　Poção<hr>'+runes.map((v,k)=>shortcuts[k+5]+'　'+items[v]+' · '+effects[k]).join('<br>')+'<hr>T　Cidades · V　Mercado · J　Expedições<br>C　Oficina · B　Personagem · M　Mapa<br>Enter　Chat · Esc　Fechar<br>O equipamento criado é aplicado automaticamente. No PvP, vencer rende honra, ouro e experiência. Ao cair fora da arena, aguarde até 30 s por ressurreição ou volte ao bosque.'
+ popup.innerHTML+='Clique em um aliado para selecionar ou em você para curar a si. E socorre. R e F são de Templários e Ocultistas. Só Necromantes ressuscitam com X. Y e U ativam a mira. N abre as Crônicas. Q atinge inimigos ao redor. O Necromante invoca com Z. Saia das áreas vermelhas antes do impacto.<hr>K　Missões de Éldor<br>L　Diário, bestiário e estatísticas<br>Tab　Alternar alvo · Espaço　Atacar<br>Elites têm coroa, vida dobrada e deixam equipamento. Mantenha os abates em sequência por até 15 s para ganhar ouro adicional.<hr>WASD ou clique para andar. Clique em um inimigo para atacar ou em cristais e plantas para coletar. Atravesse o rio pela ponte.<hr>'+classes[p.job].slice(5).map((v,k)=>(k+1)+'　'+v+' · '+hintText(k)).join('<br>')+'<br>5　Poção<hr>'+runes.map((v,k)=>shortcuts[k+5]+'　'+items[v]+' · '+effects[k]).join('<br>')+'<hr>Shift + R　Montar ou desmontar<br>T　Cidades · V　Mercado · J　Expedições<br>C　Oficina · B　Personagem · M　Mapa<br>Enter　Chat · Esc　Fechar<br>O equipamento criado é aplicado automaticamente. No PvP, vencer rende honra, ouro e experiência. Ao cair fora da arena, aguarde até 30 s por ressurreição ou volte ao bosque.'
  }else popup.innerHTML+='A cada três limos, ganhe 30 moedas e uma poção. Limos azuis ao norte e sul dão o dobro de experiência.<hr>Progresso　'+p.kills%3+' / 3'
 }
 function newHero(){
@@ -219,6 +219,7 @@ onkeydown=e=>{
  if(k==='enter'&&e.target.tagName==='BUTTON')return
  if(k==='enter'){chat.focus();return}
  if(k===' '&&popup.hidden&&e.target===document.body){e.preventDefault();autoTarget();return}
+ if(k==='r'&&e.shiftKey){if(!e.repeat){if(p.favorite>=0)lifeAction('animal',p.favorite);else{current=8;popup.hidden=false;city(4)}}return}
  if(k==='k'&&!e.repeat){current===4?closePanel():panel(4);return}
  if(k==='n'&&!e.repeat){current===11?closePanel():panel(11);return}
  if((k==='y'||k==='u')&&!e.repeat){beginAim(k==='y'?0:1);return}
@@ -274,7 +275,8 @@ async function sync(){
  
  if(current===8&&(request.action||old.room!==p.room)){
  let top=popup.scrollTop
- city(old.room!==p.room?0:tab);popup.scrollTop=top
+ if(old.room!==5&&p.room===5)closePanel()
+ else{city(old.room!==p.room?0:tab);popup.scrollTop=top}
  }
  if(current>=5&&current<8&&(request.action||current===7&&Math.floor(state.now/1000)!==lastSecond)){
  let top=popup.scrollTop;panel(current);popup.scrollTop=top
@@ -299,7 +301,7 @@ async function sync(){
  storyTracker()
  let s=rules.stats(p)
  document.querySelector('header div').textContent=p.match?(p.out?'ELIMINADO':p.team?'EQUIPE RUBRA':'EQUIPE AZUL'):state.front.raid?'⚔ INVASÃO NAS CIDADES':Math.sin(state.now/90000)<0?'☾ NOITE':'☀ DIA'
- document.querySelector('header h2').textContent=p.room?rooms[p.room]:rules.zone(p)?'⚔ Fronteira PvP':p.x>175?'Atenção • PvP a leste':'Bosque de Éldor'
+ document.querySelector('header h2').textContent=p.room===5?'Casa de '+state.estate.name:p.room?rooms[p.room]:rules.zone(p)?'⚔ Fronteira PvP':p.x>175?'Atenção • PvP a leste':'Bosque de Éldor'
  hero.textContent=p.name;lvl.textContent='Nv. '+p.level
  for(let [el,v,max,f] of [[life,p.hp,s.hp,'#de4044'],[mana,p.mp,s.mp,'#287dde']]){
  el.textContent=v+' / '+max;el.style.background='linear-gradient(90deg,'+f+' '+v/max*100+'%,#283037 0%)'}
@@ -358,7 +360,7 @@ world.onpointerdown=e=>{
  if(selectFriend(u,v))return
  if(p.room>=3&&p.room<=5)for(let npc of townObjects()){
  const [sx,sy]=project(npc.x,npc.y)
- if(npc.service&&Math.hypot(u-sx,v-sy+15)<29){current=8;popup.hidden=false;city(npc.service);return}
+ if(npc.service&&Math.hypot(u-sx,v-sy+15)<29){current=8;popup.hidden=false;if(npc.slot!=null)stand=npc.slot;city(npc.service);return}
  }
  const a=cameraView.targetAt([...state.players.filter(a=>a!==p&&!a.down&&!a.out&&rules.hostile(p,a)),
  ...state.mobs.filter(a=>a.h>0),...state.nodes.filter(a=>a.ready<=state.now)],u,v,project)

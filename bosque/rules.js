@@ -67,3 +67,12 @@ rules.skill=(p,k,t)=>{
 }
 rules.shop=[[0,4],[1,4],[2,7],[6,10],[7,15],[8,15],[9,15]]
 rules.quests=[['Limpeza das trilhas','kills',5,'Derrote 5 monstros'],['Cestos da feira','gathers',4,'Colete 4 vezes'],['Encomenda da guarda','crafts',5,'Fabrique 5 vezes']]
+
+rules.animals.push('Lobo de geada','Draco de cinzas')
+rules.stable=[
+ [45,6,'+50% de velocidade'],[45,5.5,'+37,5% de velocidade e +2 PV/s em repouso'],
+ [45,0,'Pet · +1 recurso por coleta'],[45,0,'Pet · +2 PM/s'],
+ [180,6.5,'+62,5% de velocidade · 3 lobos glaciais no bestiário'],
+ [300,7,'+75% de velocidade · 2 núcleos ancestrais']
+]
+rules.riding=p=>p.mount>=0&&(!p.room||p.room>=6&&p.room<=9)

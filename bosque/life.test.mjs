@@ -22,3 +22,26 @@ justice(p,a,0,[]);assert.equal(p.bounty,50)
 justice(a,p,1,[]);assert.equal(a.gold,50);assert.equal(p.bounty,0)
 a.defense={a:30001};justice(a,p,25000,[]);assert.equal(a.bounty,0)
 console.log('Profissão, cofre, banco, casa, companheiros, missão, sinergias e justiça OK')
+
+p.room=3;p.gold=1000;p.book={'Lobo glacial':2};p.bag[16]=2
+run('animal',4);assert(!p.owned.includes(4))
+p.book['Lobo glacial']++;run('animal',4);assert.equal(p.mount,4)
+run('animal',5);assert.equal(p.bag[16],0);assert.equal(p.mount,5)
+run('animal',5);assert.equal(p.mount,-1);assert.equal(p.favorite,5)
+run('visit',5)
+const relic={id:'rare',rank:5,plus:4,sockets:[2]}
+p.pack=[relic];p.worn=['rare']
+run('display',0,'rare');assert.equal(p.gallery[0],null)
+p.worn=[];run('display',0,'rare');run('display',1,'rare')
+assert.equal(p.pack.length,0);assert.equal(p.gallery[1],null)
+const guest={room:3,id:'guest',pack:[],house:4}
+prepareLife(guest)
+const visit=(op,item,qty)=>life(guest,{op,item,qty},()=>{},()=>{},[p])
+visit('tour',p.id);assert.equal(guest.room,3)
+run('publicHome');visit('tour',p.id);assert.equal(guest.room,5)
+visit('display',0,null);assert.equal(guest.pack.length,0)
+p.pack=Array(36).fill({});run('display',0,null)
+assert.deepEqual(p.gallery[0],relic)
+p.pack=[];run('display',0,null);run('display',0,null)
+assert.deepEqual(p.pack,[relic])
+console.log('Montarias, galeria privada, visitas, retirada e mochila cheia OK')

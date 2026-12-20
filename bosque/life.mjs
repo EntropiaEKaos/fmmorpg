@@ -1,17 +1,43 @@
 export function prepareLife(p){
  p.bank??=0;p.vault??=Array(20).fill(0);p.trade??=-1;p.pet??=-1;p.mount??=-1;p.owned??=[]
+ p.gallery??=Array(6).fill(null)
+ p.publicHome??=false
+ p.favorite??=p.mount
  p.bounty??=0;p.quest??=null;p.completed??=0;p.house??=0
 }
-export function life(p,a,earn,stop){
+export function life(p,a,earn,stop,players=[]){
  const {op,item:i,qty:q}=a
  const town=[3,4].includes(p.room),home=p.room===5
+ if(op==='tour'&&town){
+ const host=[...players].find(h=>h.id===i&&h!==p&&h.house&&h.publicHome)
+ if(!host)return 'Galeria indisponível.'
+ p.visiting=host.id;p.room=5;p.x=p.y=0;stop(p);return 'Visitando '+host.name
+ }
+ if(home&&p.visiting&&op!=='visit')return 'Somente o proprietário pode fazer isso.'
+ if(home&&p.house){
+ if(op==='publicHome'){p.publicHome=!p.publicHome;return p.publicHome?'Visitas abertas.':'Visitas encerradas.'}
+ if(op==='display'&&Number.isInteger(i)&&i>=0&&i<6){
+ const piece=p.gallery[i]
+ if(piece){
+ if(q!==null)return 'Pedestal ocupado.'
+ if(p.pack.length>=36)return 'Libere espaço na mochila.'
+ p.pack.push(piece);p.gallery[i]=null
+ return 'Peça devolvida à mochila.'
+ }
+ const idx=p.pack.findIndex(o=>o.id===q)
+ if(idx<0||p.worn.includes(q))return 'Escolha uma peça da mochila sem equipá-la.'
+ p.gallery[i]=p.pack.splice(idx,1)[0]
+ return 'Peça em exposição.'
+ }
+ }
  if(op==='visit'){
  if(rules.zone(p))return 'Saia da fronteira antes de viajar.'
  if(![0,3,4,5].includes(i)||i===5&&!p.house)return 'Destino indisponível.'
- p.room=i;p.x=p.y=0;stop(p);return 'Viagem concluída.'
+ p.visiting=null;p.room=i;p.x=p.y=0;stop(p);return 'Viagem concluída.'
  }
  if(op==='animal'&&p.owned.includes(i)){
- let key=i<2?'mount':'pet'
+ let key=rules.stable[i][1]?'mount':'pet'
+ if(key==='mount')p.favorite=i
  p[key]=p[key]===i?-1:i
  return p[key]===i?'Companheiro ativo.':'Companheiro dispensado.'
  }
@@ -51,8 +77,13 @@ export function life(p,a,earn,stop){
  p.gold-=product[1]*q;p.bag[i]+=q;return '+'+q+' '+rules.items[i]
  }
  if(op==='animal'&&Number.isInteger(i)&&rules.animals[i]){
- if(p.gold<45)return 'Você precisa de 45 moedas.'
- p.gold-=45;p.owned.push(i);p[i<2?'mount':'pet']=i;return rules.animals[i]+' adquirido.'
+ const [price,speed]=rules.stable[i]
+ if(p.gold<price)return 'Você precisa de '+price+' moedas.'
+ if(i===4&&!(p.book?.['Lobo glacial']>=3))return 'Derrote três lobos glaciais.'
+ if(i===5){if(!(p.bag[16]>=2))return 'Faltam núcleos ancestrais.';p.bag[16]-=2}
+ p.gold-=price;p.owned.push(i);p[speed?'mount':'pet']=i
+ if(speed)p.favorite=i
+ return rules.animals[i]+' adquirido.'
  }
  if(op==='house'&&!p.house){
  if(p.gold<120)return 'Você precisa de 120 moedas.'

@@ -1,0 +1,39 @@
+#chatDock{z-index:4;width:min(355px,28vw);padding:9px 10px;background:#0c1a22ee}
+#chatHeading{display:flex;align-items:center;gap:7px;margin-bottom:5px}
+#chatHeading strong{margin-right:auto;letter-spacing:1.1px}
+#chatHeading small{float:none;margin:0;font-size:10px}
+#chatHeading button,#chatChannels button,#chatForm button{padding:5px 7px;font-size:11px;border-radius:4px}
+#chatChannels{display:flex;flex-wrap:wrap;gap:3px;padding-bottom:5px;border-bottom:1px solid #b799594f}
+#chatChannels button.on{background:#514031;color:#ffe0a1}
+#chatDock #log{height:clamp(56px,11vh,114px);max-height:none;scrollbar-width:thin;padding:5px 2px;line-height:1.35;font-size:12px;user-select:text}
+.chatLine{padding:3px 1px;border-bottom:1px solid #b1c2ce12}
+.chatLine strong{color:#ffe4a4;letter-spacing:0;font-size:inherit}
+.chatTag{display:inline-block;color:#d1dee1;margin-right:5px;font-size:10px;padding:1px 4px;border:1px solid #ffffff27;border-radius:3px}
+.chatLine.private,.private .chatTag{color:#ebbcfd}
+.chatLine.guild,.guild .chatTag{color:#a6eaf0}
+.chatLine.trade,.trade .chatTag{color:#f3c97e}
+.chatLine.local,.local .chatTag{color:#b8e4a7}
+.chatLine.system,.chatEmpty{color:#a5b4bf;font-style:italic}
+#chatForm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px;margin-top:5px}
+#chatForm input{margin:0;min-width:0;font-size:12px}
+#chatForm select{grid-column:1/-1;color:#fff;background:#152135;border:1px solid #465367;border-radius:4px;padding:4px}
+#popup[data-view="5"],#popup[data-view="12"]{width:min(580px,94vw);max-height:76dvh;overflow:auto;padding:19px;scrollbar-width:thin}
+#popup .communityClose{float:right}
+#popup[data-view="5"] button:not(.communityClose),#popup[data-view="12"] button:not(.communityClose){float:none;white-space:normal}
+#socialRows h3{margin:12px 0 3px;color:#eecb8b;font:600 13px Georgia}
+.communityRow,.marketLot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:7px;margin-top:5px;background:#0e202c;border:1px solid #c9a76740;border-radius:5px}
+.communityRow strong,.marketLot strong{font-size:13px;letter-spacing:0;color:#ffe9b5}
+.communityActions,.marketButtons,.marketButtons form{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.presenceOnline,.presenceOffline{font-size:11px;color:#b2eab4}
+.presenceOffline{color:#a7b8c2}
+.marketListing{border:1px solid #a3865270;border-radius:6px;padding:7px 10px;margin:9px 0}
+.marketListing summary{cursor:pointer;color:#ffe0a1}
+.marketListing form,.marketFilters{display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:6px}
+.marketField label{height:auto;box-shadow:none;background:none;text-shadow:none;text-align:left;color:#cbd7dc;font-weight:normal}
+.marketField input,.marketFilters input{margin:0;padding:7px}
+#popup .marketField select,#popup .marketFilters select{padding:6px}
+.marketLot p{margin:2px 0;font-size:11px}
+.marketButtons input{width:90px;margin:0;padding:5px}
+#popup[data-view] button:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:1150px){#chatDock{width:min(335px,42vw)}}
+@media(max-width:540px){#chatDock{width:min(295px,68vw);scale:.75;bottom:106px}#chatDock #log{height:54px}#popup[data-view="5"],#popup[data-view="12"]{padding:12px}}

@@ -12,7 +12,11 @@ function storyTracker(){
  storyName.textContent=active?q.title:contract?contract[0]:q.complete?q.title:s.title
  storyHint.textContent=active?(q.ready?'Entregue a Maia':tracked?.name||'Explore o bosque'):contract?'Contrato de Lia':q.complete?'Cartógrafo de Éldor':s.complete?'Capítulo concluído':s.ready?'Entregue a Maia':task.label
  storyCount.textContent=active?q.visited+' / '+q.total:contract?Math.min(contract[2],Math.max(0,p[contract[1]]-p.quest.start))+' / '+contract[2]:s.complete?'✓':s.ready?'◆':task.count+' / '+task.goal
- const signature=[s.complete,s.near,q.visited,q.complete,p.room,p.quest?.i,...s.objectives.map(a=>a.count),p.quest?p[rules.quests[p.quest.i][1]]:null].join(':')
+ const f=state.lighthouse
+ if(f.step>0&&f.step<4){
+  storyName.textContent=f.title;storyHint.textContent=f.objective;storyCount.textContent=f.step+' / 3'
+ }
+ const signature=[f.unlocked,f.step,f.near,s.complete,s.near,q.visited,q.complete,p.room,p.quest?.i,...s.objectives.map(a=>a.count),p.quest?p[rules.quests[p.quest.i][1]]:null].join(':')
  if(current===4&&signature!==storySignature){const top=popup.scrollTop;storyPanel();popup.scrollTop=top}
  storySignature=signature
 }
@@ -23,10 +27,11 @@ function storyPanel(tab=storyTab){
  const close=node(popup,'button','✕');close.onclick=closePanel;close.setAttribute('aria-label','Fechar missões')
  node(popup,'b','Missões de Éldor')
  node(popup,'hr')
- for(const [i,name] of ['I · Sinais na trilha','II · Marcos de Éldor'].entries()){
+ for(const [i,name] of ['I · Sinais na trilha','II · Marcos de Éldor','Expedição ao Farol'].entries()){
   const b=node(popup,'button',name,'story-action');b.classList.toggle('on',tab===i)
   b.setAttribute('aria-pressed',String(tab===i));b.onclick=()=>storyPanel(i)
  }
+ if(tab===2){lighthousePanel(state.lighthouse);return}
  if(tab===1){surveyPanel(q);return}
  node(popup,'hr')
  node(popup,'strong','CAPÍTULO I')
@@ -126,4 +131,46 @@ function drawSurveyBeacons(t){
  box(x-1,y-12,2,4,'#fff3bd')
  title(x,y-24+float,focus?'◆':'◇','#ffe1a0')
  }
+}
+
+function openLighthouse(){
+ current=4;popup.hidden=false;aim=null;storyPanel(2)
+}
+function lighthousePanel(f){
+ node(popup,'hr')
+ node(popup,'strong','EXPLORAÇÃO · OESTE DE ÉLDOR')
+ node(popup,'h3',f.title,'story-title')
+ if(!f.unlocked){node(popup,'p','A expedição abre no nível '+f.minimumLevel+', quando você também recebe o Corcel.');return}
+ if(f.step===4){node(popup,'p','✓ Título conquistado: '+f.reward.title+'.');return}
+ const text=[
+ 'Lia perdeu o contato com o antigo Farol de Aster. Fale com ela na Vila do Cedro para investigar.',
+ 'Volte ao Bosque e siga a estrada para oeste. O Corcel ajuda na travessia; use Shift + R para montá-lo.',
+ 'Combine dois elementos compatíveis para romper a barreira do Sentinela. A Lança prismática (Y) e a Runa de gelo (7) formam Tempestade no catálogo padrão. Fogo + Gelo, Sombra + Luz ou Físico + Raio também funcionam. Aqui você pode fazer a combinação sozinho. Saia do círculo vermelho antes do impacto.',
+ 'O caminho está livre. Volte a Lia na Vila do Cedro e conte o que encontrou.'
+ ]
+ node(popup,'p',text[f.step])
+ node(popup,'div','◆ '+f.objective,'story-step')
+ node(popup,'p',f.reward.gold+' moedas · '+f.reward.xp+' XP · título '+f.reward.title)
+ if(f.step===0||f.step===3){
+  const b=node(popup,'button',f.step===0?'Aceitar expedição':'Entregar a Lia','story-action')
+  b.disabled=!f.near
+  b.onclick=()=>{cmd.action={op:f.step===0?'startLighthouse':'finishLighthouse'}}
+  if(!f.near)node(popup,'p','Use o mapa (M) para procurar a rota até a Vila do Cedro e fale com Lia na praça.')
+ }else if(p.room!==0)node(popup,'p','Volte ao Bosque para seguir o marcador no minimapa.')
+}
+function lighthouseMap(ctx,w,h,x,y,z,isMinimap){
+ const f=state.lighthouse,a=f.pin
+ if(!a)return
+ const dx=(a.x-x)/z,dy=(a.y-y)/z,d=Math.hypot(dx,dy)
+ const factor=isMinimap&&d>Math.min(w,h)/2-13?(Math.min(w,h)/2-13)/d:1
+ ctx.save();ctx.font='bold 14px Arial';ctx.textAlign='center';ctx.textBaseline='middle'
+ ctx.strokeStyle='#0c1725';ctx.lineWidth=4;ctx.fillStyle='#75e8ff'
+ const tx=w/2+dx*factor,ty=h/2+dy*factor
+ ctx.strokeText('✦',tx,ty);ctx.fillText('✦',tx,ty);ctx.restore()
+}
+function drawLighthouseBeacon(t){
+ const a=state.lighthouse.pin
+ if(!a)return
+ const [u,v]=project(a.x,a.y)
+ title(u,v-47+Math.sin(t/240)*3,'✦','#75e8ff')
 }

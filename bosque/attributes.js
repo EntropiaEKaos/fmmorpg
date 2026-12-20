@@ -14,7 +14,30 @@ rules.attributeRanks=p=>rules.attributeCatalog.map((_,i)=>{
  const n=p.attributes?.[i]
  return Number.isInteger(n)?Math.min(rules.attributeCap,Math.max(0,n)):0
 })
-rules.attributePoints=p=>Math.max(0,2*(p.level-1)-rules.attributeRanks(p).reduce((sum,n)=>sum+n,0))
+// This pilot has its own rank, but consumes the existing attribute budget.
+rules.specializationMasteryCap=10
+rules.canUseSpecializationMastery=p=>p.job===7&&p.level>=2&&[0,1].includes(p.path)
+rules.specializationMasteryRank=p=>rules.canUseSpecializationMastery(p)&&Number.isInteger(p.specializationMastery)?
+ Math.min(rules.specializationMasteryCap,Math.max(0,p.specializationMastery)):0
+rules.attributePoints=p=>Math.max(0,2*(p.level-1)-rules.attributeRanks(p).reduce((sum,n)=>sum+n,0)-rules.specializationMasteryRank(p))
+rules.investSpecializationMastery=p=>{
+ if(!rules.canUseSpecializationMastery(p))return 'Escolha sua subclasse de Tempestário no nível 2.'
+ const rank=rules.specializationMasteryRank(p)
+ if(rank>=rules.specializationMasteryCap)return 'Maestria já está no limite.'
+ if(!rules.attributePoints(p))return 'Sem pontos de atributo disponíveis.'
+ p.specializationMastery=rank+1
+ return 'Maestria de Especialização +1'
+}
+rules.specializationMasteryEffect=(p,skill)=>{
+ if(!rules.canUseSpecializationMastery(p)||!skill.signature||skill.id!=='class-7')return null
+ const rank=rules.specializationMasteryRank(p)
+ return p.path===0?{path:0,rank,markedPct:rank*2,markedDamage:Math.round(skill.damage*(1+rank*.02))}:
+ {path:1,rank,echoRange:rank?48+rank*4:0,echoDamage:rank?Math.max(1,Math.round(skill.damage*.35)):0}
+}
+rules.specializationMasteryText=m=>!m?'':m.path===0?
+ 'Maestria '+m.rank+' · Alvo com marca de Raio ativa: +'+m.markedPct+'% ('+m.markedDamage+' de dano antes de mitigação e crítico). Só PvE.':
+ m.rank?'Maestria '+m.rank+' · 1 salto para outro inimigo fora da linha, até '+m.echoRange+' de distância do primeiro alvo atingido: '+m.echoDamage+' de dano antes de mitigação. Sem crítico nem reação. Só PvE.':
+ 'Maestria 0 · O primeiro ponto libera um salto de alcance 52 e 35% do dano. Só PvE.'
 rules.investAttribute=(p,i)=>{
  if(!Number.isInteger(i)||i<0||i>=rules.attributeCatalog.length)return 'Atributo inválido.'
  if(!rules.attributePoints(p))return 'Sem pontos de atributo disponíveis.'
@@ -117,6 +140,8 @@ rules.aimedSkill=(p,s,details=false)=>{
  skill[key]=Math.round(from*mult)
  if(details)skill.scaling.push({label,from,value:skill[key],unit:['cast','cd'].includes(key)?' ms':'',source:rules.disciplines[p.job][i]+' · '+Math.round((mult-1)*100)+'%'})
  }
+ const mastery=rules.specializationMasteryEffect(p,skill)
+ if(mastery)skill.classMastery=mastery
  return skill
 }
 

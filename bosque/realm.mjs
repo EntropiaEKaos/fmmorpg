@@ -1,9 +1,10 @@
-import {randomUUID} from 'node:crypto'
+import {auction} from './auction.mjs'
 export function realm(db,players,mobs,messages,earn,stop,save){
  db.exec('CREATE TABLE IF NOT EXISTS realm(id INTEGER PRIMARY KEY,data TEXT)')
  const write=db.prepare('INSERT OR REPLACE INTO realm VALUES (1,?)')
  const data=JSON.parse(db.prepare('SELECT data FROM realm WHERE id=1').get()?.data||'null')||
  {orders:[],guilds:[],credit:{},owner:'',conquests:0}
+ const market=auction(data,rules.items,clamp)
  const fort={x:445,y:0,side:'',progress:0}
  const bosses=[]
  function spawn(name,x,y,room,max,relic){
@@ -30,43 +31,16 @@ export function realm(db,players,mobs,messages,earn,stop,save){
  function prepare(p){
  p.room??=0;p.guild??=''
  while(p.bag.length<rules.items.length)p.bag.push(0)
- if(data.credit[p.id]){p.gold+=data.credit[p.id];delete data.credit[p.id];persist()}
+ const delivery=market.collect(p)
+ if(delivery)persist()
+ return delivery
  }
  function clamp(p){
  const s=rules.stats(p);p.hp=Math.min(p.hp,s.hp);p.mp=Math.min(p.mp,s.mp)
  }
- function handle(p,{op,item,qty,price,id,name,room}){
- if(op==='sell'){
- if(!Number.isInteger(item)||item<0||item>=p.bag.length||[11,12,13].includes(item)||!Number.isInteger(qty)||qty<1||qty>p.bag[item]||!Number.isInteger(price)||price<1||price>999999)return 'Confira o lote e o preço.'
- if(data.orders.filter(o=>o.seller===p.id).length>=10)return 'Limite de dez anúncios.'
- p.bag[item]-=qty;clamp(p)
- data.orders.push({item,qty,price,id:randomUUID(),seller:p.id,name:p.name})
- return 'Lote anunciado.'
- }
- if(op==='buy'||op==='cancel'){
- const o=data.orders.find(o=>o.id===id)
- if(!o)return 'Oferta encerrada.'
- if((op==='cancel')!==(p.id===o.seller))return 'Operação indisponível.'
- if(op==='buy'){
- if(o.price>p.gold)return 'Ouro insuficiente.'
- p.gold-=o.price
- const seller=[...players.values()].find(a=>a.id===o.seller)
- if(seller)seller.gold+=o.price
- else data.credit[o.seller]=(data.credit[o.seller]||0)+o.price
- const lords=data.castles.filter(Boolean)
- const tax=Math.floor(o.price*.05)
- if(lords.length&&tax){
- if(seller)seller.gold-=tax;else data.credit[o.seller]-=tax
- const guild=data.guilds.find(g=>g.name===lords[o.item%lords.length])
- if(guild){
- const id=guild.members[0],lord=[...players.values()].find(a=>a.id===id)
- if(lord)lord.gold+=tax;else data.credit[id]=(data.credit[id]||0)+tax
- }
- }
- }
- p.bag[o.item]+=o.qty;data.orders.splice(data.orders.indexOf(o),1)
- return op==='buy'?'Compra concluída.':'Lote devolvido.'
- }
+ function handle(p,action,t){
+ const {op,name,room}=action
+ if(['sell','buy','cancel','bid'].includes(op))return market.handle(p,action,t)
  if(op==='found'){
  if(p.guild||typeof name!=='string'||!/^[-\p{L}0-9 ]{3,18}$/u.test(name.trim())||data.guilds.some(g=>g.name.toLowerCase()===name.trim().toLowerCase()))return 'Escolha outro nome de 3 a 18 caracteres.'
  p.guild=name.trim();data.guilds.push({name:p.guild,members:[p.id]})
@@ -116,8 +90,8 @@ export function realm(db,players,mobs,messages,earn,stop,save){
  }
  a.contributors={}
  }
- function view(){
- return {orders:data.orders,guilds:data.guilds.map(g=>({name:g.name,size:g.members.length})),owner:data.owner,fort,bosses:bosses.map(({x,y,name,h,max,respawn,room,disabled,cooldown})=>({x,y,name,h,max,respawn,room,disabled,cooldown}))}
+ function view(p,t,withMarket){
+ return {...(withMarket?{orders:market.view(p,t)}:{}),guilds:data.guilds.map(g=>({name:g.name,size:g.members.length})),owner:data.owner,fort,bosses:bosses.map(({x,y,name,h,max,respawn,room,disabled,cooldown})=>({x,y,name,h,max,respawn,room,disabled,cooldown}))}
  }
- return {persist,prepare,handle,tick,loot,view,data}
+ return {persist,prepare,handle,tick,loot,view,data,market}
 }

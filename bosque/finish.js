@@ -63,7 +63,7 @@ function huntUpdate(old,request,second){
  if(old.room!==p.room){feedback=[];pointerMark=null}
  if(p.at!==old.at&&p.room===old.room){
  for(const [x,y,damage,kill,hit] of p.strikes||[]){
- const label=hit?.combo?hit.combo+'! ':''
+ const label=[hit?.mastery,hit?.combo].filter(Boolean).map(v=>v+'! ').join('')
  feedback.push({x,y,kill,s:label+(hit?.critical?'CRÍTICO! ':'')+'−'+damage,f:hit?.critical?'#ffce41':rules.elementColors[hit?.type]||'#ffe05d',time:state.now})
  }
  tone(p.fx===0?240:740,p.fx===0?65:220,.15,'triangle')
@@ -93,7 +93,7 @@ function huntUpdate(old,request,second){
  info.style.color=rules.elementColors[mark.type]
  info.textContent=rules.elementNames[mark.type]+' · '+((mark.until-state.now)/1000).toFixed(1)+' s · '+(mark.job===p.job?'Outra classe': 'Use')+' → '+next.join(' ou ')
  }
- targetName.textContent=(m.elite?'♛ ':'')+(m.tier?rules.species(m):m.name)
+ targetName.textContent=(m.elite?'♛ ':'')+(m.farolGuardian?m.label:m.tier?rules.species(m):m.name)
  targetLife.textContent=hp+' / '+max+' PV'
  targetFill.style.width=Math.max(0,Math.min(100,100*hp/max))+'%'
  const distance=Math.hypot(m.x-p.x,m.y-p.y)

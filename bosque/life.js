@@ -43,7 +43,7 @@ function aimedText(i){
  const heading=document.createElement('span');heading.textContent=s.name
  const seal=document.createElement('span');seal.textContent=s.seal||''
  return '<strong>MAGIA DE MIRA</strong><h3>'+heading.innerHTML+'</h3>'+s.cost+' PM · alcance '+s.reach+' · raio '+s.radius+
- (s.seal?'<p>'+seal.innerHTML+'</p>':'')+'<p>Impacto '+combatSeconds(s.delay)+' após lançar. Dano antes de proteção e redução de PvP.</p>'+elementTip(13,s)+skillScaling(s)
+ (s.seal?'<p>'+seal.innerHTML+'</p>':'')+'<p>Impacto '+combatSeconds(s.delay)+' após lançar. Dano antes de proteção e redução de PvP.</p>'+elementTip(13,s)+(s.classMastery?'<p>'+rules.specializationMasteryText(s.classMastery)+'</p>':'')+skillScaling(s)
 }
 function describe(el){
  if(el.dataset.shot!=null)return aimedText(+el.dataset.shot)
@@ -146,6 +146,7 @@ function city(i){
  html+='<p>Shift + R · Montar ou desmontar no bosque e nas regiões de caça até o pântano. A raposa combina com '+gearLabel(11)+' e a coruja com '+gearLabel(13)+'.</p>'
  }else if(i===5){
  html+='<em>Capitã Lia · '+p.completed+' contratos concluídos</em><p>Recompensa por contrato · 55 moedas e 65 XP</p>'
+ if(p.room===3)html+=row('Expedição ao Farol','Contrato especial · nível 3','<button onclick="openLighthouse()">Ver expedição</button>')
  rules.quests.forEach(([name,key,goal,desc],j)=>{
  if(!p.quest||p.quest.i===j)html+=row(name,desc+(p.quest?' · '+Math.min(goal,p[key]-p.quest.start)+'/'+goal:''),btn(p.quest?'Entregar':'Aceitar','quest',j))
  })

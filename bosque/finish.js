@@ -63,7 +63,7 @@ function huntUpdate(old,request,second){
  if(old.room!==p.room){feedback=[];pointerMark=null}
  if(p.at!==old.at&&p.room===old.room){
  for(const [x,y,damage,kill,hit] of p.strikes||[]){
- const label=hit?.combo?hit.combo+'! ':''
+ const label=[hit?.mastery,hit?.combo].filter(Boolean).map(v=>v+'! ').join('')
  feedback.push({x,y,kill,s:label+(hit?.critical?'CRÍTICO! ':'')+'−'+damage,f:hit?.critical?'#ffce41':rules.elementColors[hit?.type]||'#ffe05d',time:state.now})
  }
  tone(p.fx===0?240:740,p.fx===0?65:220,.15,'triangle')

@@ -14,6 +14,17 @@ Escolha **Marcar no mapa** para acompanhar outro destino. O losango do destino a
 - O cartão do inimigo mostra PV, distância, escudo ativo e se o ataque básico está ao alcance. As demais habilidades têm alcances próprios.
 - Quando monstros ou recursos se sobrepõem, o clique escolhe o mais próximo do ponto apertado. Tab continua alternando alvos próximos.
 
+## Maestria de Especialização · Tempestário
+
+A partir do nível 2, escolha **Fulminante** ou **Tecelão dos ventos** em **I → Treino**. Em **B → Atributos de combate**, invista até 10 pontos em **Maestria de Especialização**, usando o saldo normal de atributos. Heróis antigos começam com zero Maestria e mantêm seus atributos e talentos.
+
+A Maestria altera **Fenda elétrica (O)** apenas contra criaturas:
+
+- **Fulminante:** +2% de dano por ponto, até +20%, se a criatura já tiver uma marca ativa de Raio. Um golpe do próprio herói, como a Runa de Raio, ou de um aliado pode preparar a marca.
+- **Tecelão dos ventos:** a partir do primeiro ponto, a Fenda salta do primeiro monstro atingido para mais um, fora da linha do disparo. Alcance 52 no primeiro ponto, +4 por ponto seguinte (até 88). O salto causa 35% do dano como Raio, sem crítico nem reação elemental. Alvos já atingidos pela Fenda não recebem o salto.
+
+O detalhe com o valor atual aparece na tooltip da Fenda e em **N → Mira**. A Maestria não altera a conjuração, a recarga nem o PvP nesta primeira versão.
+
 ## Versão 0.8 • Sinais na trilha
 
 **K** abre Missões de Éldor. O Capítulo I aparece também no painel lateral. Derrote três limos verdes, faça duas coletas e fabrique um item. Os objetivos podem ser feitos em qualquer ordem e o rastreador mostra o que falta.

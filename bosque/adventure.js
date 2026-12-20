@@ -67,6 +67,8 @@ function adventure(j=adventureTab){
  const unique=info.signature
  const special=card('O · '+unique.name,classes[p.job][0]+' · '+rules.elementNames[unique.element]+' · '+(unique.shape?'Círculo':'Linha')+' · alcance '+unique.reach)
  node(special,'small',spellTip(unique))
+ const mastery=rules.aimedSkill(p,unique).classMastery
+ if(mastery)node(special,'p',rules.specializationMasteryText(mastery))
  btn(special,'Mirar',()=>beginAim(-1))
  info.spells.forEach((s,i)=>{
  const c=card((['Y · ','U · '][i]||'')+s.name,(s.shape?'Círculo':'Linha')+' · '+s.delay+' ms após conjurar · alcance '+s.reach)

@@ -205,6 +205,13 @@ function panel(i){
   rules.attributeCatalog.forEach(([name,info],i)=>{
    popup.innerHTML+='<div class=row><div>'+name+' · '+ranks[i]+'<small>'+info+'</small></div><button aria-label="Investir em '+name+'" '+(points&&ranks[i]<rules.attributeCap?'':'disabled')+' onclick="spendAttribute('+i+')">+</button></div>'
   })
+  if(p.job===7){
+   const profile=rules.aimedSkill(p,state.adventure.signature).classMastery
+   if(profile){
+    const allowed=points>0&&profile.rank<rules.specializationMasteryCap
+    popup.innerHTML+='<div class="row"><div>Maestria de Especialização · '+profile.rank+'/'+rules.specializationMasteryCap+'<small>'+rules.specializationMasteryText(profile)+' Cada ponto custa 1 ponto de atributo.</small></div><button aria-label="Investir em Maestria de Especialização" '+(allowed?'':'disabled')+' onclick="send(&quot;mastery&quot;)">+</button></div>'
+   }else popup.innerHTML+='<p>Maestria de Especialização: escolha sua subclasse em Jornada (I) → Treino a partir do nível 2.</p>'
+  }
   const learned=p.discipline||[]
  popup.innerHTML+='<hr><em>Talentos · '+rules.signature(p.job).name+'</em><small class="talentNote">Uma escolha permanente por nível. O último talento exige um anterior do mesmo ramo.</small>'
  for(const [tier,level] of [3,6,10].entries()){

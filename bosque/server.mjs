@@ -10,7 +10,7 @@ import './awakening.js'
 import './journal.js'
 import './rites.js'
 import './attributes.js'
-import {elementalHit,clearMark} from './elements.mjs'
+import {elementalHit,clearMark,masteryEchoTarget} from './elements.mjs'
 import {beginCast,breakCast,casting,castNote,tickCast} from './casting.mjs'
 import {clearSpecialty,guardSpecialty,footSpeed,receivedDamage,outgoingDamage,specialtyHit,finishSpecialtyAttack} from './subclasses.mjs'
 import {campaign,inside} from './campaign.mjs'
@@ -122,9 +122,15 @@ function act(p,k,extra,finished=false){
  }
  if(!servant){p.hits++;p.practice[k===0?rules.loadout(p).weapon:4]++}
  let appliedHits=0
- for(let a of targets.slice(0,area?12:1)){
- if(a.tier&&a.name&&!a.design&&!a.runBoss&&a.room&&mobs.some(m=>same(p,m)&&!m.name&&m.h>0))continue
- const result=elementalHit(p,a,k,skill,outgoingDamage(p,a,k,skill.damage,t),t)
+ const protectedBoss=a=>a.tier&&a.name&&!a.design&&!a.runBoss&&a.room&&mobs.some(m=>same(p,m)&&!m.name&&m.h>0)
+ const direct=targets.slice(0,area?12:1)
+ const echo=shot&&skill.classMastery?.echoRange?masteryEchoTarget(skill.classMastery,direct.find(a=>a.tier&&!protectedBoss(a)),targets,enemies(p).filter(a=>!protectedBoss(a))):null
+ const hitTargets=echo?[...direct,echo]:direct
+ for(let a of hitTargets){
+ if(protectedBoss(a))continue
+ const echoHit=a===echo
+ const strike=echoHit?{...skill,element:3,masteryEcho:true}:skill
+ const result=elementalHit(p,a,k,strike,outgoingDamage(p,a,k,echoHit?skill.classMastery.echoDamage:skill.damage,t),t)
  let damage=result.damage
  if(k===6)p.iceUntil=t+4000
  if(k===1)p.iceUntil=0
@@ -248,6 +254,11 @@ http.createServer(async(req,res)=>{
  if(p.room>=15&&action&&['queue','road','travel','visit'].includes(action.op)){action=null;note='Saia da raid pelo painel N.'}
  if(p.match){recall=false;action=null;recipe=null;talent=null}
  if((action||recipe!=null||talent!=null||recall)&&!limit('act'+token,15,1000)){action=null;recipe=talent=null;recall=false;note='Aguarde um instante.'}
+ if(action?.op==='mastery'){
+  note=casting(p)?'Aguarde o fim da conjuração.':rules.investSpecializationMastery(p)
+  if(note.endsWith(' +1'))save.run(token,JSON.stringify(p))
+  action=null
+ }
  p.talents??=[0,0,0]
  if(Number.isInteger(talent)&&talent>=0&&talent<3&&rules.points(p)>0)p.talents[talent]++
  if(cancelCast===true)breakCast(p,'Conjuração cancelada.')

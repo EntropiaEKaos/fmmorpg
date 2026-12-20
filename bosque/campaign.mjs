@@ -201,7 +201,7 @@ export function campaign({players,mobs,world,messages,earn,home,stop,act,same}){
  })
  return {balance:catalog.balance.map(c=>[c.hp,c.mp,c.reach,c.atk]),lore,leader:g?.lead,party:group(p).map(a=>({id:a.id,name:a.name,room:a.room,hp:a.hp})),invite:p.invite?.until>t?p.invite.by:null,
  online:all().map(a=>({id:a.id,name:a.name,group:!!a.squad})),raids:catalog.raid,run:run&&{phase:run.boss.phase,end:run.end,shield:run.boss.shield,won:run.won,name:run.boss.name},
- seals:catalog.seal,spells:catalog.shot.map(s=>imbue(p,s)),shots:shots.filter(s=>s.room===p.room&&s.match===p.match),events:active.map(e=>e.name),
+ seals:catalog.seal,spells:catalog.shot.map(s=>imbue(p,s)),shots:shots.filter(s=>same(p,{id:s.source,room:s.room,match:s.match})),events:active.map(e=>e.name),
  inbox:desk.tickets.filter(o=>o.from===p.id).slice(0,10),mail:desk.mail.filter(m=>m.id===p.id).slice(0,8)}
  }
  function banned(p,key){return desk.bans.find(a=>a.until>Date.now()&&(a.id===p?.id||a.account&&a.account===owner(key)))}

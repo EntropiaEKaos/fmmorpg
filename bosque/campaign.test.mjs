@@ -11,7 +11,7 @@ const {campaign,inside}=await import('./campaign.mjs')
 const t=Date.now(),mobs=[],world={data:{}},hits=[]
 const hero=id=>({id,name:id,job:6,hits:0,race:0,talents:[0,0,0],level:1,last:t,bag:Array(30).fill(0),pack:[],kills:1,x:0,y:0,room:0,gold:0,xp:0,mp:14})
 const p=hero('A'),q=hero('B')
-const game=campaign({players:new Map([['a',p],['b',q]]),world,mobs,messages:[],earn:(p,n)=>p.xp+=n,stop:()=>{},same:(p,q)=>p.room===q.room,act:(p,k,s)=>hits.push(s)})
+const game=campaign({players:new Map([['a',p],['b',q]]),world,mobs,messages:[],earn:(p,n)=>p.xp+=n,stop:()=>{},same:rules.sameSpace,act:(p,k,s)=>hits.push(s)})
 game.init(p);game.init(q)
 const act=(op,id,text,who=p)=>game.action(who,{op,id,text},t)
 act('squad');act('invite','B');act('accept',null,null,q)

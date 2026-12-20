@@ -26,7 +26,7 @@ rules.rites=p=>{
  ...(p.job===6?[{key:'Z',name:'Servo espectral',cost:28,cd:18000,damage:Math.round(atk*.72),interval:voracious?1200:1500,icon:'☠',color:'#bb95ff'}]:[])
  ]
 }
-rules.friend=(p,a)=>p.room===a.room&&!a.out&&(p.id===a.id||(p.room===14?p.match===a.match&&p.team===a.team:(!rules.zone(p)&&!rules.zone(a))||!!p.squad&&p.squad===a.squad||!!p.guild&&p.guild===a.guild))
+rules.friend=(p,a)=>rules.sameSpace(p,a)&&!a.out&&(p.id===a.id||(p.room===14?p.match===a.match&&p.team===a.team:(!rules.zone(p)&&!rules.zone(a))||!!p.squad&&p.squad===a.squad||!!p.guild&&p.guild===a.guild))
 
 // The preview and the authoritative cast use the same equipment check.
 rules.sealInfo=(p,s)=>{

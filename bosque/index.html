@@ -1,0 +1,39 @@
+<!doctype html><html lang=pt-BR><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><link rel="icon" href="data:,"><title>Valdora • Bosque de Éldor</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#122921;color:#fff6dc;font:14px Arial;overflow:hidden;user-select:none}canvas{image-rendering:pixelated}#world{width:100vw;height:100dvh;display:block;cursor:crosshair;touch-action:none}aside,section,nav,header,footer,article{position:absolute}aside,section,nav,footer,article,button{background:linear-gradient(135deg,#19232bf5,#0b1119ed);border:1px solid #a38652;border-radius:9px;box-shadow:0 4px 16px #0008,inset 0 0 0 3px #090f16;color:inherit}
+aside{top:22px;left:22px;padding:12px 15px 13px 90px;width:298px;cursor:pointer}#face{position:absolute;left:8px;top:9px;width:72px;border:2px solid #d1ad68;border-radius:50%;background:radial-gradient(#47788b,#0a1625)}b,h2{font:bold 19px Georgia;margin:0;color:#ffe4a4}small{float:right;color:#d7c499;margin-top:4px}label{display:block;margin-top:5px;height:16px;box-shadow:0 0 0 1px #000,inset 0 2px 3px #ffffff45;border-radius:4px;background:#323337;text-align:center;font:bold 11px/16px Arial;text-shadow:1px 1px 2px black}
+header{top:0;left:50%;transform:translateX(-50%);text-align:center;background:linear-gradient(#071317e8,transparent);width:380px;padding:22px 0 40px;text-shadow:1px 2px 4px black;pointer-events:none}h2{font-size:24px;letter-spacing:1px}header div{margin-top:7px;letter-spacing:3px;font-size:10px;color:#f7d28a}
+#map{position:absolute;right:30px;top:24px;width:162px;border-radius:50%;border:3px solid #be9b59;box-shadow:0 0 0 4px #11191d,0 0 0 5px #a78a52,0 6px 20px #000;cursor:pointer}#north{position:absolute;right:99px;top:9px;background:#152127;border:1px solid #bf9954;padding:4px 6px;border-radius:50%;color:#ffdf90}
+section{right:22px;top:213px;width:220px;padding:16px;background:#0b151ce0}strong{font-size:11px;letter-spacing:2px;color:#ecc777}hr{border:0;border-top:1px solid #b799594f;margin:11px 0}p{margin:8px 0 0;color:#c6d2ce;font-size:13px}em{color:#ffcf67;font-style:normal}nav{bottom:27px;left:50%;transform:translateX(-50%);padding:9px;display:flex;gap:7px}button{position:relative;cursor:pointer;padding:3px}button:hover,button.on{filter:brightness(1.4);border-color:#ffe69d}button canvas{display:block;width:54px;border-radius:5px}button i{position:absolute;left:1px;top:0;background:#070e19dc;padding:2px 5px;border-radius:4px;font:bold 12px Arial}button span{position:absolute;inset:0;display:grid;place-items:center;background:#05101aba;font:bold 20px Arial}span:empty{display:none}#xp{position:absolute;bottom:-10px;left:0;width:100%;height:5px;background:#181423;border:1px solid #776345;border-radius:5px}footer{left:22px;bottom:22px;width:min(300px,29vw);padding:13px;background:#081319cc}#log{max-height:96px;overflow:auto;line-height:20px;overflow-wrap:anywhere;font-size:13px;color:#e4ebea}input{width:100%;background:#070e16b8;border:1px solid #ffffff24;padding:8px;color:white;border-radius:4px;margin-top:8px}#menus{position:absolute;bottom:26px;right:22px;display:flex;gap:7px}#menus canvas{width:40px}article{left:50%;top:46%;transform:translate(-50%,-50%);padding:23px;width:min(340px,90vw);line-height:1.7}article button{float:right;padding:6px 10px}article canvas{width:100%}
+@media(max-width:900px){aside,section,footer,#menus,nav{scale:.76}aside{transform-origin:top left;left:8px;top:8px}section{transform-origin:top right;right:9px;top:135px}#map{width:105px;right:14px;top:15px}#north{right:54px;top:1px}footer{transform-origin:bottom left;bottom:100px;left:8px;width:240px}nav{transform-origin:left bottom}#menus{right:5px;bottom:102px;transform-origin:bottom right}header{display:none}}
+</style><link rel=stylesheet href=ui.css><link rel=stylesheet href=finish.css><link rel=stylesheet href=support.css></head><body>
+<canvas id=world></canvas><aside onclick="panel(1)"><canvas id=face width=36 height=36></canvas><small id=lvl></small><b id=hero></b><label id=life></label><label id=mana></label></aside>
+<header><h2>Bosque de Éldor</h2><div>━━　◆　VALDORA　◆　━━</div></header>
+<canvas id=map width=120 height=120 onclick="panel(2)"></canvas><b id=north>N</b>
+<section id="missions" role="button" tabindex="0" onclick="panel(4)" aria-label="Missões de Éldor"><strong>◆　MISSÕES [K]</strong><hr><em id="storyName">Sinais na trilha</em><p><span id="storyHint">Capítulo I</span> <em id="storyCount"></em></p></section>
+<footer><strong>GERAL</strong><small id=online></small><hr><div id=log></div><input id=chat maxlength=120 placeholder="Enter para conversar"></footer>
+<nav id=bar><div id=xp></div></nav><div id=menus></div><article hidden id=popup></article>
+<div id=toast></div>
+<main id=createScreen hidden>
+<canvas id=sky></canvas>
+<a id=staffLink target="_blank" rel="noopener" href="/admin">Equipe</a><button id=accountBtn onclick="showAccount()">Minha conta</button><div class=brand>✦　 V A L D O R A　 ✦</div>
+<h1>Crie seu personagem</h1>
+<div class=layout>
+<div class=side><strong>01　ORIGEM</strong><div id=races></div><p id=trait></p><hr>
+<strong>02　CLASSE</strong><div id=jobs></div></div>
+<div class=stage><canvas width=200 height=190 id=avatar></canvas><h2 id=jobName></h2><p id=role></p><div id=stats></div></div>
+<div class=side><strong>03　APARÊNCIA</strong>
+<p>Tom de pele</p><div id=skins></div><p>Cabelo</p><div id=hairs></div><p>Cor do traje</p><div id=colors></div>
+<hr><strong>04　IDENTIDADE</strong>
+<div style="display:flex;align-items:end;gap:5px"><input id=nickname maxlength=16 placeholder="Nome do herói"><button title="Sortear nome" onclick="randomName()">⚄</button></div>
+<button id=start>Entrar no mundo　➜</button><p id=errorText></p></div>
+</div></main>
+<script src=rules.js></script><script src=journal.js></script><script src=awakening.js></script><div id=realmMenu hidden><button onclick="panel(5)">⚖ Mercado</button><button onclick="panel(6)">⚔ Guildas</button><button onclick="panel(7)">✦ Expedições</button><button onclick="panel(8)">♜ Cidades</button></div><script src=realm.js></script><div id=tip hidden></div><script src=life.js></script><button onclick="panel(9)" id=awaken hidden>✦　Jornada　[I]</button><script src=play.js></script><div id=extras hidden>
+<button id=chronicle onclick="panel(11)">Crônicas [N]</button><div id=aimBar></div><div id=track><button onclick="panel(10)" id=diary>✦ Diário　[L]</button><button id=music title="Efeitos sonoros" onclick="toggleSound()">Som</button></div>
+<div id=targetCard hidden><strong id=targetName></strong><span id=targetLife></span><div id=targetFill></div></div>
+<div id=chainText></div>
+</div>
+<div id=rituals hidden></div><div id=party hidden></div>
+<div id=fallen hidden><b id=revival></b><button onclick="cmd.release=true">Voltar ao bosque agora</button></div>
+<script src=rites.js></script><script src=support.js></script><script src=finish.js></script><script src=adventure.js></script><script src=story.js></script><script src=game.js></script>
+</body></html>

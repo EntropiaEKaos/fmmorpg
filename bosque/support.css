@@ -1,0 +1,30 @@
+#jobs button:last-child{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:10px;padding:6px}
+#jobs button:last-child canvas{margin:0}
+#colors{gap:5px}
+#colors button.swatch{width:26px;height:26px}
+#rituals,#party,#fallen{position:absolute;z-index:1}
+#rituals{bottom:112px;left:50%;transform:translateX(-50%);display:flex;gap:5px}
+#rituals button{height:41px;width:52px;border:1px solid var(--tone);background:radial-gradient(ellipse at 60% 40%,color-mix(in srgb,var(--tone) 35%,#0c1525),#09101a 78%);border-radius:7px}
+#rituals b{color:var(--tone);font-size:23px;margin-left:8px;text-shadow:0 0 9px var(--tone)}
+#rituals .empty{filter:saturate(.2);opacity:.7}
+#rituals button:hover{transform:translateY(-3px)}
+#rituals span{border-radius:7px}
+#chainText{bottom:165px}
+#party{top:178px;left:22px;max-height:23vh;overflow:auto;width:185px}
+#party button{display:block;margin:4px 0;padding:9px;width:100%;text-align:left;color:#baf9db}
+#party button.on{border-color:#82ffb2;background:#154438}
+#fallen{left:50%;top:55%;transform:translateX(-50%);padding:18px;text-align:center;background:#071220ef;border:1px solid #caa969;border-radius:12px}
+#fallen button{display:block;margin:12px auto 0;padding:10px}
+@media(max-width:900px){#rituals{bottom:90px;scale:.78;transform-origin:left bottom}#chainText{bottom:132px}#party{top:156px;left:6px;width:144px}}
+@media(max-width:540px){#rituals{bottom:75px;scale:.65}#party{scale:.75;transform-origin:top left}footer{bottom:130px}#menus{bottom:124px}}
+#staffLink{position:absolute;top:23px;left:26px;color:#dbbd87;text-decoration:none;padding:7px 12px;border:1px solid #766143;border-radius:7px;background:#111b29}
+@media(max-width:600px){#staffLink{top:20px;left:6px;padding:5px;font-size:12px}}
+#chronicle{position:absolute;top:440px;right:22px;width:220px;color:#91e8ed;padding:10px 6px}
+#aimBar{display:flex;gap:5px;position:absolute;bottom:112px;left:calc(50% + 180px)}
+#aimBar button{border-color:#61d9ed;width:48px;height:41px;background:radial-gradient(#225268,#0c1627)}
+#aimBar b{color:#9af9ff;padding-left:8px;font-size:23px}
+.codexCard{padding:12px 14px;background:linear-gradient(110deg,#1c3040,#121d2a);border:1px solid #344458;border-radius:10px;margin:10px 0;overflow-wrap:anywhere}
+.codexCard p{margin:5px 0 9px}.codexCard small{float:none}
+@media(max-width:900px){#chronicle{top:315px;right:9px;scale:.76;transform-origin:right top}#aimBar{left:calc(50% + 138px);bottom:90px;scale:.78;transform-origin:left bottom}}
+@media(max-width:535px){#chronicle{top:280px;scale:.6}#aimBar{left:calc(50% + 109px);bottom:75px;scale:.57;transform-origin:left bottom}}
+@media(max-height:540px){#chronicle{top:auto;bottom:8px;right:5px;width:140px}}

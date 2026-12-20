@@ -1,0 +1,11 @@
+// Form metadata is shared with the server-side validator.
+globalThis.codex={
+ balance:['Classes',{hp:['Vida base',50,500],mp:['Mana base',40,500],reach:['Alcance',40,250],atk:['Ataque base',5,100]}],
+ item:['Equipamentos',{name:['Nome',48],slot:['Espaço',['Arma','Elmo','Peitoral','Luvas','Botas','Anel']],kind:['Arma',['Espada','Machado','Arco','Cajado']],set:['Conjunto',['Orvalho','Brasa','Eclipse']],rank:['Raridade',['Comum','Incomum','Raro','Épico','Lendário','Mítico']],affix:['Atributo',['Ataque','Vida','Mana']],roll:['Valor do atributo',1,250]}],
+ beast:['Criaturas',{name:['Nome',40],room:['Mapa',['Bosque','Selva','Dunas','Tundra','Pântano','Caldeira']],x:['Posição X',-210,210],y:['Posição Y',-120,120],hp:['Vida',10,100000],power:['Dano de impacto',1,250],tier:['Nível de ameaça',1,5],boss:['Categoria',['Monstro','Chefe']],seconds:['Retorno em segundos',10,3600],xp:['Experiência',0,5000],gold:['Ouro',0,5000],item:['Equipamento','item']}],
+ mystery:['Mistérios',{name:['Título',55],start:['Rumor inicial',180],npc:['NPC',30],town:['Cidade',['Vila do Cedro','Porto da Lua']],word:['Palavra-chave',36],clue:['Pista dada pelo NPC',260],room:['Destino',['Bosque','Selva','Dunas','Tundra','Pântano','Caldeira']],x:['Relíquia X',-210,210],y:['Relíquia Y',-120,120],riddle:['Enigma na relíquia',240],answer:['Solução',48],gold:['Ouro',0,10000],xp:['Experiência',0,10000],item:['Prêmio','item']}],
+ event:['Agenda',{name:['Evento',48],start:['Início em UTC','date'],duration:['Duração em minutos',1,1440],repeat:['Repetição',['Uma vez','Diária','Semanal']],xp:['XP de caça (%)',25,500],gold:['Ouro de caça (%)',25,500],beast:['Criatura exclusiva','beast']}],
+ raid:['Raids',{name:['Chefe',40],size:['Capacidade',[10,20]],min:['Mínimo de participantes',2,20],hp:['Vida',200,500000],power:['Dano de impacto',5,250],gold:['Ouro individual',0,10000],xp:['XP individual',0,10000],item:['Prêmio','item']}],
+ shot:['Skillshots',{name:['Feitiço',36],shape:['Forma',['Linha','Círculo']],cost:['Mana',0,150],cd:['Recarga (ms)',500,60000],delay:['Preparação (ms)',150,4000],radius:['Raio ou meia largura',6,100],reach:['Alcance',40,260],power:['Ataque (%)',20,500]}]
+}
+globalThis.mapIndex=[0,6,7,8,9,10]

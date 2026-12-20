@@ -1,0 +1,90 @@
+const dist=(p,a)=>Math.hypot(p.x-a.x,p.y-a.y)
+const restore=(a,n)=>{a.hp=Math.min(rules.stats(a).hp,a.hp+n)}
+export function defend(p,t){
+ return p.guard>t?.35:1
+}
+export function encounters({players,mobs,stop,home,same,enemies,act,messages}){
+ function down(p,t){
+ if(p.down||p.out)return
+ stop(p);p.target=null;p.hp=0;p.hot=null;p.summon=null;p.queue=0;p.root=p.guard=0
+ if(p.match){p.out=true;return}
+ p.down=t+30000
+ }
+ function revive(a,t,percent){
+ a.down=0;a.hp=Math.ceil(rules.stats(a).hp*percent/100);a.guard=t+3000
+ a.blessed=t;a.regen=t
+ }
+ function cast(p,i,ally,t){
+ const s=Number.isInteger(i)&&rules.rites(p)[i]
+ if(!rules.allowed(p,i))return 'Sua classe não possui esta magia.'
+ if(!rules.support(p)&&i===1)ally=null
+ if(!s||p.out||p.down||p.cool[i]>t)return
+ if(p.lock>t)return 'Aguarde o fim do ataque.'
+ if(p.mp<s.cost)return 'Mana insuficiente.'
+ const friends=[...players.values()].filter(a=>rules.friend(p,a)&&dist(p,a)<=155&&!a.down)
+ let target=ally?friends.find(a=>a.id===ally):p
+ if(i===0)return act(p,11,s)
+ if(i===4){
+ if(p.match)return 'Ressurreição indisponível na arena.'
+ target=[...players.values()].filter(a=>a.down>t&&dist(p,a)<=155&&rules.friend(p,a)).sort((a,b)=>(b.id===ally)-(a.id===ally)||dist(p,a)-dist(p,b))[0]
+ if(!target)return 'Nenhum aliado caído ao alcance.'
+ revive(target,t,s.percent);messages.push(p.name+' ressuscitou '+target.name+'.')
+ }else if(i===3){
+ for(const a of friends)if(dist(p,a)<=s.radius){restore(a,s.heal);a.blessed=t}
+ target=p
+ }else if(i===5){
+ if(p.match)return 'O servo só ataca monstros fora da arena.'
+ p.summon={until:t+12000,next:t+500,damage:s.damage};target=p
+ }else{
+ if(!target)return 'Selecione um aliado vivo a até 155 unidades.'
+ if(i===1)restore(target,s.heal)
+ if(i===2)target.hot={amount:s.heal,next:t+1000,left:6}
+ target.blessed=t
+ }
+ p.lock=t+300;p.mp-=s.cost;p.cool[i]=t+s.cd
+ p.rite={i,t,x:target.x,y:target.y};stop(p)
+ }
+ function tickHero(p,t){
+ if(p.down){
+ if(p.down<=t)home(p)
+ return true
+ }
+ if(p.hot&&t>=p.hot.next){
+ restore(p,p.hot.amount);p.blessed=t;p.hot.next=t+1000
+ if(--p.hot.left<=0)p.hot=null
+ }
+ if(p.summon){
+ if(p.summon.until<=t)p.summon=null
+ else if(p.summon.next<=t){
+ p.summon.next=t+1500
+ if(!p.match)act(p,12,{damage:p.summon.damage})
+ }
+ }
+ return false
+ }
+ function tickMobs(t){
+ for(const m of mobs){
+ if(!(m.name||m.elite||m.raid||m.x0!=null&&m.tier>=3))continue
+ if(m.h<=0||m.shield||m.disabled||m.root>t){m.blast=null;continue}
+ if(m.blast){
+ if(t<m.blast.at)continue
+ const b=m.blast
+ for(const a of players.values()){
+ if(a.down||a.out||!same(a,m)||dist(a,b)>b.radius)continue
+ a.hp-=Math.ceil(b.damage*defend(a,t));a.flash=t
+ if(a.hp<=0){if(a.room===10)a.bag[2]-=Math.ceil(a.bag[2]/4);down(a,t)}
+ }
+ m.impact={...b,at:t};m.blast=null
+ continue
+ }
+ if(t<(m.nextBlast||0))continue
+ const target=[...players.values()].filter(p=>!p.down&&!p.out&&same(p,m)&&dist(p,m)<(m.name?200:110)).sort((a,b)=>dist(a,m)-dist(b,m))[0]
+ if(!target)continue
+ const rage=m.h<m.max*.35, middle=m.name&&m.h<=m.max*.7
+ const damage=Math.round((m.power??(m.elite?21:13))*(rage?1.5:1))
+ m.blast={x:target.x,y:target.y,at:t+(rage?1400:1900),radius:m.name?(middle?75:57):39,damage}
+ m.nextBlast=t+(rage?4400:middle?5500:6800)
+ }
+ }
+ return {cast,down,tickHero,tickMobs}
+}

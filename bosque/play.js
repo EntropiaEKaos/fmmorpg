@@ -1,0 +1,253 @@
+rooms.push(...rules.places)
+let accountName='',accountHeroes=[],journeyTab=0,selected,dragging
+const guestList=()=>JSON.parse(localStorage.heroes||'[]')
+async function accountCall(op,extra={}){
+ const res=await fetch('/account',{method:'POST',body:JSON.stringify({op,...extra})})
+ const data=await res.json()
+ if(!data.error){
+ accountName=data.user||'';accountHeroes=data.heroes
+ accountBtn.textContent=accountName||'Minha conta'
+ archive=accountName?accountHeroes:guestList()
+ roster()
+ }
+ return data
+}
+async function boot(){
+ try{await accountCall('status')}catch{tell('Não foi possível consultar a conta.')}
+ sync();draw()
+}
+function showAccount(){
+ popup.hidden=false;current=20
+ popup.innerHTML='<button onclick="closePanel()">✕</button><b>Conta de Valdora</b><hr>'
+ if(accountName){
+ popup.innerHTML+='Conectado como <em>'+accountName+'</em><p>Escolha um personagem na tela de criação.</p><button onclick="authenticate(\'logout\')">Sair da conta</button>'
+ for(const h of guestList().filter(h=>!accountHeroes.some(o=>o.token===h.token))){
+ const b=document.createElement('button');b.textContent='Vincular '+h.name
+ b.onclick=async()=>{await accountCall('claim',{token:h.token});showAccount()};popup.append(b)
+ }
+ }else popup.innerHTML+='<input id=loginName placeholder="Usuário"><input type=password id=loginPass placeholder="Senha ou nova senha · mínimo 10 caracteres"><button onclick="authenticate(\'login\')">Entrar</button><button onclick="authenticate(\'register\')">Cadastrar</button><hr><input id=loginCode placeholder="Código de recuperação"><button onclick="authenticate(\'recover\')">Redefinir senha</button><p id=loginError></p>'
+}
+async function authenticate(op){
+ const a=await accountCall(op,op==='logout'?{}:{name:loginName.value,password:loginPass.value,code:loginCode.value})
+ if(a.error){loginError.textContent=a.error;return}
+ if(a.recovery){
+ popup.innerHTML='<b>Guarde seu código de recuperação</b><p>Ele substitui o anterior. Guarde-o fora do jogo para poder redefinir sua senha.</p><input readonly value="'+a.recovery+'" onclick="this.select()"><button onclick="closePanel()">Concluir</button>'
+ }else closePanel()
+}
+const weaponNames=['Espada','Machado','Arco','','Cajado']
+const pieceName=o=>o.name||(o.slot?rules.slots[o.slot]:weaponNames[o.kind])+' de '+rules.sets[o.set]
+function comparison(el){
+ let o=p.pack.find(o=>o.id===el.dataset.piece)
+ if(!o)return ''
+ let old=rules.loadout(p),next=rules.loadout(p,o),worn=p.worn[o.slot]===o.id
+ let text='<strong style="color:'+rules.palette[o.rank]+'">'+rules.rarity[o.rank].toUpperCase()+(worn?' · EQUIPADO':'')+'</strong><h3>'+pieceName(o)+' +'+o.plus+'</h3>'
+ text+='Atributo aleatório · +'+o.roll+' '+rules.affixes[o.affix]+'<br>Encanto · '+(rules.affixes[o.charm]||'nenhum')+'<br>Runas · '+(o.sockets.map(j=>rules.affixes[j]).join(', ')||'vazio')+' ('+o.sockets.length+'/'+(1+Math.floor(o.rank/2))+')'
+ if(!o.slot)text+='<br>Alcance · '+[63,57,195,0,164][o.kind]
+ if(!worn)text+='<div class=bond>Ao equipar<br>'+next.v.map((v,i)=>rules.affixes[i]+' '+(v-old.v[i]>=0?'+':'')+(v-old.v[i])).join(' · ')+'</div>'
+ const previous=old.equipped.find(a=>a.slot===o.slot)
+ if(previous&&previous.set!==o.set)text+='<p>'+rules.sets[previous.set]+' · '+old.sets[previous.set]+' → '+next.sets[previous.set]+' peças</p>'
+ const n=next.sets[o.set]
+ text+='<div class=bond>'+rules.sets[o.set]+' · '+old.sets[o.set]+' → '+n+' peças</div>'
+ ;['+25 PV','+10 ataque','+50 PM'].forEach((v,i)=>text+='<div class="'+(n>=2*i+2?'met':'')+'">'+(2*i+2)+' peças · '+v+'</div>')
+ return text
+}
+function invoke(op,i,id,n){cmd.action={op,i,id,n}}
+function control(label,op,i,id,n){
+ let b=document.createElement('button');b.textContent=label
+ b.onclick=()=>invoke(op,i,id,n)
+ return b
+}
+function journey(j=0){
+ journeyTab=j;current=9;popup.hidden=false
+ popup.innerHTML='<button onclick="closePanel()">✕</button><b>Jornada</b>　<em>'+p.gold+' moedas</em><hr>'
+ ;['Arsenal','Treino','Atlas','Arena','Guerras','HUD'].forEach((v,i)=>{
+ let b=document.createElement('button');b.textContent=v;b.onclick=()=>journey(i);if(i===j)b.className='on';popup.append(b)
+ })
+ const area=document.createElement('div');area.innerHTML='<hr>';popup.append(area)
+ const add=html=>area.insertAdjacentHTML('beforeend',html)
+ const f=state.front
+ if(j===0){
+ add('<strong>VESTIMENTA</strong><p>Arraste uma peça para o espaço correspondente ou selecione e clique em Equipar.</p>')
+ function grid(list,slots){
+ let div=document.createElement('div');div.className='pieces';area.append(div)
+ list.forEach((o,i)=>{
+ let b=document.createElement('button');b.className='tile'
+ if(o){
+ b.dataset.piece=o.id;b.draggable=true;b.style.color=rules.palette[o.rank]
+ b.innerHTML='<span>'+['⚔︎','♛','♜','✥','♟','◉'][o.slot]+'</span>'+rules.slots[o.slot]+' +'+o.plus
+ if(o.id===selected)b.classList.add('on')
+ b.onclick=()=>{selected=o.id;journey()}
+ b.ondragstart=e=>{dragging=o;e.dataTransfer.setData('text/plain',o.id)}
+ }else b.textContent=rules.slots[i]
+ if(slots){b.ondragover=e=>e.preventDefault();b.ondrop=e=>{e.preventDefault();if(dragging?.slot===i&&!p.worn.includes(dragging.id))invoke('equip',0,dragging.id);dragging=null}}
+ div.append(b)
+ })
+ }
+ grid(p.worn.map(id=>p.pack.find(o=>o.id===id)),true)
+ add('<hr><strong>MOCHILA　'+p.pack.length+' / 36</strong>')
+ grid(p.pack.filter(o=>!p.worn.includes(o.id)))
+ let o=p.pack.find(o=>o.id===selected)||p.pack[0]
+ if(o){
+ selected=o.id
+ add('<hr><em data-piece="'+o.id+'" tabindex="0">'+pieceName(o)+' +'+o.plus+' · '+rules.rarity[o.rank]+'</em><br>')
+ area.append(control(p.worn.includes(o.id)?'Remover':'Equipar','equip',0,o.id),control('Refinar · '+((o.plus+1)*5)+' ouro + 1 minério','refine',0,o.id),control('Reciclar','recycle',0,o.id))
+ add('<p>Substituir encanto · 3 essências</p>')
+ rules.affixes.forEach((v,i)=>area.append(control(v,'enchant',i,o.id)))
+ add('<p>Gravar runa permanente · consome 1 carga</p>')
+ ;['Fogo · ATQ','Gelo · PV','Vital · PM'].forEach((v,i)=>area.append(control(v,'socket',i,o.id)))
+ }
+ add('<hr><strong>FORJA DE CONJUNTOS</strong><p>Madeira '+p.stock[1]+'/2 · Peixe '+p.stock[0]+'/1 · Minério '+p.bag[0]+'/2</p><select id=slotPick>'+rules.slots.map(s=>'<option>'+s+'</option>').join('')+'</select>')
+ rules.sets.forEach((s,n)=>{let b=control(s);b.onclick=()=>invoke('forge',slotPick.selectedIndex,null,n);area.append(b)})
+ }else if(j===1){
+ add('<strong>'+classes[p.job][0].toUpperCase()+' · NÍVEL '+p.level+'</strong><p>Escolha permanente no nível 2. Aprimore nos níveis 4, 6 e 8.</p>')
+ rules.branches[p.job].forEach((name,i)=>{
+ add('<div class=bond>'+name+' · '+(i?'Ataque +4 e '+rules.skillName(p,p.job%3)+' +15% de dano. Por grau, +2 ataque e +3%.':'Vida +20 e '+rules.skillName(p,3)+' +'+(10+p.job*2)+' de cura. Por grau, +8 PV.')+'</div>')
+ if(p.path<0)area.append(control('Escolher '+name,'branch',i))
+ else if(p.path===i)area.append(control('Aprimorar · '+p.depth+'/3','depth'))
+ })
+ if(p.path>=0){
+ add('<hr><strong>TÉCNICA · NÍVEL 3</strong><p>Escolha permanente</p>')
+ for(const i of [0,1]){
+ const node=rules.node(p,i)
+ if(p.tech==null||p.tech===i)add(row(node.name,rules.skillName(p,node.key)+' · '+node.effect,p.tech===i?'Ativa':'<button onclick="invoke(\'tech\','+i+')">Escolher</button>'))
+ }
+ }
+ add('<hr><strong>PROGRESSÃO POR USO</strong>')
+ rules.skills.forEach((v,i)=>add(row(v,'Grau '+rules.mastery(p,i)+' · '+p.practice[i]+' usos', '<progress value="'+p.practice[i]+'" max="'+(3*(rules.mastery(p,i)+1)**2)+'"></progress>')))
+ }else if(j===2){
+ add('<em>'+rooms[p.room]+' · '+Math.round(p.x)+', '+Math.round(p.y)+'</em><p>'+(f.raid?'Invasão nas cidades':'Próxima invasão')+' · '+f.remaining+' s</p><p>À noite, os monstros dos novos mapas dão XP extra. Pesque nos peixes, corte madeira nos troncos. Elimine todos os monstros da gruta para descer.</p>')
+ area.append(control('Voltar ao bosque','road',0))
+ rules.places.slice(0,8).forEach((v,i)=>{
+ if(i===4)add('<hr><em>Alto risco · PvP e perda de 25% da essência, arredondada para cima. Saída pela borda oeste, x abaixo de −190.</em><br>')
+ if(i===5)add('<hr>')
+ area.append(control(v,'road',6+i))
+ })
+ }else if(j===3){
+ add('<em>Temporada '+f.season+'</em><p>Elimine a equipe adversária em 3 minutos. Vitória +20 pontos, derrota −10. Desconexão por 6 s conta como eliminação.</p>')
+ ;[1,2,5].forEach((v,i)=>area.append(control(v+'×'+v+' · '+f.queues[i]+'/'+2*v,'queue',v)))
+ if(p.match)add('<p>Partida em curso · '+Math.ceil((f.end-state.now)/1000)+' s</p>')
+ if(p.queue)area.append(control('Sair da fila','queue',0))
+ add('<hr><strong>CLASSIFICAÇÃO</strong>')
+ f.ranking.forEach((v,i)=>add(row((i+1)+' · '+v.name,v.wins+' vitórias',v.points+' pts')))
+ }else if(j===4){
+ add('<p>Na Caldeira Rubra, permaneça 12 s sem rivais em um castelo. Declare guerra para tomar um castelo ocupado. A taxa é 5% das vendas, destinada ao fundador de um dos castelos por tipo de item.</p>')
+ f.castles.forEach((s,i)=>add(row(i?'Baluarte Leste':'Baluarte Oeste',s||'Neutro',i?'110, 0':'−110, 0')))
+ for(const g of state.realm.guilds)if(p.guild&&p.guild!==g.name){
+ let war=f.wars.some(w=>w.includes(p.guild)&&w.includes(g.name))
+ if(war)add('<p>⚔ Guerra com '+g.name+'</p>')
+ else area.append(control('Declarar guerra a '+g.name,'war',0,g.name))
+ }
+ }else{
+ add('<p>Escolha os painéis visíveis. Pressione I para reabrir.</p>')
+ for(let [key,name] of [['footer','Chat'],['section','Missões'],['#map','Minimapa'],['#realmMenu','Atalhos'],['header','Local']]){
+ let b=control(name);b.onclick=()=>{hud[key]=!hud[key];applyHud()};area.append(b)
+ }
+ add('<p>Escala da barra de habilidades</p><input id=barSize type=range min=65 max=125 value="'+(hud.scale||100)+'">')
+ barSize.oninput=()=>{hud.scale=+barSize.value;applyHud()}
+ }
+}
+const hud=JSON.parse(localStorage.hud||'{}')
+function applyHud(){
+ for(let key of ['footer','section','#map','#realmMenu','header'])document.querySelector(key).hidden=!!hud[key]
+ north.hidden=!!hud['#map']
+ bar.style.zoom=(hud.scale||100)/100;localStorage.hud=JSON.stringify(hud)
+}
+const terrain=[
+ ['#235743','#3b8161','#91cf5f'],['#aa683b','#d99f5f','#ffe29a'],['#86bcd1','#b9e2f1','#faffff'],['#402850','#694178','#de87ef'],['#421f2c','#743f40','#ff6a24'],['#39414f','#59636a','#91eddf'],['#342841','#533567','#b376ff'],['#282230','#4a3549','#ffac4a'],['#24354c','#56647a','#c4bb9a']]
+function wildFloor(i){
+ const a=canvas(1500,1100),[low,mid,high]=terrain[i];c.translate(750,550)
+ box(-750,-550,1500,1100,low)
+ for(let y=-210;y<211;y+=6)for(let x=-360;x<361;x+=6){
+ let edge=Math.abs(x)>225||Math.abs(y)>126
+ box(x,y,6,6,edge?low:mid)
+ if(!edge){
+ box(x+R(4),y+R(5),R(4)+1,1,R(4)?low+'44':high+'99')
+ if(i>=5){box(x,y,6,1,'#21142733');box(x,y,1,6,'#21142733')}
+ }
+ }
+ for(let j=0;j<260;j++){
+ let x=R(530)-265,y=R(345)-172
+ if(Math.abs(x)<228&&Math.abs(y)<130)continue
+ oval(x,y,8+R(9),5+R(5),'#0b152853');oval(x,y-3,8,5,mid)
+ box(x-6,y-6,7,2,high)
+ }
+ if(i===8||i===4){
+ for(let x of (i===8?[0]:[-110,110])){
+ c.strokeStyle=high;c.lineWidth=2
+ for(let n of [48,53]){c.beginPath();c.arc(x,0,n,0,7);c.stroke()}
+ }
+ }
+ return a
+}
+function wildObjects(){
+ const i=p.room-6,f=terrain[i][2]
+ const decor=[]
+ for(let x=-215;x<=220;x+=43)for(let y of [-132,132]){
+ decor.push({x,y,paint(u,v){
+ if(i===0||i===2){paintTree(u,v);if(i===2)glow(u,v-37,36,'#e9ffffbc')}
+ else if(i===1){
+ box(u-4,v-36,9,36,'#216347');box(u-11,v-16,24,5,'#327552');box(u-11,v-26,5,12,'#429759');box(u+9,v-24,5,12,'#379353')
+ }else{
+ for(let n=-10;n<=10;n+=10){let h=n===0?37:22;box(u+n-4,v-h,9,h,ink);box(u+n-2,v-h,5,h-5,f)}
+ glow(u,v-20,26,f+'80')
+ }
+ }})
+ }
+ if(i===4)for(let flag of state.front.flags)decor.push({...flag,paint(u,v){
+ box(u,v-53,4,53,gold);box(u+4,v-50,24,18,'#a12734')
+ title(u,v-60,(state.front.castles[flag.i]||'Neutro')+' '+Math.floor(flag.ticks/2.4)+'%',gold)
+ }})
+ return decor
+}
+function adorn(a){
+ if(!a.pack)return
+ const moving=Math.hypot(a.gx-a.x,a.gy-a.y)>2,step=moving?Math.round(Math.sin(state.now/80)):0
+ if(a.facing<-.7&&a.facing> -2.5){
+ box(-5,-19,11,8,rules.hair[a.hair]);box(-3,-13,7,2,'#211c38')
+ }
+ for(const o of rules.loadout(a).equipped){
+ const color=rules.palette[o.rank],edge=['#38ceac','#fa713e','#ab74ff'][o.set]
+ switch(o.slot){
+ case 0:
+ box(6,-21,7,13,'#00000000')
+ if(o.kind===2){for(let j=0;j<16;j++)box(8+Math.round(Math.sin(j/5)*4),-20+j,1,1,color);box(8,-20,1,16,edge)}
+ else {box(8,-21,2,15,color);box(7,-10,5,2,edge)
+ if(o.kind===1)box(6,-19,7,5,edge)
+ if(o.kind===4)oval(9,-21,3,3,edge)}
+ if(o.plus>0)glow(9,-17,8,color+'aa');break
+ case 1:box(-6,-23,13,4,color);box(-7,-20,15,1,edge);box(0,-24,2,5,edge);break
+ case 2:box(-4,-12,9,5,color);box(-3,-11,7,3,edge);box(0,-12,1,4,gold);break
+ case 3:for(let x of [-7,5])box(x,-9,3,3,color);break
+ case 4:for(let x of [-5,2])box(x,-3,4,2,color);break
+ case 5:oval(-6,-7,1,1,edge);glow(-6,-7,4,color);break
+ }
+ }
+ if(moving)for(let j of [-1,1])box(j*4-2,-2+j*step,4,2,'#111629')
+}
+function beast(a,x,y,t){
+ const f=terrain[a.room-6][2],body=terrain[a.room-6][0]
+ oval(x,y,16,5,'#08122088')
+ let jump=Math.round(Math.sin(t/130+a.x)*2)
+ y+=jump
+ if(a.room>=11){
+ sentinel(a,x,y);return
+ }
+ for(const j of [-1,1]){
+ let u=x+j*9
+ box(u-4,y-12,8,11,ink);box(u-3,y-6+j*jump,6,4,body)
+ if(a.room===7||a.room===10){
+ for(let k=0;k<12;k++)box(u+j*k-3,y-18-k,6,10-k/2,ink)
+ }else{
+ for(let k=0;k<10;k++)box(u-4+Math.round(k*j/3),y-17-k,8-Math.floor(k/1.5),8,ink)
+ }
+ box(u-2,y-23,4,7,f)
+ }
+ oval(x,y-12,15,12,ink);oval(x,y-13,12,9,body)
+ for(const j of [-1,1]){
+ box(x+j*6-3,y-15,6,3,f);box(x+j*6,y-15,2,2,'white')
+ box(x+j*3,y-7,2,3,'#ffd89b')
+ }
+ if(a.room===8)oval(x,y-9,4,3,'#7fb8cd')
+ if(a.room===9)glow(x,y-12,21,'#de87ef99')
+ box(x-14,y-34,28,4,ink);box(x-13,y-33,Math.ceil(26*a.h/a.max),2,'#ff6755')
+}

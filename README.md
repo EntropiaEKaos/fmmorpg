@@ -1,3 +1,48 @@
 # Valdora: O Despertar
 
-MMORPG isométrico em pixel art para navegador.
+MMORPG isométrico em pixel art para navegador. Crie um herói, explore o Bosque de Éldor e avance por uma aventura de combate, coleta e fabricação. **Alpha 0.8 · Sinais na Trilha.**
+
+![Um patrulheiro no Bosque de Éldor, com minimapa e barra de habilidades](docs/imagens/bosque.jpg)
+
+## Comece a jogar
+
+No modo local, basta **Node.js 24 ou mais recente**. O jogo usa SQLite e não precisa instalar dependências.
+
+```bash
+git clone https://github.com/EntropiaEKaos/fmmorpg.git
+cd fmmorpg/bosque
+node server.mjs
+```
+
+Abra [localhost:3000](http://localhost:3000), crie seu herói e pressione **K** para abrir **Sinais na Trilha**. Derrote três limos verdes, faça duas coletas e fabrique um item. Depois, procure Maia no bosque para receber a recompensa.
+
+| Atalho | Ação |
+| --- | --- |
+| WASD ou clique | Mover |
+| Tab / Espaço | Selecionar alvo / atacar |
+| K / C / M | Missões / Oficina / Mapa |
+| L / I / N | Diário / Jornada / Crônicas |
+| Y / U | Mirar magias |
+
+## Capturas do jogo
+
+| Criação do herói | Missões de Éldor |
+| --- | --- |
+| ![Tela de criação com classes, origem e aparência](docs/imagens/criacao.jpg) | ![Painel da missão Sinais na Trilha com objetivos e recompensas](docs/imagens/missoes.jpg) |
+
+## O que já dá para jogar
+
+- **Sete classes**, incluindo Necromante, com subclasses, habilidades de suporte e magias de mira.
+- **Exploração e progressão** com biomas, coleta, runas, fabricação, equipamento e bestiário.
+- **Multijogador** com grupos, raids, chefes mundiais, guildas, mercado e arenas.
+- **Equipe do reino** com painel de administração, editor de conteúdo e moderação por GMs.
+
+## Desenvolvimento
+
+A aplicação está em [`bosque/`](bosque). O servidor Node.js comanda a simulação, e o cliente desenha o jogo em Canvas.
+
+- [Guia de jogo e controles](bosque/README.md)
+- [Servidor dedicado, Docker e PostgreSQL](bosque/README.md#servidor-dedicado)
+- [Como trabalhar neste repositório](CONTRIBUTING.md)
+
+Da pasta `bosque/`, execute `npm test` em um ambiente local sem conexão ao banco de jogadores. Esta alpha é para testes; a publicação deste repositório não coloca um servidor de jogo no ar.

@@ -1,0 +1,69 @@
+export function prepareLife(p){
+ p.bank??=0;p.vault??=Array(20).fill(0);p.trade??=-1;p.pet??=-1;p.mount??=-1;p.owned??=[]
+ p.bounty??=0;p.quest??=null;p.completed??=0;p.house??=0
+}
+export function life(p,a,earn,stop){
+ const {op,item:i,qty:q}=a
+ const town=[3,4].includes(p.room),home=p.room===5
+ if(op==='visit'){
+ if(rules.zone(p))return 'Saia da fronteira antes de viajar.'
+ if(![0,3,4,5].includes(i)||i===5&&!p.house)return 'Destino indisponível.'
+ p.room=i;p.x=p.y=0;stop(p);return 'Viagem concluída.'
+ }
+ if(op==='animal'&&p.owned.includes(i)){
+ let key=i<2?'mount':'pet'
+ p[key]=p[key]===i?-1:i
+ return p[key]===i?'Companheiro ativo.':'Companheiro dispensado.'
+ }
+ if(!town&&!home)return 'Visite uma cidade.'
+ if(op==='bank'||op==='vault'){
+ if(!Number.isInteger(q)||!q||Math.abs(q)>1000000)return 'Quantidade inválida.'
+ if(op==='bank'){
+ if(q>p.gold||-q>p.bank)return 'Saldo insuficiente.'
+ p.gold-=q;p.bank+=q
+ }else{
+ if(!Number.isInteger(i)||!rules.items[i]||[11,12,13].includes(i)||q>p.bag[i]||-q>p.vault[i])return 'Quantidade indisponível.'
+ p.bag[i]-=q;p.vault[i]+=q
+ const s=rules.stats(p);p.hp=Math.min(s.hp,p.hp);p.mp=Math.min(s.mp,p.mp)
+ }
+ return 'Transferência concluída.'
+ }
+ if(home&&op==='rest'){const s=rules.stats(p);p.hp=s.hp;p.mp=s.mp;return 'Vida e mana restauradas.'}
+ if(!town)return 'Procure um NPC na cidade.'
+ if(op==='quest'){
+ if(!p.quest){
+ if(!Number.isInteger(i)||!rules.quests[i])return
+ p.quest={i,start:p[rules.quests[i][1]]};return 'Missão aceita.'
+ }
+ const [,key,goal]=rules.quests[p.quest.i]
+ if(p[key]-p.quest.start<goal)return 'Conclua o objetivo primeiro.'
+ p.gold+=55;earn(p,65);p.completed++;p.quest=null;return '+55 ouro e +65 XP'
+ }
+ if(op==='trade'&&Number.isInteger(i)&&rules.trades[i]!=null){
+ if(p.trade===i)return
+ if(p.trade>=0){if(p.gold<30)return 'Você precisa de 30 moedas.';p.gold-=30}
+ p.trade=i;return 'Profissão ativa: '+rules.trades[i]
+ }
+ if(op==='shop'&&Number.isInteger(i)){
+ const product=rules.shop.find(a=>a[0]===i)
+ if(!product||![1,5].includes(q))return
+ if(p.gold<product[1]*q)return 'Ouro insuficiente.'
+ p.gold-=product[1]*q;p.bag[i]+=q;return '+'+q+' '+rules.items[i]
+ }
+ if(op==='animal'&&Number.isInteger(i)&&rules.animals[i]){
+ if(p.gold<45)return 'Você precisa de 45 moedas.'
+ p.gold-=45;p.owned.push(i);p[i<2?'mount':'pet']=i;return rules.animals[i]+' adquirido.'
+ }
+ if(op==='house'&&!p.house){
+ if(p.gold<120)return 'Você precisa de 120 moedas.'
+ p.gold-=120;p.house=p.room;return 'Casa adquirida!'
+ }
+}
+export function justice(p,a,t,messages){
+ if(a.bounty){
+ p.gold+=a.bounty;messages.push('⚖ '+p.name+' recebeu '+a.bounty+' moedas pela captura de '+a.name+'.');a.bounty=0
+ }else if(!(p.defense?.[a.id]>t)){
+ p.bounty+=50;messages.push('☠ '+p.name+' está procurado por '+p.bounty+' moedas.')
+ }
+ delete p.defense?.[a.id];delete a.defense?.[p.id]
+}

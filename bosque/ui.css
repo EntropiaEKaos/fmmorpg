@@ -1,0 +1,77 @@
+[hidden]{display:none!important}
+main{position:absolute;inset:0;overflow:auto;text-align:center;background:#08121f;isolation:isolate;padding:5vh 4vw}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+.brand{font:600 13px Georgia;letter-spacing:5px;color:#f2c67d}
+h1{font:normal clamp(32px,3.6vw,55px) Georgia;margin:12px 0 4vh;text-shadow:0 2px 8px black}
+.layout{display:grid;grid-template-columns:290px 1fr 290px;align-items:center;max-width:1180px;margin:auto}
+.side{border:1px solid #96774c;background:linear-gradient(155deg,#142338fa,#09121ef7);border-radius:14px;box-shadow:0 15px 45px #010613a8,inset 0 0 0 4px #081520;padding:24px;text-align:left}
+.side p{margin:19px 0 9px;color:#d0d9e4}
+.side hr{margin:21px 0}
+.side button,article button{padding:10px;font-size:14px;border-color:#43526a;background:#182436;box-shadow:none}
+.side button.on,.side button:hover,article button:hover{background:#3e3529;border-color:#d8ab5f;color:#ffdb96;filter:none}
+#races,#jobs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:13px}
+#jobs canvas{width:34px;margin:auto auto 4px}
+#trait{margin:10px 0;color:#7fdbc4}
+#skins,#hairs,#colors{display:flex;gap:9px}
+.side button.swatch{width:31px;height:31px;border:3px solid #101c29;border-radius:100%}
+.side .swatch.on{outline:2px solid #f8cf80}
+#nickname{height:40px;font-size:16px}
+#start{width:100%;margin-top:18px;background:linear-gradient(#ffd892,#d49b4b);color:#20170d;font:bold 17px Georgia;padding:14px}
+#errorText{color:#ffaa92;margin:6px 0 0}
+.stage{text-shadow:0 2px 6px black}
+.stage h2{font-size:32px}
+.stage p{color:#eee;font-size:15px}
+#stats{margin-top:16px;color:#ffdb90;font-weight:bold}
+#avatar{width:min(100%,46vh);display:block;margin:auto}
+article{width:min(490px,95vw);max-height:75vh;overflow:auto;z-index:3;top:49%;background:#0c1521fa}
+article button{float:none;margin:3px}article button:first-child{float:right}
+.row{display:flex;align-items:center;justify-content:space-between;padding:6px;border-bottom:1px solid #ffffff16}
+.row small{float:none;display:block;margin:0}
+#toast{position:absolute;bottom:24%;left:50%;transform:translateX(-50%);z-index:4;background:#09131ce8;padding:10px 18px;border-radius:7px;color:#ffda88;pointer-events:none}
+#toast:empty{display:none}
+nav{gap:4px}nav button canvas{width:41px}nav button:nth-child(n+7){border-color:#906bd3}nav button u{position:absolute;right:0;bottom:0;background:#111b;text-decoration:none;padding:1px 4px}
+#menus canvas{width:34px}#menus{gap:3px}footer{width:min(270px,22vw)}
+@media(max-width:1150px){footer,#menus{bottom:120px}footer{width:230px} .layout{grid-template-columns:255px 1fr 255px}.side{padding:17px}}
+@media(max-width:800px){.layout{grid-template-columns:1fr 1fr;gap:12px}.stage{grid-column:1/-1;grid-row:1}#avatar{width:210px}main{padding:18px 10px}h1{margin-bottom:8px}.side{padding:12px}nav{scale:.68}footer{bottom:82px}#menus{bottom:83px}}
+@media(max-width:535px){.layout{display:flex;flex-direction:column}.stage{order:-1}.side{width:100%}#jobs{grid-template-columns:repeat(3,1fr)}nav{scale:.56}section{scale:.58}footer{width:177px}#log{max-height:40px}#menus{scale:.62}}
+
+button:disabled{opacity:.48;cursor:default}#hero{display:inline-block;max-width:132px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;vertical-align:middle}
+#realmMenu{position:absolute;right:22px;top:310px;width:220px;display:grid;gap:4px;grid-template-columns:1fr 1fr}
+#realmMenu button{padding:8px 3px;color:#ffda91;font-size:13px}
+#realmMenu button:last-child{grid-column:span 2}
+#popup select{color:#fff;background:#152135;padding:9px;border:1px solid #465367;border-radius:4px;width:100%}
+#popup .deal{display:grid;gap:6px;grid-template-columns:1fr 1fr;margin:10px 0}
+.deal label{height:auto;background:none;box-shadow:none;text-align:left}
+#popup .expedition{background:linear-gradient(120deg,#482838,#241e2c);border:1px solid #825955;padding:12px;margin:9px 0;border-radius:7px}
+#popup .ice{background:linear-gradient(120deg,#173f5a,#172037);border-color:#356b86}
+#popup .expedition button{float:right}
+#popup .expedition p{margin:3px 0}
+@media(max-width:900px){#realmMenu{transform-origin:right top;scale:.76;top:212px;right:9px}}
+@media(max-width:535px){#realmMenu{scale:.6;top:195px}}
+@media(max-height:560px){#realmMenu{top:9px;left:42%;scale:.65}section{display:none}}
+#realmMenu button:last-child{grid-column:auto}
+#tip{z-index:20;position:fixed;pointer-events:none;background:linear-gradient(130deg,#172536fc,#09111efa);color:#f8edd5;border:1px solid #c19c60;box-shadow:0 10px 30px #03091499,inset 0 0 0 3px #08111c;border-radius:10px;padding:16px;width:min(305px,95vw);max-height:98vh;overflow:hidden;line-height:1.4;font-size:13px}
+#tip h3{font:21px Georgia;color:#ffe2a2;margin:4px 0}
+.bond{margin-top:8px;padding-top:8px;border-top:1px solid #a8844a55;color:#c4c8d5}
+.bond.active,.met{color:#86e8b9}
+.bond small{display:block;float:none;color:#a2aabe;font-size:12px}
+.gear{cursor:help;color:#efc887;border-bottom:1px dotted #aa8446}
+.gear:focus,.gear:hover{color:white}
+#popup button.on{background:#544332;color:#ffe4ac}
+#popup .row>div:last-child{flex-shrink:0}
+#popup .row button{padding:8px}
+#accountBtn,#awaken{position:absolute;padding:10px 15px;right:22px;top:20px;color:#ffe2a0;z-index:1}
+#awaken{top:392px;width:220px}
+#popup{z-index:6}
+#popup .pieces{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:9px 0}
+#popup button.tile{font:10px Arial;margin:0;padding:4px 1px;min-height:54px;color:#8f9ab0}
+.tile span{display:block;font:24px Georgia}
+.tile:hover{outline:1px solid currentColor}
+#popup progress{width:106px;accent-color:#d6aa65}
+#roster{margin-top:12px}
+#roster button{margin:3px}
+@media(max-width:900px){#awaken{top:276px;right:9px;scale:.76;transform-origin:right top}#accountBtn{position:static}}
+@media(max-width:535px){#awaken{top:246px;scale:.6}#popup .pieces{grid-template-columns:repeat(3,1fr)}}
+#popup .tile span{position:static;background:transparent;line-height:28px}
+#popup .tile{overflow:hidden}
+#popup .tile.on{outline:1px solid currentColor}

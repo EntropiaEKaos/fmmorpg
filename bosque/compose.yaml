@@ -1,0 +1,34 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: valdora
+      POSTGRES_USER: valdora
+      POSTGRES_PASSWORD: ${VALDORA_DB_PASSWORD:?Defina VALDORA_DB_PASSWORD}
+    volumes:
+      - banco:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U valdora -d valdora"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+  game:
+    build: .
+    restart: unless-stopped
+    init: true
+    environment:
+      PGHOST: postgres
+      PGUSER: valdora
+      PGPASSWORD: ${VALDORA_DB_PASSWORD:?Defina VALDORA_DB_PASSWORD}
+      PGDATABASE: valdora
+      ACCOUNTS_ONLY: "1"
+      ADMIN_FILE: /tmp/valdora.admin-key
+      SECURE_COOKIE: ${SECURE_COOKIE:-0}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${VALDORA_PORT:-3000}:3000"
+volumes:
+  banco:

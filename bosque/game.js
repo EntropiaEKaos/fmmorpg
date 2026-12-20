@@ -171,7 +171,7 @@ function panel(i){
  if(i===11)return adventure()
  if(i===10)return journal()
  if(i===9)return journey()
- if(i===4)return storyPanel()
+ if(i===4)return storyPanel(state.survey.unlocked?1:0)
  if(i===8)return city(0)
  if(i>=5)return expedition(i)
  popup.innerHTML='<button onclick="closePanel()">✕</button><b>'+['Oficina','Personagem','Mapa da região','Guia do aventureiro','Caçada'][i]+'</b><hr>'
@@ -318,6 +318,7 @@ function mini(a,x,y,z){
  ctx.fillRect(w/2+(m.x-x)/z-2,h/2+(m.y-y)/z-2,5,5)}
  const guide=state.story.guide
  if(guide&&!state.story.complete){ctx.fillStyle='#ffe17c';ctx.font='14px Arial';ctx.fillText('◆',w/2+(guide.x-x)/z-5,h/2+(guide.y-y)/z+4)}
+ drawSurveyMap(ctx,w,h,x,y,z,a===map)
 }
 function title(x,y,s,color='#fff'){
  c.font='bold 12px Arial';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#0b181c';c.strokeText(s,x,y);c.fillStyle=color;c.fillText(s,x,y)
@@ -395,7 +396,7 @@ function draw(){
  c.save();c.transform(.84,.42,-.54,.65,0,0);c.drawImage(floors[p.room],-750,-550);c.restore()
  let now=state.now
  if(!p.room)water(now)
- areaEffects(now);drawAdventure(now)
+ areaEffects(now);drawAdventure(now);drawSurveyBeacons(now)
  if(pointerMark&&now-pointerMark.time<750)marker(...project(pointerMark.x,pointerMark.y),now,gold)
  let list=[]
  for(let a of [...(p.room>=15?pillars:p.room>=6?wildObjects():p.room>=3?townObjects():p.room?pillars:scenery),...state.nodes,...state.mobs,...state.players,...(state.story.guide?[{...state.story.guide,paint:drawStoryGuide,service:true}]:[])]){

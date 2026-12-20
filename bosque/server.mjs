@@ -12,7 +12,7 @@ import {staff} from './staff.mjs'
 import {encounters} from './encounters.mjs'
 import {life,prepareLife,justice} from './life.mjs'
 import {realm} from './realm.mjs'
-import {storyView,finishStory} from './story.mjs'
+import {storyView,finishStory,surveyView,discoverLandmark,finishSurvey} from './story.mjs'
 const {classes,recipes,runes,zone}=rules
 
 db.exec('CREATE TABLE IF NOT EXISTS heroes(token TEXT PRIMARY KEY,data TEXT)')
@@ -225,8 +225,10 @@ http.createServer(async(req,res)=>{
  if(Number.isInteger(k)&&k>=0&&k<=10)note=act(p,k)
  if(shot&&typeof shot==='object')note=adventures.fire(p,shot,p.last)
  if(rite!=null)note=battle.cast(p,rite,ally,now())
- if(action){note=action.op==='finishStory'?finishStory(p,p.last,earn):['squad','invite','accept','leaveGroup','launch','exitRaid','mystery','report'].includes(action.op)?adventures.action(p,action,p.last):action.op==='daily'?rules.claim(p,action.i,p.last,earn):['queue','war','road','branch','tech','depth','forge','equip','recycle','refine','enchant','socket'].includes(action.op)?expansion.act(p,action):['sell','buy','cancel','join','leave','found','travel'].includes(action.op)?world.handle(p,action):life(p,action,earn,stop);world.persist()}
- res.end(JSON.stringify({token,id:p.id,note,story:storyView(p),adventure:adventures.view(p,p.last),wanted:[...players.values()].filter(a=>a.bounty).map(a=>[a.name,a.bounty]),players:[...players.values()].filter(a=>same(p,a)&&(p.room!==5||p===a)).map(a=>p===a?a:{...a,book:undefined,storyEldor:undefined,day:undefined,strikes:undefined,bank:undefined,vault:undefined,defense:undefined}),front:expansion.view(p,now()),nodes:nodes.filter(a=>same(p,a)),mobs:mobs.filter(a=>same(p,a)),messages,now:now(),realm:world.view()}))
+ if(action){note=action.op==='finishSurvey'?finishSurvey(p,p.last,earn):action.op==='finishStory'?finishStory(p,p.last,earn):['squad','invite','accept','leaveGroup','launch','exitRaid','mystery','report'].includes(action.op)?adventures.action(p,action,p.last):action.op==='daily'?rules.claim(p,action.i,p.last,earn):['queue','war','road','branch','tech','depth','forge','equip','recycle','refine','enchant','socket'].includes(action.op)?expansion.act(p,action):['sell','buy','cancel','join','leave','found','travel'].includes(action.op)?world.handle(p,action):life(p,action,earn,stop);world.persist()}
+ const found=discoverLandmark(p,p.last)
+ if(found){save.run(token,JSON.stringify(p));note=note||'Descoberta: '+found}
+ res.end(JSON.stringify({token,id:p.id,note,story:storyView(p),survey:surveyView(p),adventure:adventures.view(p,p.last),wanted:[...players.values()].filter(a=>a.bounty).map(a=>[a.name,a.bounty]),players:[...players.values()].filter(a=>same(p,a)&&(p.room!==5||p===a)).map(a=>p===a?a:{...a,book:undefined,storyEldor:undefined,surveyEldor:undefined,day:undefined,strikes:undefined,bank:undefined,vault:undefined,defense:undefined}),front:expansion.view(p,now()),nodes:nodes.filter(a=>same(p,a)),mobs:mobs.filter(a=>same(p,a)),messages,now:now(),realm:world.view()}))
  }catch{res.writeHead(400);res.end()}return}
  let file={'/camera.js':'camera.js','/story.js':'story.js','/adventure.js':'adventure.js','/codex.js':'codex.js','/studio.js':'studio.js','/admin':'admin.html','/admin.js':'admin.js','/rites.js':'rites.js','/support.js':'support.js','/support.css':'support.css','/journal.js':'journal.js','/finish.js':'finish.js','/finish.css':'finish.css','/awakening.js':'awakening.js','/play.js':'play.js','/life.js':'life.js','/realm.js':'realm.js','/':'index.html','/game.js':'game.js','/rules.js':'rules.js','/ui.css':'ui.css'}[req.url]
  if(!file){res.writeHead(404);res.end();return}

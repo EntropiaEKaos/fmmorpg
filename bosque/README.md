@@ -2,6 +2,12 @@
 
 Versão alpha para testes. No diretório bosque, execute `node server.mjs` com Node.js 24 e abra http://localhost:3000. O modo local usa SQLite e funciona sem instalar dependências. Os dados do jogo ficam fora do ZIP.
 
+## Capítulo II • Marcos de Éldor
+
+Conclua **Sinais na trilha** e abra **K → II**. Visite o Marco do Cedro, a Clareira da Bruma e a Cabeceira da Ponte. Não é preciso cruzar a ponte nem entrar em área PvP. A descoberta é registrada ao se aproximar do marco.
+
+Escolha **Marcar no mapa** para acompanhar outro destino. O losango do destino aparece no minimapa (na borda, se estiver distante), e o mapa completo (**M**) mostra todos os marcos. Depois dos três, volte a Maia para receber **120 moedas, 105 XP e o título Cartógrafo de Éldor**. Visitas e recompensa são salvas por herói. Os personagens que já concluíram o Capítulo I não precisam refazê-lo.
+
 ## Visão do jogador
 
 - Passe a roda do mouse sobre o cenário para alternar entre 85%, 100% e 120%. Em **I → HUD**, os botões funcionam também sem mouse. A preferência fica salva no navegador.

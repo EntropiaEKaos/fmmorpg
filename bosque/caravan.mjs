@@ -128,6 +128,9 @@ export function caravans({players,earn,saveHero},start=Date.now()){
    entrance:p.room===0&&phase==='staging'?{x:-113,y:5}:null}
  }
  return {tick,view,action,
+  // The convoy spotter keeps background monsters from overwhelming low-level escorts.
+  // This only caps periodic contact damage, never aimed strikes, PvP or wagon damage.
+  sheltered:(p,t)=>route.room===0&&runs.includes(route.phase)&&route.crew.has(p.id)&&crewNear(p,t,55),
   visible:p=>p.room===0&&!p.match?mobs:[],
   enemies:(p,t)=>route.crew.has(p.id)&&crewNear(p,t,radius+45)?mobs:[],
   hit(p,m,t,applied){

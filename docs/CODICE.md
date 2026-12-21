@@ -122,4 +122,6 @@ A partir do **nível 3**, abra **Cidades → Caravana de Âmbar** e procure a ca
 
 Durante a **emboscada**, derrote as vespas. Na **avaria**, aproxime-se da carroça e escolha **Reparar**: o trabalho leva 2,6 s e pode ser interrompido. Siga com o comboio, participe de pelo menos um incidente e esteja perto na chegada; é preciso ter acompanhado a carroça em movimento por pelo menos 9 s. A viagem tem limite de 3 min e os embarques reabrem 3 min após o desfecho.
 
+Enquanto você está inscrito e perto da carroça em campo, o batedor limita o dano periódico por contato de monstros a **3 PV por pulso**. Isso não reduz ataques marcados, dano à carroça ou PvP.
+
 A conclusão elegível dá **3 Resinas de Âmbar, 65 ouro e 95 XP**. A resina é negociável. Na Oficina, combine **3 resinas e 1 Tinta** para criar o **Estandarte de Âmbar**, cosmético equipado pelo Estábulo na cidade. Nos primeiros tomos de cada classe, uma receita alternativa usa duas resinas no lugar de duas unidades do ingrediente principal; as receitas originais continuam disponíveis.

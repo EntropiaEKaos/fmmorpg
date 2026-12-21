@@ -55,6 +55,11 @@ function setup(){
  s.start()
  until('ambush',30000)
  assert.equal(event.enemies(novice,s.now).length,0)
+ assert.equal(event.sheltered(novice,s.now),false)
+ assert.equal(event.sheltered(leader,s.now),true)
+ leader.x+=60
+ assert.equal(event.sheltered(leader,s.now),false)
+ leader.x-=60
  assert.equal(event.visible(novice).length,4)
  assert.equal(event.enemies(leader,s.now).length,4)
  const foes=event.enemies(leader,s.now)

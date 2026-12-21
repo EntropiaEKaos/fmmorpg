@@ -245,7 +245,10 @@ setInterval(()=>{
  p.mp=Math.min(stats.mp,p.mp+5+(p.pet===3?2:0)+p.talents[2]*([1,5].includes(p.job)?2:1))
  let n=mobs.reduce((v,m)=>v+(same(p,m)&&m.h>0&&!(m.root>t)&&dist(p,m)<(m.name?196:m.west?54:m.x0!=null?41:42+25*m.tier)?(m.name?2:m.tier):0),0)
  if(n){p.practice[3]++;p.grimContact=t}
- if(n)p.hp-=wardDamage(p,receivedDamage(p,rules.resisted(mountContactDamage(p,Math.max(1,n*(p.guard>t?3:9)-rules.mastery(p,3))),rules.battleStats(p),0),t,players.values()),t)
+ if(n){
+ const contact=receivedDamage(p,rules.resisted(mountContactDamage(p,Math.max(1,n*(p.guard>t?3:9)-rules.mastery(p,3))),rules.battleStats(p),0),t,players.values())
+ p.hp-=wardDamage(p,caravan.sheltered(p,t)?Math.min(contact,3):contact,t)
+ }
  else p.hp=Math.min(stats.hp,p.hp+(p.mount===1&&rules.riding(p)?6:4))
  if(p.hp<=0){if(p.room===10)p.bag[2]-=Math.ceil(p.bag[2]/4);battle.down(p,t)}}
  }

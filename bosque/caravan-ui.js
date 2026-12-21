@@ -43,6 +43,7 @@ function caravanPanel(){
  if(v.phase==='repair'&&v.joined&&!v.repairs){
   const b=node(popup,'button','Reparar a roda');b.disabled=!v.canRepair;b.onclick=()=>{send('repairCaravan');b.disabled=true;closePanel()}
  }
+ node(popup,'p','Perto da carroça, o batedor limita os ferimentos por contato de monstros a 3 PV por pulso. Desvie normalmente de ataques marcados.')
  node(popup,'p','Acompanhe a carroça, contribua e esteja por perto na entrega. A Resina é negociável e serve para o Estandarte e para receitas alternativas de tomos.')
  popup.scrollTop=pos
 }

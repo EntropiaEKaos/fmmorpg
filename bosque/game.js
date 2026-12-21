@@ -393,10 +393,10 @@ async function sync(){
  if(old.room!==5&&p.room===5)closePanel()
  else{city(old.room!==p.room?0:tab);popup.scrollTop=top}
  }
- if(current>=6&&current<8&&(request.action||current===7&&Math.floor(state.now/1000)!==lastSecond)){
+ if(current===7&&(request.action||Math.floor(state.now/1000)!==lastSecond)){
  let top=popup.scrollTop;panel(current);popup.scrollTop=top
  }
- if(current===6&&!popup.contains(document.activeElement)&&!document.getElementById('gname')?.value&&popup.querySelectorAll('.row').length!==state.realm.guilds.length)panel(6)
+ if(current===6&&(request.action||guildShown!==guildFacts()))refreshGuilds(!request.action)
  
  if(p.x>175&&old.x<=175)tell('Atenção! PvP livre após a linha vermelha')
  if(rules.zone(p)&&!rules.zone(old))tell('⚔ PvP livre ativado')

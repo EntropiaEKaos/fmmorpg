@@ -20,13 +20,11 @@ export function staff(world,mobs,players,messages,adventures){
  m.h=m.disabled?0:m.max;m.contributors={};m.blast=null;m.nextBlast=0;m.root=0;m.respawn=null
  if(m.room&&!m.disabled)for(const n of mobs)if(n.room===m.room)n.h=n.max
  }
- async function endpoint(req,res){
+ async function endpoint(req,res,body){
  res.setHeader('Content-Type','application/json');res.setHeader('Cache-Control','no-store')
  const reply=(data,status=200)=>{res.writeHead(status);res.end(JSON.stringify(data))}
  const fail=(error,status=400)=>reply({error},status)
  if(req.method!=='POST'||req.headers['x-valdora']!=='staff')return fail('Requisição inválida.',403)
- let body=''
- for await(const chunk of req){body+=chunk;if(body.length>8000)return fail('Pedido grande demais.')}
  const {op,id,text,key,hp,damage,seconds}=JSON.parse(body)
  const actor=user(req)
  if(!actor)return fail('Entre na conta do jogo.',401)

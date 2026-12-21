@@ -259,7 +259,7 @@ function act(p,k,extra,finished=false){
  }
  finishSpecialtyAttack(p,k,appliedHits,t)
 }
-setInterval(()=>{
+const worldTimer=setInterval(()=>{
  try{tickWorld(now())}catch(error){report('ciclo do mundo',error)}
  sight.touch()
 },50)
@@ -320,14 +320,38 @@ function stepHero(token,p,t){
  if(p.hp<=0){if(p.room===10)p.bag[2]-=Math.ceil(p.bag[2]/4);battle.down(p,t)}}
 }
 function persistAll(){saveMountProgress();world.persist()}
-setInterval(()=>{try{persistAll()}catch(error){report('gravação',error)}checkpoint()},2000)
-let closing=false
+const saveTimer=setInterval(()=>{try{persistAll()}catch(error){report('gravação',error)}checkpoint()},2000)
+// Desligamento: recusa pedidos novos, para o mundo, espera os pedidos já aceitos e
+// só então grava. Assim, nada confirmado ao jogador fica de fora da última cópia.
+const SHUTDOWN_LIMIT=8000
+let closing=false,working=0,idle=()=>{}
 async function shutdown(){
  if(closing)return
  closing=true
- try{persistAll()}catch(error){report('gravação final',error)}
- process.exit(await flush()?0:1)
+ // Vale para tudo, inclusive uma consulta presa. O Docker mata o processo em 10 s.
+ setTimeout(()=>{
+ console.error('Prazo de desligamento esgotado. As últimas alterações podem não ter sido gravadas.')
+ process.exit(1)
+ },SHUTDOWN_LIMIT)
+ clearInterval(worldTimer);clearInterval(saveTimer)
+ if(working)await new Promise(done=>{idle=done})
+ let saved=true
+ try{persistAll()}catch(error){saved=false;report('gravação final',error)}
+ await flush()
+ // Tempo para as últimas respostas saírem pela rede.
+ setTimeout(()=>process.exit(saved?0:1),100)
 }
+// O corpo é lido antes de contar o pedido: um envio lento não segura o desligamento.
+async function accept(req,res,where,limit,work){
+ try{
+ let body=''
+ for await(const chunk of req){body+=chunk;if(body.length>limit)throw new SyntaxError('Pedido grande demais')}
+ if(closing)return unavailable(res)
+ working++
+ try{await work(body)}finally{if(!--working)idle()}
+ }catch(error){fail(res,where,error)}
+}
+function unavailable(res){res.writeHead(503,{'Retry-After':'5',Connection:'close'});res.end()}
 process.on('SIGTERM',shutdown)
 process.on('SIGINT',shutdown)
 const root=import.meta.dirname
@@ -345,15 +369,7 @@ function fail(res,where,error){
  if(!res.headersSent)res.writeHead(client?400:500)
  res.end()
 }
-http.createServer(async(req,res)=>{
- const url=req.url.split('?')[0]
- if(url==='/version'){res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});return res.end(JSON.stringify({build:'playtest-integrado-1',revision,classes:rules.classes.length,routes:rules.routes.length/2}))}
- if(req.method==='POST'&&req.headers['sec-fetch-site']==='cross-site'){res.writeHead(403);return res.end()}
- if(url==='/staff'){try{await team.endpoint(req,res)}catch(error){fail(res,'/staff',error)}return}
- if(url==='/account'&&req.method==='POST'){try{await account(req,res)}catch(error){fail(res,'/account',error)}return}
- if(url==='/sync'&&req.method==='POST'){
- try{
- let body='';for await(let chunk of req){body+=chunk;if(body.length>2048)throw new SyntaxError('Pedido grande demais')}
+async function syncHero(req,res,body){
  let {seen,ecoView,cancelCast,shot,rite,ally,release,focus,action,token,x,y,k,msg,auto,create,recipe,recall,talent,community:communityRequest,market}=parse(body),p=players.get(token),note
  const login=user(req),owns=owner(token)
  if(owns&&owns!==login)return res.end(JSON.stringify({note:'Entre na conta do personagem.'}))
@@ -473,7 +489,15 @@ http.createServer(async(req,res)=>{
  // Um comando muda o mundo no meio do ciclo. Só andar pode reaproveitar a vista.
  if(create||shot||rite!=null||k!=null||action||recipe!=null||release||recall||communityRequest?.action||!bases.has(p))sight.touch()
  reply(res,p,{token,id:p.id,war:lands.view(p),echoMap:ecos.markers(p),ecos:ecoView===true?ecos.menu(p,p.last).cards:undefined,estate,collection:collectionView(p),note:note||castingNote,casting:casting(p),walkers:walkerView(p,p.last),story:storyView(p),survey:surveyView(p),lighthouse:lighthouseView(p),crypt:crypt.view(p,p.last),farol:farol.view(p,p.last),caravan:caravan.view(p,p.last),adventure:adventures.view(p,p.last),wanted:[...players.values()].filter(a=>a.bounty).map(a=>[a.name,a.bounty]),players:[...players.values()].filter(a=>a===p||same(p,a)&&(p.room||dist(p,a)<HERO_SIGHT||p.squad&&a.squad===p.squad)).map(a=>a===p?a:sight.hero(a,p.last)),front:expansion.view(p,now()),nodes:nodes.filter(a=>same(p,a)&&(a.atlas==null||dist(a,p)<900)),mobs:localMobs(p),messages,now:now(),realm:world.view(p,p.last,market!==false),...(communityRequest||msg!=null?{community:community.view(p,p.last,communityRequest?.find)}:{})},seen)
- }catch(error){fail(res,'/sync',error)}return}
+}
+http.createServer(async(req,res)=>{
+ if(closing)return unavailable(res)
+ const url=req.url.split('?')[0]
+ if(url==='/version'){res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});return res.end(JSON.stringify({build:'playtest-integrado-1',revision,classes:rules.classes.length,routes:rules.routes.length/2}))}
+ if(req.method==='POST'&&req.headers['sec-fetch-site']==='cross-site'){res.writeHead(403);return res.end()}
+ if(url==='/staff')return accept(req,res,url,8000,body=>team.endpoint(req,res,body))
+ if(url==='/account'&&req.method==='POST')return accept(req,res,url,3000,body=>account(req,res,body))
+ if(url==='/sync'&&req.method==='POST')return accept(req,res,url,2048,body=>syncHero(req,res,body))
  let file={'/delta.js':'delta.js','/walk-motion.js':'walk-motion.js','/capitals.js':'capitals.js','/atlas.js':'atlas.js','/crypt-ui.js':'crypt-ui.js','/vigilia-ui.js':'vigilia-ui.js','/caravan-ui.js':'caravan-ui.js','/wanderers.js':'wanderers.js','/ride-motion.js':'ride-motion.js','/inventory-ui.js':'inventory-ui.js','/inventory.css':'inventory.css','/grimoire.js':'grimoire.js','/grimoire-ui.js':'grimoire-ui.js','/grimoire.css':'grimoire.css','/community.js':'community.js','/community.css':'community.css','/mounts.png':'mounts.png','/mounts.js':'mounts.js','/camera.js':'camera.js','/story.js':'story.js','/adventure.js':'adventure.js','/codex.js':'codex.js','/studio.js':'studio.js','/admin':'admin.html','/admin.js':'admin.js','/rites.js':'rites.js','/attributes.js':'attributes.js','/subclasses.js':'subclasses.js','/support.js':'support.js','/support.css':'support.css','/journal.js':'journal.js','/finish.js':'finish.js','/finish.css':'finish.css','/awakening.js':'awakening.js','/play.js':'play.js','/life.js':'life.js','/realm.js':'realm.js','/':'index.html','/game.js':'game.js','/rules.js':'rules.js','/ui.css':'ui.css','/companhias-ui.js':'companhias-ui.js','/collections-ui.js':'collections-ui.js','/mural-ui.js':'mural-ui.js'}[url]
  if(!file){res.writeHead(404);res.end();return}
  res.setHeader('Content-Type',file.endsWith('png')?'image/png':file.endsWith('js')?'text/javascript':file.endsWith('css')?'text/css':'text/html; charset=utf-8');fs.createReadStream(path.join(root,file)).on('error',error=>{report('arquivo '+file,error);if(!res.headersSent)res.writeHead(500);res.end()}).pipe(res)

@@ -68,7 +68,11 @@ globalThis.stateDelta=(()=>{
     else if(before!==json)change.push([id,shared(id,before,json)])
    }
    for(const id of was.keys())if(!now.has(id))gone.push(id)
-   if(add.length||change.length||gone.length)patch.lists[key]={add,change,gone}
+   // O cliente mantém as linhas que já tem e põe as novas no fim. A ordem decide
+   // empates na escolha de alvo, então vai junto quando ele não chegaria à mesma.
+   const kept=[...was.keys()].filter(id=>now.has(id)).concat(add.map(row=>row.id)),ids=[...now.keys()]
+   const order=ids.some((id,i)=>id!==kept[i])?ids:undefined
+   if(add.length||change.length||gone.length||order)patch.lists[key]={add,change,gone,...(order?{order}:{})}
   }
   return patch
  }
@@ -76,12 +80,12 @@ globalThis.stateDelta=(()=>{
   const next={...base,...patch.set}
   for(const key of patch.drop)delete next[key]
   for(const [key,change] of Object.entries(patch.part))next[key]=merge(base[key],change)
-  for(const [key,{add,change,gone}] of Object.entries(patch.lists)){
+  for(const [key,{add,change,gone,order}] of Object.entries(patch.lists)){
    const rows=new Map(base[key].map(row=>[row.id,row]))
    for(const id of gone)rows.delete(id)
    for(const [id,delta] of change)rows.set(id,merge(rows.get(id),delta))
    for(const row of add)rows.set(row.id,row)
-   next[key]=[...rows.values()]
+   next[key]=order?order.map(id=>rows.get(id)):[...rows.values()]
   }
   return next
  }

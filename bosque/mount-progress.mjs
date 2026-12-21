@@ -9,11 +9,17 @@ const running=(p,t)=>{
 export function mountTravel(p,t){
  if(!rules.riding(p))return null
  const base=rules.stable[p.mount][1]
- // Avoid giving a boosted step across the PvP boundary.
- if(!rideBonusArea(p)||!p.room&&p.x>310-9&&p.gx>310)return base
+ if(!rideBonusArea(p))return base
  const rank=rules.mountProgress(p,p.mount).bonus
  const trait=p.mount===0&&!p.room&&running(p,t)>=120?8:p.mount===4&&p.room===8?12:0
- return base*(1+(rank+trait)/100)
+ const speed=base*(1+(rank+trait)/100)
+ // Project the same step as the server, including diagonal and short moves.
+ if(!p.room&&p.gx>p.x){
+  const dx=p.gx-p.x,dy=(p.gy??0)-(p.y??0)
+  const scale=speed/Math.max(speed,Math.hypot(dx,dy))
+  if(rules.zone({x:p.x+dx*scale}))return base
+ }
+ return speed
 }
 export function rideStep(p,t,distance,beforeX=p.x){
  if(!rideBonusArea(p)||(!p.room&&rules.zone({x:beforeX}))||distance<.01||p.root>t||t-p.last>2500){

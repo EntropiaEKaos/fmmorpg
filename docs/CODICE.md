@@ -81,6 +81,8 @@ Não custa ouro nem muda os requisitos de aquisição. O bônus do Vínculo e as
 
 ### Passivas
 
+**Na fronteira PvP**, você mantém os bônus de velocidade da montaria enquanto o próximo passo terminar na área segura, mesmo ao cavalgar em diagonal rumo à zona de combate. Se o passo com bônus cruzaria a fronteira, a montaria usa a velocidade-base nesse passo.
+
 - **Corcel · Galope de Estrada:** +8% sobre a velocidade-base após 120 unidades cavalgadas sem parar no Bosque, fora da fronteira. Perde o embalo ao parar ou trocar de mapa.
 - **Alce · Repouso Silvestre:** mantém a recuperação de +2 PV/s de antes enquanto montado, sem inimigos próximos.
 - **Lobo de Geada · Passo Boreal:** +12% sobre a velocidade-base na Tundra Azul.

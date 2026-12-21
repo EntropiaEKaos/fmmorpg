@@ -28,6 +28,15 @@ for(const mount of [-1,2,3,9]){
 const horse=player(0)
 for(let i=1;i<=20;i++){horse.last=i*50;rideStep(horse,horse.last,6)}
 close(mountTravel(horse,1050),6*1.08)
+Object.assign(horse,{x:304,y:0,gx:320,gy:60})
+close(mountTravel(horse,1050),6*1.08)
+horse.gy=0
+close(mountTravel(horse,1050),6)
+horse.gx=310
+close(mountTravel(horse,1050),6*1.08)
+horse.x=302
+horse.gx=320
+close(mountTravel(horse,1050),6*1.08)
 horse.transitUntil=1100
 close(mountTravel(horse,1050),6,'a portal breaks momentum')
 horse.root=1600

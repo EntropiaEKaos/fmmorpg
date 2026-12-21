@@ -66,7 +66,7 @@ try{
 }finally{if(server?.exitCode===null)server.kill()}
 const player={job:0,level:10,race:0,talents:[0,0,0],hits:0,bag:Array(20).fill(100),gold:10000,room:0,guild:'Lua',id:'1'}
 prepare(player)
-const world={data:{guilds:[{name:'Lua'},{name:'Sol'}],castles:['Sol','']}},mobs=[],nodes=[]
+const world={data:{guilds:[{name:'Lua',members:['1']},{name:'Sol',members:[]}],castles:['Sol','']}},mobs=[],nodes=[]
 const f=frontier(new Map([[1,player]]),mobs,nodes,world,[],()=>{},()=>{},()=>{})
 for(let slot=0;slot<6;slot++){
  drop(player,0,slot);let item=player.pack.at(-1);item.set=1

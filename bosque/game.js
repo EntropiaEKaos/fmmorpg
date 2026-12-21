@@ -351,15 +351,16 @@ function roster(){
  errorText.after(div)
 }
 roster()
+const wire=stateDelta.client()
 async function sync(){
  if(p){
  let dx=(keys.d||0)-(keys.a||0),dy=(keys.s||0)-(keys.w||0)
  if(dx||dy){let [x,y]=inverse(dx*9,dy*9);Object.assign(cmd,{x:p.x+x,y:p.y+y,auto:null})}
  }
- let request={...cmd,token,ecoView:current===22&&(!state?.ecos||cmd.action||Date.now()-ecoUpdate>1500)?true:undefined};communityRequest(request)
+ let request={...cmd,token,seen:wire.seen,ecoView:current===22&&(!state?.ecos||cmd.action||Date.now()-ecoUpdate>1500)?true:undefined};communityRequest(request)
  let body=JSON.stringify(request),lastSecond=Math.floor(state?.now/1000);cmd={}
  try{
- let data=await (await fetch('/sync',{method:'POST',body})).json()
+ let data=wire.read(await (await fetch('/sync',{method:'POST',body})).json())
  if(!data.id){
  if(p){localStorage.removeItem('valdora');location.reload();return}
  start.disabled=false;if(data.note)errorText.textContent=data.note;createScreen.hidden=false
@@ -372,8 +373,9 @@ async function sync(){
  walkingSnapshot(performance.now())
  data.adventure.balance.forEach((stats,i)=>rules.classes[i].splice(1,4,...stats))
  let old=p;p=data.players.find(a=>a.id===data.id)
- if(old?.room!==p.room||request.recall){rideMotion.reset();ridePoses.clear()}
+ if(old?.room!==p.room||request.recall){rideMotion.reset();footMotion.reset();ridePoses.clear()}
  rideMotion.ingest(data.players,performance.now(),data.now)
+ footMotion.ingest([...data.players,...data.mobs],performance.now())
  huntUpdate(old,request,lastSecond);syncAdventure(old,request)
  if(!old){
  token=localStorage.valdora=data.token
@@ -546,7 +548,7 @@ function draw(frameMs){
  requestAnimationFrame(draw);if(!p)return
  const frameTime=frameMs??performance.now()
  ridePoses.clear()
- for(const a of state.players){const pose=rideMotion.get(a,frameTime);if(pose)ridePoses.set(a.id,pose)}
+ for(const a of [...state.players,...state.mobs]){const pose=(a.tier?null:rideMotion.get(a,frameTime))||footMotion.get(a.id,frameTime);if(pose)ridePoses.set(a.id,pose)}
  const {w,h,fixedRoom}=cameraView.dimensions(world.clientWidth,world.clientHeight,hud.cameraZoom)
  if(world.width!==w||world.height!==h){world.width=w;world.height=h}
  c=world.getContext('2d');c.imageSmoothingEnabled=false
@@ -596,7 +598,7 @@ function draw(frameMs){
  if(a.out||drawAlly(a,x,y,now))continue
  companions(a,x,y,now)
  const walking=Math.hypot(a.x-a.gx,a.y-a.gy)>2
- const pose=ridePoses.get(a.id)
+ const pose=mountedHeight(a)&&ridePoses.get(a.id)?.phase!=null?ridePoses.get(a.id):undefined
  if(mountedHeight(a)&&mountSheet.naturalWidth){
   y-=paintMount(a,x,y,frameTime,pose?pose.gait>0:riderMoving(a),false,pose)
   if(a.amberBanner)paintAmberBanner(a,x,y)
@@ -609,7 +611,7 @@ function draw(frameMs){
  title(x,y-48,(a.banner!=null?['☀ ','❧ ','♨ '][a.banner]:'')+(champion?'⚑ ':'')+(a.bounty?'☠ '+a.bounty+' ':'')+(a.farolAppearance==='aurora'?'✷ ':a.farolAppearance?'✦ ':'')+(a.guild?'['+a.guild+'] ':'')+a.name,a===p?'#fff5c7':rules.zone(a)?'#ff7564':'#75eaff')
  if(a.cryptLantern)drawRootLantern(x+19,y-9,now)
  if(a.match)title(x,y-61,a.team?'Rubro':'Azul',a.team?'#ff6855':'#81d3ff')
- if(a!==p){box(x-14,y-45,28,3,ink);box(x-14,y-45,Math.ceil(28*a.hp/rules.stats(a).hp),2,'#fd5851')}
+ if(a!==p){box(x-14,y-45,28,3,ink);box(x-14,y-45,Math.ceil(28*a.hp/a.maxHp),2,'#fd5851')}
  if(now-a.flash<230)glow(x,y-15,25,'#ff3322cc');if(a.guard>now)glow(x,y-20,30,'#6bfaff77')
  let t=(now-a.at)/410
  if(t>=0&&t<1&&a.fx!==11){
@@ -620,7 +622,7 @@ function draw(frameMs){
  let r=8+t*24
  box(u+Math.cos(j*2.4+t)*r,v-12+Math.sin(j*2.4+t)*r*.6-10*t,2,2,f)
  }
- if(a.fx===0&&rules.stats(a).range<100)swordTrail(a,x,y,tx,ty,t,'#ffe9a2')
+ if(a.fx===0&&(a.reach??rules.stats(a).range)<100)swordTrail(a,x,y,tx,ty,t,'#ffe9a2')
  glow(u,v-10,24,f);c.beginPath();c.ellipse(u,v-10,Math.max(2,t*([2,5,10].includes(a.fx)?105:20)),Math.max(2,t*([2,5,10].includes(a.fx)?78:15)),0,0,7);c.strokeStyle=f;c.lineWidth=2;c.stroke()
  }}
  drawLighthouseBeacon(now)

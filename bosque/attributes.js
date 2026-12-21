@@ -192,7 +192,7 @@ rules.battleStats=p=>{
 }
 rules.affinity=m=>m.atlas!=null?rules.provinces[m.atlas].affinity:m.west?3:({1:1,2:2,6:3,7:1,8:2,9:4,10:1,11:3,12:4,13:5,15:4,16:5})[m.room]||0
 rules.defenses=m=>{
- if(!m.tier)return rules.battleStats(m)
+ if(!m.tier)return m.defense?.armor!=null?m.defense:rules.battleStats(m)
  const type=rules.affinity(m)
  return {armor:Math.min(30,(m.tier-1)*4+(m.name?10:0)),ward:0,type,weak:[0,2,1,4,5,4][type]}
 }

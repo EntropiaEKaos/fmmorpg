@@ -2,6 +2,7 @@ services:
   game:
     environment:
       SECURE_COOKIE: "1"
+      TRUST_PROXY: "1"
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/version').then(r=>{if(!r.ok)process.exit(1)})"]
       interval: 20s

@@ -114,9 +114,21 @@ export function life(p,a,earn,stop,players=[]){
  p.gold-=120;p.house=p.room;return 'Casa adquirida!'
  }
 }
+const REMATCH=600000
+// Vencer o mesmo rival de novo em 10 minutos não rende ouro, XP nem honra.
+export function duelReward(p,a,t){
+ p.duels=Object.fromEntries(Object.entries(p.duels||{}).filter(([,at])=>t-at<REMATCH))
+ if(p.duels[a.id])return false
+ p.duels[a.id]=t
+ return true
+}
 export function justice(p,a,t,messages){
  if(a.bounty){
- p.gold+=a.bounty;messages.push('⚖ '+p.name+' recebeu '+a.bounty+' moedas pela captura de '+a.name+'.');a.bounty=0
+ // Quem paga é o procurado: primeiro a bolsa, depois o banco. Nada é criado.
+ const fromGold=Math.min(a.gold,a.bounty),fromBank=Math.min(a.bank||0,a.bounty-fromGold),paid=fromGold+fromBank
+ a.gold-=fromGold
+ if(fromBank)a.bank-=fromBank
+ p.gold+=paid;messages.push('⚖ '+p.name+' capturou '+a.name+' e recebeu '+paid+' moedas.');a.bounty=0
  }else if(!(p.defense?.[a.id]>t)){
  p.bounty+=50;messages.push('☠ '+p.name+' está procurado por '+p.bounty+' moedas.')
  }

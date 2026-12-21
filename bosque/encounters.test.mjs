@@ -100,7 +100,7 @@ try{
  await wait(910)
  const saved=await post('sync',{token:rune.token},root)
  const raised=saved.players.find(a=>a.id===n.id)
- assert.equal(raised.down,0);assert.equal(raised.hp,Math.ceil(rules.stats(raised).hp*.7))
+ assert.equal(raised.down,0);assert.equal(raised.hp,Math.ceil(raised.maxHp*.7))
  assert(me(saved).mp>=115&&me(saved).mp<=120)
  await wait(360)
  const cured=await healer({rite:1,ally:n.id})

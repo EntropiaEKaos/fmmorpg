@@ -25,6 +25,7 @@ services:
       ACCOUNTS_ONLY: "1"
       ADMIN_FILE: /tmp/valdora.admin-key
       SECURE_COOKIE: ${SECURE_COOKIE:-0}
+      TRUST_PROXY: ${TRUST_PROXY:-0}
     depends_on:
       postgres:
         condition: service_healthy

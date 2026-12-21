@@ -1,0 +1,79 @@
+// Rede: atualização incremental, privacidade entre jogadores, proxy e arquivos.
+import assert from 'node:assert/strict'
+import {spawn} from 'node:child_process'
+import {mkdtempSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {setTimeout as wait} from 'node:timers/promises'
+import './delta.js'
+import './walk-motion.js'
+
+// Aplicar o patch tem que reproduzir a resposta completa, inclusive remoções.
+{
+ const first={id:'a',now:1,war:{x:1,y:[1]},casting:null,note:'oi',players:[{id:'a',hp:5,down:9},{id:'b',hp:7}],mobs:[{id:'m',h:3}],nodes:[]}
+ const second={id:'a',now:2,war:null,casting:{k:1},players:[{id:'a',hp:4}],mobs:[{id:'m',h:3},{id:'n',h:1}],nodes:[]}
+ const client=stateDelta.client()
+ client.read({...first,rev:1})
+ const patch=stateDelta.diff(stateDelta.snapshot(first),stateDelta.snapshot(second),second)
+ assert.deepEqual(client.read(JSON.parse(JSON.stringify({id:'a',rev:2,patch}))),second)
+ assert.equal(client.seen,2)
+ assert.equal(stateDelta.snapshot({mobs:[{id:'x'},{id:'x'}]}).unique,false)
+}
+// Quem anda a pé desliza entre amostras. Viagem salta e nada passa do último ponto.
+{
+ const walk=walkMotion.create()
+ walk.ingest([{id:'a',x:0,y:0}],1000);walk.ingest([{id:'a',x:10,y:0}],1100)
+ const {x}=walk.get('a',1130);assert(x>0&&x<10)
+ assert.equal(walk.get('a',5000).x,10)
+ walk.ingest([{id:'a',x:900,y:0}],1200);assert.equal(walk.get('a',1210),null)
+}
+
+const PORT=3431,home='http://127.0.0.1:'+PORT
+const folder=mkdtempSync(tmpdir()+'/valdora-rede-')
+// Iniciado de outra pasta de propósito: os arquivos não dependem do diretório atual.
+const server=spawn(process.execPath,[import.meta.dirname+'/server.mjs'],{cwd:folder,env:{...process.env,DB:folder+'/t.sqlite',PORT,TRUST_PROXY:'1'},stdio:'inherit'})
+const post=(url,body,headers)=>fetch(home+url,{method:'POST',headers,body:JSON.stringify(body)})
+const sync=async(token,args={})=>(await post('/sync',{token,...args})).json()
+const make=async name=>(await sync(null,{create:{name,job:2,race:1,skin:0,hair:1,color:2}})).token
+const sorted=d=>({...d,...Object.fromEntries(['players','mobs','nodes'].map(k=>[k,[...d[k]].sort((a,b)=>a.id<b.id?-1:1)]))})
+try{
+ await wait(700)
+ for(const url of ['/','/?ref=convite','/game.js?v=2','/delta.js','/walk-motion.js'])assert.equal((await fetch(home+url)).status,200,url)
+ assert.equal((await fetch(home+'/server.mjs')).status,404)
+
+ const a=await make('Ari'),b=await make('Kai')
+ const seenByA=await sync(a),kai=seenByA.players.find(p=>p.id!==seenByA.id)
+ for(const secret of ['gold','bank','xp','lore','quest','stock','practice','talents','attributes','vault','last','cd','mp','duels'])assert(!(secret in kai),secret+' vazou')
+ assert(kai.maxHp>0&&kai.reach>0&&kai.bag.every(n=>n===0||n===1))
+ assert('gold' in seenByA.players.find(p=>p.id===seenByA.id))
+
+ const client=stateDelta.client()
+ let raw=await sync(a,{seen:client.seen})
+ assert(!raw.patch);client.read(raw)
+ let full=0,small=0
+ for(let i=0;i<25;i++){
+ await sync(b,{x:20+i,y:-i*2})
+ raw=await sync(a,{seen:client.seen,x:i,y:10,...(i===8?{recipe:0}:i===12?{k:4}:{})})
+ assert(raw.patch,'deveria ser incremental')
+ const got=client.read(raw)
+ small+=JSON.stringify(raw).length;full+=JSON.stringify(got).length
+ if(i===8)assert.equal(got.note,'+1 Lingote')
+ if(i===9)assert.equal(got.note,undefined)
+ // Compara com a resposta completa pedida logo em seguida, no que não muda com o tempo.
+ const {mobs,nodes,realm,adventure,story}=sorted(await sync(a))
+ const mine=sorted(got)
+ assert.deepEqual(mine.nodes.map(n=>n.id),nodes.map(n=>n.id));assert.deepEqual(mine.mobs.map(n=>n.id),mobs.map(n=>n.id))
+ assert.deepEqual(mine.realm.guilds,realm.guilds);assert.deepEqual(mine.adventure.balance,adventure.balance);assert.deepEqual(mine.story.objectives,story.objectives)
+ await wait(30)
+ }
+ assert(small<full/10,'incremental '+small+' x completo '+full)
+ // Resposta perdida: a revisão não bate e o servidor reenvia tudo.
+ assert(!(await sync(a,{seen:client.seen-1})).patch)
+
+ // O limite por IP usa o endereço que o proxy informou.
+ const login=(ip,i)=>post('/account',{op:'login',name:'conta'+i,password:'x'.repeat(12)},{'X-Forwarded-For':'9.9.9.9, '+ip}).then(r=>r.json())
+ let last;for(let i=0;i<21;i++)last=await login('10.0.0.1',i)
+ assert.equal(last.error,'Aguarde um minuto.')
+ assert.equal((await login('10.0.0.2',99)).error,'Credenciais inválidas.')
+ assert.equal((await fetch(home+'/sync',{method:'POST',body:'{'})).status,400)
+}finally{server.kill()}
+console.log('Rede: incremental, privacidade, proxy, endereços e suavização OK')

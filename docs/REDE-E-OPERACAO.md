@@ -27,7 +27,7 @@ Heróis de nível 20 andando juntos no bosque, tudo na mesma máquina de 2 núcl
 | 40 | 370 Mbit/s | 31 Mbit/s | 64% | 47% |
 | 80 | 661 Mbit/s | 109 Mbit/s | 91% | 91% |
 
-Com 80 heróis, a versão anterior já estava no limite e atendia 8,6 pedidos por segundo de cada um. Agora atende 16. Um núcleo ainda é o teto. O próximo passo natural é trocar as consultas por WebSocket.
+Com 80 heróis, a versão anterior já estava no limite e atendia 8,6 pedidos por segundo de cada um. Agora atende de 14 a 16, conforme a rodada. Um núcleo ainda é o teto. O próximo passo natural é trocar as consultas por WebSocket.
 
 ## O que um jogador vê sobre outro
 

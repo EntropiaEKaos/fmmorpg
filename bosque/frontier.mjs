@@ -94,8 +94,9 @@ export function frontier(players,mobs,nodes,world,messages,stop,home,earn){
  }
  }
  function war(a,b){return data.wars.some(pair=>pair.includes(a)&&pair.includes(b))}
- function act(p,{op,i,id,n}){
+ function act(p,{op,i,id,n},t){
  if(p.match)return 'Termine a partida.'
+ if(op==='southSupply')return south.action(p,id,t)
  if(op==='queue'){
  if(rules.zone(p)||![0,1,2,5].includes(i))return 'Entre na fila em uma área segura.'
  p.queue=i;return i?'Na fila da arena.':'Fila cancelada.'
@@ -148,7 +149,7 @@ export function frontier(players,mobs,nodes,world,messages,stop,home,earn){
  const s=rules.stats(p);p.hp=Math.min(p.hp,s.hp);p.mp=Math.min(p.mp,s.mp)
  }
  function view(p,t){
- return {south:south.view(t),castles:data.castles,flags,wars:data.wars,season:data.month,ranking:Object.values(data.ladder).sort((a,b)=>b.points-a.points).slice(0,20),raid:invasion,remaining:Math.ceil(((invasion?600000:480000)-t%600000)/1000),queues:[1,2,5].map(i=>active().filter(p=>p.queue===i).length),end:matches.get(p.match)?.end}
+ return {south:south.view(t,p),castles:data.castles,flags,wars:data.wars,season:data.month,ranking:Object.values(data.ladder).sort((a,b)=>b.points-a.points).slice(0,20),raid:invasion,remaining:Math.ceil(((invasion?600000:480000)-t%600000)/1000),queues:[1,2,5].map(i=>active().filter(p=>p.queue===i).length),end:matches.get(p.match)?.end}
  }
  return {tick,act,view}
 }

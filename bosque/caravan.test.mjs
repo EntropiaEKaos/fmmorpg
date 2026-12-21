@@ -12,8 +12,8 @@ function setup(){
  const make=(id,level=3)=>({id,room:3,x:-124,y:73,hp:100,level,bag:Array(22).fill(0),gold:0,xp:0,last:origin})
  const leader=make('a'),friend=make('b'),passenger=make('c'),novice=make('d',2)
  const people=[leader,friend,passenger,novice],players=new Map(people.map(p=>[p.id,p]))
- const saved=[]
- const event=caravans({players,earn:(p,n)=>p.xp+=n,saveHero:p=>saved.push(JSON.parse(JSON.stringify(p)))},origin)
+ const saved=[],notices=[]
+ const event=caravans({players,earn:(p,n)=>p.xp+=n,saveHero:p=>saved.push(JSON.parse(JSON.stringify(p))),announce:line=>notices.push(line)},origin)
  let t=origin
  function advance(duration=50,follow=false){
   for(let i=0;i<duration;i+=50){
@@ -48,7 +48,7 @@ function setup(){
   for(let i=0;i<cap&&event.view(leader,t).phase!==phase;i+=50)advance(50,true)
   assert.equal(event.view(leader,t).phase,phase)
  }
- return {leader,friend,passenger,novice,event,people,run,start,advance,until,saved,get now(){return t}}
+ return {leader,friend,passenger,novice,event,people,run,start,advance,until,saved,notices,get now(){return t}}
 }
 {
  const s=setup(),{leader,friend,passenger,novice,event,people,advance,run,until,saved}=s
@@ -92,6 +92,20 @@ function setup(){
  assert.equal(leader.amberBanner,true)
  assert.match(run('amberBanner',leader),/devolvido/)
  assert.equal(leader.bag[21],1)
+ assert.ok(event.view(leader,s.now).recipes)
+ assert.match(run('cedarRecipe',leader),/desconhecida/)
+ leader.bag[1]=2
+ assert.match(event.action(leader,{op:'cedarRecipe',id:'provisions'},s.now),/4 Poção/)
+ assert.equal(leader.bag[6],4)
+ assert.equal(leader.bag[20],2)
+ assert.match(event.action(leader,{op:'cedarRecipe',id:'provisions'},s.now),/materiais/)
+ leader.room=4
+ assert.equal(event.view(leader,s.now).recipes,null)
+ assert.match(event.action(leader,{op:'cedarRecipe',id:'ward'},s.now),/Vila do Cedro/)
+ leader.room=3
+ advance(180000)
+ assert.equal(event.view(leader,s.now).recipes,null)
+ assert.match(event.action(leader,{op:'cedarRecipe',id:'ward'},s.now),/enquanto houver/)
  const recipe=rules.recipes.find(r=>r[0]===21)
  assert.deepEqual(recipe,[21,1,{20:3,4:1},1])
 }
@@ -99,9 +113,34 @@ function setup(){
  const s=setup();s.start(false)
  s.until('ambush',30000)
  s.advance(40000,true)
- assert.equal(s.event.view(s.leader,s.now).phase,'failed')
- assert.equal(s.event.visible(s.leader).length,0)
+ assert.equal(s.event.view(s.leader,s.now).phase,'rescue')
+ assert.match(s.notices[0],/acampamento/)
  assert.equal(s.leader.bag[20],0)
+ s.leader.x-=200
+ assert.match(s.run('joinCaravan',s.leader),/Aproxime/)
+ s.advance(50,true)
+ assert.match(s.run('joinCaravan',s.leader),/Resgate aceito/)
+ assert.match(s.run('joinCaravan',s.friend),/Resgate aceito/)
+ assert.match(s.run('joinCaravan',s.passenger),/Resgate aceito/)
+ assert.match(s.run('recoverCaravan',s.leader),/Derrote/)
+ const foes=s.event.enemies(s.leader,s.now)
+ assert.equal(foes.length,3)
+ s.event.heal(s.passenger,s.passenger,s.now,20)
+ s.event.heal(s.friend,s.leader,s.now,8)
+ for(const m of foes){s.event.hit(s.leader,m,s.now,12);m.h=0}
+ assert.equal(s.event.view(s.leader,s.now).canRecover,true)
+ assert.match(s.run('recoverCaravan',s.leader),/Recuperando/)
+ s.leader.x+=13;s.advance();s.advance(50,true)
+ assert.equal(s.event.view(s.leader,s.now).canRecover,true)
+ assert.match(s.run('recoverCaravan',s.leader),/Recuperando/)
+ s.advance(2200,true)
+ assert.equal(s.event.view(s.leader,s.now).phase,'rescued')
+ assert.equal(s.leader.bag[20],2)
+ assert.equal(s.friend.bag[20],2)
+ assert.equal(s.passenger.bag[20],0)
+ assert.match(s.run('recoverCaravan',s.leader),/Entre no resgate/)
+ assert.equal(s.leader.bag[20],2)
+
 }
 {
  const p={job:0,room:3,down:0,out:false,gold:150,bag:Array(22).fill(40),storyEldor:{completedAt:1}}

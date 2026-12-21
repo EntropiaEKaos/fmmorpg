@@ -121,6 +121,7 @@ function city(i){
  for(const h of state.estate.list)html+=row(h.name,h.count+' peças expostas',btn('Visitar','tour',"'"+h.id+"'"))
  }
  html+=row('Caravanas de Âmbar','Escolta PvE no nível 3 · Vila do Cedro','<button type=button onclick="panel(16)">Abrir</button>')
+ html+=row('Vigília Viva','Caravanas, guerras de guilda e desafios do Farol','<button type=button onclick="panel(17)">Abrir Vigília Viva</button>')
  html+='<p>Visite uma cidade para falar com os moradores e escolher uma profissão. A primeira escolha é gratuita.</p>'
  }else if(i===1){
  html+='<em>Mestra Yara</em><p>A primeira profissão é gratuita. A troca custa 30 moedas e substitui os bônus anteriores.</p>'

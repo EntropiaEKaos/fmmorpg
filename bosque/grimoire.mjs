@@ -16,7 +16,7 @@ function amberRecipe(s){
  const primary=Object.keys(s.materials).sort((a,b)=>s.materials[b]-s.materials[a])[0]
  return {...s.materials,[primary]:s.materials[primary]-2,20:2}
 }
-export const chapterDone=(p,n)=>n===1?!!p.storyEldor?.completedAt:!!p.surveyEldor?.completedAt
+export const chapterDone=(p,n)=>n===1?!!p.storyEldor?.completedAt:n===2?!!p.surveyEldor?.completedAt:!!p.farolRecord?.veteranBest
 export function grimoireView(p,t){
  return {city:city(p,t),usable:usableTome(p),equipped:p.grimoire.equipped,
   recipes:recipes(p).map(s=>({...s,amber:amberRecipe(s),chapterDone:chapterDone(p,s.chapter),known:p.grimoire.known.includes(s.id)}))}
@@ -32,7 +32,7 @@ export function grimoireAction(p,{op,id,variant},t=Date.now()){
  }
  if(op!=='craftTome')return 'Ação desconhecida.'
  if(g.known.includes(s.id))return 'Tomo já aprendido.'
- if(!chapterDone(p,s.chapter))return 'Conclua primeiro o Capítulo '+(s.chapter===1?'I':'II')+'.'
+ if(!chapterDone(p,s.chapter))return s.chapter===3?'Vença o Farol Veterano para descobrir a receita.':'Conclua primeiro o Capítulo '+(s.chapter===1?'I':'II')+'.'
  const cost=variant==='amber'?amberRecipe(s):s.materials
  if(!cost||variant!=null&&variant!=='amber')return 'Variante de receita indisponível.'
  if(p.gold<s.gold||Object.entries(cost).some(([i,n])=>!(p.bag[i]>=n)))return 'Faltam materiais ou ouro.'

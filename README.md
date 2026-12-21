@@ -34,10 +34,12 @@ Abra [localhost:3000](http://localhost:3000), crie seu herói e pressione **K** 
 
 ## O que já dá para jogar
 
-- **Sete classes**, incluindo Necromante, com subclasses, habilidades de suporte e magias de mira.
+- **Oito classes**, incluindo Necromante e Tempestário, com subclasses, habilidades de suporte e magias de mira.
 - **Exploração e progressão** com biomas, coleta, runas, fabricação, equipamento e bestiário.
 - **Multijogador** com grupos, raids, chefes mundiais, guildas, canais de chat, amigos, leilões e arenas.
 - **Equipe do reino** com painel de administração, editor de conteúdo e moderação por GMs.
+
+- **Vigília Viva** em Cidades: Caravanas de Âmbar com desfechos, rotas de guerra e Farol Veterano. Veja as [regras no Códice](docs/CODICE.md#21122026--vigília-viva).
 
 ## Desenvolvimento
 

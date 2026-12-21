@@ -214,6 +214,7 @@ function panel(i,details=false,npc){
  aim=null
  if(i===14)return openWalkingTalk(npc)
  if(i===16)return caravanPanel()
+ if(i===17)return vigiliaPanel()
  if(i===13)return openGrimoire()
  if(i===12)return socialPanel()
  if(i===5)return marketPanel()
@@ -226,6 +227,7 @@ function panel(i,details=false,npc){
  popup.innerHTML='<button onclick="closePanel()">✕</button><b>'+['Oficina','Personagem','Mapa da região','Guia do aventureiro','Caçada'][i]+'</b><hr>'
  if(i===0){
  popup.insertAdjacentHTML('beforeend','<div class=tome-entry><button onclick="panel(13)">Abrir Grimório de Ofício</button><p>Receitas exclusivas da sua classe, sem trocar as habilidades iniciais.</p></div>')
+ cedarWorkshop(popup,state.caravan)
  popup.innerHTML+='<em>Ofício '+rules.craftLevel(p)+' · '+p.crafts%5+'/5 para subir</em><p>'+inventory()+'</p><hr>'
  recipes.forEach(([id,q,cost,l],j)=>{
  q=rules.yield(p,id,q)
@@ -428,6 +430,11 @@ function mini(a,x,y,z){
  if(!p.room){
  ctx.fillStyle='#a8f9ff'
  ctx.fillText('⚑',w/2+(450-x)/z,h/2+(655-y)/z)
+ for(const r of state.front.south?.routes||[]){
+  ctx.fillStyle=r.occupied||r.readyAt>state.now?'#a6aab9':'#ffca71'
+  ctx.fillText(r.id==='north'?'A':'B',w/2+(r.x-x)/z-3,h/2+(r.y-y)/z+4)
+ }
+ ctx.fillStyle='#a8f9ff'
  for(const n of [-726,-952])ctx.fillText('✦',w/2+(n-x)/z-5,h/2-y/z)
  }
  for(const r of rules.routes)if(r.from===p.room){
@@ -524,7 +531,7 @@ function draw(frameMs){
  areaEffects(now);drawFarolFocus(now);drawAdventure(now);drawSurveyBeacons(now)
  if(pointerMark&&now-pointerMark.time<750)marker(...project(pointerMark.x,pointerMark.y),now,gold)
  let list=[]
- for(let a of [...(p.room>=15?pillars:p.room>=6?wildObjects():p.room>=3?townObjects():p.room?pillars:scenery),...crossingObjects(),...walkingNPCs(),...caravanObjects(frameTime),...state.nodes,...state.mobs,...state.players,...(state.story.guide?[{...state.story.guide,paint:drawStoryGuide,service:true}]:[])]){
+ for(let a of [...(p.room>=15?pillars:p.room>=6?wildObjects():p.room>=3?townObjects():p.room?pillars:scenery),...crossingObjects(),...supplyPosts(),...walkingNPCs(),...caravanObjects(frameTime),...state.nodes,...state.mobs,...state.players,...(state.story.guide?[{...state.story.guide,paint:drawStoryGuide,service:true}]:[])]){
  let [x,y]=riderProjection(a.x,a.y,a)
  if(x+ox<-80||x+ox>w+80||y+oy<-30||y+oy>h+115)continue
  list.push({a,x:Math.round(x),y:Math.round(y)})
@@ -561,7 +568,8 @@ function draw(frameMs){
  oval(x+Math.round(Math.cos(now/90000)*9),y,17,6,'#101b2999')
  sprite(a,x,y+(walking?Math.round(Math.sin(now/65)*2):0),1.6)
  }
- title(x,y-48,(a.bounty?'☠ '+a.bounty+' ':'')+(a.farolAppearance?'✦ ':'')+(a.guild?'['+a.guild+'] ':'')+a.name,a===p?'#fff5c7':rules.zone(a)?'#ff7564':'#75eaff')
+ const champion=a.guild&&state.realm.guilds.some(g=>g.name===a.guild&&g.vigiliaWins>0)
+ title(x,y-48,(champion?'⚑ ':'')+(a.bounty?'☠ '+a.bounty+' ':'')+(a.farolAppearance==='aurora'?'✷ ':a.farolAppearance?'✦ ':'')+(a.guild?'['+a.guild+'] ':'')+a.name,a===p?'#fff5c7':rules.zone(a)?'#ff7564':'#75eaff')
  if(a.match)title(x,y-61,a.team?'Rubro':'Azul',a.team?'#ff6855':'#81d3ff')
  if(a!==p){box(x-14,y-45,28,3,ink);box(x-14,y-45,Math.ceil(28*a.hp/rules.stats(a).hp),2,'#fd5851')}
  if(now-a.flash<230)glow(x,y-15,25,'#ff3322cc');if(a.guard>now)glow(x,y-20,30,'#6bfaff77')

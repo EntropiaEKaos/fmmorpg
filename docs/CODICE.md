@@ -125,3 +125,30 @@ Durante a **emboscada**, derrote as vespas. Na **avaria**, aproxime-se da carro�
 Enquanto você está inscrito e perto da carroça em campo, o batedor limita o dano periódico por contato de monstros a **3 PV por pulso**. Isso não reduz ataques marcados, dano à carroça ou PvP.
 
 A conclusão elegível dá **3 Resinas de Âmbar, 65 ouro e 95 XP**. A resina é negociável. Na Oficina, combine **3 resinas e 1 Tinta** para criar o **Estandarte de Âmbar**, cosmético equipado pelo Estábulo na cidade. Nos primeiros tomos de cada classe, uma receita alternativa usa duas resinas no lugar de duas unidades do ingrediente principal; as receitas originais continuam disponíveis.
+
+## 21/12/2026 · Vigília Viva
+
+Abra **Cidades (T) → Vigília Viva** para acessar a caravana, a guerra da torre ou o desafio do Farol. Os atalhos antigos continuam funcionando. Este pacote está na branch de playtest, não em produção.
+
+### Âmbar: abastecimento ou resgate
+
+- **Entrega:** as recompensas da escolta continuam **3 Resinas de Âmbar, 65 ouro e 95 XP**. Por **6 min**, qualquer herói na Vila do Cedro pode usar as duas receitas novas em **Oficina (C)**: **Provisões do Cedro** (1 Resina + 2 Ervas → 4 Poções) e **Kit de vigília** (1 Resina + 1 Pedra lisa → 5 Runas vitais).
+- **Perda da caravana:** por **2 min**, procure o losango do acampamento nos Campos de Âmbar. Aproxime-se, entre no resgate, vença as **três Vespas vigias** e recupere a carga ficando parado por **2,2 s**. Os participantes elegíveis que estiverem próximos recebem **2 Resinas, 40 ouro e 65 XP** uma vez.
+- **Contribuição:** causar pelo menos 10 de dano efetivo aos inimigos do evento, restaurar pelo menos 8 PV a outros participantes durante um incidente, reparar a roda ou recuperar a carga. Autocura e sobrecura não contam. Quem entrar a partir da emboscada pode contribuir e receber o prêmio sem cumprir os 9 s iniciais de escolta. Ainda é preciso estar por perto na conclusão. Escolta e resgate continuam PvE e não exigem guilda.
+
+### Torre da Vigília: duas rotas e guerra opcional
+
+Abra **Jornada (I) → Guerras**. Os postos **Rota da Guarita** (431, 494) e **Rota do Banhado** (495, 825) ficam na fronteira PvP já existente, sinalizados no minimapa e no mapa do jogo. Um herói de guilda pode retirar uma carga por vez e tem **75 s** para entregá-la no círculo da torre (450, 655). Cada entrega rende **2 pontos** à guilda mesmo sem controlar a torre; cada posto repõe a carga em **90 s** após uma entrega. Rivais em guerra nas proximidades podem impedir a retirada ou a entrega. Cair, desconectar ou deixar a área PvP cancela a carga.
+
+Capturar a torre exige **15 s** sem rivais; para tomá-la de outra guilda é preciso estar em guerra com ela. O domínio sem disputa rende **1 ponto por 30 s**. Ao fim do ciclo de **30 min**, vence a guilda com mais pontos; empates não elegem novo vencedor. A última vencedora aparece no estandarte da torre, sem bônus de dano, coleta ou economia desta campanha. A Caldeira Rubra conserva suas próprias regras. O percurso PvE da Caravana de Âmbar fica separado.
+
+O troféu de guilda fica no histórico: o painel mostra o total de vitórias e os membros das guildas campeãs têm um pequeno **⚑** junto ao nome. Já o estandarte do cenário mostra a vencedora mais recente. Nenhum dos dois dá bônus.
+
+### Farol Veterano e tomos Eco
+
+Em **Missões (K) → Expedição ao Farol**, fale com Lia na Vila do Cedro. Conclua a expedição e vença o Desafio normal antes de entrar no Veterano. Em grupo, todos precisam ter vencido. O limite continua **12 min** e **1 a 3 participantes**; a barreira volta aos **55%** de vida do Sentinela.
+
+- **Ritual da Centelha:** alterne Gelo e Raio para quebrar a barreira. Ao aparecer o ritual, aproxime-se do Sentinela (até 60 unidades) e use **Interromper ritual** no HUD ou no painel de Missões antes da pulsação de **3,8 s**. Se falhar, saia do anel dourado: o pulso causa dano por perto e, sem barreira, pode recuperar até 6% da vida máxima do chefe, limitado à fase atual.
+- **Focos Errantes:** acompanhe o círculo azul em movimento até o pulso de **5,5 s**. Proteja dois focos seguidos para abrir a barreira. Desvie das áreas vermelhas normalmente.
+- A rotação muda às **segundas-feiras, 00h UTC**. Os tempos do modo Veterano são separados. A primeira vitória revela a insígnia **✷** e a receita **Eco** da sua classe em **Oficina → Grimório de Ofício**. São oito receitas novas (uma por classe), sem remover os 16 tomos anteriores.
+- O Eco é uma opção **PvE** para a mesma vaga do Grimório: aumenta em cerca de 32% o raio ou a largura do primeiro tomo, mas perde cerca de um terço da potência por alvo, custa +3 PM e recarrega 1,7 s mais devagar. A receita custa **65 ouro** e **mais duas unidades de cada ingrediente** que o tomo base.

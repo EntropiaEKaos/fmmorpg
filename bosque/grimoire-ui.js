@@ -11,7 +11,7 @@ function openGrimoire(){
  current=13;popup.hidden=false;popup.dataset.view='13'
  const pos=popup.scrollTop
  popup.innerHTML='<button onclick="closePanel()" aria-label="Fechar">✕</button><div class="tome-header"><strong>OFICINA DE ÉLDOR</strong><h2>Grimório de Ofício</h2></div>'
- node(popup,'p',classes[p.job][0]+' · '+g.recipes.filter(s=>s.known).length+'/2 aprendidos · '+(g.equipped?'1/1 equipado':'0/1 equipado'))
+ node(popup,'p',classes[p.job][0]+' · '+g.recipes.filter(s=>s.known).length+'/'+g.recipes.length+' aprendidos · '+(g.equipped?'1/1 equipado':'0/1 equipado'))
  node(popup,'p',g.city?'Fabrique aqui na cidade. Equipe um tomo para usar fora das zonas PvP.':'Visite a Vila do Cedro ou o Porto da Lua para fabricar e equipar.')
  for(const s of g.recipes){
   const a=rules.tomeProfile(p,s,true), equipped=g.equipped===s.id
@@ -30,7 +30,7 @@ function openGrimoire(){
   if(a.ward||a.rootMs||a.heal||a.leechPct)node(explain,'p',a.ward?'Domínio: +1% de absorção por ponto.':a.rootMs?'Domínio: +25 ms de imobilização por ponto. Chefes nomeados resistem à imobilização do tomo.':a.heal?'Intelecto: +1,4% de cura por ponto.':'O dreno usa uma fração do dano causado.')
   if(!s.known){
    const needs=node(card,'div');needs.className='tome-needs'
-   node(needs,'p','Receita do Capítulo '+(s.chapter===1?'I':'II')+(s.chapterDone?' ✓':' · conclua para liberar'))
+   node(needs,'p',(s.chapter===3?'Receita do Farol Veterano':'Receita do Capítulo '+(s.chapter===1?'I':'II'))+(s.chapterDone?' ✓':' · conclua para liberar'))
    for(const [id,n] of Object.entries(s.materials)){
     const tag=node(needs,'span',items[id]+' '+p.bag[id]+'/'+n);tag.className=p.bag[id]>=n?'enough':'missing'
    }

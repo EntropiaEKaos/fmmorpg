@@ -25,10 +25,19 @@ rules.grimoire = [
   ['condutor','Condutor de Raios','ϟ',3,1,22,10400,960,53,179,135,'',0,'Coloca um condutor no chão que pulsa uma vez em Raio e pode deixar marca. Não ativa a Maestria da Fenda elétrica.',{0:8,2:5,3:2}],
   ['corte-boreal','Corte Boreal','❄',2,0,19,10000,410,17,215,125,'root',1000,'Disparo de Gelo em linha que imobiliza e prepara reações. Não conta como assinatura.',{0:11,2:9,3:3}]
  ]
-].map(list=>Object.freeze(list.map((r,i)=>{
+].map(list=>{
+ const entries=list.map((r,i)=>{
  const [key,name,icon,element,shape,cost,cd,delay,radius,reach,power,effect,value,description,materials]=r
  return Object.freeze({id:'tome-'+key,name,icon,element,shape,cost,cd,delay,radius,reach,power,effect,value,description,materials:Object.freeze(materials),chapter:i+1,gold:i?55:35,grimoire:true,color:rules.elementColors[element]})
-})))
+ })
+ // Horizontal alternative: give up point strength (and cast frequency) for a wider footprint.
+ const base=entries[0],radius=Math.round(base.radius*1.32)
+ const materials=Object.fromEntries(Object.entries(base.materials).map(([id,n])=>[id,n+2]))
+ const echo=Object.freeze({...base,id:base.id+'-eco',name:'Eco · '+base.name,icon:'✷',chapter:3,gold:65,
+  radius,cd:base.cd+1700,cost:base.cost+3,power:Math.round(base.power*.64),value:Math.round(base.value*.65),materials:Object.freeze(materials),
+  description:'Variante PvE do Farol Veterano: maior '+(base.shape?'raio':'largura')+' que o tomo original, mas menor força por alvo, mais mana e mais recarga.'})
+ return Object.freeze([...entries,echo])
+})
 rules.tomeProfile=(p,s,details=false)=>{
  const a=rules.aimedSkill(p,s,details)
  const [,int]=rules.attributeRanks(p)

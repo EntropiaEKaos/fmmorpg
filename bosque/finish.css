@@ -65,3 +65,7 @@ header div:before,header div:after{content:"";display:inline-block;width:48px;bo
 #targetStatus[data-range=edge]{color:#ffe29a}
 #targetStatus[data-range=out]{color:#ffc3a7}
 #defenseInfo,#markInfo{font-size:11px;line-height:1.45;color:#cfdbed}#markInfo{font-weight:bold}
+
+#farolInterrupt{position:absolute;bottom:calc(160px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:2;padding:9px 12px;color:#ffe1a0;white-space:nowrap}
+#farolInterrupt:disabled{opacity:.88;cursor:default}
+@media(max-width:900px){#farolInterrupt{bottom:calc(155px + env(safe-area-inset-bottom))}}

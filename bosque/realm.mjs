@@ -93,7 +93,7 @@ export function realm(db,players,mobs,messages,earn,stop,save,craft){
  a.contributors={}
  }
  function view(p,t,withMarket){
- return {...(withMarket?{orders:market.view(p,t),workOrders:orders.view(p,t)}:{}),guilds:data.guilds.map(g=>({name:g.name,size:g.members.length})),owner:data.owner,fort,bosses:bosses.map(({x,y,name,h,max,respawn,room,disabled,cooldown})=>({x,y,name,h,max,respawn,room,disabled,cooldown}))}
+ return {...(withMarket?{orders:market.view(p,t),workOrders:orders.view(p,t)}:{}),guilds:data.guilds.map(g=>({name:g.name,size:g.members.length,vigiliaWins:g.vigiliaWins??0})),owner:data.owner,fort,bosses:bosses.map(({x,y,name,h,max,respawn,room,disabled,cooldown})=>({x,y,name,h,max,respawn,room,disabled,cooldown}))}
  }
  return {persist,prepare,handle,tick,loot,view,data,market,orders}
 }

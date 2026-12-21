@@ -109,9 +109,28 @@ function journey(j=0){
  if(south){
  add('<strong>⚑ Torre da Vigília · '+Math.ceil((south.end-state.now)/60000)+' min</strong>')
  add(row('Campos de Âmbar',south.owner||'Neutro',south.contested?'Disputa':south.attacker?south.attacker+' '+south.progress+'%':'450, 655'))
- add('<p>Domine a torre por 15 s sem rivais. Para tomar uma torre ocupada, declare guerra. A cada 30 s sem disputa, ganhe 1 ponto mais 1 por castelo. O domínio dá +2 na coleta do sul.</p>')
+ add('<p>Domine a torre por 15 s sem rivais. Declare guerra para tomar uma torre ocupada. Torre sem disputa: +1 ponto a cada 30 s. Sem bônus de combate, coleta ou ouro.</p>')
+ add('<strong>ROTAS DE SUPRIMENTO</strong><p>Retire uma carga em um posto e entregue no círculo da torre em 75 s: +2 pontos, mesmo sem controlar a torre. Uma guilda rival no círculo bloqueia a entrega. A carga se perde se você cair, sair da fronteira ou desconectar. A caravana PvE é separada.</p>')
+ for(const route of south.routes||[]){
+  const label=route.id==='north'?'A':'B'
+  const waiting=Math.max(0,Math.ceil((route.readyAt-state.now)/1000))
+  add(row(label+' · '+route.name,route.x+', '+route.y,route.occupied?'Em transporte':waiting?'Reposição em '+waiting+' s':'Disponível'))
+  if(p.guild&&!south.load&&!route.occupied&&!waiting){
+   const take=control('Retirar carga '+label,'southSupply',0,route.id)
+   take.disabled=!!p.room||p.down||Math.hypot(route.x-p.x,route.y-p.y)>route.radius
+   area.append(take)
+  }
+ }
+ if(south.load){
+  add('<p>Carga em mãos · '+Math.max(0,Math.ceil((south.load.expires-state.now)/1000))+' s restantes</p>')
+  const give=control('Entregar na Torre','southSupply',0,'deliver')
+  give.disabled=!!p.room||p.down||Math.hypot(450-p.x,655-p.y)>62
+  area.append(give)
+ }
  for(const a of south.scores)add(row(a.guild,'Campanha atual',a.points+' pts'))
- if(south.last)add('<p>Última vitória · '+south.last+'</p>')
+ if(south.last)add('<p>Estandarte da última vitória · '+south.last+'</p>')
+ const wins=state.realm.guilds.find(g=>g.name===p.guild)?.vigiliaWins
+ if(wins)add('<p>⚑ Guilda Campeã · '+wins+' '+(wins===1?'vitória':'vitórias')+' da sua guilda. Distintivo visual junto ao nome dos membros.</p>')
  add('<hr>')
  }
  add('<p>Na Caldeira Rubra, permaneça 12 s sem rivais em um castelo. Declare guerra para tomar um castelo ocupado. A taxa é 5% das vendas, destinada ao fundador de um dos castelos por tipo de item.</p>')

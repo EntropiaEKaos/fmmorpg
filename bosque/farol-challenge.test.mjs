@@ -108,4 +108,66 @@ function setup(t,mode){
  assert(!saved.get('solo').farolRecord)
  assert.match(a.farolLast,/tempo/)
 }
+{
+ const {t,game,hero,saved,impacts}=setup(Date.UTC(2026,11,21,9),0)
+ const a=hero('veteran'),b=hero('observer')
+ assert.match(game.action(a,'farolVeteran',t),/normal.*primeiro/)
+ a.farolRecord={title:'Guardião do Farol',best:{0:45_000}}
+ a.squad=b.squad='grupo'
+ assert.match(game.action(a,'farolVeteran',t),/Todos precisam ter vencido/)
+ a.squad=null
+ assert.match(game.action(a,'farolVeteran',t),/Ritual da Centelha/)
+ assert(!game.view(b,t).active)
+ const active=()=>game.view(a,t+16500).active
+ game.tick(t+16000)
+ assert(active().ritual)
+ assert.match(game.action(a,'farolInterrupt',t+16500),/perto/)
+ a.x=45
+ a.y=0
+ assert(active().canInterrupt)
+ assert.match(game.action(a,'farolInterrupt',t+17000),/interrompido/)
+ assert(!active().ritual)
+ assert.match(game.action(a,'farolInterrupt',t+17100),/Nenhum/)
+ const b0=game.boss(a)
+ const hit=(at,type,damage)=>{
+  b0.h-=game.strike(a,b0,1,{type,damage},at)
+  game.win(a,b0,at)
+ }
+ hit(t+17800,2,0);hit(t+18000,3,100)
+ assert.equal(b0.h,230)
+ game.tick(t+33000)
+ game.tick(t+36800)
+ assert(impacts.some(([,d])=>d===24))
+ assert.equal(b0.h,250,'Ritual concluído restaura PV fora da barreira')
+ hit(t+37000,2,999);assert.equal(b0.h,181);assert(b0.barrier)
+ hit(t+38000,2,0);hit(t+39000,3,999)
+ assert(active().won)
+ assert.equal(saved.get(a.id).farolRecord.best[0],45_000)
+ assert.equal(saved.get(a.id).farolRecord.veteranBest[0],39_000)
+ assert.equal(saved.get(a.id).farolAppearance,'aurora')
+ game.action(a,'farolAppearance',t+39500);assert.equal(a.farolAppearance,false)
+ game.action(a,'farolAppearance',t+40000);assert.equal(a.farolAppearance,'aurora')
+}
+{
+ const {t,game,hero}=setup(Date.UTC(2026,11,21,9),1)
+ const a=hero('veteran',{farolRecord:{title:'Guardião do Farol'}})
+ assert.match(game.action(a,'farolVeteran',t),/Focos Errantes/)
+ const at=t+2000
+ game.tick(at)
+ const f=game.view(a,at).active.focus
+ assert.notEqual(game.view(a,at+1000).active.focus.x,f.x)
+ Object.assign(a,{x:f.x,y:f.y})
+ game.tick(f.at)
+ assert.equal(game.view(a,f.at).active.seals,0,'Permanecer no início do caminho não protege o foco errante')
+ let now=f.at+750
+ for(let i=1;i<=2;i++){
+  game.tick(now)
+  const next=game.view(a,now).active.focus
+  Object.assign(a,{x:next.toX,y:next.toY})
+  game.tick(next.at)
+  assert.equal(game.view(a,next.at).active.seals,i)
+  now=next.at+750
+ }
+ assert.equal(game.boss(a).barrier,false)
+}
 console.log('Farol desafio: rotação, acesso, isolamento, Gelo/Raio, focos alternados, dano, reinício de defesa, vitória sem duplicação, recorde, insígnia e tempo limite OK')

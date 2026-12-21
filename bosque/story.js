@@ -19,10 +19,14 @@ function storyTracker(){
  const challenge=state.farol?.active
  if(challenge){
   storyName.textContent=challenge.name
-  storyHint.textContent=challenge.won?'Vitória no Farol':challenge.barrier?(challenge.mode===0?'Alterne Gelo e Raio':'Defenda os focos'):'Derrote o Sentinela'
+  storyHint.textContent=challenge.won?'Vitória no Farol':challenge.ritual?'Interrompa o ritual!':challenge.barrier?(challenge.mode===0?'Alterne Gelo e Raio':'Defenda os focos'):'Derrote o Sentinela'
   storyCount.textContent=farolClock(challenge.end-state.now)
  }
- const signature=[state.farol?.near,state.farol?.title,state.farol?.appearance,challenge?.hp,challenge?.barrier,challenge?.mark,challenge?.focus?.at,challenge?.focusResult,challenge?.won,f.unlocked,f.step,f.near,s.complete,s.near,q.visited,q.complete,p.room,p.quest?.i,...s.objectives.map(a=>a.count),p.quest?p[rules.quests[p.quest.i][1]]:null].join(':')
+ const interrupt=document.getElementById('farolInterrupt')
+ interrupt.hidden=!challenge?.ritual
+ interrupt.disabled=!challenge?.canInterrupt
+ interrupt.textContent=challenge?.canInterrupt?'✷ Interromper ritual':'✷ Aproxime-se para interromper'
+ const signature=[state.farol?.near,state.farol?.title,state.farol?.appearance,challenge?.hp,challenge?.barrier,challenge?.mark,challenge?.lensReady,challenge?.focus?.at,challenge?.focusResult,challenge?.ritual?.at,challenge?.canInterrupt,challenge?.ritualResult,challenge?.won,f.unlocked,f.step,f.near,s.complete,s.near,q.visited,q.complete,p.room,p.quest?.i,...s.objectives.map(a=>a.count),p.quest?p[rules.quests[p.quest.i][1]]:null].join(':')
  if(current===4&&signature!==storySignature){const top=popup.scrollTop;storyPanel();popup.scrollTop=top}
  storySignature=signature
 }
@@ -201,30 +205,46 @@ function farolPanel(f){
   node(popup,'p','A mecânica muda às segundas, 00:00 UTC.')
   node(popup,'p','Conclua a Expedição e reúna o grupo inteiro ao lado de Lia, na Vila do Cedro. A vitória concede título e insígnia de nome, sem poder de combate.')
   button('Iniciar desafio','farolStart',!f.near)
+  node(popup,'p','Veterano · '+f.modifier+' · '+(f.unlockedVeteran?'Vença para descobrir uma receita alternativa de Grimório e ganhar a insígnia ✷.':'Libere vencendo o desafio normal.'))
+  button('Iniciar veterano','farolVeteran',!f.near||!f.unlockedVeteran)
   if(f.last)node(popup,'p',f.last)
  }else if(a.won){
-  node(popup,'p','Vitória! Você conquistou o título Guardião do Farol e a insígnia ✦.')
+  node(popup,'p',a.veteran?'Vitória veterana! Insígnia ✷ e a receita Eco da sua classe no Grimório.':'Vitória! Você conquistou o título Guardião do Farol e a insígnia ✦.')
   button('Voltar à Vila do Cedro','farolLeave')
  }else{
   node(popup,'div',a.name+' · Sentinela '+a.hp+' / '+a.max+' PV','story-step')
   if(a.barrier&&a.mode===0){
    node(popup,'p','Use Gelo e Raio em sequência em até 6,5 s. Toda classe pode usar as lentes abaixo.')
    if(a.mark!==null)node(popup,'p',a.mark===2?'Gelo marcado · aplique Raio.':'Raio marcado · aplique Gelo.')
-   button('Lente de Gelo','farolIce')
-   button('Lente de Raio','farolLightning')
+   button('Lente de Gelo','farolIce',!a.lensReady)
+   button('Lente de Raio','farolLightning',!a.lensReady)
   }else if(a.barrier){
    node(popup,'p','Entre no círculo azul e fique até o pulso. Proteja dois focos seguidos ('+a.seals+'/2).')
    if(a.focusResult)node(popup,'p',a.focusResult)
   }else node(popup,'p','Barreira rompida. Ataque e saia dos círculos vermelhos.')
+  if(a.veteran&&a.mode===1)node(popup,'p','Os focos se movem. Acompanhe o círculo azul até o pulso.')
+  if(a.veteran&&a.mode===0){
+   node(popup,'p','Ao iniciar o ritual, aproxime-se do Sentinela e interrompa antes do pulso. Se não interromper, afaste-se do anel dourado.')
+   if(a.ritual)button('Interromper ritual','farolInterrupt',!a.canInterrupt)
+   if(a.ritualResult)node(popup,'p',a.ritualResult)
+  }
   button('Abandonar desafio','farolLeave')
  }
  if(f.title){
   node(popup,'p','Título: '+f.title+' · Melhores tempos: '+f.best.map(v=>v===null?'—':farolClock(v)).join(' / ')+' (Tempestade / Focos)')
+  if(f.aurora)node(popup,'p','Tempos veteranos: '+f.veteranBest.map(v=>v===null?'—':farolClock(v)).join(' / ')+' (Ritual / Focos Errantes)')
   button(f.appearance?'Ocultar insígnia':'Exibir insígnia','farolAppearance')
  }
 }
 function drawFarolFocus(t){
- const focus=state.farol?.active?.focus
+ const a=state.farol?.active
+ if(a?.ritual){
+  const {x,y,at}=a.ritual
+  castZone(x,y,105,'#ffd27f',.21+.09*Math.sin(t/120))
+  const [u,v]=project(x,y)
+  title(u,v+19,'✷ Ritual · '+Math.max(0,(at-t)/1000).toFixed(1),'#ffe19a')
+ }
+ const focus=a?.focus
  if(!focus)return
  const {x,y,at,radius}=focus
  castZone(x,y,radius,'#39dcf7',.26+.10*Math.sin(t/130))

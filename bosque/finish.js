@@ -320,6 +320,7 @@ function paintSouth(){
  scenery.push({x:450,y:655,paint(u,v){
  const s=state.front.south
  if(!s)return
+ const winnerHue=s.last?'#db93ff':gold
  const hue=s.contested?'#ff635c':s.owner?'#71f5d1':gold
  castZone(450,655,62,hue,.22)
  oval(u,v,31,13,'#18253299')
@@ -330,6 +331,24 @@ function paintSouth(){
  for(let d=-2;d<=2;d++)box(u+d*9-3,v-55,7,10,'#b9c5c2')
  box(u-5,v-24,10,22,ink);box(u-1,v-84,3,32,gold)
  for(let j=0;j<26;j++)box(u+2+j,v-83+Math.sin(j/6+performance.now()/300)*2,1,16,hue)
+ if(s.last){
+  box(u-30,v-62,2,34,winnerHue);box(u-48,v-60,18,13,winnerHue);box(u-42,v-57,4,7,gold)
+  title(u,v-108,'Estandarte · '+s.last,winnerHue)
+ }
  title(u,v-93,s.contested?'Em disputa':s.attacker?s.attacker+' · '+s.progress+'%':s.owner||'Torre da Vigília',hue)
  }})
+}
+
+function supplyPosts(){
+ if(p.room)return []
+ return (state.front.south?.routes||[]).map(route=>({...route,paint(u,v){
+  const hue=route.occupied||route.readyAt>state.now?'#8991ac':'#ffca71'
+  castZone(route.x,route.y,route.radius,hue,.19)
+  oval(u,v,20,8,'#18253299')
+  box(u-13,v-19,26,20,ink);box(u-11,v-17,22,16,'#905c35')
+  box(u-11,v-13,22,2,'#d79858');box(u-11,v-6,22,2,'#cd8951')
+  box(u-9,v-17,2,16,'#534b49');box(u+7,v-17,2,16,'#534b49')
+  box(u-2,v-12,4,4,hue)
+  title(u,v-27,(route.id==='north'?'A · ':'B · ')+route.name,hue)
+ }}))
 }

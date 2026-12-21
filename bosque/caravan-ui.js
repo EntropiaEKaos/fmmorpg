@@ -4,6 +4,8 @@ const caravanLabels={
  ambush:'Emboscada · derrote as vespas',
  repair:'Roda quebrada · ajude no reparo',
  success:'Caravana chegou aos Campos de Âmbar',
+ rescue:'Resgate de Âmbar · recupere a carga no acampamento',
+ rescued:'Os suprimentos foram recuperados',
  failed:'A caravana não conseguiu chegar'
 }
 let caravanHeaderKey='',wagonMotion=null
@@ -28,35 +30,57 @@ function caravanPanel(){
  node(popup,'p',caravanLabels[v.phase])
  const seconds=v.ends?Math.max(0,Math.ceil((v.ends-state.now)/1000)):0
  if(seconds&&v.phase==='staging')node(popup,'p','Partida em '+seconds+' s. Cruze o portão oeste para encontrar a carroça no Bosque.')
- if(seconds&&['failed','success'].includes(v.phase))node(popup,'p','Nova escolta em '+seconds+' s.')
- if(v.repairs)node(popup,'p','Roda sendo reparada. O responsável precisa ficar parado.')
- if(v.wagon&&v.phase!=='staging'){
+ if(seconds&&v.phase==='rescue')node(popup,'p','Campos de Âmbar · procure o losango no mapa. Tempo restante: '+seconds+' s.')
+ if(seconds&&['failed','success','rescued'].includes(v.phase))node(popup,'p','Nova escolta em '+seconds+' s.')
+ if(v.repairs)node(popup,'p',v.phase==='rescue'?'Recuperando a carga. Fique parado.':'Roda sendo reparada. O responsável precisa ficar parado.')
+ if(v.wagon&&!['staging','rescue'].includes(v.phase)){
   node(popup,'p','Integridade da carroça: '+v.integrity+' / '+v.maxIntegrity)
   const bar=node(popup,'progress');bar.value=v.integrity;bar.max=v.maxIntegrity;bar.setAttribute('aria-label','Integridade da carroça')
  }
- if(v.joined)node(popup,'p',v.rewarded?'Carga entregue: +3 Resinas · +65 ouro · +95 XP.':'Sua escolta: '+Math.min(9,v.travel)+'/9 s em marcha · '+(v.contributed?'incidente ajudado':'ajude no próximo incidente')+'.')
+ const rescue=['rescue','rescued'].includes(v.phase)
+ if(v.phase==='rescue')node(popup,'p',v.rescueLeft?'Vespas restantes: '+v.rescueLeft+'.':'Acampamento seguro. Aproxime-se para recuperar a carga.')
+ if(v.joined)node(popup,'p',v.rewarded?(rescue?'Carga recuperada: +2 Resinas · +40 ouro · +65 XP.':'Carga entregue: +3 Resinas · +65 ouro · +95 XP.'):(rescue?'Resgate: ':v.late?'Reforço da escolta: ':'Sua escolta: '+Math.min(9,v.travel)+'/9 s em marcha · ')+(v.contributed?'contribuição registrada':'contribua para a missão')+'.')
  if(v.phase==='staging'&&!v.wagon)node(popup,'p','Procure a carroça perto do portão oeste da Vila do Cedro.')
  if(!v.eligible)node(popup,'p','Escolta liberada no nível 3.')
  if(v.wagon&&v.eligible&&!v.joined){
-  const b=node(popup,'button','Entrar na escolta');b.disabled=!v.near;b.onclick=()=>{send('joinCaravan');b.disabled=true}
+  const b=node(popup,'button',v.phase==='rescue'?'Entrar no resgate':'Entrar na escolta');b.disabled=!v.near;b.onclick=()=>{send('joinCaravan');b.disabled=true}
  }
  if(v.phase==='repair'&&v.joined&&!v.repairs){
   const b=node(popup,'button','Reparar a roda');b.disabled=!v.canRepair;b.onclick=()=>{send('repairCaravan');b.disabled=true;closePanel()}
  }
+ if(v.phase==='rescue'&&v.joined&&!v.repairs){
+  const b=node(popup,'button','Recuperar a carga');b.disabled=!v.canRecover;b.onclick=()=>{send('recoverCaravan');b.disabled=true;closePanel()}
+ }
+ if(v.recipes)cedarWorkshop(popup,v)
  node(popup,'p','Perto da carroça, o batedor limita os ferimentos por contato de monstros a 3 PV por pulso. Desvie normalmente de ataques marcados.')
- node(popup,'p','Acompanhe a carroça, contribua e esteja por perto na entrega. A Resina é negociável e serve para o Estandarte e para receitas alternativas de tomos.')
+ node(popup,'p','Dano efetivo nas vespas, cura de outro participante ferido ou reparo contam como contribuição. Reforços podem entrar durante o trajeto. No resgate, recuperar a carga também conta.')
  popup.scrollTop=pos
 }
+function cedarWorkshop(parent,v){
+ if(!v?.recipes)return
+ const card=node(parent,'div');card.className='tome-entry'
+ node(card,'b','Receitas da entrega · Vila do Cedro')
+ for(const [id,r] of Object.entries(v.recipes)){
+  const row=node(card,'div');row.className='row'
+  const label=node(row,'div',r.label+' · '+r.quantity+' '+rules.items[r.item])
+  node(label,'small',Object.entries(r.cost).map(([i,n])=>rules.items[i]+' × '+n).join(' + '))
+  const b=node(row,'button','Criar');b.onclick=()=>send('cedarRecipe',{id})
+ }
+}
+let cedarOpen=false
 function syncCaravan(action){
  const v=state.caravan
  if(!v)return
  updateWagon(v.wagon,p.room,performance.now())
- const key=JSON.stringify([v.phase,v.near,v.canRepair,v.joined,v.eligible,v.integrity,v.travel,v.rewarded,v.contributed,!!v.wagon,!!v.repairs,v.ends?Math.floor((v.ends-state.now)/1000):0])
+ const hasStock=!!v.recipes
+ if(current===0&&(hasStock!==cedarOpen||action?.op==='cedarRecipe')){const top=popup.scrollTop;panel(0);popup.scrollTop=top}
+ cedarOpen=hasStock
+ const key=JSON.stringify([v.phase,v.near,v.canRepair,v.canRecover,v.rescueLeft,v.late,hasStock,v.joined,v.eligible,v.integrity,v.travel,v.rewarded,v.contributed,!!v.wagon,!!v.repairs,v.ends?Math.floor((v.ends-state.now)/1000):0])
  if(v.rewarded&&p.amberCaravan?.id!==lastCaravanReward){
   lastCaravanReward=p.amberCaravan?.id
-  tell('Caravana entregue · +3 Resinas · +65 ouro · +95 XP')
+  tell(p.amberCaravan?.rescue?'Carga recuperada · +2 Resinas · +40 ouro · +65 XP':'Caravana entregue · +3 Resinas · +65 ouro · +95 XP')
  }
- if(current===16&&(key!==caravanHeaderKey||['joinCaravan','repairCaravan'].includes(action?.op)))caravanPanel()
+ if(current===16&&(key!==caravanHeaderKey||['joinCaravan','repairCaravan','recoverCaravan','cedarRecipe'].includes(action?.op)))caravanPanel()
  caravanHeaderKey=key
 }
 let lastCaravanReward=null
@@ -73,17 +97,26 @@ function pickCaravan(u,v){
  const [x,y]=project(wagon.x,wagon.y)
  if(Math.hypot(x-u,y-v-12)>30)return false
  const stateV=state.caravan
- if(stateV.phase==='ambush'&&state.mobs.some(m=>{
+ if(['ambush','rescue'].includes(stateV.phase)&&state.mobs.some(m=>{
   if(!m.caravan||!(m.h>0))return false
   const [mx,my]=project(m.x,m.y)
   return Math.hypot(mx-u,my-v-13)<25
  }))return false
+ if(stateV.canRecover){send('recoverCaravan');return true}
  if(stateV.canRepair){send('repairCaravan');return true}
  panel(16);return true
 }
 function caravanObjects(t){
  const wagon=smoothWagon(t)
- return wagon?[{...wagon,paint:(x,y)=>paintWagon(x,y,wagon.dir),service:true}]:[]
+ return wagon?[{...wagon,paint:(x,y)=>state.caravan?.phase==='rescue'?paintRescue(x,y):paintWagon(x,y,wagon.dir),service:true}]:[]
+}
+function paintRescue(x,y){
+ oval(x,y+1,25,7,'#20163188')
+ for(const [dx,dy] of [[-15,-4],[1,-9],[10,1]]){
+  box(x+dx,y+dy-10,13,11,'#362722');box(x+dx+1,y+dy-9,11,8,'#84563b')
+  box(x+dx+2,y+dy-8,9,2,'#c48b55');box(x+dx+5,y+dy-9,2,8,'#b1733c')
+ }
+ title(x,y-26,'◆ Carga saqueada','#ffdd87')
 }
 function paintWagon(x,y,dir){
  c.save();c.translate(x,y);c.scale(dir,1)

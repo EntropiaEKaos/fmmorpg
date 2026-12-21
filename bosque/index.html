@@ -11,6 +11,7 @@ section{right:22px;top:213px;width:220px;padding:16px;background:#0b151ce0}stron
 <header><h2>Bosque de Éldor</h2><div>━━　◆　VALDORA　◆　━━</div></header>
 <canvas id=map width=120 height=120 onclick="panel(2)"></canvas><b id=north>N</b>
 <section id="missions" role="button" tabindex="0" onclick="panel(4)" aria-label="Missões de Éldor"><strong>◆　MISSÕES [K]</strong><hr><em id="storyName">Sinais na trilha</em><p><span id="storyHint">Capítulo I</span> <em id="storyCount"></em></p></section>
+<button type="button" id="farolInterrupt" hidden onclick="cmd.action={op:'farolInterrupt'}">✷ Interromper ritual</button>
 <footer id=chatDock hidden aria-label="Chat de Valdora">
 <div id=chatHeading><strong>CHAT DO REINO</strong><small id=online></small><button type=button id=socialToggle>Amigos</button><button type=button id=chatFold aria-label="Recolher ou abrir chat" aria-expanded=true>−</button></div>
 <div id=chatBody><div id=chatChannels aria-label="Canais"></div><div id=log role=log aria-label="Mensagens"></div>
@@ -53,5 +54,5 @@ section{right:22px;top:213px;width:220px;padding:16px;background:#0b151ce0}stron
 </div>
 <div id=rituals hidden></div><div id=party hidden></div>
 <div id=fallen hidden><b id=revival></b><button onclick="cmd.release=true">Voltar ao bosque agora</button></div>
-<script src=rites.js></script><script src=attributes.js></script><script src=subclasses.js></script><script src=support.js></script><script src=finish.js></script><script src=camera.js></script><script src=adventure.js></script><script src=story.js></script><script src=community.js></script><script src=grimoire.js></script><script src=grimoire-ui.js></script><script src=inventory-ui.js></script><script src=wanderers.js></script><script src=caravan-ui.js></script><script src=game.js></script>
+<script src=rites.js></script><script src=attributes.js></script><script src=subclasses.js></script><script src=support.js></script><script src=finish.js></script><script src=camera.js></script><script src=adventure.js></script><script src=story.js></script><script src=community.js></script><script src=grimoire.js></script><script src=grimoire-ui.js></script><script src=inventory-ui.js></script><script src=wanderers.js></script><script src=caravan-ui.js></script><script src=vigilia-ui.js></script><script src=game.js></script>
 </body></html>

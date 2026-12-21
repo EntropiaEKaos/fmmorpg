@@ -2,13 +2,13 @@ import {clearMark} from './elements.mjs'
 import {clearSpecialty,healingSpecialty,receivedDamage} from './subclasses.mjs'
 import {beginCast,casting,breakCast} from './casting.mjs'
 const dist=(p,a)=>Math.hypot(p.x-a.x,p.y-a.y)
-const restore=(a,n)=>{a.hp=Math.min(rules.stats(a).hp,a.hp+n)}
 import {wardDamage} from './grimoire.mjs'
 
 export function defend(p,t){
  return p.guard>t?.35:1
 }
-export function encounters({players,mobs,stop,home,same,enemies,act,messages}){
+export function encounters({players,mobs,stop,home,same,enemies,act,messages,onHeal=()=>{}}){
+ function restore(a,n,t,p){const before=a.hp;a.hp=Math.min(rules.stats(a).hp,a.hp+n);if(p&&a.hp>before)onHeal(p,a,t,a.hp-before)}
  function down(p,t){
  clearMark(p)
  if(p.down||p.out)return
@@ -43,7 +43,7 @@ export function encounters({players,mobs,stop,home,same,enemies,act,messages}){
  }
  revive(target,t,s);messages.push(p.name+' ressuscitou '+target.name+'.')
  }else if(i===3){
- for(const a of friends)if(dist(p,a)<=s.radius){restore(a,s.heal);a.blessed=t}
+ for(const a of friends)if(dist(p,a)<=s.radius){restore(a,s.heal,t,p);a.blessed=t}
  target=p
  }else if(i===5){
  if(p.match)return 'O servo só ataca monstros fora da arena.'
@@ -52,8 +52,8 @@ export function encounters({players,mobs,stop,home,same,enemies,act,messages}){
  if(!target)return 'Selecione um aliado vivo a até 155 unidades.'
  healingSpecialty(p,target,i,t)
  const immediate=i===2&&s.immediate
- if(i===1||immediate)restore(target,s.heal)
- if(i===2)target.hot={amount:s.heal,next:t+1000,left:immediate?5:6}
+ if(i===1||immediate)restore(target,s.heal,t,p)
+ if(i===2)target.hot={source:p.id,amount:s.heal,next:t+1000,left:immediate?5:6}
  target.blessed=t
  }
  p.lock=t+300;p.mp-=s.cost;p.cool[i]=t+s.cd
@@ -65,7 +65,7 @@ export function encounters({players,mobs,stop,home,same,enemies,act,messages}){
  return true
  }
  if(p.hot&&t>=p.hot.next){
- restore(p,p.hot.amount);p.blessed=t;p.hot.next=t+1000
+ restore(p,p.hot.amount,t,[...players.values()].find(a=>a.id===p.hot.source));p.blessed=t;p.hot.next=t+1000
  if(--p.hot.left<=0)p.hot=null
  }
  if(p.summon){

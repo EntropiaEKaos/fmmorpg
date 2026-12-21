@@ -5,13 +5,14 @@ import './rites.js'
 import './attributes.js'
 import './grimoire.js'
 import {prepareGrimoire,grimoireAction,grimoireView,findTome,tomeAid,wardDamage,usableTome} from './grimoire.mjs'
+const matchRecipe=(p,s)=>p.grimoire.known.includes(s.id)
 const hero=job=>({id:'hero-'+job,job,room:3,x:0,y:0,race:0,level:1,hits:0,bag:Array(20).fill(40),gold:150,hp:50,talents:[0,0,0]})
-assert.equal(new Set(rules.grimoire.flat().map(s=>s.id)).size,16)
+assert.equal(new Set(rules.grimoire.flat().map(s=>s.id)).size,24)
 for(let job=0;job<8;job++){
  const p=hero(job)
  prepareGrimoire(p)
- const [a,b]=rules.grimoire[job]
- assert.equal(grimoireView(p,Date.now()).recipes.length,2)
+ const [a,b,echo]=rules.grimoire[job]
+ assert.equal(grimoireView(p,Date.now()).recipes.length,3)
  assert.match(grimoireAction(p,{op:'equipTome',id:a.id}),/Aprenda/)
  assert.match(grimoireAction(p,{op:'craftTome',id:a.id}),/Capítulo I/)
  assert.match(grimoireAction(p,{op:'craftTome',id:rules.grimoire[(job+1)%8][0].id}),/não pertence/)
@@ -42,6 +43,20 @@ for(let job=0;job<8;job++){
  prepareGrimoire(persisted)
  assert.equal(findTome(persisted,b.id),b)
  assert.equal(rules.tomeProfile(p,a).cd,a.cd)
+ assert.match(grimoireAction(p,{op:'craftTome',id:echo.id}),/Farol Veterano/)
+ p.farolRecord={veteranBest:{0:20_000}}
+ assert.equal(grimoireView(p,Date.now()).recipes[2].chapterDone,true)
+ const normal=rules.tomeProfile(p,a),side=rules.tomeProfile(p,echo)
+ assert(side.radius>normal.radius&&side.cost>normal.cost&&side.cd>normal.cd)
+ assert((side.damage||side.heal||side.ward)<(normal.damage||normal.heal||normal.ward))
+ p.gold=65
+ assert.match(grimoireAction(p,{op:'craftTome',id:echo.id,variant:'amber'}),/indisponível/)
+ assert.match(grimoireAction(p,{op:'craftTome',id:echo.id}),/aprendido/)
+ assert.equal(p.gold,0)
+ assert(matchRecipe(p,echo))
+ assert.match(grimoireAction(p,{op:'equipTome',id:echo.id}),/Equipado/)
+ prepareGrimoire(p)
+ assert.equal(findTome(p,echo.id),echo)
 }
 const p=hero(4),ally=hero(0),stranger=hero(2)
 stranger.room=4
@@ -60,4 +75,4 @@ a.attributes=[10,0,8,5,5,3,0,0,0,0]
 const trained=rules.tomeProfile(a,bruiser,true)
 assert.ok(trained.damage>untrained.damage&&trained.cost<untrained.cost&&trained.cd<untrained.cd&&trained.rootMs>untrained.rootMs)
 assert.equal(rules.tomeProfile(hero(7),rules.grimoire[7][0]).classMastery,undefined)
-console.log('Grimório: 16 receitas, dupla aprendizagem, espaço único, capítulos, custos, troca, legado, escala e restrições OK')
+console.log('Grimório: 24 receitas, Eco horizontal, espaço único, capítulos, custos, troca, legado, escala e restrições OK')

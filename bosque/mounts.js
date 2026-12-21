@@ -77,6 +77,10 @@ function paintMount(a,x,y,t,moving,preview=false,pose=null){
  c.globalAlpha=1
  }
  c.drawImage(art.image,art.x/res,seat+art.y/res,art.image.width/res,art.image.height/res)
+ if(id===0&&a.cartographerCape){
+  const cloth=['  DDDDDDDDDD  ',' DTTTTTTTTTTD ',' DTTGGGGTTTTD ',' DTTGTTGTTTTD ',' DTTGGGGTTTTD ','  DTTTTTTTTD  ','  DGGGGGGGGD  ','   D D  D D   '],pal={D:'#172431',T:'#368b83',G:'#e0bc67'}
+  cloth.forEach((line,j)=>[...line].forEach((ch,i)=>{if(pal[ch])box(-25+i*1.7,seat+7+j*1.7,1.8,1.8,pal[ch])}))
+ }
  // Reins lead to the neck guard and follow the rider's wrist.
  const endX=id===1?22:24,endY=id<2?-2:8
  for(let k=0;k<2;k++)for(let n=0;n<17;n++){
@@ -114,8 +118,9 @@ function stablePanel(town){
  const goals=rules.rideGoals(p,i)
  const progress=owned?'':goals.map(([label,n,total])=>'<small style="color:'+(n>=total?'#8aebc0':'#ffc589')+'">'+label+' · '+Math.min(n,total)+'/'+total+'</small>').join('')
  const controls=!owned&&(i===0||goals.some(([,n,total])=>n<total))?(i===0?'Grátis':price+' moedas'):owned?btn(active?'Desmontar':'Chamar','animal',i):town?btn('Comprar · '+price,'animal',i):price+' moedas na cidade'
+ const manto=i===0&&town&&owned&&state.collection?.corcel?row('Manto do Cartógrafo','Visual da coleção de Éldor · sem bônus','<button type=button onclick="send(&quot;corcelCosmetic&quot;)">'+(p.cartographerCape?'Guardar manto':'Equipar manto')+'</button>'):''
  const options=Object.keys(mounts).map(id=>'<button aria-pressed="'+(+id===i)+'" onclick="stableChoice='+id+';city(4)">'+rules.animals[id]+'</button>').join('')
- return '<div class="stableChoices">'+options+'</div><div class="paddock"><canvas width="360" height="196" id="stableView" aria-label="Prévia de '+rules.animals[i]+'"></canvas><button onclick="stableMoving=!stableMoving;city(4)">'+(stableMoving?'Parar':'Galopar')+'</button></div>'+row(rules.animals[i]+(active?' · Ativa':''),(owned?'':desc+progress)+growth+passive,controls)
+ return '<div class="stableChoices">'+options+'</div><div class="paddock"><canvas width="360" height="196" id="stableView" aria-label="Prévia de '+rules.animals[i]+'"></canvas><button onclick="stableMoving=!stableMoving;city(4)">'+(stableMoving?'Parar':'Galopar')+'</button></div>'+row(rules.animals[i]+(active?' · Ativa':''),(owned?'':desc+progress)+growth+passive,controls)+manto
 }
 function updateStableProgress(){
  const bar=document.querySelector('#stableDistance + progress')

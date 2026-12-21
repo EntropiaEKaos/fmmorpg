@@ -1,4 +1,5 @@
 import {randomUUID} from 'node:crypto'
+import {groupBoard,inRecruitment,isMural} from './group-board.mjs'
 import {templates,edit,running,prize} from './content.mjs'
 import {owner} from './storage.mjs'
 import {drop} from './frontier.mjs'
@@ -7,7 +8,7 @@ import {beginCast,casting} from './casting.mjs'
 const dist=(p,a)=>Math.hypot(p.x-a.x,p.y-a.y)
 const norm=s=>String(s||'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().trim()
 const safe=s=>typeof s==='string'&&s.trim().length>0&&s.length<=240
-export function campaign({players,mobs,world,messages,earn,home,stop,act,same}){
+export function campaign({players,mobs,world,messages,earn,home,stop,act,same,limit=()=>true}){
  const data=world.data
  const catalog=data.catalog??=templates()
  catalog.seal??=templates().seal
@@ -23,6 +24,12 @@ export function campaign({players,mobs,world,messages,earn,home,stop,act,same}){
  const find=id=>all().find(p=>p.id===id)
  const group=p=>p.squad?all().filter(a=>a.squad===p.squad):[p]
  const groups=new Map(),runs=new Map(),shots=[]
+ const groupLeader=p=>groups.get(p.squad)?.lead
+ const createGroup=p=>{
+  p.squad=randomUUID();groups.set(p.squad,{lead:p.id,turn:0});p.invite=null
+ }
+ const blocked=(a,b)=>[[a,b],[b,a]].some(([from,to])=>data.social?.blocked?.[from]?.some(q=>q.id===to))
+ const board=groupBoard({group,find,leader:groupLeader,create:createGroup,blocked,limit})
  let active=[],next=0
  function leave(p){
  const g=groups.get(p.squad)
@@ -31,6 +38,7 @@ export function campaign({players,mobs,world,messages,earn,home,stop,act,same}){
  const rest=all().filter(a=>a.squad===id)
  if(!rest.length)groups.delete(id)
  else if(g.lead===p.id)g.lead=rest[0].id
+ board.prune(Date.now())
  }
  function init(p){
  if(!groups.has(p.squad))p.squad=null
@@ -118,6 +126,7 @@ export function campaign({players,mobs,world,messages,earn,home,stop,act,same}){
  shots.push(shot);p.mp-=def.cost;p.lock=t+200;p.shotCD[id]=t+def.cd;stop(p)
  }
  function tick(t){
+ board.prune(t)
  for(let j=shots.length-1;j>=0;j--){
  const s=shots[j]
  if(t<s.at)continue
@@ -145,6 +154,7 @@ export function campaign({players,mobs,world,messages,earn,home,stop,act,same}){
  }
  function enabled(a){return !catalog.event.some(e=>e.beast===a.id)||active.some(e=>e.beast===a.id)}
  function action(p,a,t){
+ if(isMural(a.op))return board.edit(p,a,t)
  if(['craftTome','equipTome'].includes(a.op))return casting(p)?'Aguarde o fim da conjuração.':grimoireAction(p,a,t)
  const q=find(a.id),g=groups.get(p.squad)
  if(a.op==='seal'){
@@ -163,16 +173,19 @@ export function campaign({players,mobs,world,messages,earn,home,stop,act,same}){
  }
  if(a.op==='squad'){
  if(p.squad)return 'Você já está em um grupo.'
- p.squad=randomUUID();groups.set(p.squad,{lead:p.id,turn:0});return 'Grupo criado.'
+ createGroup(p);return 'Grupo criado.'
  }
  if(a.op==='invite'){
- if(g?.lead!==p.id||!q||q.squad||q.match||q.room>=15||p.room>=15||group(p).length>=20)return 'Convite indisponível.'
+ if(g?.lead!==p.id||!inRecruitment(p,t)||!inRecruitment(q,t)||q.squad||q.invite?.until>t||blocked(p.id,q.id)||group(p).length>=20)return 'Convite indisponível.'
  q.invite={id:p.squad,by:p.name,until:t+60000};return 'Convite enviado.'
  }
+ if(a.op==='declineInvite'){p.invite=null;return 'Convite recusado.'}
  if(a.op==='accept'){
- const leader=find(groups.get(p.invite?.id)?.lead)
- if(p.squad||!leader||leader.room>=15||p.invite.until<t||group(leader).length>=20||p.room>=15)return 'Convite expirado.'
- p.squad=p.invite.id;p.invite=null;return 'Você entrou no grupo.'
+ const inv=p.invite,host=find(groups.get(inv?.id)?.lead)
+ if(p.squad||!host||!inRecruitment(host,t)||!inRecruitment(p,t)||inv.until<=t||blocked(p.id,host.id)||group(host).length>=20||inv.mural&&!board.confirmInvite(p,inv,host,t)){
+  p.invite=null;return 'Convite expirado ou indisponível.'
+ }
+ p.squad=inv.id;p.invite=null;board.prune(t);return 'Você entrou no grupo.'
  }
  if(a.op==='leaveGroup'){if(p.room>=15)home(p);leave(p);return 'Você saiu do grupo.'}
  if(a.op==='launch')return launch(p,a.id)
@@ -209,7 +222,7 @@ export function campaign({players,mobs,world,messages,earn,home,stop,act,same}){
  })
  return {balance:catalog.balance.map(c=>[c.hp,c.mp,c.reach,c.atk]),lore,leader:g?.lead,party:group(p).map(a=>({id:a.id,name:a.name,room:a.room,hp:a.hp})),invite:p.invite?.until>t?p.invite.by:null,
  online:all().map(a=>({id:a.id,name:a.name,group:!!a.squad})),raids:catalog.raid,run:run&&{phase:run.boss.phase,end:run.end,shield:run.boss.shield,won:run.won,name:run.boss.name},
- grimoire:grimoireView(p,t),signature:imbue(p,rules.signature(p.job)),seals:catalog.seal,spells:catalog.shot.map(s=>imbue(p,s)),shots:shots.filter(s=>same(p,{id:s.source,room:s.room,match:s.match})),events:active.map(e=>e.name),
+ mural:board.view(p,t),grimoire:grimoireView(p,t),signature:imbue(p,rules.signature(p.job)),seals:catalog.seal,spells:catalog.shot.map(s=>imbue(p,s)),shots:shots.filter(s=>same(p,{id:s.source,room:s.room,match:s.match})),events:active.map(e=>e.name),
  inbox:desk.tickets.filter(o=>o.from===p.id).slice(0,10),mail:desk.mail.filter(m=>m.id===p.id).slice(0,8)}
  }
  function banned(p,key){return desk.bans.find(a=>a.until>Date.now()&&(a.id===p?.id||a.account&&a.account===owner(key)))}

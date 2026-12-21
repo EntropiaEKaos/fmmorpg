@@ -1,3 +1,4 @@
+import {CRYPT_START} from "./crypt.mjs"
 const WEEK=7*24*60*60*1000
 const MONDAY=4*24*60*60*1000
 const LIMIT=12*60*1000
@@ -33,7 +34,7 @@ export function farolChallenge({players,stop,hub,save,damage}){
   p.room=3;p.x=lia.x-30;p.y=lia.y-12;stop(p);save(p)
  }
  function recover(p){
-  if(p.room>=1000&&!runFor(p)?.ids.includes(p.id))detach(p,'A sessão anterior do Farol terminou.')
+  if(p.room>=1000&&p.room<CRYPT_START&&!runFor(p)?.ids.includes(p.id))detach(p,'A sessão anterior do Farol terminou.')
  }
  function complete(r,t){
   r.won=true;r.end=t+45000;r.boss.blast=null;r.ritual=null
@@ -91,7 +92,13 @@ export function farolChallenge({players,stop,hub,save,damage}){
    if(group.length>3)return 'O Farol aceita de 1 a 3 participantes.'
    if(veteran&&group.some(a=>!a.farolRecord?.title))return 'Todos precisam ter vencido um Desafio normal.'
    if(group.some(a=>!near(a)||!access(a)||t-a.last>4000))return 'Todos precisam estar junto de Lia, fora da fila e com a expedição concluída.'
-   const room=nextRoom++,week=farolWeek(t),max=330+180*(group.length-1)
+   let room=null
+  for(let n=0;n<CRYPT_START-1000;n++){
+   const candidate=nextRoom;nextRoom=candidate===CRYPT_START-1?1000:candidate+1
+   if(!runs.has(candidate)){room=candidate;break}
+  }
+  if(room===null)return 'O Farol está lotado. Tente novamente em instantes.'
+  const week=farolWeek(t),max=330+180*(group.length-1)
    const boss={id:'farol-desafio',room,x:76,y:0,h:max,max,tier:3,farolGuardian:true,challenge:true,label:'Sentinela de Aster',barrier:true}
    const run={room,started:t,end:t+LIMIT,mode:week.mode,veteran,boss,ids:group.map(a=>a.id),nextBlast:t+1400,nextFocus:t+2000,nextRitual:t+16000,seals:0,focusIndex:0,second:false}
    runs.set(room,run)

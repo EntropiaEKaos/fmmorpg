@@ -41,6 +41,8 @@ Abra [localhost:3000](http://localhost:3000), crie seu herói e pressione **K** 
 
 - **Vigília Viva** em Cidades: Caravanas de Âmbar com desfechos, rotas de guerra e Farol Veterano. Veja as [regras no Códice](docs/CODICE.md#21122026--vigília-viva).
 
+- **Companhias de Éldor** em Cidades: recrutamento voluntário, Cripta solo ou cooperativa e álbum de troféus. [Controles e regras no Códice](docs/CODICE.md#21122026--companhias-de-éldor).
+
 ## Desenvolvimento
 
 A aplicação está em [`bosque/`](bosque). O servidor Node.js comanda a simulação, e o cliente desenha o jogo em Canvas.

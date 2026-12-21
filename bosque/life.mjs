@@ -1,3 +1,4 @@
+import {placeCollectionTrophy,TROPHY_LANTERN} from './collections.mjs'
 export function prepareLife(p){
  p.bank??=0;p.vault??=Array(20).fill(0);p.trade??=-1;p.pet??=-1;p.mount??=-1;p.owned??=[]
  p.gallery??=Array(6).fill(null)
@@ -25,10 +26,12 @@ export function life(p,a,earn,stop,players=[]){
  const piece=p.gallery[i]
  if(piece){
  if(q!==null)return 'Pedestal ocupado.'
+ if(piece.trophy===TROPHY_LANTERN){p.gallery[i]=null;return 'Lanterna guardada na coleção.'}
  if(p.pack.length>=36)return 'Libere espaço na mochila.'
  p.pack.push(piece);p.gallery[i]=null
  return 'Peça devolvida à mochila.'
  }
+ if(q===TROPHY_LANTERN)return placeCollectionTrophy(p,i,q)
  const idx=p.pack.findIndex(o=>o.id===q)
  if(idx<0||p.worn.includes(q))return 'Escolha uma peça da mochila sem equipá-la.'
  p.gallery[i]=p.pack.splice(idx,1)[0]

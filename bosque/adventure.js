@@ -23,7 +23,8 @@ function adventure(j=adventureTab){
  return el
  }
  if(j===0){
- if(info.invite&&!p.squad)btn(popup,'Aceitar convite de '+info.invite,{op:'accept'})
+ btn(popup,'Abrir Mural de Grupos',()=>panel(19))
+ muralGroupControls(popup,info)
  if(!p.squad)btn(popup,'Criar grupo',{op:'squad'})
  else{
  node(popup,'p','XP e ouro compartilhados a até 240 unidades do atacante. Saque em rodízio.')
@@ -167,11 +168,12 @@ function spellTip(raw){
 function syncAdventure(old,request){
  shotFrame=performance.now()
  const a=state.adventure
+ const muralChanged=syncMural(a,request)
  const text=a.run?(a.run.won?'Vitória!':a.run.name+' · '+(a.run.shield?'Escudo':('Fase '+a.run.phase))):a.invite&&!p.squad?'Convite de '+a.invite:a.events[0]||'Crônicas'
  chronicle.textContent='✦ '+text+'　[N]'
  if(!old||old.room!==p.room)aim=null
  if(a.mail[0]?.at> (old?.last||0))tell('Advertência · Consulte N → Ajuda.')
- if(current===11&&(request.action||old?.room!==p.room||lastInvite!==a.invite||lastCount!==a.party.length)){
+ if(current===11&&(request.action||old?.room!==p.room||lastInvite!==a.invite||lastCount!==a.party.length||adventureTab===0&&muralChanged)){
  const top=popup.scrollTop;adventure();popup.scrollTop=top
  }
  lastInvite=a.invite;lastCount=a.party.length

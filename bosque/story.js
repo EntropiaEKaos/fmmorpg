@@ -41,6 +41,7 @@ function storyPanel(tab=storyTab){
   const b=node(popup,'button',name,'story-action');b.classList.toggle('on',tab===i)
   b.setAttribute('aria-pressed',String(tab===i));b.onclick=()=>storyPanel(i)
  }
+ const rootExpedition=node(popup,'button','Cripta das Raízes','story-action');rootExpedition.onclick=()=>panel(20)
  const roam=node(popup,'button','Cael, andarilho','story-action');roam.onclick=()=>panel(14)
  if(tab===2){lighthousePanel(state.lighthouse);return}
  if(tab===1){surveyPanel(q);return}

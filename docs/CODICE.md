@@ -152,3 +152,30 @@ Em **Missões (K) → Expedição ao Farol**, fale com Lia na Vila do Cedro. Con
 - **Focos Errantes:** acompanhe o círculo azul em movimento até o pulso de **5,5 s**. Proteja dois focos seguidos para abrir a barreira. Desvie das áreas vermelhas normalmente.
 - A rotação muda às **segundas-feiras, 00h UTC**. Os tempos do modo Veterano são separados. A primeira vitória revela a insígnia **✷** e a receita **Eco** da sua classe em **Oficina → Grimório de Ofício**. São oito receitas novas (uma por classe), sem remover os 16 tomos anteriores.
 - O Eco é uma opção **PvE** para a mesma vaga do Grimório: aumenta em cerca de 32% o raio ou a largura do primeiro tomo, mas perde cerca de um terço da potência por alvo, custa +3 PM e recarrega 1,7 s mais devagar. A receita custa **65 ouro** e **mais duas unidades de cada ingrediente** que o tomo base.
+
+## 21/12/2026 · Companhias de Éldor
+
+Reúna as três novidades em **Cidades (T) → Companhias de Éldor**. Isso não remove os atalhos de Crônicas, Missões ou Diário. Este pacote está na branch compartilhada de playtest.
+
+### Mural de Grupos
+
+Abra **Companhias de Éldor → Mural de Grupos** ou **Crônicas (N) → Grupo → Abrir Mural de Grupos**. Escolha Cripta das Raízes (nível 3), Farol em modo Desafio (expedição normal concluída) ou Farol Veterano (Desafio normal vencido). Você pode marcar **Primeira vez é bem-vinda** e indicar preferência por Vanguarda, Cura, Dano ou Qualquer papel. Nenhum papel é necessário para entrar.
+
+O anúncio dura até **10 min** e recebe pedidos de vaga por até **2 min**. O líder decide quem convidar; quem recebe o convite tem **1 min** para aceitar. O Mural usa o grupo normal do jogo, com no máximo três heróis por anúncio. **Conferir se todos estão prontos** abre uma checagem de **45 s** que informa quem está pronto, quem ainda não está e quem não respondeu. A troca de integrantes invalida a checagem. Ela não teleporta nem muda as regras da expedição.
+
+### Cripta das Raízes
+
+Em **Missões (K) → Cripta das Raízes**, reúna-se com Lia na Vila do Cedro a partir do **nível 3**. A instância dura até **12 min** e aceita um herói no modo de aprendizado ou um grupo de **2 a 3 aventureiros**.
+
+1. **Nó Ancestral:** aproxime-se das raízes e contenha as duas para desfazer a barreira. Solo, você tem **12 s** para alcançar a outra. Em grupo, **dois heróis diferentes** seguram as raízes dentro de **3,7 s**. Quando abrir, ataque o Nó e evite as marcas vermelhas.
+2. **Sentinela das Lanternas:** fique no círculo quando vier o pulso. Solo, a lanterna ativa alterna de lado; em grupo, ocupe os **dois círculos ao mesmo tempo**. Se a proteção falhar, a Sentinela volta a usar a barreira.
+
+A vitória concede o título **Vigia das Raízes**, registra o tempo separadamente para solo e grupo e revela a receita **Lanterna de Raiz**. Em uma cidade, use o painel da Cripta para fabricar uma única lanterna com **3 Minérios, 2 Essências e 1 Tinta** e para equipar ou guardar o efeito visual. A receita não altera os atributos de combate.
+
+### Coleções e conquistas
+
+Abra **Diário (L) → Coleções**. O álbum usa seus registros existentes de missões, bestiário e desafios. Não precisa repetir um marco já registrado no herói.
+
+- **Cartógrafo de Éldor:** entregue **Marcos de Éldor** à Maia e registre pelo menos **3 abates de cada** Limo verde, azul e rubro. Com o Corcel obtido, vá ao **Estábulo** do Cedro ou do Porto para equipar ou guardar o **Manto do Cartógrafo**. Ele muda o visual do Corcel, não a velocidade nem sua passiva.
+- **Luzes do Farol:** vença **Tempestade de Aster** e **Focos da Vigília** no **Desafio normal**. Em **Imóveis → Galeria**, selecione um pedestal livre e use **Expor lanterna**. A **Lanterna Azul do Farol** é um troféu único e pode ser retirada, não ocupa a bolsa e pode aparecer para visitantes da galeria.
+- **Diário de desafio:** acompanha as duas rotações do Farol Veterano, o Vínculo do Corcel e o título **Vigia das Raízes**. Completar essas marcas não dá poder adicional.

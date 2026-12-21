@@ -122,6 +122,7 @@ function city(i){
  }
  html+=row('Caravanas de Âmbar','Escolta PvE no nível 3 · Vila do Cedro','<button type=button onclick="panel(16)">Abrir</button>')
  html+=row('Vigília Viva','Caravanas, guerras de guilda e desafios do Farol','<button type=button onclick="panel(17)">Abrir Vigília Viva</button>')
+ html+=row('Companhias de Éldor','Grupos, Cripta e conquistas','<button type=button onclick="panel(18)">Abrir Companhias de Éldor</button>')
  html+='<p>Visite uma cidade para falar com os moradores e escolher uma profissão. A primeira escolha é gratuita.</p>'
  }else if(i===1){
  html+='<em>Mestra Yara</em><p>A primeira profissão é gratuita. A troca custa 30 moedas e substitui os bônus anteriores.</p>'
@@ -163,10 +164,12 @@ function city(i){
  const piece=items[stand]
  const show=o=>'<span style="color:'+rules.palette[o.rank]+'">'+pieceName(o)+' +'+o.plus+'</span>'
  const desc=o=>rules.rarity[o.rank]+' · '+rules.affixes[o.affix]+' +'+o.roll+' · '+rules.sets[o.set]
- if(piece)html+=row(show(piece),desc(piece),p.visiting?'':btn('Retirar','display',stand,null))
+ if(piece?.trophy==='farol-lantern')html+=row('Lanterna Azul do Farol','Troféu · coleção Luzes do Farol',p.visiting?'':btn('Guardar lanterna','display',stand,null))
+ else if(piece)html+=row(show(piece),desc(piece),p.visiting?'':btn('Retirar','display',stand,null))
  else if(!p.visiting){
  html+='<p>Pedestal '+(stand+1)+' · Escolha uma peça livre. Ela sairá da mochila até ser retirada.</p>'
  for(const o of p.pack)if(!p.worn.includes(o.id))html+=row(show(o),desc(o),btn('Expor','display',stand,"'"+o.id+"'"))
+ if(state.collection?.lantern&&!items.some(o=>o?.trophy==='farol-lantern'))html+=row('Lanterna Azul do Farol','Troféu da coleção · não ocupa mochila',btn('Expor lanterna','display',stand,"'farol-lantern'"))
  }else html+='<p>Pedestal vazio.</p>'
  html+=btn('Sair da casa','visit',3)
  }
@@ -265,7 +268,8 @@ function exhibits(){
  for(let i=0;i<6;i++){
  const o=state.estate.gallery[i]
  list.push({x:(i%3-1)*95,y:i<3?-84:87,slot:i,service:6,paint(x,y){
- const tint=o?rules.palette[o.rank]:'#ac8956'
+ const lantern=o?.trophy==='farol-lantern'
+ const tint=lantern?'#70d5ff':o?rules.palette[o.rank]:'#ac8956'
  oval(x,y,22,7,'#27142980')
  for(let j=0;j<15;j++){
  const r=j<4||j>11?16:12
@@ -276,6 +280,11 @@ function exhibits(){
  if(!o){title(x,y-20,'◇ '+(i+1),gold);return}
  const v=y-31+Math.round(Math.sin(state.now/390+i)*2)
  glow(x,v,28,tint+'ab')
+ if(lantern){
+  const pixels=['   DDD   ','   DLD   ','  DGCGD  ',' DCWCWCD ',' DCWWCCD ',' DCWCWCD ','  DGGGD  ','  GDDDG  '],pal={D:'#152239',L:'#9bd7d6',G:'#608296',C:'#42b9f3',W:'#d7f8ff'}
+  pixels.forEach((line,j)=>[...line].forEach((cell,k)=>{if(pal[cell])box(x-13+k*3,v-16+j*3,3,3,pal[cell])}))
+  title(x,v-23,'Lanterna Azul',tint);return
+ }
  const pixels=artifacts[o.slot],palette={C:tint,W:'#fff9e0',G:'#f2bc5b',B:'#90543f'}
  for(const pad of [1,0])pixels.forEach((line,row)=>[...line].forEach((ch,k)=>{
  if(ch!==' ')box(x-12+k*3-pad,v-12+row*3-pad,3+2*pad,3+2*pad,pad?'#1a172d':palette[ch])

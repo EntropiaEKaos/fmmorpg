@@ -215,17 +215,23 @@ function panel(i,details=false,npc){
  if(i===14)return openWalkingTalk(npc)
  if(i===16)return caravanPanel()
  if(i===17)return vigiliaPanel()
+ if(i===18)return companhiasPanel()
+ if(i===21)return collectionPanel()
+ if(i===20)return cryptPanel()
+ if(i===19)return muralPanel()
  if(i===13)return openGrimoire()
  if(i===12)return socialPanel()
  if(i===5)return marketPanel()
  if(i===11)return adventure()
  if(i===10)return journal()
  if(i===9)return journey()
+ if(i===4&&state.crypt?.active)return panel(20)
  if(i===4)return storyPanel(state.lighthouse.step>0?2:state.survey.unlocked?1:0)
  if(i===8)return city(0)
  if(i>=5)return expedition(i)
  popup.innerHTML='<button onclick="closePanel()">✕</button><b>'+['Oficina','Personagem','Mapa da região','Guia do aventureiro','Caçada'][i]+'</b><hr>'
  if(i===0){
+ if(state.crypt?.title)popup.insertAdjacentHTML('beforeend','<button type=button onclick="panel(20)">Lanterna de Raiz</button>')
  popup.insertAdjacentHTML('beforeend','<div class=tome-entry><button onclick="panel(13)">Abrir Grimório de Ofício</button><p>Receitas exclusivas da sua classe, sem trocar as habilidades iniciais.</p></div>')
  cedarWorkshop(popup,state.caravan)
  popup.innerHTML+='<em>Ofício '+rules.craftLevel(p)+' · '+p.crafts%5+'/5 para subir</em><p>'+inventory()+'</p><hr>'
@@ -402,7 +408,8 @@ async function sync(){
  storyTracker()
  let s=rules.stats(p)
  document.querySelector('header div').textContent=p.match?(p.out?'ELIMINADO':p.team?'EQUIPE RUBRA':'EQUIPE AZUL'):state.front.raid?'⚔ INVASÃO NAS CIDADES':Math.sin(state.now/90000)<0?'☾ NOITE':'☀ DIA'
- document.querySelector('header h2').textContent=state.farol?.active?'Farol · '+state.farol.active.name:p.room===5?'Casa de '+state.estate.name:p.room?rooms[p.room]:p.y>405?(p.x>310?'⚔ Torre da Vigília':p.x>160?'Atenção • PvP a leste':'Campos de Âmbar'):rules.zone(p)?'⚔ Fronteira PvP':p.x>175?'Atenção • PvP a leste':p.x< -855?'Ruínas do Farol':p.x< -580?'Vale dos Raios':'Bosque de Éldor'
+ syncCrypt()
+ document.querySelector('header h2').textContent=state.crypt?.active?'Cripta das Raízes':state.farol?.active?'Farol · '+state.farol.active.name:p.room===5?'Casa de '+state.estate.name:p.room?rooms[p.room]:p.y>405?(p.x>310?'⚔ Torre da Vigília':p.x>160?'Atenção • PvP a leste':'Campos de Âmbar'):rules.zone(p)?'⚔ Fronteira PvP':p.x>175?'Atenção • PvP a leste':p.x< -855?'Ruínas do Farol':p.x< -580?'Vale dos Raios':'Bosque de Éldor'
  hero.textContent=p.name;lvl.textContent='Nv. '+p.level
  for(let [el,v,max,f] of [[life,p.hp,s.hp,'#de4044'],[mana,p.mp,s.mp,'#287dde']]){
  el.textContent=v+' / '+max;el.style.background='linear-gradient(90deg,'+f+' '+v/max*100+'%,#283037 0%)'}
@@ -418,7 +425,7 @@ async function sync(){
 }
 function mini(a,x,y,z){
  let ctx=a.getContext('2d'),w=a.width,h=a.height
- ctx.drawImage(floors[state.farol?.active?15:p.room],(p.room?750:1460)+x-w*z/2,550+y-h*z/2,w*z,h*z,0,0,w,h)
+ ctx.drawImage(floors[state.crypt?.active?1:state.farol?.active?15:p.room],(p.room?750:1460)+x-w*z/2,550+y-h*z/2,w*z,h*z,0,0,w,h)
  ctx.fillStyle='#071c25aa';ctx.fillRect(0,0,w,h)
  if(!p.room){ctx.fillStyle=gold;ctx.font='14px Arial';ctx.fillText('⚑',w/2+(445-x)/z,h/2-y/z)}
  for(let m of [...state.nodes,...state.mobs,...state.players])if(m.h>0||m.hp||m.ready<=state.now){
@@ -475,6 +482,7 @@ world.onpointerdown=e=>{
  if(state.adventure.lore.some(m=>m.x!=null&&Math.hypot(x-m.x,y-m.y)<20)){adventure(2);return}
  const guide=state.story.guide
  if(guide){const [gx,gy]=project(guide.x,guide.y);if(Math.hypot(u-gx,v-gy+23)<19){panel(4);return}}
+ if(pickCrypt(u,v))return
  if(pickWalker(u,v))return
  if(pickCaravan(u,v))return
  if(selectFriend(u,v))return
@@ -525,10 +533,10 @@ function draw(frameMs){
  if(p.room&&fixedRoom){px*=.28;py*=.32}
  ox=Math.round(w/2-px);oy=Math.round(h/2-py+13)
  box(0,0,w,h,'#132f2b');c.save();c.translate(ox,oy)
- c.save();c.transform(.84,.42,-.54,.65,0,0);c.drawImage(floors[state.farol?.active?15:p.room],p.room?-750:-1460,-550);c.restore()
+ c.save();c.transform(.84,.42,-.54,.65,0,0);c.drawImage(floors[state.crypt?.active?1:state.farol?.active?15:p.room],p.room?-750:-1460,-550);c.restore()
  let now=state.now
  if(!p.room)water(now)
- areaEffects(now);drawFarolFocus(now);drawAdventure(now);drawSurveyBeacons(now)
+ areaEffects(now);drawCrypt(now);drawFarolFocus(now);drawAdventure(now);drawSurveyBeacons(now)
  if(pointerMark&&now-pointerMark.time<750)marker(...project(pointerMark.x,pointerMark.y),now,gold)
  let list=[]
  for(let a of [...(p.room>=15?pillars:p.room>=6?wildObjects():p.room>=3?townObjects():p.room?pillars:scenery),...crossingObjects(),...supplyPosts(),...walkingNPCs(),...caravanObjects(frameTime),...state.nodes,...state.mobs,...state.players,...(state.story.guide?[{...state.story.guide,paint:drawStoryGuide,service:true}]:[])]){
@@ -549,6 +557,7 @@ function draw(frameMs){
  if(a.elite)crown(x,y-(p.room?10:0))
  if(a.name&&a.tier){boss(a,x,y);continue}
  if(a.ward||a.design){sentinel(a,x,y);title(x,y-50,a.label||"Guardião",gold);continue}
+ if(a.cryptBoss){drawCryptBoss(a,x,y,now);continue}
  if(a.farolGuardian){westSpirit(a,x,y,now);title(x,y-58,a.label,a.barrier?'#83ebff':gold);if(a.barrier)title(x,y-77,'◇ Barreira','#83ebff');continue}
  if(a.native){drawNative(a,x,y,now);if(a.caravan)title(x,y-46,a.label,'#ffdc90');continue}
  if(a.tier&&p.room>=6){beast(a,x,y,now);continue}
@@ -570,6 +579,7 @@ function draw(frameMs){
  }
  const champion=a.guild&&state.realm.guilds.some(g=>g.name===a.guild&&g.vigiliaWins>0)
  title(x,y-48,(champion?'⚑ ':'')+(a.bounty?'☠ '+a.bounty+' ':'')+(a.farolAppearance==='aurora'?'✷ ':a.farolAppearance?'✦ ':'')+(a.guild?'['+a.guild+'] ':'')+a.name,a===p?'#fff5c7':rules.zone(a)?'#ff7564':'#75eaff')
+ if(a.cryptLantern)drawRootLantern(x+19,y-9,now)
  if(a.match)title(x,y-61,a.team?'Rubro':'Azul',a.team?'#ff6855':'#81d3ff')
  if(a!==p){box(x-14,y-45,28,3,ink);box(x-14,y-45,Math.ceil(28*a.hp/rules.stats(a).hp),2,'#fd5851')}
  if(now-a.flash<230)glow(x,y-15,25,'#ff3322cc');if(a.guard>now)glow(x,y-20,30,'#6bfaff77')

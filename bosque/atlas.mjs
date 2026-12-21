@@ -2,7 +2,7 @@ const week=604800000
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
 export function populate(mobs,nodes){
  const roam=[]
- for(const z of rules.provinces){
+ for(const z of rules.provinces.filter(z=>!z.wild)){
   const resources=rules.atlasGathering(z)
   for(let i=0;i<21;i++){
    // Leave the approach to each survey marker clear of the patrol arcs.
@@ -14,6 +14,15 @@ export function populate(mobs,nodes){
    if(variant===1)roam.push({mob:mobs.at(-1),x,y,angle})
    if(i%4===0)nodes.push({id:'ore-'+z.i+'-'+i,x:x+45,y:y+48,atlas:z.i,ready:0,type:resources[i/4]})
   }
+ }
+ for(const z of rules.lands||[]){
+  const resources=rules.atlasGathering(z)
+  rules.landSpawns(z).forEach(([x,y],i)=>{
+   const colossus=!i,variant=colossus?3:(i-1)%3,max=z.tier*(colossus?430:[62,50,78][variant])
+   mobs.push({id:'sul-'+z.i+'-'+i,atlas:z.i,x,y,h:max,max,tier:Math.min(z.tier,3),elite:colossus,colossus,variant,label:z.species[variant],xp:z.tier*(colossus?170:24),gold:z.tier*(colossus?42:5),power:(colossus?16:10)+5*z.tier})
+   if(variant===1)roam.push({mob:mobs.at(-1),x,y,angle:i})
+   if(i>6)nodes.push({id:'veio-'+z.i+'-'+i,x:x+38,y:y+30,atlas:z.i,ready:0,type:resources[i-7]})
+  })
  }
  return t=>{
   for(const {mob,x,y,angle} of roam){

@@ -1,3 +1,4 @@
+import './rules.js'
 import {placeCollectionTrophy,TROPHY_LANTERN} from './collections.mjs'
 export function prepareLife(p){
  p.bank??=0;p.vault??=Array(20).fill(0);p.trade??=-1;p.pet??=-1;p.mount??=-1;p.owned??=[]
@@ -11,10 +12,27 @@ export function prepareLife(p){
  }
  p.bounty??=0;p.quest??=null;p.completed??=0;p.house??=0
 }
+function buyGoods(p,i,q){
+ const product=Number.isInteger(i)&&rules.shop.find(a=>a[0]===i)
+ if(!product||![1,5].includes(q))return
+ if(p.gold<product[1]*q)return 'Ouro insuficiente.'
+ p.gold-=product[1]*q;p.bag[i]+=q;return '+'+q+' '+rules.items[i]
+}
 export function life(p,a,earn,stop,players=[]){
  const {op,item:i,qty:q}=a
- const town=[3,4,17,18].includes(p.room),home=p.room===5
- if(op==='supplyBuy'||op==='supplyUse')return supplies(p,i,op==='supplyBuy',town)
+ const town=rules.isTown(p.room),home=p.room===5,village=rules.villageAt?.(p)
+ if(op==='supplyBuy'||op==='supplyUse')return supplies(p,i,op==='supplyBuy',town||!!village&&rules.sundries[i]?.region===village.i)
+ if(op==='vilaRest'||op==='vilaGreet'){
+ if(!village||p.down||p.out||p.match)return 'Volte à vila para falar com os moradores.'
+ if(op==='vilaRest'){
+ if(p.last-Math.max(p.flash||0,p.at||0,p.grimContact||0)<8000)return 'Descanse depois de 8 segundos sem combate.'
+ const s=rules.stats(p);p.hp=s.hp;p.mp=s.mp;return 'Você descansou em '+village.name+'.'
+ }
+ p.villages??=[]
+ if(p.villages.includes(village.i))return 'Os moradores já conhecem você.'
+ p.villages.push(village.i);p.gold+=25;earn(p,40);return 'Bem-vindo a '+village.name+' · 25 ouro e 40 XP'
+ }
+ if(op==='shop'&&village)return buyGoods(p,i,q)
  if(op==='tour'&&town){
  const host=[...players].find(h=>h.id===i&&h!==p&&h.house&&h.publicHome)
  if(!host)return 'Galeria indisponível.'
@@ -53,7 +71,7 @@ export function life(p,a,earn,stop,players=[]){
  }
  if(op==='visit'){
  if(rules.zone(p))return 'Saia da fronteira antes de viajar.'
- if(![0,3,4,5,17,18].includes(i)||i===5&&!p.house)return 'Destino indisponível.'
+ if(![0,5].includes(i)&&!rules.isTown(i)||i===5&&!p.house)return 'Destino indisponível.'
  p.visiting=null;p.room=i;p.x=p.y=0;stop(p);return 'Viagem concluída.'
  }
  if(op==='animal'&&p.owned.includes(i)){
@@ -91,12 +109,7 @@ export function life(p,a,earn,stop,players=[]){
  if(p.trade>=0){if(p.gold<30)return 'Você precisa de 30 moedas.';p.gold-=30}
  p.trade=i;return 'Profissão ativa: '+rules.trades[i]
  }
- if(op==='shop'&&Number.isInteger(i)){
- const product=rules.shop.find(a=>a[0]===i)
- if(!product||![1,5].includes(q))return
- if(p.gold<product[1]*q)return 'Ouro insuficiente.'
- p.gold-=product[1]*q;p.bag[i]+=q;return '+'+q+' '+rules.items[i]
- }
+ if(op==='shop')return buyGoods(p,i,q)
  if(op==='animal'&&Number.isInteger(i)&&rules.animals[i]){
  const [price,speed]=rules.stable[i]
  const missing=rules.rideGoals(p,i).find(([,n,goal])=>n<goal)

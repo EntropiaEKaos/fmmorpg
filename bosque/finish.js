@@ -40,7 +40,7 @@ function journal(j=journalTab){
  }else if(j===1){
  lines.innerHTML='<p>Abates registrados desde a atualização. Uma coroa identifica uma elite. Abra uma província para ver seus quatro registros.</p>'
  const atlasBook=node(lines,'details')
- node(atlasBook,'summary','Atlas do Poente · '+rules.provinces.flatMap(z=>z.species).filter(n=>p.book[n]).length+' / 144')
+ node(atlasBook,'summary','Atlas · '+[...new Set(rules.provinces.flatMap(z=>z.species))].filter(n=>p.book[n]).length+' / '+new Set(rules.provinces.flatMap(z=>z.species)).size)
  for(const z of rules.provinces){
   const part=node(atlasBook,'details')
   node(part,'summary',z.name+' · '+z.species.filter(n=>p.book[n]).length+'/4')
@@ -72,7 +72,7 @@ function huntUpdate(old,request,second){
  if(p.at!==old.at&&p.room===old.room){
  for(const [x,y,damage,kill,hit] of p.strikes||[]){
  const label=[hit?.mastery,hit?.combo].filter(Boolean).map(v=>v+'! ').join('')
- feedback.push({x,y,kill,s:label+(hit?.critical?'CRÍTICO! ':'')+'−'+damage,f:hit?.critical?'#ffce41':rules.elementColors[hit?.type]||'#ffe05d',time:state.now})
+ feedback.push({x,y,kill,s:label+(hit?.critical?'CRÍTICO! ':'')+'−'+damage,f:hit?.critical?'#ffce41':rules.elementColors[hit?.type]||'#ffe05d',type:hit?.type,crit:hit?.critical,time:state.now})
  }
  tone(p.fx===0?240:740,p.fx===0?65:220,.15,'triangle')
  }
@@ -120,7 +120,8 @@ function drawFeedback(now){
  for(const a of feedback){
  const [x,y]=project(a.x,a.y),t=(now-a.time)/900
  c.globalAlpha=Math.min(1,3-3*t)
- if(a.kill)drawBurst(x,y,t)
+ if(a.type!=null)hitSpark(x,y-14,a.type,t,a.crit)
+ if(a.kill){drawBurst(x,y,t);deathBurst(x,y,a.type,t)}
  title(x+8*Math.sin(t*2),y-(a.hero?63:34)-t*26,a.s,a.f)
  c.globalAlpha=1
  }

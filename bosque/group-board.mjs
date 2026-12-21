@@ -1,3 +1,4 @@
+import './rules.js'
 const activities=Object.freeze({
  farol:{name:'Farol em modo Desafio',eligible:p=>p.lighthouse?.stage===4},
  veteran:{name:'Farol Veterano',eligible:p=>p.lighthouse?.stage===4&&!!p.farolRecord?.best&&Object.values(p.farolRecord.best).some(Number.isFinite)},
@@ -6,7 +7,7 @@ const activities=Object.freeze({
 const roles=Object.freeze(['Qualquer papel','Vanguarda','Cura','Dano'])
 const POST=10*60_000,REQUEST=2*60_000,INVITE=60_000,READY=45_000
 export const isMural=op=>['muralPost','muralClose','muralApply','muralCancel','muralInvite','muralDecline','muralReadyStart','muralReady'].includes(op)
-export const inRecruitment=(p,t)=>!!p&&t-p.last<=5000&&!p.down&&!p.out&&!p.match&&!p.queue&&(p.room<15||p.room===17||p.room===18)&&!rules.zone(p)
+export const inRecruitment=(p,t)=>!!p&&t-p.last<=5000&&!p.down&&!p.out&&!p.match&&!p.queue&&(p.room<15||rules.isCapital(p.room))&&!rules.zone(p)
 export function groupBoard({group,find,leader,create,blocked,limit}){
  const posts=new Map(),checks=new Map()
  const own=p=>posts.get(p.squad)

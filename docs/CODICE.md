@@ -2,6 +2,36 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
+## 21/12/2026 · Terras do Sul
+
+Um continente novo com **70 biomas, 105 criaturas, 14 vilas e 4 capitais**. Dá para chegar a pé: siga para o sul a partir do Bosque ou de qualquer região da borda do Atlas. Também dá para viajar pelo mapa (**M → Terras do Sul**), depois de 8 s sem combate. O grau vai de 2, junto ao Bosque, a 6, no extremo sul.
+
+![As quatro capitais do sul](imagens/sul-capitais.jpg)
+
+**Colossos.** Cada região tem um. São 35 ao todo, e cada um reina em uma a três regiões. O ataque abre um círculo de runas de 82 unidades: saia antes de ele fechar. A recompensa é bem maior que a dos nativos.
+
+![Colossos em combate](imagens/sul-colossos.jpg)
+
+**Vilas.** Ficam no centro de 14 regiões, fora do alcance dos bichos. Clique em um morador para:
+
+- **Descansar** e recuperar toda a vida e a mana, depois de 8 s sem combate;
+- receber as **boas-vindas** na primeira visita: 25 moedas e 40 XP;
+- comprar suprimentos e os produtos daquela região;
+- ouvir o que sabem sobre o colosso local.
+
+![Vilas](imagens/sul-vilas.jpg)
+
+**Capitais.** Têm os mesmos serviços, passagens e passaporte de seis selos das outras duas.
+
+- **Karn-Dhur**: fortaleza-forja dos anões, em plataformas sobre a lava.
+- **Ondália**: arquipélago ligado por passarelas, com casas de concha e navio.
+- **Arborália**: cidade na copa, em anel ao redor de um carvalho gigante.
+- **Nimbária**: terraços suspensos nas nuvens, com observatórios.
+
+**Efeitos.** Cada bioma tem clima próprio. Os golpes soltam faíscas do elemento usado, e os ataques em área dos monstros quebram o chão conforme o elemento. O tremor dos colossos e os clarões de raio desligam quando o sistema pede menos movimento.
+
+A tabela completa está em [Terras do Sul](TERRAS-DO-SUL.md).
+
 ## 21/12/2026 · Guildas com liderança e recompensas justas
 
 **Guildas.** Abra **G**. O painel lista os membros da sua guilda, com ♛ no líder. O líder é o primeiro membro, a mesma regra que a sede já usava. Só ele pode declarar guerra, fechar ou abrir a guilda para novos membros, passar a liderança e expulsar. Expulsar e passar a liderança pedem um segundo toque para confirmar. Quem é expulso não pode voltar à mesma guilda por 24 horas. Se o líder sair, o membro mais antigo assume. Guerras já declaradas continuam valendo. O painel aberto se atualiza sozinho quando alguém entra, sai ou assume a liderança.

@@ -6,6 +6,7 @@ const capitalPalette=room=>room===17?
  {stone:'#aba4df',shade:'#554e91',roof:'#1f4883',tile:'#4298b4',edge:'#9ff2ed',light:'#78edff',dark:'#191b42',water:'#142e58'}
 function cityFloor(room){
  if(cityTiles.has(room))return cityTiles.get(room)
+ if(rules.capital(room).style){cityTiles.set(room,southFloor(rules.capital(room)));return cityTiles.get(room)}
  const a=document.createElement('canvas'),moon=room===18,f=capitalPalette(room)
  a.width=1600;a.height=1200
  const g=a.getContext('2d')
@@ -134,7 +135,9 @@ function cityGarden(x,y,moon,f,i){
  }
 }
 function capitalObjects(){
- const cap=rules.capital(p.room),moon=p.room===18,f=capitalPalette(p.room),list=[]
+ const cap=rules.capital(p.room)
+ if(cap.style)return southCapital(cap)
+ const moon=p.room===18,f=capitalPalette(p.room),list=[]
  const prop=(x,y,paint,service)=>list.push({x,y,paint,service})
  prop(-85,-105,(x,y)=>cityBuilding(x,y,moon,f,true,0))
  for(const s of [-1,1]){
@@ -243,7 +246,7 @@ function capitalMap(){
  node(popup,'h3','Portões e embarques')
  for(const r of rules.routes.filter(r=>r.from===p.room)){
   label(320+r.x/2,234+r.y/2,r.kind==='boat'?'⚓':'⚑',gold)
-  const b=node(popup,'button',rooms[r.to]+(r.to===0?(cap.room===17?' · Pomar':' · Safiras'):''))
+  const b=node(popup,'button',rooms[r.to]+(r.to===0?' · '+rules.province(r.u,r.v).name:''))
   b.onclick=()=>{closePanel();approach(r)}
  }
 }

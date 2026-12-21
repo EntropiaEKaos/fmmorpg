@@ -93,11 +93,11 @@ export function encounters({players,mobs,stop,home,same,enemies,act,messages,onH
  continue
  }
  if(t<(m.nextBlast||0))continue
- const target=[...players.values()].filter(p=>!p.down&&!p.out&&same(p,m)&&dist(p,m)<(m.name?200:110)).sort((a,b)=>dist(a,m)-dist(b,m))[0]
+ const target=[...players.values()].filter(p=>!p.down&&!p.out&&same(p,m)&&dist(p,m)<(m.name?200:m.colossus?185:110)).sort((a,b)=>dist(a,m)-dist(b,m))[0]
  if(!target)continue
  const rage=m.h<m.max*.35, middle=m.name&&m.h<=m.max*.7
  const damage=Math.round((m.power??(m.elite?21:13))*(rage?1.5:1))
- m.blast={x:target.x,y:target.y,at:t+(rage?1400:1900),radius:m.atlas!=null?(m.elite?55:27):m.name?(middle?75:57):39,damage}
+ m.blast={x:target.x,y:target.y,at:t+(rage?1400:1900),radius:m.colossus?82:m.atlas!=null?(m.elite?55:27):m.name?(middle?75:57):39,damage}
  m.nextBlast=t+(rage?4400:middle?5500:6800)
  }
  }

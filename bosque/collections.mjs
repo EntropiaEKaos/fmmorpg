@@ -1,3 +1,4 @@
+import './rules.js'
 const targets=Object.freeze(['Limo verde','Limo azul','Limo rubro'])
 export function collectionView(p){
  const hunt=targets.map(name=>({name,count:Math.max(0,Math.min(3,p.book?.[name]||0)),goal:3}))
@@ -8,7 +9,7 @@ export function collectionView(p){
 }
 export function collectionAction(p,action){
  if(action.op!=='corcelCosmetic')return
- if(![3,4,17,18].includes(p.room)||p.down||p.out||p.match)return 'Visite um estábulo na cidade para trocar o manto.'
+ if(!rules.isTown(p.room)||p.down||p.out||p.match)return 'Visite um estábulo na cidade para trocar o manto.'
  if(!collectionView(p).corcel||!p.owned?.includes(0))return 'Conclua a coleção de Éldor e obtenha o Corcel.'
  p.cartographerCape=!p.cartographerCape
  return p.cartographerCape?'Manto do Cartógrafo equipado.':'Manto do Cartógrafo guardado.'

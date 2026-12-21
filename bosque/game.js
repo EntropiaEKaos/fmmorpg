@@ -220,6 +220,7 @@ function panel(i,details=false,npc){
  aim=null
  if(i===14)return openWalkingTalk(npc)
  if(i===16)return caravanPanel()
+ if(i===24)return villagePanel()
  if(i===17)return vigiliaPanel()
  if(i===18)return companhiasPanel()
  if(i===22)return ecosPanel()
@@ -419,7 +420,7 @@ async function sync(){
  if(data.note)tell(data.note)
  syncCastHud(data.casting,data.now);syncTouchActions()
  syncSupport();syncGrimoire(request.action);syncCaravan(request.action);syncBag();updateTip()
- storyTracker()
+ storyTracker();landArrival(request)
  let s=rules.stats(p)
  document.querySelector('header div').textContent=p.match?(p.out?'ELIMINADO':p.team?'EQUIPE RUBRA':'EQUIPE AZUL'):state.front.raid?'⚔ INVASÃO NAS CIDADES':Math.sin(state.now/90000)<0?'☾ NOITE':'☀ DIA'
  syncCrypt()
@@ -502,6 +503,7 @@ world.onpointerdown=e=>{
  if(pickCrypt(u,v))return
  if(pickWalker(u,v))return
  if(pickCaravan(u,v))return
+ if(pickVillager(u,v))return
  if(selectFriend(u,v))return
  if(rules.isCapital(p.room)){
   for(const npc of capitalObjects().filter(o=>o.service)){
@@ -554,10 +556,12 @@ function draw(frameMs){
  c=world.getContext('2d');c.imageSmoothingEnabled=false
  let [px,py]=riderProjection(p.x,p.y,p)
  if(p.room&&fixedRoom&&!rules.isCapital(p.room)){px*=.28;py*=.32}
- ox=Math.round(w/2-px);oy=Math.round(h/2-py+13)
+ const [qx,qy]=landQuake(state.now)
+ ox=Math.round(w/2-px)+qx;oy=Math.round(h/2-py+13)+qy
  box(0,0,w,h,'#132f2b');c.save();c.translate(ox,oy)
  c.save();c.transform(.84,.42,-.54,.65,0,0);if(rules.isCapital(p.room))c.drawImage(cityFloor(p.room),-800,-600);else c.drawImage(floors[state.crypt?.active?1:state.farol?.active?15:p.room],p.room?-750:-1460,-550);c.restore()
  let now=state.now
+ if(rules.capital(p.room)?.style)southAbyss(rules.capital(p.room))
  if(!p.room){if(p.x> -1350)water(now);atlasFloor()}
  if(state.echoMap){
   const {site,gate}=state.echoMap
@@ -567,7 +571,7 @@ function draw(frameMs){
  areaEffects(now);drawCrypt(now);drawFarolFocus(now);drawAdventure(now);drawSurveyBeacons(now)
  if(pointerMark&&now-pointerMark.time<750)marker(...project(pointerMark.x,pointerMark.y),now,gold)
  let list=[]
- for(let a of [...(rules.isCapital(p.room)?capitalObjects():p.room>=15?pillars:p.room>=6?wildObjects():p.room>=3?townObjects():p.room?pillars:scenery),...atlasObjects(),...crossingObjects(),...supplyPosts(),...walkingNPCs(),...caravanObjects(frameTime),...state.nodes,...state.mobs,...state.players,...(state.story.guide?[{...state.story.guide,paint:drawStoryGuide,service:true}]:[])]){
+ for(let a of [...(rules.isCapital(p.room)?capitalObjects():p.room>=15?pillars:p.room>=6?wildObjects():p.room>=3?townObjects():p.room?pillars:scenery),...atlasObjects(),...villageObjects(),...crossingObjects(),...supplyPosts(),...walkingNPCs(),...caravanObjects(frameTime),...state.nodes,...state.mobs,...state.players,...(state.story.guide?[{...state.story.guide,paint:drawStoryGuide,service:true}]:[])]){
  let [x,y]=riderProjection(a.x,a.y,a)
  if(x+ox<-80||x+ox>w+80||y+oy<-30||y+oy>h+115)continue
  list.push({a,x:Math.round(x),y:Math.round(y)})
@@ -582,7 +586,7 @@ function draw(frameMs){
  if(a.h<=0)continue
  if(a.tier&&a.h<a.max*.35&&(a.elite||a.name||a.x0!=null&&a.tier>=3))glow(x,y-11,29,'#ff374394')
  if(a.id===p.target)marker(x,y,now,'#ffe076')
- if(a.elite)crown(x,y-(p.room?10:0))
+ if(a.elite&&!a.colossus)crown(x,y-(p.room?10:0))
  if(a.siege){atlasColumn(a,x,y,now);continue}
  if(a.atlas!=null){atlasBeast(a,x,y,now);continue}
  if(a.name&&a.tier){boss(a,x,y);continue}
@@ -626,6 +630,7 @@ function draw(frameMs){
  glow(u,v-10,24,f);c.beginPath();c.ellipse(u,v-10,Math.max(2,t*([2,5,10].includes(a.fx)?105:20)),Math.max(2,t*([2,5,10].includes(a.fx)?78:15)),0,0,7);c.strokeStyle=f;c.lineWidth=2;c.stroke()
  }}
  drawLighthouseBeacon(now)
+ landImpacts(now)
  drawFeedback(now)
  if(aimLabel)title(...aimLabel)
  c.restore()
@@ -635,7 +640,7 @@ function draw(frameMs){
  let light=Math.max(0,-Math.sin(now/90000))
  if(light){let shade=c.createRadialGradient(w/2,h/2,20,w/2,h/2,190);shade.addColorStop(0,'transparent');shade.addColorStop(1,'rgba(6,9,45,'+light*.49+')');box(0,0,w,h,shade)}
  }
- if(state.echoMap&&!state.war){
+ if(state.echoMap&&!state.war&&!rules.province(p.x,p.y)?.wild){
   const mode=state.echoMap.weather
   if(mode===0)box(0,0,w,h,'#c4dbeb10')
   else for(let i=0;i<60;i++){
@@ -644,6 +649,7 @@ function draw(frameMs){
   }
  }
  atlasSky(w,h,now)
+ southAir(w,h)
  mini(map,p.x,p.y,3)
  if(current===8&&tab===4)drawStable(performance.now())
 }

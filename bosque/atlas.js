@@ -24,6 +24,7 @@ function atlasHero(a,art,f){
  }
 }
 function atlasTile(z){
+ if(z.wild)return landTile(z)
  if(atlasTiles.has(z.i))return atlasTiles.get(z.i)
  const tile=document.createElement('canvas')
  tile.width=tile.height=256
@@ -53,17 +54,17 @@ function atlasFloor(){
   c.fillRect(-1060,-2690,1220,2285)
  }
  for(const z of regions){
-  if(Math.abs(p.x-z.x)>2400||Math.abs(p.y-z.y)>2100)continue
+  if(Math.abs(p.x-z.x)>1500||Math.abs(p.y-z.y)>1400)continue
   c.fillStyle=c.createPattern(atlasTile(z),'repeat')
   if(war)c.fillRect(z.x-1000,z.y-900,2000,1800)
   else{
    const path=regionShape(z)
    c.strokeStyle=z.base;c.lineWidth=4;c.stroke(path);c.fill(path)
-   biomeGround(z)
+   z.wild?landGround(z):biomeGround(z)
   }
  }
  for(const z of regions){
-  if(Math.abs(p.x-z.x)>2400||Math.abs(p.y-z.y)>2100)continue
+  if(Math.abs(p.x-z.x)>1500||Math.abs(p.y-z.y)>1400)continue
   const route=(x,y,u,v)=>{
    c.beginPath();c.moveTo(x,y);c.bezierCurveTo(x+(u-x)*.35+38,y+(v-y)*.25+46,u-(u-x)*.4-38,v-(v-y)*.25-46,u,v)
    for(const [width,color] of [[42,'#14213155'],[34,'#dba66644'],[21,'#ffdf9222']]){
@@ -93,6 +94,7 @@ function atlasFloor(){
  c.restore()
 }
 function atlasGrove(x,y,z,i,t){
+ if(z.wild)return landProp(x,y,z,i,t)
  const hue=z.accent,base=z.base,light=z.light
  oval(x,y,24,8,'#07132566')
  if(z.biome!=null&&biomeProp(x,y,z,i,t))return
@@ -224,6 +226,7 @@ function atlasObjects(){
 }
 function atlasBeast(a,x,y,t){
  const z=rules.provinces[a.atlas],f=z.accent
+ if(z.wild)return landBeast(a,x,y,t)
  const flap=Math.round(Math.sin(t/175+a.x)*4)
  c.save();c.translate(x,y)
  if(a.elite)c.scale(1.4,1.4)
@@ -301,6 +304,7 @@ function atlasMini(ctx,w,h,x,y,z){
    ctx.fillStyle=p.monuments?.includes(a.i)?'#91ffda':'#ffdb77'
    const m=a.monument
    ctx.beginPath();ctx.arc(m.x,m.y,z*4,0,7);ctx.fill()
+   if(a.village){ctx.fillStyle='#ff9a5a';ctx.fillRect(a.x-z*4,a.y-z*4,z*8,z*8)}
   }
   ctx.restore()
  }
@@ -322,7 +326,7 @@ function atlasMenu(){
   b.onclick=()=>{send('atlas',{i});closePanel()}
   return b
  }
- node(block,'h3',state.war?'Guerra dos Três Reinos':'Atlas do Poente')
+ node(block,'h3',state.war?'Guerra dos Três Reinos':'Atlas de Valdora')
  node(block,'p','Viagem após 8 s sem combate. Pare o ataque automático antes de partir.')
  travelButton('⌂ Cedro',-1)
  if(!state.war)for(const cap of rules.capitals){
@@ -357,6 +361,7 @@ function atlasSky(w,h,t){
  if(p.room)return
  const z=rules.province(p.x,p.y)
  if(!z&&!state.war)return
+ if(z?.wild)return landSky(w,h,t,z)
  const f=z?.accent||rules.factionColors[p.banner]||gold
  c.save()
  c.globalCompositeOperation='screen'
@@ -384,9 +389,10 @@ function atlasSky(w,h,t){
 const provincePaths=new Map()
 function regionShape(z){
  if(provincePaths.has(z.i))return provincePaths.get(z.i)
- const u=(-1560-z.x)/1000,v=(460-z.y)/900,path=new Path2D()
+ const path=new Path2D(),point=z.wild?rules.southPoint:rules.worldPoint
+ const u=z.wild?(rules.south.east-500-z.x)/1000:(-1560-z.x)/1000,v=z.wild?(z.y-rules.south.north-450)/900:(460-z.y)/900
  for(const [a,b,dx,dy] of [[u,v,1,0],[u+1,v,0,1],[u+1,v+1,-1,0],[u,v+1,0,-1]]){
-  for(let k=0;k<=32;k++)path.lineTo(...rules.worldPoint(a+dx*k/32,b+dy*k/32))
+  for(let k=0;k<=32;k++)path.lineTo(...point(a+dx*k/32,b+dy*k/32))
  }
  path.closePath();provincePaths.set(z.i,path);return path
 }
@@ -488,29 +494,37 @@ function biomeProp(x,y,z,k,t){
 }
 
 const mapAbbreviations=['Pomar','Safiras','Vitra','Almas','Orquídeas','Nacre','Mirra','Chuva','Eclipse','Bronze','Jardins','Estrelas','Carmesim','Zênite','Sinos','Ossos','Coral','Prata','Cinzas','Relâmpago','Catedral','Sal','Auroras','Crepúsculo','Lanternas','Albatroz','Titãs','Vidro','Sussurros','Gigantes','Forjas','Dragão','Esporos','Ossário','Meia-Noite','Polar']
+const worldCharts=[
+ {name:'Atlas do Poente',crown:'✦   T E R R A S   B O R E A I S   ✦',foot:'Mar dos Navegantes',list:()=>rules.provinces.slice(0,36),w:1120,h:1008,k:.16,x:7560,y:4940,cell:148},
+ {name:'Terras do Sul',crown:'✦   T E R R A S   D O   S U L   ✦',foot:'Fim do Mundo Conhecido',list:()=>rules.lands,w:1180,h:1440,k:.142,x:7715,y:-355,cell:128}
+]
+let chartIndex=null
 function drawWorldBook(block,travelButton){
  const here=!p.room&&rules.province(p.x,p.y),seen=new Set(p.explored||[])
- let selected=here||rules.provinces[0],zoom=1
+ const chart=worldCharts[chartIndex??(here?.wild?1:0)],regions=chart.list(),{w:W,h:H,k:K}=chart
+ let selected=here&&regions.includes(here)?here:regions[0],zoom=1
  const book=node(block,'div',null,'worldBook')
  block.insertBefore(book,block.children[1])
  const left=node(book,'div'),tools=node(left,'div',null,'seaTools')
- node(tools,'strong',seen.size+'/36 áreas · '+(p.monuments?.length||0)+'/36 marcos')
+ node(tools,'strong',regions.filter(z=>seen.has(z.i)).length+'/'+regions.length+' áreas · '+regions.filter(z=>p.monuments?.includes(z.i)).length+'/'+regions.length+' marcos')
+ const shelf=node(left,'div',null,'seaTools');left.prepend(shelf)
+ worldCharts.forEach((a,i)=>{const b=node(shelf,'button',a.name,a===chart?'on':'');b.onclick=()=>{chartIndex=i;book.remove();drawWorldBook(block,travelButton)}})
  const frame=node(left,'div',null,'seaFrame'),paper=node(frame,'canvas')
- paper.width=1120;paper.height=1008
+ paper.width=W;paper.height=H;frame.style.aspectRatio=W+'/'+H
  paper.setAttribute('aria-label','Mapa das províncias. Toque para consultar ou use a lista de destinos.')
  const g=paper.getContext('2d'),info=node(book,'div',null,'seaInfo')
- const world=(x,y)=>[(x+7560)*.16,(y+4940)*.16]
+ const world=(x,y)=>[(x+chart.x)*K,(y+chart.y)*K]
  for(const [s,step] of [['−',-.5],['+',.5]]){
   const b=node(tools,'button',s)
   b.setAttribute('aria-label',step>0?'Ampliar mapa':'Reduzir mapa')
   b.onclick=()=>{
    zoom=Math.min(3,Math.max(1,zoom+step));paper.style.width=zoom*100+'%'
    const [x,y]=world(selected.x,selected.y)
-   frame.scrollTo(x*paper.clientWidth/1120-frame.clientWidth/2,y*paper.clientHeight/1008-frame.clientHeight/2)
+   frame.scrollTo(x*paper.clientWidth/W-frame.clientWidth/2,y*paper.clientHeight/H-frame.clientHeight/2)
   }
  }
  const choose=node(tools,'button','Localizar')
- choose.onclick=()=>{selected=here||rules.provinces[0];zoom=1;paper.style.width='100%';draw()}
+ choose.onclick=()=>{selected=here&&regions.includes(here)?here:regions[0];zoom=1;paper.style.width='100%';draw()}
  const search=node(info,'input')
  search.placeholder='Buscar lugar ou criatura'
  search.setAttribute('aria-label',search.placeholder)
@@ -524,45 +538,49 @@ function drawWorldBook(block,travelButton){
   if(!options.length)node(hits,'p','Nenhuma região encontrada.')
   for(const z of options){
    const b=node(hits,'button',z.name)
-   b.onclick=()=>{search.value='';hits.replaceChildren();selected=z;zoom=1;paper.style.width='100%';draw()}
+   b.onclick=()=>{
+    if(!regions.includes(z)){chartIndex=z.wild?1:0;book.remove();return drawWorldBook(block,travelButton)}
+    search.value='';hits.replaceChildren();selected=z;zoom=1;paper.style.width='100%';draw()
+   }
   }
  }
  function draw(){
-  const sea=g.createLinearGradient(0,0,0,1008)
+  const sea=g.createLinearGradient(0,0,0,H)
   sea.addColorStop(0,'#123541');sea.addColorStop(1,'#061c2d')
-  g.fillStyle=sea;g.fillRect(0,0,1120,1008)
+  g.fillStyle=sea;g.fillRect(0,0,W,H)
   for(let i=0;i<3000;i++){
    g.fillStyle=i%3?'#86d8d621':'#85e7e732'
-   g.fillRect((i*913)%1120,(i*577)%1008,i%15+3,1)
+   g.fillRect((i*913)%W,(i*577)%H,i%15+3,1)
   }
   g.save()
-  g.scale(.16,.16);g.translate(7560,4940)
-  for(const z of rules.provinces){
+  g.scale(K,K);g.translate(chart.x,chart.y)
+  for(const z of regions){
    g.lineWidth=62;g.strokeStyle='#65babc77';g.stroke(regionShape(z))
   }
-  for(const z of rules.provinces){
+  for(const z of regions){
    const gradient=g.createRadialGradient(z.x,z.y,5,z.x,z.y,620)
    gradient.addColorStop(0,z.light);gradient.addColorStop(1,z.base)
    g.fillStyle=gradient;g.fill(regionShape(z))
    g.strokeStyle='#eac88688';g.lineWidth=6;g.stroke(regionShape(z))
   }
   g.setLineDash([16,20])
-  for(const z of rules.provinces)if([3,5,7,8,11].includes(z.biome)){
+  for(const z of regions)if([3,5,7,8,11].includes(z.biome)){
    g.save();g.clip(regionShape(z));g.beginPath()
    for(let j=-650;j<=650;j+=14)g.lineTo(z.x+238+Math.sin(j/85+z.i)*68+Math.sin(j/40)*21,z.y+j)
    g.setLineDash([]);g.strokeStyle=z.biome===7?'#ff7b44bb':'#72d5e6aa';g.lineWidth=38;g.stroke();g.restore()
   }
-  for(const link of trailLinks){g.strokeStyle='#ffe6af99';g.lineWidth=8;g.stroke(link.path)}
+  for(const link of trailLinks)if(regions.includes(link.z)){g.strokeStyle='#ffe6af99';g.lineWidth=8;g.stroke(link.path)}
   g.restore()
   g.textAlign='center'
-  for(const z of rules.provinces){
+  for(const z of regions){
    const [x,y]=world(z.x,z.y),active=z===selected,b=z.biome
    g.save();g.translate(x,y)
    for(let j=0;j<24;j++){
     const u=Math.sin(j*64+z.i)*60,v=Math.cos(j*38)*54
     g.fillStyle='#ffe7b044';g.fillRect(u,v,3,2)
    }
-   for(let i=-2;i<=2;i++){
+   if(z.wild){g.imageSmoothingEnabled=false;z.props.forEach((name,i)=>g.drawImage(landScene.prop(z,name,i),[-60,8,-26][i],[-72,-72,-80][i],52,56));if(z.village){g.fillStyle='#ffce7a';g.font='bold 20px Arial';g.fillText('⌂',-38,9)}}
+   else for(let i=-2;i<=2;i++){
     const u=i*17,h=18+(2-Math.abs(i))*9
     g.fillStyle='#11223199'
     if([5,10,6,7,11].includes(b)){
@@ -587,14 +605,14 @@ function drawWorldBook(block,travelButton){
    g.lineWidth=active?5:2;g.beginPath();g.arc(0,0,active?19:15,0,7);g.fill();g.stroke()
    g.font='bold 18px Arial';g.fillStyle=g.strokeStyle;g.fillText(z===here?'★':z.tier,0,6)
    g.font='bold 20px Georgia';g.lineWidth=5;g.strokeStyle='#101e29'
-   g.strokeText(mapAbbreviations[z.i],0,38,148)
-   g.fillStyle=active?'#ffe183':'#fff8df';g.fillText(mapAbbreviations[z.i],0,38,148)
+   g.strokeText(z.short||mapAbbreviations[z.i],0,38,chart.cell)
+   g.fillStyle=active?'#ffe183':'#fff8df';g.fillText(z.short||mapAbbreviations[z.i],0,38,chart.cell)
    g.restore()
   }
-  g.strokeStyle='#dfbb7980';g.lineWidth=2;g.strokeRect(12,12,1096,984)
-  g.font='bold 22px Georgia';g.fillStyle='#efd397';g.fillText('✦   T E R R A S   B O R E A I S   ✦',560,51)
-  g.font='italic 21px Georgia';g.fillText('Mar dos Navegantes',560,969)
-  g.fillText('↑ N',1050,51)
+  g.strokeStyle='#dfbb7980';g.lineWidth=2;g.strokeRect(12,12,W-24,H-24)
+  g.font='bold 22px Georgia';g.fillStyle='#efd397';g.fillText(chart.crown,W/2,51)
+  g.font='italic 21px Georgia';g.fillText(chart.foot,W/2,H-39)
+  g.fillText('↑ N',W-70,51)
   card.replaceChildren()
   const z=selected
   node(card,'small',rules.biomes[z.biome].toUpperCase()+'  ·  GRAU '+z.tier)
@@ -614,22 +632,23 @@ function drawWorldBook(block,travelButton){
    return count?[count+' × '+name]:[]
   }).join(' · '))
   node(card,'h4','Bestiário · '+rules.elementNames[z.affinity])
+  if(z.village)node(card,'p','⌂ Vila '+z.village.name+' · descanso e feira no centro da região')
   z.species.forEach((s,i)=>{
    const row=node(card,'div',null,'faunaRow')
-   node(row,'small',['Nativa','Patrulha','Ataque em área','Guardião'][i])
+   node(row,'small',['Nativa','Patrulha','Ataque em área',z.wild?'Colosso':'Guardião'][i])
    node(row,'div',s+' · '+(p.book?.[s]||0)+' abates')
   })
   node(card,'p','Os números indicam o grau. O contorno verde marca as regiões visitadas.')
  }
  function regionShapeLocal(z,x,y){
   const path=new Path2D()
-  path.addPath(regionShape(z),new DOMMatrix([.16,0,0,.16,1209.6-x,790.4-y]))
+  path.addPath(regionShape(z),new DOMMatrix([K,0,0,K,chart.x*K-x,chart.y*K-y]))
   return path
  }
  paper.onclick=e=>{
   const rect=paper.getBoundingClientRect()
-  const z=rules.province((e.clientX-rect.left)*7000/rect.width-7560,(e.clientY-rect.top)*6300/rect.height-4940)
-  if(z){selected=z;draw()}
+  const z=rules.province((e.clientX-rect.left)*W/K/rect.width-chart.x,(e.clientY-rect.top)*H/K/rect.height-chart.y)
+  if(regions.includes(z)){selected=z;draw()}
  }
  draw()
 }

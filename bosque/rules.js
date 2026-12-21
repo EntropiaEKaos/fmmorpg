@@ -297,7 +297,9 @@ for(const z of rules.provinces){
 }
 
 // Public city rooms follow the two raid rooms. District IDs match city services.
-rules.isCapital=room=>room===17||room===18
+rules.isCapital=room=>room>=17&&room<17+rules.capitals.length
+// Lugares com todos os serviços da cidade.
+rules.isTown=room=>room===3||room===4||rules.isCapital(room)
 rules.capitals=[
  {room:17,name:'Aurévia',theme:'Capital do Sol · canais e comércio',square:'Praça do Sol',
   districts:['Bairro dos Ourives','Mercado das Especiarias','Tesouro Real','Prado dos Grifos','Bastião da Guarda','Vila das Pontes'],
@@ -314,8 +316,8 @@ connectEldor('pomar-real','gate',17,-210,385,0,-1560,460)
 connectEldor('safira-real','gate',18,210,385,0,-1560,-440)
 
 // Stable IDs: province index and position in its 20-entry collection.
-rules.sundries=rules.provinces.flatMap(({i,name:origin})=>{
- const x=i%6,y=Math.floor(i/6)
+rules.regionGoods=({i,name:origin})=>{
+ const x=i%6,y=Math.floor(i/6)%6
  const list=[]
  function add(label,type,price,text,data){
   list.push({id:i*20+list.length,region:i,name:label+' · '+origin,type,price,text,...data})
@@ -334,7 +336,8 @@ rules.sundries=rules.provinces.flatMap(({i,name:origin})=>{
   add(label,'Kit',price,contents.map(([id,n])=>n+' × '+rules.items[id]).join(' · '),{contents})
  })
  return list
-})
+}
+rules.sundries=rules.provinces.flatMap(rules.regionGoods)
 const statsWithoutRelic=rules.stats
 rules.stats=function(p){
  const s=statsWithoutRelic.call(this,p),r=rules.sundries[p.relic]

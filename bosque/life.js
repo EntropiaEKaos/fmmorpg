@@ -105,7 +105,7 @@ let stand=0
 function city(i){
  if(p.visiting&&i!==0&&i!==8)i=6
  tab=i
- const town=[3,4,17,18].includes(p.room),home=p.room===5
+ const town=rules.isTown(p.room),home=p.room===5
  let html='<button onclick="closePanel()">✕</button><b>'+services[i]+'</b><p>'+rooms[p.room]+' · '+p.gold+' moedas</p><hr>'
  for(let j of (town?[0,1,2,3,4,5,6,7]:home?(p.visiting?[0,6]:[0,3,6]):[0,4,7])){
  html+='<button class="'+(i===j?'on':'')+'" onclick="city('+j+')">'+services[j]+'</button>'
@@ -130,7 +130,7 @@ function city(i){
  }
  html+=row('Caravanas de Âmbar','Escolta PvE no nível 3 · Vila do Cedro','<button type=button onclick="panel(16)">Abrir</button>')
  html+=row('Vigília Viva','Caravanas, guerras de guilda e desafios do Farol','<button type=button onclick="panel(17)">Abrir Vigília Viva</button>')
- html+=row('Atlas do Poente','36 caçadas e o vale de guerra','<button type=button onclick="panel(2)">Mapa</button>')
+ html+=row('Atlas do Poente',rules.provinces.length+' regiões, '+rules.villages.length+' vilas e o vale de guerra','<button type=button onclick="panel(2)">Mapa</button>')
  html+=row('Ecos dos Ancestrais','Invasão, selos, trilhas e reinos','<button type=button onclick="panel(22)">Explorar</button>')
  html+=row('Companhias de Éldor','Grupos, Cripta e conquistas','<button type=button onclick="panel(18)">Abrir Companhias de Éldor</button>')
  html+='<p>Visite uma cidade para falar com os moradores e escolher uma profissão. A primeira escolha é gratuita.</p>'

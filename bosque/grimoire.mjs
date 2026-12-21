@@ -1,10 +1,11 @@
+import './rules.js'
 const recipes=p=>rules.grimoire?.[p.job]??[]
 export function prepareGrimoire(p){
  const entries=recipes(p),state=p.grimoire??{}
  const known=entries.filter(s=>Array.isArray(state.known)&&state.known.includes(s.id)).map(s=>s.id)
  p.grimoire={known,equipped:known.includes(state.equipped)?state.equipped:null}
 }
-const city=(p,t)=>[3,4,17,18].includes(p.room)&&!p.down&&!p.out&&!p.match&&!p.queue&&t-Math.max(p.at||0,p.flash||0,p.grimContact||0)>=8000
+const city=(p,t)=>rules.isTown(p.room)&&!p.down&&!p.out&&!p.match&&!p.queue&&t-Math.max(p.at||0,p.flash||0,p.grimContact||0)>=8000
 export const usableTome=p=>!(p.match||p.out||p.down||rules.zone(p))
 export function findTome(p,id){
  return p.grimoire?.equipped===id&&p.grimoire.known.includes(id)?recipes(p).find(s=>s.id===id):undefined

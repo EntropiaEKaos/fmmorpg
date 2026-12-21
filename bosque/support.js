@@ -63,7 +63,7 @@ function syncSupport(){
 }
 function selectFriend(u,v){
  const a=allies().find(a=>{
- const [x,y]=project(a.x,a.y)
+ const [x,y]=riderProjection(a.x,a.y,a)
  return Math.hypot(u-x,v-y+17)<16||Math.hypot(u-x,v-y+17+mountedHeight(a))<16
  })
  if(!a)return false

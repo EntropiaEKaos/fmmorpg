@@ -53,3 +53,9 @@ Ao tocar em uma magia de mira, toque no chão para confirmar ou use **Cancelar m
 **Bolsa (F2 ou botão Bolsa).** É uma janela separada que não fecha ao clicar no mapa. Arraste a barra do título com mouse ou toque. Para mover pelo teclado, dê foco ao botão de arraste e use as setas. **Fixar** mantém a bolsa aberta ao pressionar Esc ou recarregar a página; **×** fecha, e **↺** restaura a posição. A posição é lembrada neste navegador. A bolsa tem abas de equipamentos e materiais/consumíveis. A capacidade de 36 peças conta tanto as guardadas quanto as equipadas; materiais empilháveis ficam à parte.
 
 **Equipar ou comparar.** Selecione uma peça e clique em **Equipar**. No desktop, também dá para arrastar uma peça da bolsa até o encaixe correto da ficha. Passe o cursor sobre a peça para ver a comparação de atributos; no celular, selecione e expanda **Comparar atributos**. Para remover uma peça, selecione-a na ficha e clique em **Desequipar**. A troca continua sendo validada pelo servidor.
+
+## 21/12/2026 · Passada do Corcel
+
+**O Corcel é o primeiro teste de movimentação visual mais fluida.** Entre respostas do servidor, o cliente interpola a posição confirmada do Corcel sem prever passos extras. Cavaleiro, sela, seleção, sombra e câmera acompanham a mesma pose. A cadência vem da distância percorrida: há uma transição curta ao ganhar ritmo e a passada assenta ao parar, em vez de galopar parado. As curvas acompanham a direção do movimento desenhado, com uma zona neutra para evitar viradas falsas perto do eixo vertical.
+
+Velocidade, caminho, colisões e combate permanecem no servidor. Imobilização, queda, teleporte e troca de mapa descartam a transição e usam a posição confirmada. Não muda como montar ou desmontar (**Shift + R**). Alce, Lobo de Geada e Draco de Cinzas mantêm as animações atuais nesta fase.

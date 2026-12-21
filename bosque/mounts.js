@@ -27,6 +27,12 @@ function mountFrame(id,frame,resolution){
 // Position changes, rather than a distant destination, drive the gait.
 // Keep the stride between server updates and stop when blocked.
 const strides=new Map()
+const rideMotion=corcelMotion.create(), ridePoses=new Map()
+function riderProjection(x,y,a){
+ const pose=a&&ridePoses.get(a.id)
+ return project(pose?.x??x,pose?.y??y)
+}
+document.addEventListener('visibilitychange',()=>{rideMotion.reset();ridePoses.clear()})
 function riderMoving(a){
  const now=performance.now()
  let s=strides.get(a.id)
@@ -46,12 +52,12 @@ const lift=[3,0,0,2,1,0]
 function mountedHeight(a){
  return rules.riding(a)&&mounts[a.mount]?mounts[a.mount][3]-10:0
 }
-function paintMount(a,x,y,t,moving,preview=false){
- const id=a.mount,dir=Math.cos(a.facing||0)<0?-1:1
- const beat=Math.floor(t*rules.stable[id][1]/480)%gait.length
- const frame=moving?gait[beat]:0
- const seat=-mounts[id][3]-(moving?lift[beat]:0)
- const bounce=moving?Math.round(Math.sin((beat+1)*Math.PI/3)*1.4):Math.round(Math.sin(t/480)*.7)
+function paintMount(a,x,y,t,moving,preview=false,pose=null){
+ const id=a.mount,dir=Math.cos(pose?.facing??a.facing??0)<0?-1:1
+ const beat=pose?Math.floor(pose.phase)%gait.length:Math.floor(t*rules.stable[id][1]/480)%gait.length
+ const frame=pose?(pose.energy<.21?0:pose.energy<.62?[0,2,0,1,0,2][beat]:gait[beat]):moving?gait[beat]:0
+ const seat=-mounts[id][3]-(pose?Math.round(lift[beat]*pose.energy):moving?lift[beat]:0)
+ const bounce=pose?Math.round(Math.sin(pose.phase*Math.PI/3)*1.5*pose.energy):moving?Math.round(Math.sin((beat+1)*Math.PI/3)*1.4):Math.round(Math.sin(t/480)*.7)
  const res=preview?2:1
  const art=mountFrame(id,frame,res)
  c.save()
@@ -87,7 +93,7 @@ function paintMount(a,x,y,t,moving,preview=false){
  const baseline=y+seat+10+bounce
  c.save()
  c.beginPath();c.rect(x-40,baseline-56,80,48);c.clip()
- sprite(a,x-2*dir,baseline,1.6,true)
+ sprite(pose?{...a,facing:pose.facing,gx:a.x,gy:a.y}:a,x-2*dir,baseline,1.6,true)
  c.restore()
  return y-baseline
 }

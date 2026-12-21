@@ -37,3 +37,8 @@ assert.equal(cam.targetAt([rider],15,17,worldPos),rider)
 assert.equal(cam.targetAt([rider],15,50,worldPos),rider)
 assert.equal(cam.targetAt([{...rider,mount:-1}],15,17,worldPos),null)
 delete globalThis.mountedHeight
+
+// Pointer projection may use the visual anchor while retaining the same actor ID.
+const animated={id:'corcel',x:10,y:0,hp:80,name:'Lyra',mount:0}
+assert.equal(cam.targetAt([animated],92,63,(x,y,a)=>a===animated?[92,80]:[x,y]),animated)
+assert.equal(animated.x,10)

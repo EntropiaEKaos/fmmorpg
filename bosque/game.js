@@ -346,6 +346,8 @@ async function sync(){
  state=data
  data.adventure.balance.forEach((stats,i)=>rules.classes[i].splice(1,4,...stats))
  let old=p;p=data.players.find(a=>a.id===data.id)
+ if(old?.room!==p.room||request.recall){rideMotion.reset();ridePoses.clear()}
+ rideMotion.ingest(data.players,performance.now(),data.now)
  huntUpdate(old,request,lastSecond);syncAdventure(old,request)
  if(!old){
  token=localStorage.valdora=data.token
@@ -457,7 +459,7 @@ world.onpointerdown=e=>{
  if(npc.service&&Math.hypot(u-sx,v-sy+15)<29){current=8;popup.hidden=false;if(npc.slot!=null)stand=npc.slot;city(npc.service);return}
  }
  const a=cameraView.targetAt([...state.players.filter(a=>a!==p&&!a.down&&!a.out&&rules.hostile(p,a)),
- ...state.mobs.filter(a=>a.h>0),...state.nodes.filter(a=>a.ready<=state.now)],u,v,project)
+ ...state.mobs.filter(a=>a.h>0),...state.nodes.filter(a=>a.ready<=state.now)],u,v,riderProjection)
  pointerMark=a?null:{x,y,time:state.now};Object.assign(cmd,{x,y,auto:a?.id||null})
 }
 c=ground.getContext('2d')
@@ -487,12 +489,15 @@ function resource(x,y,t){
 }
 const floors=[westlands(),dungeon(1),dungeon(2),village(3),village(4),village(5),...terrain.map((_,i)=>wildFloor(i)),dungeon(1),dungeon(2)]
 scenery.push({x:445,y:0,paint:fortress})
-function draw(){
+function draw(frameMs){
  requestAnimationFrame(draw);if(!p)return
+ const frameTime=frameMs??performance.now()
+ ridePoses.clear()
+ for(const a of state.players){const pose=rideMotion.get(a,frameTime);if(pose)ridePoses.set(a.id,pose)}
  const {w,h,fixedRoom}=cameraView.dimensions(world.clientWidth,world.clientHeight,hud.cameraZoom)
  if(world.width!==w||world.height!==h){world.width=w;world.height=h}
  c=world.getContext('2d');c.imageSmoothingEnabled=false
- let [px,py]=project(p.x,p.y)
+ let [px,py]=riderProjection(p.x,p.y,p)
  if(p.room&&fixedRoom){px*=.28;py*=.32}
  ox=Math.round(w/2-px);oy=Math.round(h/2-py+13)
  box(0,0,w,h,'#132f2b');c.save();c.translate(ox,oy)
@@ -503,7 +508,7 @@ function draw(){
  if(pointerMark&&now-pointerMark.time<750)marker(...project(pointerMark.x,pointerMark.y),now,gold)
  let list=[]
  for(let a of [...(p.room>=15?pillars:p.room>=6?wildObjects():p.room>=3?townObjects():p.room?pillars:scenery),...crossingObjects(),...state.nodes,...state.mobs,...state.players,...(state.story.guide?[{...state.story.guide,paint:drawStoryGuide,service:true}]:[])]){
- let [x,y]=project(a.x,a.y)
+ let [x,y]=riderProjection(a.x,a.y,a)
  if(x+ox<-80||x+ox>w+80||y+oy<-30||y+oy>h+115)continue
  list.push({a,x:Math.round(x),y:Math.round(y)})
  }
@@ -529,7 +534,8 @@ function draw(){
  if(a.out||drawAlly(a,x,y,now))continue
  companions(a,x,y,now)
  const walking=Math.hypot(a.x-a.gx,a.y-a.gy)>2
- if(mountedHeight(a)&&mountSheet.naturalWidth)y-=paintMount(a,x,y,performance.now(),riderMoving(a))
+ const pose=ridePoses.get(a.id)
+ if(mountedHeight(a)&&mountSheet.naturalWidth)y-=paintMount(a,x,y,frameTime,pose?pose.energy>.21:riderMoving(a),false,pose)
  else{
  oval(x+Math.round(Math.cos(now/90000)*9),y,17,6,'#101b2999')
  sprite(a,x,y+(walking?Math.round(Math.sin(now/65)*2):0),1.6)

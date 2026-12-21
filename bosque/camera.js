@@ -16,7 +16,7 @@ globalThis.cameraView=Object.freeze({
  targetAt(candidates,u,v,project){
  let best=null,score=Infinity,depth=-Infinity
  for(const a of candidates){
- const [x,y]=project(a.x,a.y)
+ const [x,y]=project(a.x,a.y,a)
  const base=Math.hypot(x-u,y-v-(a.name?20:a.hp?17:8))
  const d=a.hp&&typeof mountedHeight==='function'&&mountedHeight(a)?Math.min(base,Math.hypot(x-u,y-v-17-mountedHeight(a))):base
  if(d<(a.name?27:17)&&(d<score||d===score&&y>depth)){

@@ -10,7 +10,7 @@ header div:before,header div:after{content:"";display:inline-block;width:48px;bo
 #map{box-shadow:0 0 0 3px #161a25,0 0 0 5px #9a7743,0 0 0 6px #081018,0 9px 24px #070d1e88}
 #bar button{overflow:hidden;border-color:#b19258;background:#060e17}
 #bar button i{color:#ffe5b2}
-#bar button:nth-child(7){margin-left:6px}
+#bar > button:nth-of-type(6){margin-left:6px}
 #bar button:hover{transform:translateY(-3px)}
 #track,#targetCard,#chainText{position:absolute}
 #track{left:22px;top:126px;display:flex;gap:5px}

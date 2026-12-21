@@ -208,6 +208,7 @@ function panel(i){
  if(!p)return
  current=i;popup.hidden=false;popup.dataset.view=i
  aim=null
+ if(i===13)return openGrimoire()
  if(i===12)return socialPanel()
  if(i===5)return marketPanel()
  if(i===11)return adventure()
@@ -218,6 +219,7 @@ function panel(i){
  if(i>=5)return expedition(i)
  popup.innerHTML='<button onclick="closePanel()">✕</button><b>'+['Oficina','Personagem','Mapa da região','Guia do aventureiro','Caçada'][i]+'</b><hr>'
  if(i===0){
+ popup.insertAdjacentHTML('beforeend','<div class=tome-entry><button onclick="panel(13)">Abrir Grimório de Ofício</button><p>Receitas exclusivas da sua classe, sem trocar as habilidades iniciais.</p></div>')
  popup.innerHTML+='<em>Ofício '+rules.craftLevel(p)+' · '+p.crafts%5+'/5 para subir</em><p>'+inventory()+'</p><hr>'
  recipes.forEach(([id,q,cost,l],j)=>{
  q=rules.yield(p,id,q)
@@ -295,6 +297,7 @@ onkeydown=e=>{
  if(k==='r'&&e.shiftKey){if(!e.repeat)toggleMount();return}
  if(k==='k'&&!e.repeat){current===4?closePanel():panel(4);return}
  if(k==='n'&&!e.repeat){current===11?closePanel():panel(11);return}
+ if((e.code==='Semicolon'||k===';')&&!e.repeat){aimTome();return}
  if(k==='o'&&!e.repeat){beginAim(-1);return}
  if(k==='p'&&!e.repeat){useCrossing();return}
  if((k==='y'||k==='u')&&!e.repeat){beginAim(k==='y'?0:1);return}
@@ -373,7 +376,7 @@ async function sync(){
  }
  if(data.note)tell(data.note)
  syncCastHud(data.casting,data.now);syncTouchActions()
- syncSupport();updateTip()
+ syncSupport();syncGrimoire(request.action);updateTip()
  storyTracker()
  let s=rules.stats(p)
  document.querySelector('header div').textContent=p.match?(p.out?'ELIMINADO':p.team?'EQUIPE RUBRA':'EQUIPE AZUL'):state.front.raid?'⚔ INVASÃO NAS CIDADES':Math.sin(state.now/90000)<0?'☾ NOITE':'☀ DIA'

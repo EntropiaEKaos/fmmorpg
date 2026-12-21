@@ -12,6 +12,8 @@ import './awakening.js'
 import './journal.js'
 import './rites.js'
 import './attributes.js'
+import './grimoire.js'
+import {wardDamage} from './grimoire.mjs'
 import {elementalHit,clearMark,masteryEchoTarget} from './elements.mjs'
 import {beginCast,breakCast,casting,castNote,tickCast} from './casting.mjs'
 import {clearSpecialty,guardSpecialty,footSpeed,receivedDamage,outgoingDamage,specialtyHit,finishSpecialtyAttack} from './subclasses.mjs'
@@ -79,7 +81,7 @@ const team=staff(world,mobs,players,messages,adventures)
 const battle=encounters({players,mobs,stop,home,same,enemies,act,messages})
 const now=()=>Date.now()
 function stop(p){p.auto=null;p.gx=p.x;p.gy=p.y}
-function home(p){clearMark(p);breakCast(p,'Conjuração interrompida.');clearSpecialty(p);p.down=0;p.hot=null;p.summon=null;p.room=0;p.x=0;p.y=0;stop(p);p.hp=rules.stats(p).hp;p.root=0}
+function home(p){delete p.grimWard;clearMark(p);breakCast(p,'Conjuração interrompida.');clearSpecialty(p);p.down=0;p.hot=null;p.summon=null;p.room=0;p.x=0;p.y=0;stop(p);p.hp=rules.stats(p).hp;p.root=0}
 function earn(p,xp){
  p.xp+=xp
  while(p.xp>=100*p.level){p.xp-=100*p.level++;p.hp=rules.stats(p).hp}
@@ -112,7 +114,7 @@ function act(p,k,extra,finished=false){
  const item=k===4?6:runes[k-5]
  if(item&&!p.bag[item])return 'Crie mais na oficina'
  const area=[2,5,10,11,13].includes(k)
- let targets=enemies(p).filter(a=>!a.shield&&(shot?inside(extra,a):(!servant||a.tier)&&dist(a,p)<(k===0?s.range:skill.radius||195)))
+ let targets=enemies(p).filter(a=>(!skill.grimoire||a.tier)&&!a.shield&&(shot?inside(extra,a):(!servant||a.tier)&&dist(a,p)<(k===0?s.range:skill.radius||195)))
  .sort((a,b)=>(b.id===p.target)-(a.id===p.target)||dist(p,a)-dist(p,b))
  if([1,2].includes(p.room)&&targets.some(a=>a.name)&&mobs.some(a=>same(p,a)&&!a.name&&a.h>0))targets=targets.filter(a=>!a.name)
  const heal=k===3||k===4||k===7
@@ -146,7 +148,7 @@ function act(p,k,extra,finished=false){
  if(a.farolGuardian&&!a.barrier)clearMark(a)
  if(k===6)p.iceUntil=t+4000
  if(k===1)p.iceUntil=0
- if(skill.rootMs)a.root=Math.max(a.root||0,t+(a.tier?skill.rootMs:skill.rootPvpMs))
+ if(skill.rootMs&&(!skill.grimoire||!a.name&&!a.farolGuardian))a.root=Math.max(a.root||0,t+(a.tier?skill.rootMs:skill.rootPvpMs))
  if(skill.restoreHit)restore(skill.restoreHit)
  if(servant){
  p.summon.tx=a.x;p.summon.ty=a.y;p.summon.hit=t;restore(Math.ceil(damage*(skill.leechPct??25)/100))
@@ -221,13 +223,13 @@ setInterval(()=>{
  if(open(p,p.x,p.y+dy*s))p.y+=dy*s
  }
  const pulse=lighthousePulse(p,t)
- if(pulse){p.hp-=receivedDamage(p,rules.resisted(pulse,rules.battleStats(p),3),t,players.values());if(p.hp<=0){battle.down(p,t);continue}}
+ if(pulse){p.hp-=wardDamage(p,receivedDamage(p,rules.resisted(pulse,rules.battleStats(p),3),t,players.values()),t);if(p.hp<=0){battle.down(p,t);continue}}
  if(t-(p.regen||0)>=1000){p.regen=t
  let stats=rules.stats(p)
  p.mp=Math.min(stats.mp,p.mp+5+(p.pet===3?2:0)+p.talents[2]*([1,5].includes(p.job)?2:1))
  let n=mobs.reduce((v,m)=>v+(same(p,m)&&m.h>0&&!(m.root>t)&&dist(p,m)<(m.name?196:m.west?54:m.x0!=null?41:42+25*m.tier)?(m.name?2:m.tier):0),0)
- if(n)p.practice[3]++
- if(n)p.hp-=receivedDamage(p,rules.resisted(Math.max(1,n*(p.guard>t?3:9)-rules.mastery(p,3)),rules.battleStats(p),0),t,players.values())
+ if(n){p.practice[3]++;p.grimContact=t}
+ if(n)p.hp-=wardDamage(p,receivedDamage(p,rules.resisted(Math.max(1,n*(p.guard>t?3:9)-rules.mastery(p,3)),rules.battleStats(p),0),t,players.values()),t)
  else p.hp=Math.min(stats.hp,p.hp+(p.mount===1&&rules.riding(p)?6:4))
  if(p.hp<=0){if(p.room===10)p.bag[2]-=Math.ceil(p.bag[2]/4);battle.down(p,t)}}
  }
@@ -302,7 +304,7 @@ http.createServer(async(req,res)=>{
   if(before!==p.lighthouse?.stage)saveLighthouse(p)
   action=null
  }
- if(action){note=action.op==='learn'?(casting(p)?'Aguarde a conjuração.':rules.learnPath(p,action.i)):action.op==='cross'?(casting(p)?'Aguarde a conjuração.':cross(p,action.id,mobs,p.last,stop)):action.op==='attribute'?(casting(p)?'Aguarde o fim da conjuração.':rules.investAttribute(p,action.i)):action.op==='finishSurvey'?finishSurvey(p,p.last,earn):action.op==='finishStory'?finishStory(p,p.last,earn):['seal','squad','invite','accept','leaveGroup','launch','exitRaid','mystery','report'].includes(action.op)?adventures.action(p,action,p.last):action.op==='daily'?rules.claim(p,action.i,p.last,earn):['queue','war','road','branch','tech','depth','forge','equip','recycle','refine','enchant','socket'].includes(action.op)?expansion.act(p,action):['sell','buy','cancel','bid','join','leave','found','travel'].includes(action.op)?world.handle(p,action,p.last):life(p,action,earn,stop,players.values());world.persist();if(['sell','buy','cancel','bid'].includes(action.op))await checkpoint();if(['display','house','publicHome','animal'].includes(action.op))save.run(token,JSON.stringify(p));if(action.op==='attribute'&&note?.endsWith(' +1'))save.run(token,JSON.stringify(p))}
+ if(action){note=action.op==='learn'?(casting(p)?'Aguarde a conjuração.':rules.learnPath(p,action.i)):action.op==='cross'?(casting(p)?'Aguarde a conjuração.':cross(p,action.id,mobs,p.last,stop)):action.op==='attribute'?(casting(p)?'Aguarde o fim da conjuração.':rules.investAttribute(p,action.i)):action.op==='finishSurvey'?finishSurvey(p,p.last,earn):action.op==='finishStory'?finishStory(p,p.last,earn):['craftTome','equipTome','seal','squad','invite','accept','leaveGroup','launch','exitRaid','mystery','report'].includes(action.op)?adventures.action(p,action,p.last):action.op==='daily'?rules.claim(p,action.i,p.last,earn):['queue','war','road','branch','tech','depth','forge','equip','recycle','refine','enchant','socket'].includes(action.op)?expansion.act(p,action):['sell','buy','cancel','bid','join','leave','found','travel'].includes(action.op)?world.handle(p,action,p.last):life(p,action,earn,stop,players.values());world.persist();if(['sell','buy','cancel','bid'].includes(action.op))await checkpoint();if(['display','house','publicHome','animal'].includes(action.op))save.run(token,JSON.stringify(p));if(action.op==='attribute'&&note?.endsWith(' +1'))save.run(token,JSON.stringify(p))}
  const hosts=[...players.values()].filter(a=>a.house&&a.publicHome&&a!==p)
  if(p.room!==5)p.visiting=null
  const host=p.visiting?hosts.find(a=>a.id===p.visiting):p
@@ -313,9 +315,9 @@ http.createServer(async(req,res)=>{
  const found=discoverLandmark(p,p.last)
  if(found){save.run(token,JSON.stringify(p));note=note||'Descoberta: '+found}
  const castingNote=castNote(p)
- res.end(JSON.stringify({token,id:p.id,estate,note:note||castingNote,casting:casting(p),story:storyView(p),survey:surveyView(p),lighthouse:lighthouseView(p),adventure:adventures.view(p,p.last),wanted:[...players.values()].filter(a=>a.bounty).map(a=>[a.name,a.bounty]),players:[...players.values()].filter(a=>same(p,a)).map(a=>p===a?a:{...a,gallery:undefined,lighthouse:undefined,book:undefined,storyEldor:undefined,surveyEldor:undefined,day:undefined,strikes:undefined,bank:undefined,vault:undefined,defense:undefined}),front:expansion.view(p,now()),nodes:nodes.filter(a=>same(p,a)),mobs:localMobs(p),messages,now:now(),realm:world.view(p,p.last,market!==false),...(communityRequest||msg!=null?{community:community.view(p,p.last,communityRequest?.find)}:{})}))
+ res.end(JSON.stringify({token,id:p.id,estate,note:note||castingNote,casting:casting(p),story:storyView(p),survey:surveyView(p),lighthouse:lighthouseView(p),adventure:adventures.view(p,p.last),wanted:[...players.values()].filter(a=>a.bounty).map(a=>[a.name,a.bounty]),players:[...players.values()].filter(a=>same(p,a)).map(a=>p===a?a:{...a,gallery:undefined,lighthouse:undefined,book:undefined,grimoire:undefined,storyEldor:undefined,surveyEldor:undefined,day:undefined,strikes:undefined,bank:undefined,vault:undefined,defense:undefined}),front:expansion.view(p,now()),nodes:nodes.filter(a=>same(p,a)),mobs:localMobs(p),messages,now:now(),realm:world.view(p,p.last,market!==false),...(communityRequest||msg!=null?{community:community.view(p,p.last,communityRequest?.find)}:{})}))
  }catch{res.writeHead(400);res.end()}return}
- let file={'/community.js':'community.js','/community.css':'community.css','/mounts.png':'mounts.png','/mounts.js':'mounts.js','/camera.js':'camera.js','/story.js':'story.js','/adventure.js':'adventure.js','/codex.js':'codex.js','/studio.js':'studio.js','/admin':'admin.html','/admin.js':'admin.js','/rites.js':'rites.js','/attributes.js':'attributes.js','/subclasses.js':'subclasses.js','/support.js':'support.js','/support.css':'support.css','/journal.js':'journal.js','/finish.js':'finish.js','/finish.css':'finish.css','/awakening.js':'awakening.js','/play.js':'play.js','/life.js':'life.js','/realm.js':'realm.js','/':'index.html','/game.js':'game.js','/rules.js':'rules.js','/ui.css':'ui.css'}[req.url]
+ let file={'/grimoire.js':'grimoire.js','/grimoire-ui.js':'grimoire-ui.js','/grimoire.css':'grimoire.css','/community.js':'community.js','/community.css':'community.css','/mounts.png':'mounts.png','/mounts.js':'mounts.js','/camera.js':'camera.js','/story.js':'story.js','/adventure.js':'adventure.js','/codex.js':'codex.js','/studio.js':'studio.js','/admin':'admin.html','/admin.js':'admin.js','/rites.js':'rites.js','/attributes.js':'attributes.js','/subclasses.js':'subclasses.js','/support.js':'support.js','/support.css':'support.css','/journal.js':'journal.js','/finish.js':'finish.js','/finish.css':'finish.css','/awakening.js':'awakening.js','/play.js':'play.js','/life.js':'life.js','/realm.js':'realm.js','/':'index.html','/game.js':'game.js','/rules.js':'rules.js','/ui.css':'ui.css'}[req.url]
  if(!file){res.writeHead(404);res.end();return}
  res.setHeader('Content-Type',file.endsWith('png')?'image/png':file.endsWith('js')?'text/javascript':file.endsWith('css')?'text/css':'text/html; charset=utf-8');fs.createReadStream(file).pipe(res)
 }).listen(Number(process.env.PORT)||3000)

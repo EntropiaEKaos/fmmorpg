@@ -2,6 +2,7 @@ import {randomUUID} from 'node:crypto'
 import {templates,edit,running,prize} from './content.mjs'
 import {owner} from './storage.mjs'
 import {drop} from './frontier.mjs'
+import {prepareGrimoire,findTome,usableTome,grimoireView,grimoireAction,tomeAid} from './grimoire.mjs'
 import {beginCast,casting} from './casting.mjs'
 const dist=(p,a)=>Math.hypot(p.x-a.x,p.y-a.y)
 const norm=s=>String(s||'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().trim()
@@ -34,6 +35,7 @@ export function campaign({players,mobs,world,messages,earn,home,stop,act,same}){
  function init(p){
  if(!groups.has(p.squad)){p.squad=null;p.invite=null}
  if(p.room>=15&&!runs.get(p.room)?.ids.includes(p.id))home(p)
+ prepareGrimoire(p)
  p.lore??={}
  p.shotCD??={}
  p.seals??=[]
@@ -96,8 +98,10 @@ export function campaign({players,mobs,world,messages,earn,home,stop,act,same}){
  }
  function fire(p,{id,x,y},t,finished=false){
  const signature=rules.signature(p.job)
- const raw=id===signature.id?signature:catalog.shot.find(o=>o.id===id)
- const def=raw&&rules.aimedSkill(p,imbue(p,raw))
+ const tome=findTome(p,id)
+ if(tome&&!usableTome(p))return 'O Grimório está disponível apenas fora das zonas PvP e da arena.'
+ const raw=tome??(id===signature.id?signature:catalog.shot.find(o=>o.id===id))
+ const def=tome?rules.tomeProfile(p,tome):raw&&rules.aimedSkill(p,imbue(p,raw))
  if(!def||!Number.isFinite(x)||!Number.isFinite(y)||p.down||p.out||p.shotCD[id]>t||p.lock>t)return
  if(casting(p))return 'Já está conjurando.'
  if(p.mp<def.cost)return 'Mana insuficiente.'
@@ -119,6 +123,7 @@ export function campaign({players,mobs,world,messages,earn,home,stop,act,same}){
  shots.splice(j,1)
  const p=find(s.source)
  if(!p||p.down||p.out||p.room!==s.room||p.match!==s.match)continue
+ if(s.grimoire&&(!usableTome(p)||tomeAid(p,s,all(),t)))continue
  act(p,13,s)
  }
  raidTick(t)
@@ -139,6 +144,7 @@ export function campaign({players,mobs,world,messages,earn,home,stop,act,same}){
  }
  function enabled(a){return !catalog.event.some(e=>e.beast===a.id)||active.some(e=>e.beast===a.id)}
  function action(p,a,t){
+ if(['craftTome','equipTome'].includes(a.op))return casting(p)?'Aguarde o fim da conjuração.':grimoireAction(p,a,t)
  const q=find(a.id),g=groups.get(p.squad)
  if(a.op==='seal'){
  if(casting(p))return "Aguarde o fim da conjuração."
@@ -202,7 +208,7 @@ export function campaign({players,mobs,world,messages,earn,home,stop,act,same}){
  })
  return {balance:catalog.balance.map(c=>[c.hp,c.mp,c.reach,c.atk]),lore,leader:g?.lead,party:group(p).map(a=>({id:a.id,name:a.name,room:a.room,hp:a.hp})),invite:p.invite?.until>t?p.invite.by:null,
  online:all().map(a=>({id:a.id,name:a.name,group:!!a.squad})),raids:catalog.raid,run:run&&{phase:run.boss.phase,end:run.end,shield:run.boss.shield,won:run.won,name:run.boss.name},
- signature:imbue(p,rules.signature(p.job)),seals:catalog.seal,spells:catalog.shot.map(s=>imbue(p,s)),shots:shots.filter(s=>same(p,{id:s.source,room:s.room,match:s.match})),events:active.map(e=>e.name),
+ grimoire:grimoireView(p,t),signature:imbue(p,rules.signature(p.job)),seals:catalog.seal,spells:catalog.shot.map(s=>imbue(p,s)),shots:shots.filter(s=>same(p,{id:s.source,room:s.room,match:s.match})),events:active.map(e=>e.name),
  inbox:desk.tickets.filter(o=>o.from===p.id).slice(0,10),mail:desk.mail.filter(m=>m.id===p.id).slice(0,8)}
  }
  function banned(p,key){return desk.bans.find(a=>a.until>Date.now()&&(a.id===p?.id||a.account&&a.account===owner(key)))}

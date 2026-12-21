@@ -124,7 +124,7 @@ rules.rites=(p,details=false)=>baseAttributeRites(p).map((s,i)=>{
 })
 rules.aimedSkill=(p,s,details=false)=>{
  const skill=attributeProfile(p,{...s,damage:Math.round(rules.stats(p).atk*s.power/100)},
- {name:s.name,heavy:true,cast:s.shape?650:350},details)
+ {name:s.name,physical:s.grimoire&&s.element===0,heavy:true,cast:s.shape?650:350},details)
  if(p.job===7){
  const boost=(field,label,n,unit,source)=>{
  const from=skill[field]

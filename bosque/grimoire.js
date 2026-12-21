@@ -1,0 +1,41 @@
+// Shared recipe and skill catalogue; server owns learning, loadout and casting.
+rules.grimoire = [
+ [
+  ['juramento','Juramento de Aço','◇',0,1,17,10500,250,58,104,0,'ward',26,'Protege o aliado mais próximo do centro, ou você se estiver na área. Absorve parte do próximo dano de monstro em até 4 s.',{0:8,2:4,3:2}],
+  ['fenda-ferro','Fenda de Ferro','⚔',0,0,20,8800,500,22,150,150,'root',1100,'Golpe físico em linha que prende os monstros atingidos.',{0:12,2:8,3:3}]
+ ],[
+  ['brasa-contida','Brasa Contida','✦',1,1,22,9500,1050,56,170,175,'',0,'Explosão de Fogo com atraso para acertar grupos reunidos.',{1:8,2:4,4:2}],
+  ['fio-ígneo','Fio Ígneo','✧',1,0,17,7800,320,13,220,145,'leech',20,'Risca uma linha de Fogo e devolve 20% do dano como vida.',{1:12,2:8,4:3}]
+ ],[
+  ['armadilha','Armadilha de Âmbar','◇',0,1,15,9300,1050,42,163,105,'root',1600,'Coloca uma armadilha que dispara após o atraso e imobiliza quem estiver na área.',{0:6,1:6,5:2}],
+  ['flecha-cerco','Flecha de Cerco','➶',2,0,21,9300,480,11,265,170,'',0,'Disparo estreito de Gelo de alcance longo que atravessa a linha.',{0:10,1:9,5:4}]
+ ],[
+  ['corte-fantasma','Corte Fantasma','✧',4,0,16,8500,230,16,143,155,'leech',24,'Corte de Sombra em linha que devolve 24% do dano como vida.',{1:5,2:6,4:2}],
+  ['selo-emboscada','Selo de Emboscada','✷',0,1,19,9700,650,50,105,155,'root',850,'Corta em área curta e impede brevemente que os inimigos se movam.',{1:8,2:10,4:3}]
+ ],[
+  ['abrigo-alvorada','Abrigo da Alvorada','✚',5,1,24,11200,310,65,122,0,'heal',38,'Cura você e aliados na área.',{1:9,2:4,5:2}],
+  ['martelo-vigilia','Martelo da Vigília','✦',5,0,21,9800,550,25,150,169,'',0,'Golpe de Luz em linha e fonte de marca para reações elementais.',{1:13,2:8,5:4}]
+ ],[
+  ['oferenda-noite','Oferenda da Noite','☾',4,1,20,10400,690,53,155,135,'leech',20,'Dano de Sombra em área com dreno de 20%.',{1:7,2:6,4:2}],
+  ['pacto-seda','Pacto de Seda','◇',4,1,19,10800,390,60,134,0,'ward',24,'Protege o aliado mais próximo do centro, ou você se estiver na área. A proteção vale contra o próximo golpe de monstro em até 4 s.',{1:10,2:10,4:3}]
+ ],[
+  ['corrente-ossos','Corrente de Ossos','✧',4,0,18,10000,460,22,177,118,'root',1400,'Linha de Sombra que imobiliza os monstros por um curto período.',{0:7,2:6,5:2}],
+  ['colheita-ossos','Colheita dos Ossos','✷',4,1,23,11500,870,59,156,162,'leech',18,'Explosão de Sombra com dreno de 18%. Não invoca um servo.',{0:10,2:10,5:4}]
+ ],[
+  ['condutor','Condutor de Raios','ϟ',3,1,22,10400,960,53,179,135,'',0,'Coloca um condutor no chão que pulsa uma vez em Raio e pode deixar marca. Não ativa a Maestria da Fenda elétrica.',{0:8,2:5,3:2}],
+  ['corte-boreal','Corte Boreal','❄',2,0,19,10000,410,17,215,125,'root',1000,'Disparo de Gelo em linha que imobiliza e prepara reações. Não conta como assinatura.',{0:11,2:9,3:3}]
+ ]
+].map(list=>Object.freeze(list.map((r,i)=>{
+ const [key,name,icon,element,shape,cost,cd,delay,radius,reach,power,effect,value,description,materials]=r
+ return Object.freeze({id:'tome-'+key,name,icon,element,shape,cost,cd,delay,radius,reach,power,effect,value,description,materials:Object.freeze(materials),chapter:i+1,gold:i?55:35,grimoire:true,color:rules.elementColors[element]})
+})))
+rules.tomeProfile=(p,s,details=false)=>{
+ const a=rules.aimedSkill(p,s,details)
+ const [,int]=rules.attributeRanks(p)
+ const dom=rules.attributeRanks(p)[3]
+ if(s.effect==='heal')a.heal=Math.round(s.value*(1+int*.014))
+ if(s.effect==='ward')a.ward=Math.round(s.value*(1+dom*.01))
+ if(s.effect==='root')a.rootMs=s.value+dom*25
+ if(s.effect==='leech')a.leechPct=s.value
+ return a
+}

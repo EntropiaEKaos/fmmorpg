@@ -3,6 +3,8 @@ import {clearSpecialty,healingSpecialty,receivedDamage} from './subclasses.mjs'
 import {beginCast,casting,breakCast} from './casting.mjs'
 const dist=(p,a)=>Math.hypot(p.x-a.x,p.y-a.y)
 const restore=(a,n)=>{a.hp=Math.min(rules.stats(a).hp,a.hp+n)}
+import {wardDamage} from './grimoire.mjs'
+
 export function defend(p,t){
  return p.guard>t?.35:1
 }
@@ -12,6 +14,7 @@ export function encounters({players,mobs,stop,home,same,enemies,act,messages}){
  if(p.down||p.out)return
  breakCast(p,'Conjuração interrompida.');clearSpecialty(p);stop(p);p.target=null;p.hp=0;p.hot=null;p.summon=null;p.queue=0;p.root=p.guard=0
  if(p.match){p.out=true;return}
+ delete p.grimWard
  p.down=t+30000
  }
  function revive(a,t,{percent,guard}){
@@ -83,7 +86,7 @@ export function encounters({players,mobs,stop,home,same,enemies,act,messages}){
  const b=m.blast
  for(const a of players.values()){
  if(a.down||a.out||!same(a,m)||dist(a,b)>b.radius)continue
- a.hp-=receivedDamage(a,rules.resisted(Math.ceil(b.damage*defend(a,t)),rules.battleStats(a),rules.affinity(m)),t,players.values());a.flash=t
+ a.hp-=wardDamage(a,receivedDamage(a,rules.resisted(Math.ceil(b.damage*defend(a,t)),rules.battleStats(a),rules.affinity(m)),t,players.values()),t);a.flash=t
  if(a.hp<=0){if(a.room===10)a.bag[2]-=Math.ceil(a.bag[2]/4);down(a,t)}
  }
  m.impact={...b,at:t};m.blast=null

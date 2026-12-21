@@ -4,6 +4,7 @@ import {spawn} from 'node:child_process'
 import {mkdtempSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {setTimeout as wait} from 'node:timers/promises'
+import {DatabaseSync} from 'node:sqlite'
 import './delta.js'
 import './walk-motion.js'
 
@@ -18,6 +19,21 @@ import './walk-motion.js'
  assert.equal(client.seen,2)
  assert.equal(stateDelta.snapshot({mobs:[{id:'x'},{id:'x'}]}).unique,false)
 }
+// Também na mesma ordem. Entradas, saídas e trocas de lugar sorteadas com semente fixa.
+{
+ let seed=7;const rnd=n=>(seed=seed*16807%2147483647)%n
+ const world=()=>{
+  const rows=Array.from({length:12},(_,i)=>({id:'h'+i,hp:rnd(3)})).filter(()=>rnd(3))
+  if(!rnd(3))rows.sort(()=>rnd(3)-1)
+  return {id:'a',players:rows,mobs:rows.slice(rnd(4)).reverse(),nodes:[]}
+ }
+ const client=stateDelta.client();let old=world();client.read({...old,rev:1})
+ for(let i=0;i<500;i++){
+  const now=world(),patch=stateDelta.diff(stateDelta.snapshot(old),stateDelta.snapshot(now),now)
+  assert.deepEqual(client.read(JSON.parse(JSON.stringify({id:'a',rev:i,patch}))),now)
+  old=now
+ }
+}
 // Quem anda a pé desliza entre amostras. Viagem salta e nada passa do último ponto.
 {
  const walk=walkMotion.create()
@@ -30,7 +46,8 @@ import './walk-motion.js'
 const PORT=3431,home='http://127.0.0.1:'+PORT
 const folder=mkdtempSync(tmpdir()+'/valdora-rede-')
 // Iniciado de outra pasta de propósito: os arquivos não dependem do diretório atual.
-const server=spawn(process.execPath,[import.meta.dirname+'/server.mjs'],{cwd:folder,env:{...process.env,DB:folder+'/t.sqlite',PORT,TRUST_PROXY:'1'},stdio:'inherit'})
+const start=()=>spawn(process.execPath,[import.meta.dirname+'/server.mjs'],{cwd:folder,env:{...process.env,DB:folder+'/t.sqlite',PORT,TRUST_PROXY:'1'},stdio:'inherit'})
+let server=start()
 const post=(url,body,headers)=>fetch(home+url,{method:'POST',headers,body:JSON.stringify(body)})
 const sync=async(token,args={})=>(await post('/sync',{token,...args})).json()
 const make=async name=>(await sync(null,{create:{name,job:2,race:1,skin:0,hair:1,color:2}})).token
@@ -68,6 +85,22 @@ try{
  assert(small<full/10,'incremental '+small+' x completo '+full)
  // Resposta perdida: a revisão não bate e o servidor reenvia tudo.
  assert(!(await sync(a,{seen:client.seen-1})).patch)
+
+ // Sair do alcance e voltar não muda a ordem em relação à resposta completa.
+ const c=await make('Mira'),order=d=>d.players.map(p=>p.id)
+ server.kill('SIGTERM');await new Promise(done=>server.on('exit',done))
+ const db=new DatabaseSync(folder+'/t.sqlite')
+ const place=(token,x)=>db.prepare("UPDATE heroes SET data=json_set(data,'$.x',?,'$.gx',?,'$.y',0,'$.gy',0) WHERE token=?").run(x,x,token)
+ place(a,-700);place(b,335);place(c,-690);db.close()
+ server=start();await wait(700)
+ for(const t of [a,b,c])await sync(t)
+ const near=stateDelta.client();near.read(await sync(a,{seen:0}))
+ const look=async()=>{const d=near.read(await sync(a,{seen:near.seen}));return order(d)}
+ assert.equal((await look()).length,2,'Kai deveria estar fora do alcance')
+ let back=[]
+ for(let i=0;i<60&&back.length<3;i++){await sync(b,{x:200,y:0});await sync(c);await wait(50);back=await look()}
+ assert.equal(back.length,3,'Kai deveria ter voltado ao alcance')
+ assert.deepEqual(back,order(await sync(a)))
 
  // O limite por IP usa o endereço que o proxy informou.
  const login=(ip,i)=>post('/account',{op:'login',name:'conta'+i,password:'x'.repeat(12)},{'X-Forwarded-For':'9.9.9.9, '+ip}).then(r=>r.json())

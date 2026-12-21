@@ -25,11 +25,39 @@ try{
  server.kill('SIGTERM');assert.equal(await ended(server),0)
  server=await boot()
  assert.equal(me(await sync(token)).bag[3],1,'progresso feito durante a queda se perdeu')
+ // Gravação presa no banco durante o desligamento.
+ const hold=async()=>{await admin.query('BEGIN');await admin.query('LOCK TABLE valdora_state IN ACCESS EXCLUSIVE MODE')}
+ const status=(args)=>fetch('http://127.0.0.1:'+PORT+'/sync',{method:'POST',body:JSON.stringify({token,...args})}).then(r=>r.status,()=>0)
+ await hold();await wait(2300)
+ await sync(token,{recipe:0})
+ // Este pedido já foi aceito e espera o banco. Precisa ser confirmado e salvo.
+ const accepted=sync(token,{action:{op:'sell',item:1,qty:1,price:9}})
+ await wait(200)
+ let began=Date.now();server.kill('SIGTERM');await wait(200)
+ assert.equal(await status({recipe:0}),503,'ação aceita depois do sinal')
+ assert.equal((await fetch('http://127.0.0.1:'+PORT+'/version')).status,503)
+ await admin.query('COMMIT')
+ assert.equal((await accepted).id!=null,true)
+ assert.equal(await ended(server),0);assert(Date.now()-began<8000)
+ server=await boot()
+ const kept=me(await sync(token))
+ assert.equal(kept.bag[3],2);assert.equal(kept.bag[1],4,'o lote confirmado se perdeu')
+ // Banco preso até o fim: sai no prazo, com código de falha.
+ await hold();await wait(2300)
+ began=Date.now();server.kill('SIGTERM')
+ assert.equal(await ended(server),1)
+ const took=Date.now()-began;assert(took>7500&&took<8700,'levou '+took+' ms')
+ await admin.query('COMMIT');await wait(500)
+ server=await boot()
+ // Banco fora do ar no sinal: reconecta sem esperar o intervalo e grava.
+ await sync(token,{action:{op:'cancel',id:(await sync(token)).realm.orders[0]?.id}})
+ await cut();await wait(50);server.kill('SIGTERM');assert.equal(await ended(server),0)
+ server=await boot()
  // Se outro servidor gravou no intervalo, este encerra em vez de sobrescrever.
  await wait(2500)
  await admin.query("UPDATE valdora_state SET snapshot=jsonb_set(snapshot,'{writer}','\"outro\"')")
  await cut()
  await admin.query("UPDATE valdora_state SET snapshot=jsonb_set(snapshot,'{writer}','\"outro\"')")
  assert.equal(await ended(server),1)
- console.log('PostgreSQL: queda, reconexão, progresso preservado e proteção contra outro servidor OK')
-}finally{server?.kill('SIGKILL');await admin.query('DROP TABLE IF EXISTS valdora_state');await admin.end()}
+ console.log('PostgreSQL: queda, reconexão, progresso preservado e proteção contra outro servidor e desligamento no prazo OK')
+}finally{server?.kill('SIGKILL');await admin.query('ROLLBACK').catch(()=>{});await admin.query('DROP TABLE IF EXISTS valdora_state');await admin.end()}

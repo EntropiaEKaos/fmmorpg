@@ -16,6 +16,7 @@ const persistent=!!(process.env.DATABASE_URL||process.env.PGHOST)
 const writer=randomUUID()
 let Client,client=null,loadedWriter=null,running=null,queued=null
 const pause=ms=>new Promise(done=>setTimeout(done,ms))
+let hurry=false,wake=()=>{}
 function lost(c,error){
  if(client!==c)return
  client=null
@@ -24,7 +25,7 @@ function lost(c,error){
  reconnect()
 }
 async function open(){
- const c=new Client({connectionString:process.env.DATABASE_URL,keepAlive:true,connectionTimeoutMillis:5000,query_timeout:15000})
+ const c=new Client({connectionString:process.env.DATABASE_URL,keepAlive:true,connectionTimeoutMillis:5000,query_timeout:15000,statement_timeout:14000})
  c.on('error',error=>lost(c,error))
  c.on('end',()=>lost(c))
  try{
@@ -36,7 +37,7 @@ async function open(){
 async function reconnect(){
  let blocked=0
  for(let delay=1000;;delay=Math.min(delay*2,10000)){
- await pause(delay)
+ await Promise.race([pause(hurry?500:delay),new Promise(done=>{wake=done})])
  let c
  try{
  const attempt=await open();c=attempt.c
@@ -106,14 +107,11 @@ export function checkpoint(){
  running=write().finally(()=>{running=null})
  return running
 }
-// No desligamento, dá uma última chance ao banco antes de sair.
-export async function flush(limitMs=8000){
- const end=Date.now()+limitMs
- while(persistent&&!await checkpoint()){
- if(Date.now()>end){console.error('Encerrado sem gravar as últimas alterações no PostgreSQL.');return false}
- await pause(500)
- }
- return true
+// Gravação final. Insiste até conseguir: o prazo é de quem chama, porque uma
+// consulta presa no banco não devolve o controle para conferir o relógio aqui.
+export async function flush(){
+ hurry=true;wake()
+ while(persistent&&!await checkpoint())await pause(250)
 }
 // Atrás de um proxy, todos chegam com o IP dele. TRUST_PROXY=1 usa o endereço que
 // o proxy acrescentou por último. Não ative se o jogo estiver exposto diretamente.
@@ -139,12 +137,10 @@ export function user(req){
 }
 export const owner=token=>typeof token==='string'?db.prepare('SELECT name FROM owners WHERE token=?').get(token)?.name:null
 export function bind(token,name){if(name)db.prepare('INSERT INTO owners VALUES(?,?)').run(token,name)}
-export async function account(req,res){
+export async function account(req,res,body){
  res.setHeader('Content-Type','application/json')
  res.setHeader('Cache-Control','no-store')
  const reply=data=>res.end(JSON.stringify(data))
- let body=''
- for await(const bytes of req){body+=bytes;if(body.length>3000)return reply({error:'Solicitação inválida'})}
  const {op,name:raw,password,code,token}=JSON.parse(body||'{}')
  const name=typeof raw==='string'?raw.trim().toLowerCase():''
  let current=user(req),recovery

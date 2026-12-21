@@ -4,7 +4,7 @@ Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra qu
 
 ## 21/12/2026 · Guildas com liderança e recompensas justas
 
-**Guildas.** Abra **G**. O painel lista os membros da sua guilda, com ♛ no líder. O líder é o primeiro membro, a mesma regra que a sede já usava. Só ele pode declarar guerra, fechar ou abrir a guilda para novos membros, passar a liderança e expulsar. Expulsar e passar a liderança pedem um segundo toque para confirmar. Quem é expulso não pode voltar à mesma guilda por 24 horas. Se o líder sair, o membro mais antigo assume. Guerras já declaradas continuam valendo.
+**Guildas.** Abra **G**. O painel lista os membros da sua guilda, com ♛ no líder. O líder é o primeiro membro, a mesma regra que a sede já usava. Só ele pode declarar guerra, fechar ou abrir a guilda para novos membros, passar a liderança e expulsar. Expulsar e passar a liderança pedem um segundo toque para confirmar. Quem é expulso não pode voltar à mesma guilda por 24 horas. Se o líder sair, o membro mais antigo assume. Guerras já declaradas continuam valendo. O painel aberto se atualiza sozinho quando alguém entra, sai ou assume a liderança.
 
 ![Painel de guildas com a lista de membros e as ações do líder](imagens/guilda-membros.jpg)
 

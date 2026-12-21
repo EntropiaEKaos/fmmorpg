@@ -499,10 +499,10 @@ const worldCharts=[
  {name:'Terras do Sul',crown:'✦   T E R R A S   D O   S U L   ✦',foot:'Fim do Mundo Conhecido',list:()=>rules.lands,w:1180,h:1440,k:.142,x:7715,y:-355,cell:128}
 ]
 let chartIndex=null
-function drawWorldBook(block,travelButton){
+function drawWorldBook(block,travelButton,initial){
  const here=!p.room&&rules.province(p.x,p.y),seen=new Set(p.explored||[])
  const chart=worldCharts[chartIndex??(here?.wild?1:0)],regions=chart.list(),{w:W,h:H,k:K}=chart
- let selected=here&&regions.includes(here)?here:regions[0],zoom=1
+ let selected=regions.includes(initial)?initial:here&&regions.includes(here)?here:regions[0],zoom=1
  const book=node(block,'div',null,'worldBook')
  block.insertBefore(book,block.children[1])
  const left=node(book,'div'),tools=node(left,'div',null,'seaTools')
@@ -539,7 +539,7 @@ function drawWorldBook(block,travelButton){
   for(const z of options){
    const b=node(hits,'button',z.name)
    b.onclick=()=>{
-    if(!regions.includes(z)){chartIndex=z.wild?1:0;book.remove();return drawWorldBook(block,travelButton)}
+    if(!regions.includes(z)){chartIndex=z.wild?1:0;book.remove();return drawWorldBook(block,travelButton,z)}
     search.value='';hits.replaceChildren();selected=z;zoom=1;paper.style.width='100%';draw()
    }
   }

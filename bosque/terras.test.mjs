@@ -96,7 +96,9 @@ for(const cap of rules.capitals.slice(2)){
  plans.add(JSON.stringify([cap.pads,cap.lanes]))
 }
 assert.equal(plans.size,4)
-assert.match(act(hero(),'visit',23),/indisponível/)
+for(const room of [23,17.5,'19']){
+ const p=hero();assert.match(act(p,'visit',room),/indisponível/);assert.equal(p.room,0)
+}
 
 // Toda peça citada nos dados existe na arte. A arte precisa de navegador para desenhar.
 const art=readFileSync(new URL('lands-art.js',import.meta.url),'utf8'),scene=readFileSync(new URL('lands-scene.js',import.meta.url),'utf8'),draw=readFileSync(new URL('lands-draw.js',import.meta.url),'utf8')

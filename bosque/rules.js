@@ -297,7 +297,7 @@ for(const z of rules.provinces){
 }
 
 // Public city rooms follow the two raid rooms. District IDs match city services.
-rules.isCapital=room=>room>=17&&room<17+rules.capitals.length
+rules.isCapital=room=>Number.isInteger(room)&&room>=17&&room<17+rules.capitals.length
 // Lugares com todos os serviços da cidade.
 rules.isTown=room=>room===3||room===4||rules.isCapital(room)
 rules.capitals=[

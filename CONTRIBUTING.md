@@ -6,6 +6,7 @@ Use Node.js 24 ou mais recente. As instruções para entrar no mundo estão no [
 
 - `bosque/server.mjs`: servidor e loop do jogo.
 - `bosque/game.js`, `bosque/index.html` e folhas CSS: simulação visual e HUD.
+- `bosque/delta.js`: atualização incremental do `/sync`. `bosque/hero-view.mjs`: o que um jogador vê sobre outro. Leia [Rede e operação](docs/REDE-E-OPERACAO.md) antes de mudar.
 - `bosque/rules.js`: regras compartilhadas entre servidor e cliente.
 - `bosque/story.mjs` e `bosque/story.js`: Capítulo I e painel de missões.
 - `bosque/campaign.mjs` e `bosque/content.mjs`: grupos, raids, mistérios e catálogo.

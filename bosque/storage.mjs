@@ -1,6 +1,7 @@
 import {DatabaseSync} from 'node:sqlite'
 import {randomUUID,randomBytes,scrypt,timingSafeEqual,createHash} from 'node:crypto'
 import {promisify} from 'node:util'
+import {isIP} from 'node:net'
 const derive=promisify(scrypt)
 const hash=s=>createHash('sha256').update(s).digest('hex')
 export const db=new DatabaseSync(process.env.DATABASE_URL||process.env.PGHOST?':memory:':process.env.DB||'valdora.sqlite')
@@ -9,15 +10,69 @@ CREATE TABLE IF NOT EXISTS realm(id INTEGER PRIMARY KEY,data TEXT);
 CREATE TABLE IF NOT EXISTS accounts(name TEXT PRIMARY KEY,salt TEXT,secret TEXT,recovery TEXT);
 CREATE TABLE IF NOT EXISTS owners(token TEXT PRIMARY KEY,name TEXT)`)
 const tables=['heroes','realm','accounts','owners']
-let client,flight=Promise.resolve()
-if(process.env.DATABASE_URL||process.env.PGHOST){
- const {Client}=await import('pg')
- client=new Client({connectionString:process.env.DATABASE_URL})
- await client.connect()
- if(!(await client.query('SELECT pg_try_advisory_lock(881702) AS ok')).rows[0].ok)throw Error('Outro servidor já controla este reino')
+// Modo PostgreSQL: o reino vive em memória e uma cópia inteira vai para o banco.
+// Perder a conexão não derruba o jogo. Ele segue em memória e grava ao reconectar.
+const persistent=!!(process.env.DATABASE_URL||process.env.PGHOST)
+const writer=randomUUID()
+let Client,client=null,loadedWriter=null,running=null,queued=null
+const pause=ms=>new Promise(done=>setTimeout(done,ms))
+let hurry=false,wake=()=>{}
+function lost(c,error){
+ if(client!==c)return
+ client=null
+ console.error('PostgreSQL desconectado. O jogo continua em memória:',error?.message||'conexão encerrada')
+ c.end().catch(()=>{})
+ reconnect()
+}
+async function open(){
+ const c=new Client({connectionString:process.env.DATABASE_URL,keepAlive:true,connectionTimeoutMillis:5000,query_timeout:15000,statement_timeout:14000})
+ c.on('error',error=>lost(c,error))
+ c.on('end',()=>lost(c))
+ try{
+ await c.connect()
+ const locked=(await c.query('SELECT pg_try_advisory_lock(881702) AS ok')).rows[0].ok
+ return {c,locked}
+ }catch(error){c.end().catch(()=>{});throw error}
+}
+async function reconnect(){
+ let blocked=0
+ for(let delay=1000;;delay=Math.min(delay*2,10000)){
+ await Promise.race([pause(hurry?500:delay),new Promise(done=>{wake=done})])
+ let c
+ try{
+ const attempt=await open();c=attempt.c
+ if(!attempt.locked){
+ // A trava da conexão antiga pode demorar a expirar.
+ c.end().catch(()=>{})
+ if(++blocked<8)continue
+ console.error('Outro servidor assumiu este reino. Encerrando para não sobrescrever o progresso.')
+ process.exit(1)
+ }
+ // Se outro processo gravou durante a queda, a nossa cópia ficou para trás.
+ const current=(await c.query("SELECT snapshot->>'writer' AS writer FROM valdora_state WHERE id=1")).rows[0]?.writer??null
+ if(current!==writer&&current!==loadedWriter){
+ console.error('O reino foi gravado por outro servidor durante a queda. Encerrando para não sobrescrever o progresso.')
+ process.exit(1)
+ }
+ client=c
+ console.log('PostgreSQL reconectado')
+ await checkpoint()
+ return
+ }catch(error){
+ c?.end().catch(()=>{})
+ console.error('PostgreSQL ainda indisponível:',error.message)
+ }
+ }
+}
+if(persistent){
+ Client=(await import('pg')).default.Client
+ const first=await open()
+ if(!first.locked)throw Error('Outro servidor já controla este reino')
+ client=first.c
  await client.query('CREATE TABLE IF NOT EXISTS valdora_state (id int primary key, snapshot jsonb, updated timestamptz default now())')
  const stored=(await client.query('SELECT snapshot FROM valdora_state WHERE id=1')).rows[0]?.snapshot
  if(stored){
+ loadedWriter=stored.writer??null
  db.exec('BEGIN')
  for(const table of tables){
  db.exec('DELETE FROM '+table)
@@ -30,11 +85,42 @@ if(process.env.DATABASE_URL||process.env.PGHOST){
  }
  console.log('PostgreSQL conectado')
 }
+async function write(){
+ const c=client
+ const json=JSON.stringify({writer,...Object.fromEntries(tables.map(t=>[t,db.prepare('SELECT * FROM '+t).all()]))})
+ try{
+ await c.query('INSERT INTO valdora_state VALUES (1,$1,now()) ON CONFLICT(id) DO UPDATE SET snapshot=excluded.snapshot,updated=now()',[json])
+ return true
+ }catch(error){
+ console.error('Falha no checkpoint:',error.message)
+ // Sem SQLSTATE, a falha foi da conexão e não do comando.
+ if(!/^[0-9A-Z]{5}$/.test(error.code||''))lost(c,error)
+ return false
+ }
+}
+// Nunca rejeita. Devolve false quando a cópia ainda não chegou ao banco.
+// Pedidos feitos durante uma gravação compartilham a próxima, que já os inclui.
 export function checkpoint(){
- if(!client)return
- const json=JSON.stringify(Object.fromEntries(tables.map(t=>[t,db.prepare('SELECT * FROM '+t).all()])))
- flight=flight.catch(()=>{}).then(()=>client.query('INSERT INTO valdora_state VALUES (1,$1,now()) ON CONFLICT(id) DO UPDATE SET snapshot=excluded.snapshot,updated=now()',[json]))
- return flight
+ if(!persistent)return
+ if(!client)return Promise.resolve(false)
+ if(running)return queued??=running.then(()=>{queued=null;return checkpoint()})
+ running=write().finally(()=>{running=null})
+ return running
+}
+// Gravação final. Insiste até conseguir: o prazo é de quem chama, porque uma
+// consulta presa no banco não devolve o controle para conferir o relógio aqui.
+export async function flush(){
+ hurry=true;wake()
+ while(persistent&&!await checkpoint())await pause(250)
+}
+// Atrás de um proxy, todos chegam com o IP dele. TRUST_PROXY=1 usa o endereço que
+// o proxy acrescentou por último. Não ative se o jogo estiver exposto diretamente.
+export function address(req){
+ if(process.env.TRUST_PROXY==='1'){
+ const last=String(req.headers['x-forwarded-for']||'').split(',').at(-1).trim()
+ if(isIP(last))return last
+ }
+ return req.socket.remoteAddress
 }
 const sessions=new Map(),rates=new Map()
 export function limit(key,max,period){
@@ -51,19 +137,17 @@ export function user(req){
 }
 export const owner=token=>typeof token==='string'?db.prepare('SELECT name FROM owners WHERE token=?').get(token)?.name:null
 export function bind(token,name){if(name)db.prepare('INSERT INTO owners VALUES(?,?)').run(token,name)}
-export async function account(req,res){
+export async function account(req,res,body){
  res.setHeader('Content-Type','application/json')
  res.setHeader('Cache-Control','no-store')
  const reply=data=>res.end(JSON.stringify(data))
- let body=''
- for await(const bytes of req){body+=bytes;if(body.length>3000)return reply({error:'Solicitação inválida'})}
  const {op,name:raw,password,code,token}=JSON.parse(body||'{}')
  const name=typeof raw==='string'?raw.trim().toLowerCase():''
  let current=user(req),recovery
  if(op==='logout'){sessions.delete(sid(req));current=null}
  if(op==='claim'&&current&&typeof token==='string'&&!owner(token)&&db.prepare('SELECT token FROM heroes WHERE token=?').get(token))bind(token,current)
  if(['register','login','recover'].includes(op)){
- if(!limit('auth'+req.socket.remoteAddress,20,60000))return reply({error:'Aguarde um minuto.'})
+ if(!limit('auth'+address(req),20,60000))return reply({error:'Aguarde um minuto.'})
  if(!/^[a-z0-9_-]{3,24}$/.test(name)||typeof password!=='string'||password.length<10||password.length>128)return reply({error:'Use 3–24 letras ou números no usuário e 10–128 caracteres na senha.'})
  const old=db.prepare('SELECT * FROM accounts WHERE name=?').get(name)
  const salt=op==='login'&&old?old.salt:randomUUID()

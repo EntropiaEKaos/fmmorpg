@@ -12,7 +12,10 @@ import {isMural} from './group-board.mjs'
 import http from 'node:http'
 import fs from 'node:fs'
 import {randomUUID} from 'node:crypto'
-import {db,account,checkpoint,owner,user,bind,limit} from './storage.mjs'
+import path from 'node:path'
+import {db,account,checkpoint,flush,address,owner,user,bind,limit} from './storage.mjs'
+import {views} from './hero-view.mjs'
+import './delta.js'
 import {prepare,drop,frontier} from './frontier.mjs'
 import './rules.js'
 import './awakening.js'
@@ -27,7 +30,7 @@ import {clearSpecialty,guardSpecialty,footSpeed,receivedDamage,outgoingDamage,sp
 import {campaign,inside} from './campaign.mjs'
 import {staff} from './staff.mjs'
 import {encounters} from './encounters.mjs'
-import {life,prepareLife,justice} from './life.mjs'
+import {life,prepareLife,justice,duelReward} from './life.mjs'
 import {walkerView,walkerAction} from './wanderers.mjs'
 import {mountTravel,rideStep,mountContactDamage} from './mount-progress.mjs'
 import {realm} from './realm.mjs'
@@ -37,6 +40,27 @@ const {classes,recipes,runes,zone}=rules
 db.exec('CREATE TABLE IF NOT EXISTS heroes(token TEXT PRIMARY KEY,data TEXT)')
 const save=db.prepare('INSERT OR REPLACE INTO heroes VALUES (?,?)')
 const players=new Map(), messages=[]
+const sight=views(),bases=new WeakMap()
+const HERO_SIGHT=1000
+// Registra a falha sem encher o log quando ela se repete a cada ciclo.
+const reported=new Map()
+function report(where,error){
+ const key=where+error?.message,t=Date.now()
+ if(t-(reported.get(key)||0)<10000)return
+ if(reported.size>200)reported.clear()
+ reported.set(key,t)
+ console.error('Falha em '+where+':',error)
+}
+// A primeira resposta é completa. Depois, só o que mudou desde a última confirmada.
+function reply(res,p,data,seen){
+ if(!Number.isInteger(seen))return res.end(JSON.stringify(data))
+ const old=bases.get(p),base=stateDelta.snapshot(data,row=>row===p?JSON.stringify(p):sight.text(row))
+ if(!base.unique){bases.delete(p);return res.end(JSON.stringify(data))}
+ base.rev=(old?.rev||Math.floor(Math.random()*1e9))+1
+ bases.set(p,base)
+ if(!old||old.rev!==seen)return res.end(JSON.stringify({...data,rev:base.rev}))
+ res.end(JSON.stringify({id:p.id,rev:base.rev,patch:stateDelta.diff(old,base,data)}))
+}
 const heroTokens=new WeakMap(), mountDirty=new Set()
 function saveMountProgress(){for(const p of mountDirty)saveHero(p);mountDirty.clear()}
 function saveHero(p){const token=heroTokens.get(p);if(token)save.run(token,JSON.stringify(p))}
@@ -230,13 +254,16 @@ function act(p,k,extra,finished=false){
  if(a.hp<=0&&p.match){battle.down(a,t);continue}
  if(a.hp<=0){if(p.room===10){const loss=Math.ceil(a.bag[2]/4);p.bag[2]+=loss;a.bag[2]-=loss}
  if(rules.inWar(p)){battle.down(a,t);p.honor++;continue}
- justice(p,a,t,messages);battle.down(a,t);p.honor++;p.gold+=25;earn(p,45);messages.push(p.name+' venceu '+a.name+' na fronteira.')}
+ justice(p,a,t,messages);battle.down(a,t);if(duelReward(p,a,t)){p.honor++;p.gold+=25;earn(p,45)}messages.push(p.name+' venceu '+a.name+' na fronteira.')}
  }
  }
  finishSpecialtyAttack(p,k,appliedHits,t)
 }
-setInterval(()=>{
- const t=now()
+const worldTimer=setInterval(()=>{
+ try{tickWorld(now())}catch(error){report('ciclo do mundo',error)}
+ sight.touch()
+},50)
+function tickWorld(t){
  patrol(t);lands.tick(t);ecos.tick(t)
  if(t>=marketTick){marketTick=t+1000;const marketExpired=world.market.expire(t),workExpired=world.orders.expire(t);if(marketExpired||workExpired)world.persist()}
  community.tick(t);world.tick(t);expansion.tick(t);adventures.tick(t);battle.tickMobs(t);caravan.tick(t);farol.tick(t);crypt.tick(t)
@@ -245,12 +272,15 @@ setInterval(()=>{
  m.h=m.max
  if(!m.design&&m.room&&m.name)for(let n of mobs)if(n.room===m.room)n.h=n.max
  }
- for(let [token,p] of players){
+ // Um herói com dados ruins não pode parar o reino dos outros.
+ for(const [token,p] of players)try{stepHero(token,p,t)}catch(error){report('herói '+p.id,error)}
+}
+function stepHero(token,p,t){
  if(p.sigil?.until<=t)clearMark(p)
- if(t-p.last>12000){adventures.leave(p);save.run(token,JSON.stringify(p));mountDirty.delete(p);players.delete(token);continue}
- if(p.hp<=0&&!p.down&&!p.out){battle.down(p,t);continue}
+ if(t-p.last>12000){adventures.leave(p);save.run(token,JSON.stringify(p));mountDirty.delete(p);players.delete(token);return}
+ if(p.hp<=0&&!p.down&&!p.out){battle.down(p,t);return}
  tickCast(p,t)
- if(p.out||battle.tickHero(p,t)){rideStep(p,t,0);continue}
+ if(p.out||battle.tickHero(p,t)){rideStep(p,t,0);return}
  if(p.auto){
  let a=[...nodes,...enemies(p)].find(a=>same(p,a)&&a.id===p.auto)
  if(!a||a.ready>t)stop(p)
@@ -276,7 +306,7 @@ setInterval(()=>{
  }
  if(rideStep(p,t,Math.hypot(p.x-beforeX,p.y-beforeY),beforeX))mountDirty.add(p)
  const pulse=lighthousePulse(p,t)
- if(pulse){p.hp-=wardDamage(p,receivedDamage(p,rules.resisted(pulse,rules.battleStats(p),3),t,players.values()),t);if(p.hp<=0){battle.down(p,t);continue}}
+ if(pulse){p.hp-=wardDamage(p,receivedDamage(p,rules.resisted(pulse,rules.battleStats(p),3),t,players.values()),t);if(p.hp<=0){battle.down(p,t);return}}
  if(t-(p.regen||0)>=1000){p.regen=t
  let stats=rules.stats(p)
  p.mp=Math.min(stats.mp,p.mp+5+(p.pet===3?2:0)+p.talents[2]*([1,5].includes(p.job)?2:1))
@@ -288,21 +318,59 @@ setInterval(()=>{
  }
  else p.hp=Math.min(stats.hp,p.hp+(p.mount===1&&rules.riding(p)?6:4))
  if(p.hp<=0){if(p.room===10)p.bag[2]-=Math.ceil(p.bag[2]/4);battle.down(p,t)}}
- }
-},50)
-setInterval(()=>{saveMountProgress();world.persist();checkpoint()?.catch(error=>console.error('Falha no checkpoint:',error.message))},2000)
-process.on('SIGTERM',async()=>{saveMountProgress();world.persist();await checkpoint();process.exit()})
-let revision=null
-try{revision=execFileSync('git',['rev-parse','--short','HEAD'],{encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim()}catch{}
-http.createServer(async(req,res)=>{
- if(req.url==='/version'){res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});return res.end(JSON.stringify({build:'playtest-integrado-1',revision,classes:rules.classes.length,routes:rules.routes.length/2}))}
- if(req.method==='POST'&&req.headers['sec-fetch-site']==='cross-site'){res.writeHead(403);return res.end()}
- if(req.url==='/staff'){try{await team.endpoint(req,res)}catch{res.writeHead(400);res.end()}return}
- if(req.url==='/account'&&req.method==='POST'){try{await account(req,res)}catch{res.writeHead(400);res.end()}return}
- if(req.url==='/sync'&&req.method==='POST'){
+}
+function persistAll(){saveMountProgress();world.persist()}
+const saveTimer=setInterval(()=>{try{persistAll()}catch(error){report('gravação',error)}checkpoint()},2000)
+// Desligamento: recusa pedidos novos, para o mundo, espera os pedidos já aceitos e
+// só então grava. Assim, nada confirmado ao jogador fica de fora da última cópia.
+const SHUTDOWN_LIMIT=8000
+let closing=false,working=0,idle=()=>{}
+async function shutdown(){
+ if(closing)return
+ closing=true
+ // Vale para tudo, inclusive uma consulta presa. O Docker mata o processo em 10 s.
+ setTimeout(()=>{
+ console.error('Prazo de desligamento esgotado. As últimas alterações podem não ter sido gravadas.')
+ process.exit(1)
+ },SHUTDOWN_LIMIT)
+ clearInterval(worldTimer);clearInterval(saveTimer)
+ if(working)await new Promise(done=>{idle=done})
+ let saved=true
+ try{persistAll()}catch(error){saved=false;report('gravação final',error)}
+ await flush()
+ // Tempo para as últimas respostas saírem pela rede.
+ setTimeout(()=>process.exit(saved?0:1),100)
+}
+// O corpo é lido antes de contar o pedido: um envio lento não segura o desligamento.
+async function accept(req,res,where,limit,work){
  try{
- let body='';for await(let chunk of req){body+=chunk;if(body.length>2048)throw Error()}
- let {ecoView,cancelCast,shot,rite,ally,release,focus,action,token,x,y,k,msg,auto,create,recipe,recall,talent,community:communityRequest,market}=JSON.parse(body),p=players.get(token),note
+ let body=''
+ for await(const chunk of req){body+=chunk;if(body.length>limit)throw new SyntaxError('Pedido grande demais')}
+ if(closing)return unavailable(res)
+ working++
+ try{await work(body)}finally{if(!--working)idle()}
+ }catch(error){fail(res,where,error)}
+}
+function unavailable(res){res.writeHead(503,{'Retry-After':'5',Connection:'close'});res.end()}
+process.on('SIGTERM',shutdown)
+process.on('SIGINT',shutdown)
+const root=import.meta.dirname
+let revision=null
+try{revision=execFileSync('git',['rev-parse','--short','HEAD'],{cwd:root,encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim()}catch{}
+function parse(body){
+ const data=JSON.parse(body)
+ if(!data||typeof data!=='object')throw new SyntaxError('Pedido inválido')
+ return data
+}
+// Pedido malformado é culpa de quem envia. O resto é defeito nosso e vai para o log.
+function fail(res,where,error){
+ const client=error instanceof SyntaxError||error?.code==='ECONNRESET'
+ if(!client)report(where,error)
+ if(!res.headersSent)res.writeHead(client?400:500)
+ res.end()
+}
+async function syncHero(req,res,body){
+ let {seen,ecoView,cancelCast,shot,rite,ally,release,focus,action,token,x,y,k,msg,auto,create,recipe,recall,talent,community:communityRequest,market}=parse(body),p=players.get(token),note
  const login=user(req),owns=owner(token)
  if(owns&&owns!==login)return res.end(JSON.stringify({note:'Entre na conta do personagem.'}))
  if(process.env.ACCOUNTS_ONLY==='1'&&(!login||token&&!owns))return res.end(JSON.stringify({note:'Entre na sua conta.'}))
@@ -314,7 +382,7 @@ http.createServer(async(req,res)=>{
  }
  if(!p){
  if(!create)return res.end('{}')
- if(!limit("create"+req.socket.remoteAddress,24,60000))return res.end(JSON.stringify({note:"Aguarde antes de criar outro personagem."}))
+ if(!limit("create"+address(req),24,60000))return res.end(JSON.stringify({note:"Aguarde antes de criar outro personagem."}))
  let {job,race,skin,hair,color,name}=create
  if(![job,race,skin,hair,color].every((v,i)=>Number.isInteger(v)&&v>=0&&v<[rules.classes.length,2,4,5,rules.colors.length][i])||typeof name!=='string'||!/^[-\p{L}0-9 ]{2,16}$/u.test(name.trim()))return res.end(JSON.stringify({note:'Use um nome de 2 a 16 letras ou números.'}))
  token=randomUUID();p={id:randomUUID(),name:name.trim(),job,race,skin,hair,color,level:1,xp:0,gold:0,kills:0,honor:0,gathers:0,crafts:0,hits:0,talents:[0,0,0],bag:[5,5,4,0,0,0,3,2,2,2,1,0,0,0,0,0],cd:Array(11).fill(0)}
@@ -407,7 +475,7 @@ http.createServer(async(req,res)=>{
   world.persist();await checkpoint()
   action=null
  }
- if(action){note=action.op==='learn'?(casting(p)?'Aguarde a conjuração.':rules.learnPath(p,action.i)):action.op==='cross'?(casting(p)?'Aguarde a conjuração.':cross(p,action.id,mobs,p.last,stop)):action.op==='attribute'?(casting(p)?'Aguarde o fim da conjuração.':rules.investAttribute(p,action.i)):action.op==='finishSurvey'?finishSurvey(p,p.last,earn):action.op==='finishStory'?finishStory(p,p.last,earn):['craftTome','equipTome','seal','squad','invite','accept','leaveGroup','launch','exitRaid','mystery','report'].includes(action.op)?adventures.action(p,action,p.last):action.op==='daily'?rules.claim(p,action.i,p.last,earn):['queue','war','road','branch','tech','depth','forge','equip','recycle','refine','enchant','socket'].includes(action.op)?expansion.act(p,action):['sell','buy','cancel','bid','join','leave','found','travel'].includes(action.op)?world.handle(p,action,p.last):life(p,action,earn,stop,players.values());world.persist();if(['sell','buy','cancel','bid'].includes(action.op))await checkpoint();if(['display','house','publicHome','animal'].includes(action.op))save.run(token,JSON.stringify(p));if(action.op==='attribute'&&note?.endsWith(' +1'))save.run(token,JSON.stringify(p))}
+ if(action){note=action.op==='learn'?(casting(p)?'Aguarde a conjuração.':rules.learnPath(p,action.i)):action.op==='cross'?(casting(p)?'Aguarde a conjuração.':cross(p,action.id,mobs,p.last,stop)):action.op==='attribute'?(casting(p)?'Aguarde o fim da conjuração.':rules.investAttribute(p,action.i)):action.op==='finishSurvey'?finishSurvey(p,p.last,earn):action.op==='finishStory'?finishStory(p,p.last,earn):['craftTome','equipTome','seal','squad','invite','accept','leaveGroup','launch','exitRaid','mystery','report'].includes(action.op)?adventures.action(p,action,p.last):action.op==='daily'?rules.claim(p,action.i,p.last,earn):['queue','war','road','branch','tech','depth','forge','equip','recycle','refine','enchant','socket'].includes(action.op)?expansion.act(p,action):['sell','buy','cancel','bid','join','leave','found','travel','guildKick','guildLead','guildLock'].includes(action.op)?world.handle(p,action,p.last):life(p,action,earn,stop,players.values());world.persist();if(['sell','buy','cancel','bid'].includes(action.op))await checkpoint();if(['display','house','publicHome','animal'].includes(action.op))save.run(token,JSON.stringify(p));if(action.op==='attribute'&&note?.endsWith(' +1'))save.run(token,JSON.stringify(p))}
  const hosts=[...players.values()].filter(a=>a.house&&a.publicHome&&a!==p)
  if(p.room!==5)p.visiting=null
  const host=p.visiting?hosts.find(a=>a.id===p.visiting):p
@@ -418,9 +486,19 @@ http.createServer(async(req,res)=>{
  const found=discoverLandmark(p,p.last)
  if(found){save.run(token,JSON.stringify(p));note=note||'Descoberta: '+found}
  const castingNote=castNote(p)
- res.end(JSON.stringify({token,id:p.id,war:lands.view(p),echoMap:ecos.markers(p),ecos:ecoView===true?ecos.menu(p,p.last).cards:undefined,estate,collection:collectionView(p),note:note||castingNote,casting:casting(p),walkers:walkerView(p,p.last),story:storyView(p),survey:surveyView(p),lighthouse:lighthouseView(p),crypt:crypt.view(p,p.last),farol:farol.view(p,p.last),caravan:caravan.view(p,p.last),adventure:adventures.view(p,p.last),wanted:[...players.values()].filter(a=>a.bounty).map(a=>[a.name,a.bounty]),players:[...players.values()].filter(a=>same(p,a)).map(a=>p===a?a:{...a,supplies:undefined,ecos:undefined,explored:undefined,monuments:undefined,invite:undefined,mountDistance:undefined,amberCaravan:undefined,gallery:undefined,lighthouse:undefined,cryptRecord:undefined,cryptLast:undefined,farolRecord:undefined,farolLast:undefined,farolStartAfter:undefined,farolRuneAfter:undefined,book:undefined,grimoire:undefined,storyEldor:undefined,surveyEldor:undefined,cael:undefined,day:undefined,strikes:undefined,bank:undefined,vault:undefined,defense:undefined}),front:expansion.view(p,now()),nodes:nodes.filter(a=>same(p,a)&&(a.atlas==null||dist(a,p)<900)),mobs:localMobs(p),messages,now:now(),realm:world.view(p,p.last,market!==false),...(communityRequest||msg!=null?{community:community.view(p,p.last,communityRequest?.find)}:{})}))
- }catch{res.writeHead(400);res.end()}return}
- let file={'/capitals.js':'capitals.js','/atlas.js':'atlas.js','/crypt-ui.js':'crypt-ui.js','/vigilia-ui.js':'vigilia-ui.js','/caravan-ui.js':'caravan-ui.js','/wanderers.js':'wanderers.js','/ride-motion.js':'ride-motion.js','/inventory-ui.js':'inventory-ui.js','/inventory.css':'inventory.css','/grimoire.js':'grimoire.js','/grimoire-ui.js':'grimoire-ui.js','/grimoire.css':'grimoire.css','/community.js':'community.js','/community.css':'community.css','/mounts.png':'mounts.png','/mounts.js':'mounts.js','/camera.js':'camera.js','/story.js':'story.js','/adventure.js':'adventure.js','/codex.js':'codex.js','/studio.js':'studio.js','/admin':'admin.html','/admin.js':'admin.js','/rites.js':'rites.js','/attributes.js':'attributes.js','/subclasses.js':'subclasses.js','/support.js':'support.js','/support.css':'support.css','/journal.js':'journal.js','/finish.js':'finish.js','/finish.css':'finish.css','/awakening.js':'awakening.js','/play.js':'play.js','/life.js':'life.js','/realm.js':'realm.js','/':'index.html','/game.js':'game.js','/rules.js':'rules.js','/ui.css':'ui.css','/companhias-ui.js':'companhias-ui.js','/collections-ui.js':'collections-ui.js','/mural-ui.js':'mural-ui.js'}[req.url]
+ // Um comando muda o mundo no meio do ciclo. Só andar pode reaproveitar a vista.
+ if(create||shot||rite!=null||k!=null||action||recipe!=null||release||recall||communityRequest?.action||!bases.has(p))sight.touch()
+ reply(res,p,{token,id:p.id,war:lands.view(p),echoMap:ecos.markers(p),ecos:ecoView===true?ecos.menu(p,p.last).cards:undefined,estate,collection:collectionView(p),note:note||castingNote,casting:casting(p),walkers:walkerView(p,p.last),story:storyView(p),survey:surveyView(p),lighthouse:lighthouseView(p),crypt:crypt.view(p,p.last),farol:farol.view(p,p.last),caravan:caravan.view(p,p.last),adventure:adventures.view(p,p.last),wanted:[...players.values()].filter(a=>a.bounty).map(a=>[a.name,a.bounty]),players:[...players.values()].filter(a=>a===p||same(p,a)&&(p.room||dist(p,a)<HERO_SIGHT||p.squad&&a.squad===p.squad)).map(a=>a===p?a:sight.hero(a,p.last)),front:expansion.view(p,now()),nodes:nodes.filter(a=>same(p,a)&&(a.atlas==null||dist(a,p)<900)),mobs:localMobs(p),messages,now:now(),realm:world.view(p,p.last,market!==false),...(communityRequest||msg!=null?{community:community.view(p,p.last,communityRequest?.find)}:{})},seen)
+}
+http.createServer(async(req,res)=>{
+ if(closing)return unavailable(res)
+ const url=req.url.split('?')[0]
+ if(url==='/version'){res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});return res.end(JSON.stringify({build:'playtest-integrado-1',revision,classes:rules.classes.length,routes:rules.routes.length/2}))}
+ if(req.method==='POST'&&req.headers['sec-fetch-site']==='cross-site'){res.writeHead(403);return res.end()}
+ if(url==='/staff')return accept(req,res,url,8000,body=>team.endpoint(req,res,body))
+ if(url==='/account'&&req.method==='POST')return accept(req,res,url,3000,body=>account(req,res,body))
+ if(url==='/sync'&&req.method==='POST')return accept(req,res,url,2048,body=>syncHero(req,res,body))
+ let file={'/delta.js':'delta.js','/walk-motion.js':'walk-motion.js','/capitals.js':'capitals.js','/atlas.js':'atlas.js','/crypt-ui.js':'crypt-ui.js','/vigilia-ui.js':'vigilia-ui.js','/caravan-ui.js':'caravan-ui.js','/wanderers.js':'wanderers.js','/ride-motion.js':'ride-motion.js','/inventory-ui.js':'inventory-ui.js','/inventory.css':'inventory.css','/grimoire.js':'grimoire.js','/grimoire-ui.js':'grimoire-ui.js','/grimoire.css':'grimoire.css','/community.js':'community.js','/community.css':'community.css','/mounts.png':'mounts.png','/mounts.js':'mounts.js','/camera.js':'camera.js','/story.js':'story.js','/adventure.js':'adventure.js','/codex.js':'codex.js','/studio.js':'studio.js','/admin':'admin.html','/admin.js':'admin.js','/rites.js':'rites.js','/attributes.js':'attributes.js','/subclasses.js':'subclasses.js','/support.js':'support.js','/support.css':'support.css','/journal.js':'journal.js','/finish.js':'finish.js','/finish.css':'finish.css','/awakening.js':'awakening.js','/play.js':'play.js','/life.js':'life.js','/realm.js':'realm.js','/':'index.html','/game.js':'game.js','/rules.js':'rules.js','/ui.css':'ui.css','/companhias-ui.js':'companhias-ui.js','/collections-ui.js':'collections-ui.js','/mural-ui.js':'mural-ui.js'}[url]
  if(!file){res.writeHead(404);res.end();return}
- res.setHeader('Content-Type',file.endsWith('png')?'image/png':file.endsWith('js')?'text/javascript':file.endsWith('css')?'text/css':'text/html; charset=utf-8');fs.createReadStream(file).pipe(res)
+ res.setHeader('Content-Type',file.endsWith('png')?'image/png':file.endsWith('js')?'text/javascript':file.endsWith('css')?'text/css':'text/html; charset=utf-8');fs.createReadStream(path.join(root,file)).on('error',error=>{report('arquivo '+file,error);if(!res.headersSent)res.writeHead(500);res.end()}).pipe(res)
 }).listen(Number(process.env.PORT)||3000)

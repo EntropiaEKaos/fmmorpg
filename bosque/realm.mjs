@@ -32,6 +32,12 @@ export function realm(db,players,mobs,messages,earn,stop,save,craft){
  }
  function prepare(p){
  p.room??=0;p.guild??=''
+ if(p.guild){
+ const g=data.guilds.find(g=>g.name===p.guild)
+ // Expulso enquanto estava desconectado, ou a guilda acabou.
+ if(!g?.members.includes(p.id))p.guild=''
+ else if(g.names?.[p.id]!==p.name)(g.names??={})[p.id]=p.name
+ }
  while(p.bag.length<rules.items.length)p.bag.push(0)
  const delivery=[market.collect(p),orders.collect(p)].filter(Boolean).join(' · ')
  if(delivery)persist()
@@ -40,22 +46,46 @@ export function realm(db,players,mobs,messages,earn,stop,save,craft){
  function clamp(p){
  const s=rules.stats(p);p.hp=Math.min(p.hp,s.hp);p.mp=Math.min(p.mp,s.mp)
  }
+ // O líder é o primeiro membro. É a mesma regra que a sede e os impostos já usam.
+ function manageGuild(p,op,id,t){
+ const g=data.guilds.find(g=>g.name===p.guild)
+ if(!g||g.members[0]!==p.id)return 'Só o líder da guilda pode fazer isso.'
+ if(op==='guildLock'){g.closed=!g.closed;return g.closed?'Guilda fechada para novos membros.':'Guilda aberta para novos membros.'}
+ if(typeof id!=='string'||id===p.id||!g.members.includes(id))return 'Escolha outro membro da guilda.'
+ const name=g.names?.[id]||'O membro'
+ g.members=g.members.filter(m=>m!==id)
+ if(op==='guildLead'){g.members.unshift(id);return name+' agora lidera a guilda.'}
+ if(g.names)delete g.names[id]
+ g.barred=Object.fromEntries([...Object.entries(g.barred||{}).filter(([,until])=>until>t),[id,t+86400000]])
+ const online=[...players.values()].find(a=>a.id===id)
+ if(online)online.guild=''
+ return name+' foi expulso da guilda.'
+ }
+ function ownGuild(p){
+ const g=p.guild&&data.guilds.find(g=>g.name===p.guild)
+ if(!g)return null
+ return {leader:g.members[0]===p.id,closed:!!g.closed,members:g.members.map((id,i)=>({id,name:g.names?.[id]||null,leader:!i}))}
+ }
  function handle(p,action,t){
- const {op,name,room}=action
+ const {op,name,room,id}=action
+ if(['guildKick','guildLead','guildLock'].includes(op))return manageGuild(p,op,id,t)
  if(['sell','buy','cancel','bid'].includes(op))return market.handle(p,action,t)
  if(op==='found'){
  if(p.guild||typeof name!=='string'||!/^[-\p{L}0-9 ]{3,18}$/u.test(name.trim())||data.guilds.some(g=>g.name.toLowerCase()===name.trim().toLowerCase()))return 'Escolha outro nome de 3 a 18 caracteres.'
- p.guild=name.trim();data.guilds.push({name:p.guild,members:[p.id]})
+ p.guild=name.trim();data.guilds.push({name:p.guild,members:[p.id],names:{[p.id]:p.name}})
  return 'Guilda fundada.'
  }
  if(op==='join'&&!p.guild){
  const g=data.guilds.find(g=>g.name===name)
  if(!g)return 'Guilda indisponível.'
- g.members.push(p.id);p.guild=g.name;return 'Você entrou em '+g.name+'.'
+ if(g.closed)return 'Esta guilda está fechada para novos membros.'
+ if(g.barred?.[p.id]>t)return 'Você foi expulso desta guilda há pouco tempo.'
+ g.members.push(p.id);(g.names??={})[p.id]=p.name;p.guild=g.name;return 'Você entrou em '+g.name+'.'
  }
  if(op==='leave'&&p.guild){
  const g=data.guilds.find(g=>g.name===p.guild)
  g.members=g.members.filter(id=>id!==p.id)
+ if(g.names)delete g.names[p.id]
  if(!g.members.length){
  if(data.south){
  if(data.south.owner===g.name)data.south.owner=''
@@ -93,7 +123,7 @@ export function realm(db,players,mobs,messages,earn,stop,save,craft){
  a.contributors={}
  }
  function view(p,t,withMarket){
- return {...(withMarket?{orders:market.view(p,t),workOrders:orders.view(p,t)}:{}),guilds:data.guilds.map(g=>({name:g.name,size:g.members.length,vigiliaWins:g.vigiliaWins??0})),owner:data.owner,fort,bosses:bosses.map(({x,y,name,h,max,respawn,room,disabled,cooldown})=>({x,y,name,h,max,respawn,room,disabled,cooldown}))}
+ return {...(withMarket?{orders:market.view(p,t),workOrders:orders.view(p,t)}:{}),guilds:data.guilds.map(g=>({name:g.name,size:g.members.length,closed:!!g.closed,vigiliaWins:g.vigiliaWins??0})),guild:ownGuild(p),owner:data.owner,fort,bosses:bosses.map(({x,y,name,h,max,respawn,room,disabled,cooldown})=>({x,y,name,h,max,respawn,room,disabled,cooldown}))}
  }
  return {persist,prepare,handle,tick,loot,view,data,market,orders}
 }

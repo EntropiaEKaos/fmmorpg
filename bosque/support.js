@@ -89,7 +89,7 @@ function areaEffects(t){
  }
  for(const a of state.players){
  if(!a.rite||t-a.rite.t>950)continue
- const s=rules.rites(a)[a.rite.i]
+ const s=a===p?rules.rites(a)[a.rite.i]:a.rite
  let f=(t-a.rite.t)/950
  if(a.rite.i===0)spellCircle(a,s,f)
  else if(s.radius)castZone(a.rite.x,a.rite.y,s.radius*Math.min(1,.1+1.4*f),s.color,.23*(1-f))

@@ -1,0 +1,51 @@
+// O que um jogador pode saber sobre outro. É uma lista de permissão: campo novo
+// no herói fica privado até ser incluído aqui de propósito.
+const visible=['id','name','job','race','skin','hair','color','level',
+ 'x','y','gx','gy','facing','room','match','team','out','down','hp','root',
+ 'guild','squad','banner','bounty','mount','pet','transitUntil','cartographerCape','amberBanner',
+ 'farolAppearance','cryptLantern','dye','familiar','look','aurora','visual',
+ 'fx','at','tx','ty','flash','guard','blessed','sigil']
+// Melhorias que mudam o desenho do herói. Só interessa se existem.
+const shownGear=[11,12,13,17,18,19]
+
+export function publicHero(p,t=Date.now()){
+ const out={}
+ for(const key of visible)if(p[key]!==undefined)out[key]=p[key]
+ const {hp,range}=rules.stats(p),{armor,ward}=rules.battleStats(p)
+ out.maxHp=hp;out.reach=range;out.defense={armor,ward}
+ out.bag=rules.items.map((_,i)=>shownGear.includes(i)&&p.bag[i]>0?1:0)
+ const worn=(p.worn||[]).map(id=>p.pack?.find(o=>o.id===id))
+ out.worn=worn.map(o=>o?o.id:null)
+ out.pack=worn.filter(Boolean).map(({id,slot,rank,kind,set,plus})=>({id,slot,rank,kind,set,plus,affix:0,roll:0,sockets:[]}))
+ if(p.hot)out.hot=true
+ if(p.summon){const {tx,ty,hit}=p.summon;out.summon={tx,ty,hit}}
+ if(p.rite&&t-p.rite.t<2000){
+  const {radius,color}=rules.rites(p)[p.rite.i]||{}
+  out.rite={...p.rite,radius,color}
+ }
+ return out
+}
+
+// Vistas e textos valem até algo mudar no mundo (época). Assim, 80 jogadores
+// olhando para o mesmo monstro custam uma serialização, não 80.
+export function views(){
+ let epoch=0
+ const heroes=new WeakMap(),texts=new WeakMap()
+ return {
+  touch(){epoch++},
+  hero(p,t){
+   const hit=heroes.get(p)
+   if(hit?.epoch===epoch)return hit.view
+   const view=publicHero(p,t)
+   heroes.set(p,{epoch,view})
+   return view
+  },
+  text(entity){
+   const hit=texts.get(entity)
+   if(hit?.epoch===epoch)return hit.json
+   const json=JSON.stringify(entity)
+   texts.set(entity,{epoch,json})
+   return json
+  }
+ }
+}

@@ -103,6 +103,7 @@ export function frontier(players,mobs,nodes,world,messages,stop,home,earn){
  }
  if(op==='war'){
  if(!p.guild||!data.guilds.some(g=>g.name===id)||id===p.guild||war(p.guild,id))return 'Escolha outra guilda.'
+ if(data.guilds.find(g=>g.name===p.guild)?.members[0]!==p.id)return 'Só o líder da guilda declara guerra.'
  data.wars.push([p.guild,id]);messages.push(p.guild+' declarou guerra a '+id+'!');return 'Guerra declarada.'
  }
  if(op==='road'){

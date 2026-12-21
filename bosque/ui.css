@@ -116,3 +116,5 @@ button:disabled{opacity:.48;cursor:default}#hero{display:inline-block;max-width:
 .faunaRow{padding:6px 0;border-top:1px solid #aaccee26;font-size:14px}
 .voyage summary{padding:12px 0;color:#edcf99;cursor:pointer}
 @media(max-width:730px){#popup .worldBook{display:block}.seaInfo{margin-top:10px}.seaTools strong{font-size:11px}#popup .worldBook button{padding:6px 8px}}
+.member{display:flex;align-items:center;gap:8px;padding:4px 6px;border-bottom:1px solid #ffffff16}
+.member button:first-of-type{margin-left:auto}

@@ -1,14 +1,48 @@
 const rooms=['Bosque de Éldor','Cripta das Cinzas','Salão Glacial']
 function send(op,fields={}){cmd.action={op,...fields}}
+// O que o painel de guildas mostra. Se mudar no servidor, a tela precisa mudar também.
+const guildFacts=()=>JSON.stringify([p.guild,state.realm.guild,state.realm.guilds,state.realm.owner])
+let guildShown=''
+// Redesenha sem perder o que a pessoa está fazendo: rolagem, nome digitado,
+// botão em foco e a confirmação pendente do mesmo membro.
+function refreshGuilds(keepPending){
+ const top=popup.scrollTop,typed=document.getElementById('gname'),name=typed?.value,range=typed&&[typed.selectionStart,typed.selectionEnd]
+ const active=popup.contains(document.activeElement)?document.activeElement:null
+ const same=b=>b.dataset.kick?'[data-kick="'+b.dataset.kick+'"]':b.dataset.lead?'[data-lead="'+b.dataset.lead+'"]':b.id?'#'+b.id:null
+ const focus=active&&same(active),pending=keepPending?[...popup.querySelectorAll('[data-sure]')].map(same):[]
+ expedition(6)
+ for(const key of pending){const b=popup.querySelector(key);if(b)armGuildButton(b)}
+ const field=document.getElementById('gname')
+ if(field&&name)field.value=name
+ if(focus)popup.querySelector(focus)?.focus({preventScroll:true})
+ if(field&&typed&&active===typed)field.setSelectionRange(...range)
+ popup.scrollTop=top
+}
+function armGuildButton(b){b.dataset.sure=1;b.textContent='Confirmar?'}
 function expedition(i){
  const {guilds,fort,owner,bosses}=state.realm
  popup.innerHTML='<button onclick="closePanel()">✕</button><b>'+['Guildas','Expedições'][i-6]+'</b><hr>'
  if(i===6){
+ guildShown=guildFacts()
  popup.innerHTML+='<em>⚑ Forte do Sol · '+(owner||'Neutro')+'</em><p>Cruze a ponte e siga até a bandeira no leste. Mantenha o círculo por 12 s sem rivais. A guilda dominante recebe +5 ouro por monstro. Aliados não se atacam.</p><hr>'
- if(p.guild)popup.innerHTML+='Sua guilda · '+p.guild+' <button onclick="send(\'leave\')">Sair</button>'
+ if(p.guild){
+ popup.innerHTML+='Sua guilda · '+p.guild+' <button onclick="send(\'leave\')">Sair</button>'
+ const own=state.realm.guild
+ if(own){
+ if(own.leader)popup.innerHTML+='<button onclick="send(\'guildLock\')">'+(own.closed?'Abrir para novos membros':'Fechar para novos membros')+'</button>'
+ popup.innerHTML+='<p><strong>MEMBROS</strong> · Só o líder declara guerra, expulsa e passa a liderança.</p>'
+ for(const m of own.members)popup.innerHTML+='<div class=member>'+'<span>'+(m.leader?'♛ ':'')+(m.name||'Herói ausente')+'</span>'+(own.leader&&m.id!==p.id?' <button data-lead="'+m.id+'">Passar liderança</button><button data-kick="'+m.id+'">Expulsar</button>':'')+'</div>'
+ popup.innerHTML+='<hr>'
+ }
+ }
  else popup.innerHTML+='<input id=gname maxlength=18 placeholder="Nome da guilda"><button onclick="send(\'found\',{name:gname.value})">Fundar guilda</button>'
- for(let g of guilds)popup.innerHTML+='<div class=row><div>'+g.name+'<small>'+g.size+' integrante(s)</small></div>'+(!p.guild?'<button data-guild="'+g.name+'">Entrar</button>':'')+'</div>'
+ for(let g of guilds)popup.innerHTML+='<div class=row><div>'+g.name+'<small>'+g.size+' integrante(s)</small></div>'+(p.guild?'':g.closed?'<em>Fechada</em>':'<button data-guild="'+g.name+'">Entrar</button>')+'</div>'
  popup.querySelectorAll('[data-guild]').forEach(b=>b.onclick=()=>send('join',{name:b.dataset.guild}))
+ // O segundo toque confirma. As duas ações são difíceis de desfazer.
+ for(const [key,op] of [['lead','guildLead'],['kick','guildKick']])popup.querySelectorAll('[data-'+key+']').forEach(b=>b.onclick=()=>{
+ if(!b.dataset.sure){armGuildButton(b);return}
+ send(op,{id:b.dataset[key]})
+ })
  }else{
  popup.innerHTML+='<strong>MASMORRAS COMPARTILHADAS</strong><p>Derrote os três sentinelas e depois o chefe. O tempo de retorno depende do encontro.</p>'
  for(let j of [1,2]){

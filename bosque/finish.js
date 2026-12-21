@@ -95,7 +95,7 @@ function huntUpdate(old,request,second){
  const m=state.mobs.find(a=>a.id===p.target&&a.h>0)||state.players.find(a=>a!==p&&a.id===p.target&&!a.out&&!a.down&&rules.hostile(p,a))
  targetCard.hidden=!m
  if(m){
- const hp=m.h??m.hp,max=m.max??rules.stats(m).hp
+ const hp=m.h??m.hp,max=m.max??m.maxHp??rules.stats(m).hp
  const def=rules.defenses(m),mark=m.sigil
  const affinity=def.type?' · '+rules.elementNames[def.type]+' +25% · '+rules.elementNames[def.weak]+' −20%':m.tier?'':' · Égide '+def.ward+'%'
  document.getElementById('defenseInfo').textContent='Armadura '+def.armor+'%'+affinity

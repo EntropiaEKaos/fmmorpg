@@ -138,7 +138,7 @@ function journey(j=0){
  for(const g of state.realm.guilds)if(p.guild&&p.guild!==g.name){
  let war=f.wars.some(w=>w.includes(p.guild)&&w.includes(g.name))
  if(war)add('<p>⚔ Guerra com '+g.name+'</p>')
- else area.append(control('Declarar guerra a '+g.name,'war',0,g.name))
+ else if(state.realm.guild?.leader)area.append(control('Declarar guerra a '+g.name,'war',0,g.name))
  }
  }else{
  add('<p>Escolha os painéis visíveis. Pressione I para reabrir.</p>')

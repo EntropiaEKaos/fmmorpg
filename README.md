@@ -51,6 +51,7 @@ A aplicação está em [`bosque/`](bosque). O servidor Node.js comanda a simula�
 
 - [Guia de jogo e controles](bosque/README.md)
 - [Servidor dedicado, Docker e PostgreSQL](bosque/README.md#servidor-dedicado)
+- [Rede, privacidade e operação do servidor](docs/REDE-E-OPERACAO.md)
 - [Como trabalhar neste repositório](CONTRIBUTING.md)
 
 Da pasta `bosque/`, execute `npm test` em um ambiente local sem conexão ao banco de jogadores. Esta alpha é para testes; a publicação deste repositório não coloca um servidor de jogo no ar.

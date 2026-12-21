@@ -2,6 +2,18 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
+## 21/12/2026 · Guildas com liderança e recompensas justas
+
+**Guildas.** Abra **G**. O painel lista os membros da sua guilda, com ♛ no líder. O líder é o primeiro membro, a mesma regra que a sede já usava. Só ele pode declarar guerra, fechar ou abrir a guilda para novos membros, passar a liderança e expulsar. Expulsar e passar a liderança pedem um segundo toque para confirmar. Quem é expulso não pode voltar à mesma guilda por 24 horas. Se o líder sair, o membro mais antigo assume. Guerras já declaradas continuam valendo. O painel aberto se atualiza sozinho quando alguém entra, sai ou assume a liderança.
+
+![Painel de guildas com a lista de membros e as ações do líder](imagens/guilda-membros.jpg)
+
+**Procurados.** A recompensa pela captura agora sai do próprio procurado: primeiro da bolsa, depois do banco. Se ele tiver menos do que a recompensa, você recebe o que houver. A marca é removida do mesmo jeito.
+
+**Vitórias repetidas.** Vencer o mesmo jogador de novo em menos de 10 minutos não rende ouro, XP nem honra. As demais consequências do PvP não mudam. Arenas e a Guerra dos Três Reinos seguem as próprias regras.
+
+**Movimento.** Heróis a pé e monstros agora deslizam entre as atualizações do servidor, como as montarias já faziam. Em troca, o desenho fica uma fração de segundo atrás da posição real.
+
 ## 21/12/2026 · Trilhas de Coleta
 
 O cartão de cada província no **Atlas do Poente (M)** mostra o número de pontos de minério, erva, pesca e madeira da região. A legenda do minimapa distingue os quatro materiais. Os nomes dos atalhos para as capitais deixam claro quando a ação é uma viagem direta e quando apenas indica a caminhada até a passagem.

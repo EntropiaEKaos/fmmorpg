@@ -27,12 +27,12 @@ function mountFrame(id,frame,resolution){
 // Position changes, rather than a distant destination, drive the gait.
 // Keep the stride between server updates and stop when blocked.
 const strides=new Map()
-const rideMotion=mountMotion.create(), ridePoses=new Map()
+const rideMotion=mountMotion.create(), footMotion=walkMotion.create(), ridePoses=new Map()
 function riderProjection(x,y,a){
  const pose=a&&ridePoses.get(a.id)
  return project(pose?.x??x,pose?.y??y)
 }
-document.addEventListener('visibilitychange',()=>{rideMotion.reset();ridePoses.clear()})
+document.addEventListener('visibilitychange',()=>{rideMotion.reset();footMotion.reset();ridePoses.clear()})
 function riderMoving(a){
  const now=performance.now()
  let s=strides.get(a.id)

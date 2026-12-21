@@ -52,10 +52,10 @@ function cityFloor(room){
  }
  const cap=rules.capital(room)
  for(const [x,y] of [...cap.sites,...rules.routes.filter(r=>r.from===room).map(r=>[r.x,r.y])]){
-  avenue(0,0,x,y)
+
   circle(x,y,50,f.shade);circle(x,y,45,f.dark);circle(x,y,40,f.tile);circle(x,y,35,f.edge,2)
  }
- for(let i=0;i<6;i++)avenue(...cap.sites[i],...cap.sites[(i+1)%6])
+ for(const road of cap.avenues)avenue(...road)
  circle(0,0,123,f.dark);circle(0,0,119,f.edge);circle(0,0,116,moon?'#3b4979':'#994534')
  if(moon){
   circle(0,0,108,'#21234c')
@@ -181,13 +181,7 @@ function capitalObjects(){
    title(u,v-51,(p.citySeals?.[p.room]?.includes(i+1)?'✓ ':'◇ ')+services[i+1],f.edge)
   },i+1)
  }
- for(let i=0;i<10;i++){
-  const x=-540+120*i
-  for(const y of [-420,410]){
-   if(cap.sites.some(([a,b])=>Math.hypot(a-x,b-y)<130)||Math.abs(x)<100)continue
-   prop(x,y,(u,v)=>cityBuilding(u,v,moon,f,false,i))
-  }
- }
+ for(const [x,y,i] of cap.houses)prop(x,y,(u,v)=>cityBuilding(u,v,moon,f,false,i))
  for(let i=0;i<24;i++){
   const x=(i%2?1:-1)*(i%4<2?310:540),y=-360+Math.floor(i/4)*139
   if(cap.sites.every(([a,b])=>Math.hypot(a-x,b-y)>90))prop(x,y,(u,v)=>cityGarden(u,v,moon,f,i))
@@ -200,8 +194,10 @@ function capitalObjects(){
   })
  }
  for(let i=0;i<6;i++){
-  const [x,y]=cap.sites[i],s=.49+.27*Math.sin(state.now/5900+i*2)
-  prop(x*s+16,y*s-22,(u,v)=>sprite({job:(i*3+cap.room)%12,color:i,hair:i%5,skin:i%4,race:i%2,stride:Math.floor(state.now/200)%2},u,v,1.2))
+  const [x,y]=cap.sites[i],wave=Math.sin(state.now/5900+i*2)
+  // Keep the merchants on the stretch beyond the four central stalls.
+  const s=!moon&&x!==0 ? .62+.10*wave:.48+.24*wave
+  prop(x*s,y*s,(u,v)=>sprite({job:(i*3+cap.room)%12,color:i,hair:i%5,skin:i%4,race:i%2,stride:Math.floor(state.now/200)%2},u,v,1.2))
  }
  return list
 }

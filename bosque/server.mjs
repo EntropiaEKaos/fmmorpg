@@ -1,3 +1,4 @@
+import {cityGoal,clearStreet,cancelStreet} from './city-motion.mjs'
 import {collectionView,collectionAction} from './collections.mjs'
 import {execFileSync} from 'node:child_process'
 import {lighthouseView,lighthouseAction,reachValley,lighthouseGuardian,strikeGuardian,winLighthouse,lighthousePulse} from './lighthouse.mjs'
@@ -94,7 +95,7 @@ const patrol=populate(mobs,nodes)
 const same=rules.sameSpace
 const community=social(world.data,players,same,limit)
 let marketTick=0
-const open=(p,x,y)=>rules.isCapital(p.room)?Math.abs(x)<620&&Math.abs(y)<440:p.room?Math.abs(x)<225&&Math.abs(y)<127:rules.inWar(p)?lands.passable(p,x,y,now()):x< -1060||y< -405?x> -7060&&x<160&&y>(x< -1060?-4490:-2690)&&y<910:walk(x,y)
+const open=(p,x,y)=>rules.isCapital(p.room)?rules.capital(p.room).open(x,y):p.room?Math.abs(x)<225&&Math.abs(y)<127:rules.inWar(p)?lands.passable(p,x,y,now()):x< -1060||y< -405?x> -7060&&x<160&&y>(x< -1060?-4490:-2690)&&y<910:walk(x,y)
 const adventures=campaign({players,mobs,world,messages,earn,home,stop,act,same,limit})
 const team=staff(world,mobs,players,messages,adventures)
 const battle=encounters({players,mobs,stop,home,same,enemies,act,messages,onHeal:caravan.heal})
@@ -109,7 +110,7 @@ const crypt=cryptRuns({players,stop,hub:home,save:saveHero,damage(p,amount,t){
  if(p.hp<=0)battle.down(p,t)
 }})
 const now=()=>Date.now()
-function stop(p){p.auto=null;p.gx=p.x;p.gy=p.y}
+function stop(p){cancelStreet(p);p.auto=null;p.gx=p.x;p.gy=p.y}
 function home(p){if(p.ecos)delete p.ecos.race;rideStep(p,now(),0);delete p.grimWard;clearMark(p);breakCast(p,'Conjuração interrompida.');clearSpecialty(p);p.down=0;p.hot=null;p.summon=null;p.room=0;p.x=0;p.y=0;stop(p);p.hp=rules.stats(p).hp;p.root=0}
 function earn(p,xp){
  p.xp+=xp
@@ -261,12 +262,17 @@ setInterval(()=>{
  else act(p,0)
  }else{p.gx=a.x;p.gy=a.y}
  }
- let dx=p.gx-p.x,dy=p.gy-p.y,speed=mountTravel(p,t)??4*footSpeed(p,t),s=speed/Math.max(speed,Math.hypot(dx,dy))
+ const [goalX,goalY]=cityGoal(p)
+ let dx=goalX-p.x,dy=goalY-p.y,speed=mountTravel(p,t)??4*footSpeed(p,t),s=speed/Math.max(speed,Math.hypot(dx,dy))
  const beforeX=p.x,beforeY=p.y
  if(!(p.root>t)){
  if(dx||dy)p.facing=Math.atan2(.42*dx+.65*dy,.84*dx-.54*dy)
+ const city=rules.capital(p.room)
+ if(city&&clearStreet(city,p.x,p.y,p.x+dx*s,p.y+dy*s)){p.x+=dx*s;p.y+=dy*s}
+ else{
  if(open(p,p.x+dx*s,p.y))p.x+=dx*s
  if(open(p,p.x,p.y+dy*s))p.y+=dy*s
+ }
  }
  if(rideStep(p,t,Math.hypot(p.x-beforeX,p.y-beforeY),beforeX))mountDirty.add(p)
  const pulse=lighthousePulse(p,t)
@@ -365,7 +371,7 @@ http.createServer(async(req,res)=>{
  p.talents??=[0,0,0]
  if(Number.isInteger(talent)&&talent>=0&&talent<3&&rules.points(p)>0)p.talents[talent]++
  if(cancelCast===true)breakCast(p,'Conjuração cancelada.')
- if(Number.isFinite(x)&&Number.isFinite(y)){if(Math.hypot(x-p.x,y-p.y)>1||auto)breakCast(p,'Conjuração interrompida ao se mover.');p.gx=Math.max(-9499,Math.min(x,579));p.gy=Math.max(-4489,Math.min(909,y));p.target=p.auto=typeof auto==='string'?auto:null}
+ if(Number.isFinite(x)&&Number.isFinite(y)){if(Math.hypot(x-p.x,y-p.y)>1||auto)breakCast(p,'Conjuração interrompida ao se mover.');cancelStreet(p);p.gx=rules.isCapital(p.room)?Math.max(-619,Math.min(x,619)):Math.max(-9499,Math.min(x,579));p.gy=Math.max(-4489,Math.min(909,y));p.target=p.auto=typeof auto==='string'?auto:null}
  if(msg!=null)note=community.send(p,msg,p.last,team.role(owns),team.muted(p))
  if(communityRequest?.action){
  const result=community.action(p,communityRequest.action,p.last)

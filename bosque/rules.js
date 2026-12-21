@@ -328,3 +328,39 @@ rules.awardSupply=(p,id)=>{
  const bag=p.supplies??={}
  bag[id]=(bag[id]||0)+1
 }
+
+// Coordinates are ground footprints. Roofs may overlap a walker behind a house.
+for(const cap of rules.capitals){
+ const exits=rules.routes.filter(r=>r.from===cap.room).map(r=>[r.x,r.y])
+ cap.avenues=[...cap.sites,...exits].map(point=>[0,0,...point])
+ cap.sites.forEach((point,i)=>cap.avenues.push([...point,...cap.sites[(i+1)%6]]))
+ cap.houses=[]
+ for(let i=0;i<10;i++){
+  const x=-540+120*i
+  for(const y of [-420,410]){
+   if(Math.abs(x)<100||cap.sites.some(([a,b])=>Math.hypot(a-x,b-y)<130))continue
+   if(exits.some(([a,b])=>Math.hypot(a-x,b-y)<80))continue
+   cap.houses.push([x,y,i])
+  }
+ }
+ const blocks=[[-85,-120,78,24],[-153,0,35,15],[153,0,35,15]]
+ for(const [x,y] of cap.houses)blocks.push([x,y-12,41,19])
+ for(const [i,[x,y]] of cap.sites.entries()){
+  blocks.push([x-67,y-74,41,19])
+  if(i===1)for(const d of [-1,1])blocks.push([x+d*85,y-5,39,16])
+  if(i===3)blocks.push([x+75,y-30,36,12])
+ }
+ if(cap.room===17)for(const d of [-1,1])for(const j of [-1,1])blocks.push([169*d,106*j-5,39,16])
+ cap.open=(x,y)=>{
+  if(Math.abs(x)>=620||Math.abs(y)>=440)return false
+  if(blocks.some(([a,b,w,h])=>Math.abs(x-a)<=w&&Math.abs(y-b)<=h))return false
+  const water=cap.room===17?
+   Math.abs(Math.abs(x)-245)<39&&![0,150,315].some(b=>Math.abs(Math.abs(y)-b)<=24):
+   (Math.abs(x)-215)**2+(Math.abs(y)-206)**2<135**2
+  if(!water)return true
+  return cap.avenues.some(([a,b,u,v])=>{
+   const dx=u-a,dy=v-b,t=Math.max(0,Math.min(1,((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy)))
+   return (x-a-dx*t)**2+(y-b-dy*t)**2<=14**2
+  })
+ }
+}

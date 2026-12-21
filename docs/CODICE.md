@@ -415,6 +415,8 @@ O painel de ordens agora envia tropas ao campo. Abra **M → Bandeiras e cerco**
 
 Abra **T → Cidades**, escolha uma capital e clique em **Viajar**. Dentro da cidade, abra **M** e selecione um bairro para caminhar até o representante local. As duas capitais são áreas seguras e permitem montarias.
 
+Ao caminhar com as teclas, use as pontes e avenidas pavimentadas para atravessar a água. Edifícios, bancas, cercas dos estábulos e fontes bloqueiam a passagem. Clique em um destino distante ou escolha um bairro em **M** para contornar os obstáculos automaticamente. Se você entrar com um personagem salvo dentro de uma área bloqueada, ele reaparece na praça da mesma capital.
+
 ### Aurévia, capital do Sol
 
 O relógio do palácio marca o centro da Praça do Sol. Siga para o norte entre as bancas de toldos coloridos para chegar ao Mercado das Especiarias. A passagem oeste leva a Cedro e o portão a sudoeste dá acesso ao Pomar da Alvorada.

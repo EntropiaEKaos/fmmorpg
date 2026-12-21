@@ -36,3 +36,33 @@ for(const r of rules.routes.filter(r=>rules.isCapital(r.to)||rules.isCapital(r.f
  assert.equal(a.x,r.u);assert.equal(a.y,r.v)
 }
 console.log('Capitais: 12 distritos, banco, paz, rotas bidirecionais e recompensa única OK')
+
+import {streetPath,clearStreet,cityGoal} from './city-motion.mjs'
+for(const cap of rules.capitals){
+ const places=[[0,0],...cap.sites,...rules.routes.filter(r=>r.from===cap.room).map(r=>[r.x,r.y])]
+ for(const [x,y] of cap.sites)assert.equal(cap.open(x-67,y-62),false)
+ for(const [x,y] of cap.houses)assert.equal(cap.open(x,y),false)
+ assert.equal(cap.open(-85,-105),false)
+ assert.equal(cap.open(153,0),false)
+ if(cap.room===17){
+  for(const s of [-1,1]){
+   assert.equal(cap.open(s*245,80),false)
+   for(const y of [-315,-150,0,150,315])assert.ok(cap.open(s*245,y))
+  }
+ }else{
+  for(const s of [-1,1])for(const d of [-1,1])assert.equal(cap.open(s*215,d*206),false)
+ }
+ for(const from of places)for(const to of places){
+  const path=streetPath(cap,...from,...to)
+  assert.deepEqual(path.at(-1),to)
+  let start=from
+  for(const end of path){
+   assert.ok(clearStreet(cap,...start,...end))
+   start=end
+  }
+ }
+ const stuck={room:cap.room,x:-85,y:-105,gx:0,gy:0}
+ assert.deepEqual(cityGoal(stuck),[0,0])
+ assert.equal(stuck.x,0)
+}
+console.log('Capitais: colisões e 200 trajetos validados')

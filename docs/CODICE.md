@@ -58,6 +58,32 @@ Ao tocar em uma magia de mira, toque no chão para confirmar ou use **Cancelar m
 
 **O Corcel é o primeiro teste de movimentação visual mais fluida.** Entre respostas do servidor, o cliente interpola a posição confirmada do Corcel sem prever passos extras. Cavaleiro, sela, seleção, sombra e câmera acompanham a mesma pose. A cadência vem da distância percorrida: há uma transição curta ao ganhar ritmo e a passada assenta ao parar, em vez de galopar parado. As curvas acompanham a direção do movimento desenhado, com uma zona neutra para evitar viradas falsas perto do eixo vertical.
 
-Velocidade, caminho, colisões e combate permanecem no servidor. Imobilização, queda, teleporte e troca de mapa descartam a transição e usam a posição confirmada. Não muda como montar ou desmontar (**Shift + R**). Alce, Lobo de Geada e Draco de Cinzas mantêm as animações atuais nesta fase.
+Velocidade, caminho, colisões e combate permanecem no servidor. Imobilização, queda, teleporte e troca de mapa descartam a transição e usam a posição confirmada. Não muda como montar ou desmontar (**Shift + R**). Nesta primeira fase, a mudança valia só para o Corcel. Veja a atualização abaixo para as outras montarias.
 
 **Ajuste de virada do Corcel.** Na diagonal quase vertical, mantenha o perfil anterior: correções curtas para esquerda ou direita não espelham mais a montaria. Uma inversão lateral sustentada vira o conjunto uma vez; ao parar, o Corcel conserva a orientação. A troca entre as passadas de caminhada e galope também não oscila no limiar. O retrato continua usando dois perfis laterais, com o cavaleiro preso à sela, sem adicionar ângulos fictícios nem mudar a simulação.
+
+## 21/12/2026 · Vínculo e habilidades das montarias
+
+A suavização de passada, posição e virada lateral agora vale para **Corcel, Alce, Lobo de Geada e Draco de Cinzas**. O cavaleiro acompanha a sela, pequenas correções na diagonal não espelham o conjunto e o perfil permanece ao parar. Isso não altera as colisões nem cria novos ângulos de arte. Raposa e Coruja continuam sendo pets, com os efeitos anteriores.
+
+### Evolução por montaria
+
+Cada montaria começa no **Vínculo 1**. Cavalgar em regiões PvE soma a distância efetivamente percorrida no servidor àquela montaria, sem contar teleporte, montaria parada ou passos bloqueados. O Vínculo é salvo por personagem e independente para cada espécie. Abra **Cidades → Estábulo** para consultar a velocidade atual, a barra de progresso e a habilidade.
+
+| Vínculo | Distância total | Bônus sobre a velocidade-base da montaria |
+|---|---:|---:|
+| 1 | 0 | 0% |
+| 2 | 800 | +4% |
+| 3 | 2.400 | +8% |
+| 4 | 4.800 | +12% |
+
+Não custa ouro nem muda os requisitos de aquisição. O bônus do Vínculo e as novas passivas de deslocamento não valem na fronteira PvP; as velocidades-base continuam lá. Arena não recebe bônus nem progresso.
+
+### Passivas
+
+- **Corcel · Galope de Estrada:** +8% sobre a velocidade-base após 120 unidades cavalgadas sem parar no Bosque, fora da fronteira. Perde o embalo ao parar ou trocar de mapa.
+- **Alce · Repouso Silvestre:** mantém a recuperação de +2 PV/s de antes enquanto montado, sem inimigos próximos.
+- **Lobo de Geada · Passo Boreal:** +12% sobre a velocidade-base na Tundra Azul.
+- **Draco de Cinzas · Escamas de Cinza:** reduz em 25% o dano de proximidade dos monstros na Selva de Jade, Dunas de Sol, Tundra Azul e Pântano Violeta, antes das outras defesas. Não protege de golpes, magia ou dano de outros jogadores.
+
+Vínculo e passivas de velocidade somam seus percentuais sobre a mesma base; por exemplo, um Lobo no Vínculo 4 recebe +24% sobre sua própria velocidade-base quando cavalga na Tundra.

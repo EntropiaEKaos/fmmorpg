@@ -27,7 +27,7 @@ function mountFrame(id,frame,resolution){
 // Position changes, rather than a distant destination, drive the gait.
 // Keep the stride between server updates and stop when blocked.
 const strides=new Map()
-const rideMotion=corcelMotion.create(), ridePoses=new Map()
+const rideMotion=mountMotion.create(), ridePoses=new Map()
 function riderProjection(x,y,a){
  const pose=a&&ridePoses.get(a.id)
  return project(pose?.x??x,pose?.y??y)
@@ -102,12 +102,29 @@ let stableChoice=null,stableMoving=false
 function stablePanel(town){
  if(stableChoice==null)stableChoice=mounts[p.favorite]?p.favorite:0
  const i=stableChoice,owned=p.owned.includes(i),active=p.mount===i
- const [price,,desc]=rules.stable[i]
+ const [price,base,desc]=rules.stable[i]
+ const {distance,rank,bonus,next}=rules.mountProgress(p,i)
+ const [ability,detail]=rules.mountPassives[i]
+ const speed=Math.round((base*(1+bonus/100)/4-1)*1000)/10
+ const format=n=>n.toLocaleString('pt-BR')
+ const growth=owned?'<small>Vínculo '+rank+'/4 · +'+speed.toLocaleString('pt-BR')+'% vs. a pé, sem passiva</small>'+
+   (next===null?'<small>Evolução máxima</small>':'<small id="stableDistance">Próximo grau: '+format(Math.floor(distance))+' / '+format(next)+' unidades</small><progress aria-label="Distância para o próximo grau" value="'+distance+'" max="'+next+'"></progress>'):''
+ const passive='<small><strong>'+ability+'</strong> · '+detail+'</small>'
+
  const goals=rules.rideGoals(p,i)
  const progress=owned?'':goals.map(([label,n,total])=>'<small style="color:'+(n>=total?'#8aebc0':'#ffc589')+'">'+label+' · '+Math.min(n,total)+'/'+total+'</small>').join('')
  const controls=!owned&&(i===0||goals.some(([,n,total])=>n<total))?(i===0?'Grátis':price+' moedas'):owned?btn(active?'Desmontar':'Chamar','animal',i):town?btn('Comprar · '+price,'animal',i):price+' moedas na cidade'
  const options=Object.keys(mounts).map(id=>'<button aria-pressed="'+(+id===i)+'" onclick="stableChoice='+id+';city(4)">'+rules.animals[id]+'</button>').join('')
- return '<div class="stableChoices">'+options+'</div><div class="paddock"><canvas width="360" height="196" id="stableView" aria-label="Prévia de '+rules.animals[i]+'"></canvas><button onclick="stableMoving=!stableMoving;city(4)">'+(stableMoving?'Parar':'Galopar')+'</button></div>'+row(rules.animals[i]+(active?' · Ativa':''),desc+progress,controls)
+ return '<div class="stableChoices">'+options+'</div><div class="paddock"><canvas width="360" height="196" id="stableView" aria-label="Prévia de '+rules.animals[i]+'"></canvas><button onclick="stableMoving=!stableMoving;city(4)">'+(stableMoving?'Parar':'Galopar')+'</button></div>'+row(rules.animals[i]+(active?' · Ativa':''),(owned?'':desc+progress)+growth+passive,controls)
+}
+function updateStableProgress(){
+ const bar=document.querySelector('#stableDistance + progress')
+ if(!bar)return
+ const {distance,next}=rules.mountProgress(p,stableChoice)
+ if(next!==Number(bar.max)){const top=popup.scrollTop;city(4);popup.scrollTop=top;return}
+ bar.value=distance
+ const label=bar.previousElementSibling
+ label.textContent='Próximo grau: '+Math.floor(distance).toLocaleString('pt-BR')+' / '+next.toLocaleString('pt-BR')+' unidades'
 }
 function drawStable(t){
  const view=document.getElementById('stableView')

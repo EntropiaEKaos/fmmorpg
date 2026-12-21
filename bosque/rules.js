@@ -81,7 +81,21 @@ rules.stable=[
  [180,6.5,'+62,5% de velocidade'],
  [300,7,'+75% de velocidade']
 ]
-rules.riding=p=>p.mount>=0&&(!p.room||p.room>=6&&p.room<=9)
+rules.mounts=Object.freeze([0,1,4,5])
+rules.riding=p=>rules.mounts.includes(p.mount)&&(!p.room||p.room>=6&&p.room<=9)
+rules.mountRanks=Object.freeze([0,800,2400,4800])
+rules.mountProgress=(p,id)=>{
+ const stored=p.mountDistance?.[id]
+ const distance=Number.isFinite(stored)?Math.max(0,Math.min(rules.mountRanks.at(-1),stored)):0
+ const rank=rules.mountRanks.findLastIndex(goal=>distance>=goal)+1
+ return {distance,rank,bonus:4*(rank-1),next:rules.mountRanks[rank]??null}
+}
+rules.mountPassives=Object.freeze({
+ 0:['Galope de Estrada','Depois de 120 unidades cavalgadas sem parar no Bosque fora da fronteira, ganha +8% de velocidade-base da montaria até parar.'],
+ 1:['Repouso Silvestre','Regenera +2 PV por segundo enquanto montado e sem inimigos próximos, como antes.'],
+ 4:['Passo Boreal','Ganha +12% de velocidade-base da montaria na Tundra Azul.'],
+ 5:['Escamas de Cinza','Reduz em 25% o dano de proximidade de monstros nas quatro regiões de caça (não protege de golpes ou magia).']
+})
 rules.rideGoals=(p,i)=>{
  const level=n=>['Nível',p.level,n]
  switch(i){

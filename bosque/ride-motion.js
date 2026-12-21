@@ -1,9 +1,9 @@
 // Camera and sprite share this visual pose. Simulation never reads it.
-globalThis.corcelMotion=Object.freeze({
+globalThis.mountMotion=Object.freeze({
  create(){
   const tracks=new Map()
   let seen=-Infinity,cadence=60
-  const eligible=(a,serverTime)=>a.mount===0&&(a.room===0||a.room>=6&&a.room<=9)&&!a.down&&!a.out&&!(a.root>serverTime)
+  const eligible=(a,serverTime)=>rules.riding(a)&&!a.down&&!a.out&&!(a.root>serverTime)
   const pose=(a,ms)=>({x:a.x,y:a.y,ms,facing:a.facing||0})
   const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
   // The art has two side profiles. Treat facing as a settled side, not the sign
@@ -36,8 +36,8 @@ globalThis.corcelMotion=Object.freeze({
     if(!eligible(a,serverTime))continue
     active.add(a.id)
     const sample=pose(a,ms),old=tracks.get(a.id),last=old?.samples.at(-1)
-    if(!last||old.room!==a.room||distance(last,sample)>44+gap*.08){
-     tracks.set(a.id,{room:a.room,samples:[sample],at:ms,phase:0,energy:0,x:a.x,y:a.y,facing:sample.facing,side:Math.cos(sample.facing)<0?-1:1,turnStart:0,turnLast:0,turnDistance:0,gait:0,time:ms,frame:null})
+    if(!last||old.room!==a.room||old.mount!==a.mount||old.transit!==a.transitUntil||distance(last,sample)>44+gap*.08){
+     tracks.set(a.id,{room:a.room,mount:a.mount,transit:a.transitUntil,samples:[sample],at:ms,phase:0,energy:0,x:a.x,y:a.y,facing:sample.facing,side:Math.cos(sample.facing)<0?-1:1,turnStart:0,turnLast:0,turnDistance:0,gait:0,time:ms,frame:null})
     }else{
      old.samples.push(sample)
      while(old.samples.length>2&&old.samples[1].ms<ms-310)old.samples.shift()

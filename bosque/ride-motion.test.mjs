@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
+import './rules.js'
 import './ride-motion.js'
 const horse=(x=0,y=0,other={})=>({id:'rider',mount:0,room:0,x,y,facing:0,...other})
-let v=corcelMotion.create()
+let v=mountMotion.create()
 function send(ms,actor){v.ingest([actor],ms,ms+10000)}
 send(0,horse())
 const a=horse(10);Object.freeze(a)
@@ -31,7 +32,9 @@ assert.equal(v.get(a,566).x,150,'a teleport snaps')
 send(621,horse(3,2,{room:6}))
 assert.equal(v.get(a,622).x,3,'a portal snaps')
 send(680,horse(5,2,{room:6,mount:1}))
-assert.equal(v.get(a,681),null,'other mounts retain original rendering')
+assert.equal(v.get(a,681).x,5,'switching mounts resets the visual pose')
+send(698,horse(6,2,{room:6,mount:-1}))
+assert.equal(v.get(a,699),null,'dismount snaps back to server position')
 send(740,horse(10,2,{room:6}))
 assert.equal(v.get(a,1220),null,'a stalled connection stops holding stale visual tracks')
 send(1300,horse(8,2))
@@ -39,12 +42,13 @@ assert.equal(v.get(a,1301).x,8)
 send(1350,horse(8,2,{down:true}))
 assert.equal(v.get(a,1351),null,'knockdown draws authoritative position immediately')
 v.reset();assert.equal(v.get(a,1451),null)
-console.log('Corcel: pose de câmera/cavaleiro, distância da passada, curva, parada, atraso, salto, troca de sala, imobilização, desmontagem e queda OK')
+console.log('Montarias: pose de câmera/cavaleiro, distância da passada, curva, parada, atraso, salto, troca de sala, imobilização, desmontagem e queda OK')
 
-// Define a measured route in screen space, then feed only confirmed world positions.
-v=corcelMotion.create()
+// Define a measured route in screen space; every mount uses confirmed world positions.
+for(const mount of rules.mounts){
+v=mountMotion.create()
 let sx=0,sy=0,ms=0,sides=[]
-const atScreen=(x,y)=>horse((.65*x+.54*y)/.7728,(-.42*x+.84*y)/.7728)
+const atScreen=(x,y)=>horse((.65*x+.54*y)/.7728,(-.42*x+.84*y)/.7728,{mount})
 function segment(x,y,n){
  for(let i=0;i<n;i++){
   sx+=x;sy+=y;ms+=60
@@ -52,7 +56,7 @@ function segment(x,y,n){
   for(let t=ms;t<ms+60;t+=10)sides.push(v.get(h,t)?.side)
  }
 }
-send(0,horse())
+send(0,horse(0,0,{mount}))
 for(let i=0;i<12;i++)segment(i%2?-2:2,9,1)
 assert(sides.every(dir=>dir===1),'alternating slight diagonals keep the same profile')
 sides=[];segment(-4,0,1);segment(4,0,3)
@@ -65,4 +69,5 @@ for(let i=0;i<10;i++)segment(i%2?-2:2,9,1)
 segment(0,0,7)
 assert(sides.every(dir=>dir===-1),'nearly vertical movement and rest preserve the new side')
 assert.equal(v.get(atScreen(sx,sy),ms+62).gait,0)
-console.log('Corcel: trepidação esquerda/direita rejeitada, retorno voluntário único e perfil mantido ao parar')
+}
+console.log('Montarias: trepidação esquerda/direita rejeitada, retorno voluntário único e perfil mantido ao parar')

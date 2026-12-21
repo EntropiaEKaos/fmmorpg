@@ -358,6 +358,7 @@ async function sync(){
  let top=popup.scrollTop;journey(journeyTab);popup.scrollTop=top
  }
  
+ if(current===8&&tab===4&&lastSecond!==Math.floor(state.now/1000))updateStableProgress()
  if(current===8&&(request.action||old.room!==p.room)){
  let top=popup.scrollTop
  if(old.room!==5&&p.room===5)closePanel()
@@ -375,6 +376,10 @@ async function sync(){
  if(p.kills>old.kills)tell('+'+(p.gold-old.gold)+' ouro · +Essência')
  if(p.honor>old.honor)tell('Vitória PvP · +1 honra')
  if(p.pack.length>old.pack.length)tell('Nova peça · '+pieceName(p.pack.at(-1))+' [F2]')
+ if(rules.mounts.includes(p.mount)){
+  const rank=rules.mountProgress(p,p.mount).rank
+  if(rank>rules.mountProgress(old,p.mount).rank)tell(rules.animals[p.mount]+' · Vínculo '+rank+'/4. Velocidade melhorada!')
+ }
  if(!old.owned.includes(0)&&p.owned.includes(0))tell('Corcel recebido! Shift + R para montar.')
  else if(p.level>old.level)tell('Nível '+p.level+' · B para especializar')
  if(current===1&&gearScreen==='gear'&&(request.action||p.pack.length!==old.pack.length||p.level!==old.level||p.worn.some((id,i)=>id!==old.worn[i])))panel(1)

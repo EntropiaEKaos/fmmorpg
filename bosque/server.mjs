@@ -21,6 +21,7 @@ import {campaign,inside} from './campaign.mjs'
 import {staff} from './staff.mjs'
 import {encounters} from './encounters.mjs'
 import {life,prepareLife,justice} from './life.mjs'
+import {mountTravel,rideStep,mountContactDamage} from './mount-progress.mjs'
 import {realm} from './realm.mjs'
 import {storyView,finishStory,surveyView,discoverLandmark,finishSurvey} from './story.mjs'
 const {classes,recipes,runes,zone}=rules
@@ -28,8 +29,9 @@ const {classes,recipes,runes,zone}=rules
 db.exec('CREATE TABLE IF NOT EXISTS heroes(token TEXT PRIMARY KEY,data TEXT)')
 const save=db.prepare('INSERT OR REPLACE INTO heroes VALUES (?,?)')
 const players=new Map(), messages=[]
-const heroTokens=new WeakMap()
-function saveLighthouse(p){const token=heroTokens.get(p);if(token)save.run(token,JSON.stringify(p))}
+const heroTokens=new WeakMap(), mountDirty=new Set()
+function saveMountProgress(){for(const p of mountDirty)saveHero(p);mountDirty.clear()}
+function saveHero(p){const token=heroTokens.get(p);if(token)save.run(token,JSON.stringify(p))}
 const mobs=Array.from({length:55},(_,i)=>{
  const [x,y]=[[90,36],[-98,70],[146,-67],[-32,-108],[340,40],[-220,140],[30,160],[400,-140]][i]||[-510+i*173%1050,(i%2?1:-1)*(160+i*73%210)]
  let tier=x>310?3:Math.abs(y)>240?2:1
@@ -81,7 +83,7 @@ const team=staff(world,mobs,players,messages,adventures)
 const battle=encounters({players,mobs,stop,home,same,enemies,act,messages})
 const now=()=>Date.now()
 function stop(p){p.auto=null;p.gx=p.x;p.gy=p.y}
-function home(p){delete p.grimWard;clearMark(p);breakCast(p,'Conjuração interrompida.');clearSpecialty(p);p.down=0;p.hot=null;p.summon=null;p.room=0;p.x=0;p.y=0;stop(p);p.hp=rules.stats(p).hp;p.root=0}
+function home(p){rideStep(p,now(),0);delete p.grimWard;clearMark(p);breakCast(p,'Conjuração interrompida.');clearSpecialty(p);p.down=0;p.hot=null;p.summon=null;p.room=0;p.x=0;p.y=0;stop(p);p.hp=rules.stats(p).hp;p.root=0}
 function earn(p,xp){
  p.xp+=xp
  while(p.xp>=100*p.level){p.xp-=100*p.level++;p.hp=rules.stats(p).hp}
@@ -163,7 +165,7 @@ function act(p,k,extra,finished=false){
  if(!servant)p.strikes.push([a.x,a.y,damage,a.h<=damage,result]);const applied=Math.max(0,Math.min(a.h,damage));a.h-=damage
  if(applied>0)appliedHits++;specialtyHit(p,a,k,applied,t)
  if(a.farolGuardian){
- if(winLighthouse(p,a))saveLighthouse(p)
+ if(winLighthouse(p,a))saveHero(p)
  continue
  }
  if(a.h<=0){clearMark(a);rules.creditKill(p,a,t);a.respawn=t+8500;p.kills++
@@ -202,9 +204,9 @@ setInterval(()=>{
  }
  for(let [token,p] of players){
  if(p.sigil?.until<=t)clearMark(p)
- if(t-p.last>12000){adventures.leave(p);save.run(token,JSON.stringify(p));players.delete(token);continue}
+ if(t-p.last>12000){adventures.leave(p);save.run(token,JSON.stringify(p));mountDirty.delete(p);players.delete(token);continue}
  tickCast(p,t)
- if(p.out||battle.tickHero(p,t))continue
+ if(p.out||battle.tickHero(p,t)){rideStep(p,t,0);continue}
  if(p.auto){
  let a=[...nodes,...enemies(p)].find(a=>same(p,a)&&a.id===p.auto)
  if(!a||a.ready>t)stop(p)
@@ -216,12 +218,14 @@ setInterval(()=>{
  else act(p,0)
  }else{p.gx=a.x;p.gy=a.y}
  }
- let dx=p.gx-p.x,dy=p.gy-p.y,speed=rules.riding(p)?rules.stable[p.mount][1]:4*footSpeed(p,t),s=speed/Math.max(speed,Math.hypot(dx,dy))
+ let dx=p.gx-p.x,dy=p.gy-p.y,speed=mountTravel(p,t)??4*footSpeed(p,t),s=speed/Math.max(speed,Math.hypot(dx,dy))
+ const beforeX=p.x,beforeY=p.y
  if(!(p.root>t)){
  if(dx||dy)p.facing=Math.atan2(.42*dx+.65*dy,.84*dx-.54*dy)
  if(open(p,p.x+dx*s,p.y))p.x+=dx*s
  if(open(p,p.x,p.y+dy*s))p.y+=dy*s
  }
+ if(rideStep(p,t,Math.hypot(p.x-beforeX,p.y-beforeY),beforeX))mountDirty.add(p)
  const pulse=lighthousePulse(p,t)
  if(pulse){p.hp-=wardDamage(p,receivedDamage(p,rules.resisted(pulse,rules.battleStats(p),3),t,players.values()),t);if(p.hp<=0){battle.down(p,t);continue}}
  if(t-(p.regen||0)>=1000){p.regen=t
@@ -229,13 +233,13 @@ setInterval(()=>{
  p.mp=Math.min(stats.mp,p.mp+5+(p.pet===3?2:0)+p.talents[2]*([1,5].includes(p.job)?2:1))
  let n=mobs.reduce((v,m)=>v+(same(p,m)&&m.h>0&&!(m.root>t)&&dist(p,m)<(m.name?196:m.west?54:m.x0!=null?41:42+25*m.tier)?(m.name?2:m.tier):0),0)
  if(n){p.practice[3]++;p.grimContact=t}
- if(n)p.hp-=wardDamage(p,receivedDamage(p,rules.resisted(Math.max(1,n*(p.guard>t?3:9)-rules.mastery(p,3)),rules.battleStats(p),0),t,players.values()),t)
+ if(n)p.hp-=wardDamage(p,receivedDamage(p,rules.resisted(mountContactDamage(p,Math.max(1,n*(p.guard>t?3:9)-rules.mastery(p,3))),rules.battleStats(p),0),t,players.values()),t)
  else p.hp=Math.min(stats.hp,p.hp+(p.mount===1&&rules.riding(p)?6:4))
  if(p.hp<=0){if(p.room===10)p.bag[2]-=Math.ceil(p.bag[2]/4);battle.down(p,t)}}
  }
 },50)
-setInterval(()=>{world.persist();checkpoint()?.catch(error=>console.error('Falha no checkpoint:',error.message))},2000)
-process.on('SIGTERM',async()=>{world.persist();await checkpoint();process.exit()})
+setInterval(()=>{saveMountProgress();world.persist();checkpoint()?.catch(error=>console.error('Falha no checkpoint:',error.message))},2000)
+process.on('SIGTERM',async()=>{saveMountProgress();world.persist();await checkpoint();process.exit()})
 let revision=null
 try{revision=execFileSync('git',['rev-parse','--short','HEAD'],{encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim()}catch{}
 http.createServer(async(req,res)=>{
@@ -301,7 +305,7 @@ http.createServer(async(req,res)=>{
  if(action&&['startLighthouse','finishLighthouse'].includes(action.op)){
   const before=p.lighthouse?.stage
   note=lighthouseAction(p,action.op,p.last,earn)
-  if(before!==p.lighthouse?.stage)saveLighthouse(p)
+  if(before!==p.lighthouse?.stage)saveHero(p)
   action=null
  }
  if(action){note=action.op==='learn'?(casting(p)?'Aguarde a conjuração.':rules.learnPath(p,action.i)):action.op==='cross'?(casting(p)?'Aguarde a conjuração.':cross(p,action.id,mobs,p.last,stop)):action.op==='attribute'?(casting(p)?'Aguarde o fim da conjuração.':rules.investAttribute(p,action.i)):action.op==='finishSurvey'?finishSurvey(p,p.last,earn):action.op==='finishStory'?finishStory(p,p.last,earn):['craftTome','equipTome','seal','squad','invite','accept','leaveGroup','launch','exitRaid','mystery','report'].includes(action.op)?adventures.action(p,action,p.last):action.op==='daily'?rules.claim(p,action.i,p.last,earn):['queue','war','road','branch','tech','depth','forge','equip','recycle','refine','enchant','socket'].includes(action.op)?expansion.act(p,action):['sell','buy','cancel','bid','join','leave','found','travel'].includes(action.op)?world.handle(p,action,p.last):life(p,action,earn,stop,players.values());world.persist();if(['sell','buy','cancel','bid'].includes(action.op))await checkpoint();if(['display','house','publicHome','animal'].includes(action.op))save.run(token,JSON.stringify(p));if(action.op==='attribute'&&note?.endsWith(' +1'))save.run(token,JSON.stringify(p))}
@@ -311,11 +315,11 @@ http.createServer(async(req,res)=>{
  if(!host){p.room=3;p.visiting=null;p.x=p.y=0;stop(p);note='A visita terminou.'}
  const estate={list:[3,4].includes(p.room)?hosts.map(a=>({id:a.id,name:a.name,town:a.house,count:a.gallery.filter(Boolean).length})):[]}
  if(p.room===5){estate.name=host.name;estate.gallery=host.gallery}
- if(reachValley(p)){saveLighthouse(p);note=note||'Vale dos Raios encontrado · Siga até as ruínas.'}
+ if(reachValley(p)){saveHero(p);note=note||'Vale dos Raios encontrado · Siga até as ruínas.'}
  const found=discoverLandmark(p,p.last)
  if(found){save.run(token,JSON.stringify(p));note=note||'Descoberta: '+found}
  const castingNote=castNote(p)
- res.end(JSON.stringify({token,id:p.id,estate,note:note||castingNote,casting:casting(p),story:storyView(p),survey:surveyView(p),lighthouse:lighthouseView(p),adventure:adventures.view(p,p.last),wanted:[...players.values()].filter(a=>a.bounty).map(a=>[a.name,a.bounty]),players:[...players.values()].filter(a=>same(p,a)).map(a=>p===a?a:{...a,gallery:undefined,lighthouse:undefined,book:undefined,grimoire:undefined,storyEldor:undefined,surveyEldor:undefined,day:undefined,strikes:undefined,bank:undefined,vault:undefined,defense:undefined}),front:expansion.view(p,now()),nodes:nodes.filter(a=>same(p,a)),mobs:localMobs(p),messages,now:now(),realm:world.view(p,p.last,market!==false),...(communityRequest||msg!=null?{community:community.view(p,p.last,communityRequest?.find)}:{})}))
+ res.end(JSON.stringify({token,id:p.id,estate,note:note||castingNote,casting:casting(p),story:storyView(p),survey:surveyView(p),lighthouse:lighthouseView(p),adventure:adventures.view(p,p.last),wanted:[...players.values()].filter(a=>a.bounty).map(a=>[a.name,a.bounty]),players:[...players.values()].filter(a=>same(p,a)).map(a=>p===a?a:{...a,mountDistance:undefined,gallery:undefined,lighthouse:undefined,book:undefined,grimoire:undefined,storyEldor:undefined,surveyEldor:undefined,day:undefined,strikes:undefined,bank:undefined,vault:undefined,defense:undefined}),front:expansion.view(p,now()),nodes:nodes.filter(a=>same(p,a)),mobs:localMobs(p),messages,now:now(),realm:world.view(p,p.last,market!==false),...(communityRequest||msg!=null?{community:community.view(p,p.last,communityRequest?.find)}:{})}))
  }catch{res.writeHead(400);res.end()}return}
  let file={'/ride-motion.js':'ride-motion.js','/inventory-ui.js':'inventory-ui.js','/inventory.css':'inventory.css','/grimoire.js':'grimoire.js','/grimoire-ui.js':'grimoire-ui.js','/grimoire.css':'grimoire.css','/community.js':'community.js','/community.css':'community.css','/mounts.png':'mounts.png','/mounts.js':'mounts.js','/camera.js':'camera.js','/story.js':'story.js','/adventure.js':'adventure.js','/codex.js':'codex.js','/studio.js':'studio.js','/admin':'admin.html','/admin.js':'admin.js','/rites.js':'rites.js','/attributes.js':'attributes.js','/subclasses.js':'subclasses.js','/support.js':'support.js','/support.css':'support.css','/journal.js':'journal.js','/finish.js':'finish.js','/finish.css':'finish.css','/awakening.js':'awakening.js','/play.js':'play.js','/life.js':'life.js','/realm.js':'realm.js','/':'index.html','/game.js':'game.js','/rules.js':'rules.js','/ui.css':'ui.css'}[req.url]
  if(!file){res.writeHead(404);res.end();return}

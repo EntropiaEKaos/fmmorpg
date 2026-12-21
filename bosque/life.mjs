@@ -3,6 +3,7 @@ export function prepareLife(p){
  p.gallery??=Array(6).fill(null)
  p.publicHome??=false
  p.favorite??=p.mount
+ p.mountDistance??={}
  if(p.level>=3&&!p.owned.includes(0)){
  p.owned.push(0)
  if(p.favorite<0)p.favorite=0

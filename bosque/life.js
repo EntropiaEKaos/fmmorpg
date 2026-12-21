@@ -143,7 +143,7 @@ function city(i){
  const [price,speed,desc]=rules.stable[j]
  html+=row(name,(speed?'Montaria · ':'')+desc,!town&&!owned?price+' moedas':btn(!owned?'Comprar · '+price:[p.mount,p.pet].includes(j)?'Dispensar':'Chamar','animal',j))
  })
- html+='<p>Shift + R · Montar ou desmontar no bosque e nas regiões de caça até o pântano. A raposa combina com '+gearLabel(11)+' e a coruja com '+gearLabel(13)+'.</p>'
+ html+='<p>Shift + R · Montar ou desmontar no bosque e nas regiões de caça até o pântano. Vínculo cresce pela distância percorrida em áreas PvE; os bônus de velocidade não valem na fronteira PvP. A raposa combina com '+gearLabel(11)+' e a coruja com '+gearLabel(13)+'.</p>'
  }else if(i===5){
  html+='<em>Capitã Lia · '+p.completed+' contratos concluídos</em><p>Recompensa por contrato · 55 moedas e 65 XP</p>'
  if(p.room===3)html+=row('Expedição ao Farol','Contrato especial · nível 3','<button onclick="openLighthouse()">Ver expedição</button>')

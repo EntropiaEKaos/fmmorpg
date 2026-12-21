@@ -6,6 +6,22 @@ globalThis.corcelMotion=Object.freeze({
   const eligible=(a,serverTime)=>a.mount===0&&(a.room===0||a.room>=6&&a.room<=9)&&!a.down&&!a.out&&!(a.root>serverTime)
   const pose=(a,ms)=>({x:a.x,y:a.y,ms,facing:a.facing||0})
   const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
+  // The art has two side profiles. Treat facing as a settled side, not the sign
+  // of each tiny movement, especially when riding toward the top/bottom.
+  function settleFacing(s,dx,dy,d,ms){
+   const sx=.84*dx-.54*dy,sy=.42*dx+.65*dy
+   if(d<.025||Math.abs(sx)<Math.max(d*.22,Math.abs(sy)*.38)){
+    if(ms-s.turnLast>50){s.turnStart=0;s.turnDistance=0}
+    return
+   }
+   const side=Math.sign(sx)
+   if(side===s.side){s.turnStart=0;s.turnDistance=0;s.facing=Math.atan2(sy,sx);return}
+   if(!s.turnStart||ms-s.turnLast>50){s.turnStart=ms;s.turnDistance=0}
+   s.turnLast=ms;s.turnDistance+=Math.abs(sx)
+   if(ms-s.turnStart>=105&&s.turnDistance>=5.5){
+    s.side=side;s.facing=Math.atan2(sy,sx);s.turnStart=0;s.turnDistance=0
+   }
+  }
   function reset(){
    tracks.clear();seen=-Infinity;cadence=60
   }
@@ -21,7 +37,7 @@ globalThis.corcelMotion=Object.freeze({
     active.add(a.id)
     const sample=pose(a,ms),old=tracks.get(a.id),last=old?.samples.at(-1)
     if(!last||old.room!==a.room||distance(last,sample)>44+gap*.08){
-     tracks.set(a.id,{room:a.room,samples:[sample],at:ms,phase:0,energy:0,x:a.x,y:a.y,facing:sample.facing,time:ms,frame:null})
+     tracks.set(a.id,{room:a.room,samples:[sample],at:ms,phase:0,energy:0,x:a.x,y:a.y,facing:sample.facing,side:Math.cos(sample.facing)<0?-1:1,turnStart:0,turnLast:0,turnDistance:0,gait:0,time:ms,frame:null})
     }else{
      old.samples.push(sample)
      while(old.samples.length>2&&old.samples[1].ms<ms-310)old.samples.shift()
@@ -32,7 +48,7 @@ globalThis.corcelMotion=Object.freeze({
   function get(a,ms){
    const s=tracks.get(a.id)
    if(!s)return null
-   if(s.time===ms&&s.frame)return s.frame
+   if(ms<=s.time&&s.frame)return s.frame
    // A returning background tab starts at the latest authoritative point.
    if(ms-seen>450){tracks.clear();return null}
    // At the trailing edge we hold, never project beyond the last server update.
@@ -45,13 +61,16 @@ globalThis.corcelMotion=Object.freeze({
    const dx=x-s.x,dy=y-s.y,dt=Math.max(1,Math.min(80,ms-s.time)),d=Math.hypot(dx,dy)
    const speed=d/dt
    s.energy+=(Math.min(1,speed/.12)-s.energy)*(1-Math.exp(-dt/(d>.025?65:85)))
-   if(d>.025){
-    s.phase=(s.phase+d/8.8)%6
-    const sx=.84*dx-.54*dy,sy=.42*dx+.65*dy
-    if(Math.abs(sx)>d*.12)s.facing=Math.atan2(sy,sx)
-   }
+   if(d>.025)s.phase=(s.phase+d/8.8)%6
+   settleFacing(s,dx,dy,d,ms)
+   // Different thresholds entering/leaving a gait prevent sprite swaps when
+   // the measured speed hovers around a boundary.
+   if(s.gait===0&&s.energy>.28)s.gait=1
+   else if(s.gait>0&&s.energy<.16)s.gait=0
+   else if(s.gait===1&&s.energy>.72)s.gait=2
+   else if(s.gait===2&&s.energy<.49)s.gait=1
    s.x=x;s.y=y;s.time=ms
-   return s.frame={x,y,facing:s.facing,phase:s.phase,energy:s.energy,speed}
+   return s.frame={x,y,facing:s.facing,side:s.side,phase:s.phase,energy:s.energy,speed,gait:s.gait}
   }
   return {reset,ingest,get}
  }

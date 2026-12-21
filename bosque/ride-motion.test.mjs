@@ -40,3 +40,29 @@ send(1350,horse(8,2,{down:true}))
 assert.equal(v.get(a,1351),null,'knockdown draws authoritative position immediately')
 v.reset();assert.equal(v.get(a,1451),null)
 console.log('Corcel: pose de câmera/cavaleiro, distância da passada, curva, parada, atraso, salto, troca de sala, imobilização, desmontagem e queda OK')
+
+// Define a measured route in screen space, then feed only confirmed world positions.
+v=corcelMotion.create()
+let sx=0,sy=0,ms=0,sides=[]
+const atScreen=(x,y)=>horse((.65*x+.54*y)/.7728,(-.42*x+.84*y)/.7728)
+function segment(x,y,n){
+ for(let i=0;i<n;i++){
+  sx+=x;sy+=y;ms+=60
+  const h=atScreen(sx,sy);send(ms,h)
+  for(let t=ms;t<ms+60;t+=10)sides.push(v.get(h,t)?.side)
+ }
+}
+send(0,horse())
+for(let i=0;i<12;i++)segment(i%2?-2:2,9,1)
+assert(sides.every(dir=>dir===1),'alternating slight diagonals keep the same profile')
+sides=[];segment(-4,0,1);segment(4,0,3)
+assert(sides.every(dir=>dir===1),'one opposite sample does not turn the mount')
+sides=[];segment(-7,0,7)
+assert.equal(sides.filter((dir,i)=>i>0&&dir!==sides[i-1]).length,1,'a deliberate reverse turns once')
+assert.equal(sides.at(-1),-1)
+sides=[]
+for(let i=0;i<10;i++)segment(i%2?-2:2,9,1)
+segment(0,0,7)
+assert(sides.every(dir=>dir===-1),'nearly vertical movement and rest preserve the new side')
+assert.equal(v.get(atScreen(sx,sy),ms+62).gait,0)
+console.log('Corcel: trepidação esquerda/direita rejeitada, retorno voluntário único e perfil mantido ao parar')

@@ -535,7 +535,7 @@ function draw(frameMs){
  companions(a,x,y,now)
  const walking=Math.hypot(a.x-a.gx,a.y-a.gy)>2
  const pose=ridePoses.get(a.id)
- if(mountedHeight(a)&&mountSheet.naturalWidth)y-=paintMount(a,x,y,frameTime,pose?pose.energy>.21:riderMoving(a),false,pose)
+ if(mountedHeight(a)&&mountSheet.naturalWidth)y-=paintMount(a,x,y,frameTime,pose?pose.gait>0:riderMoving(a),false,pose)
  else{
  oval(x+Math.round(Math.cos(now/90000)*9),y,17,6,'#101b2999')
  sprite(a,x,y+(walking?Math.round(Math.sin(now/65)*2):0),1.6)

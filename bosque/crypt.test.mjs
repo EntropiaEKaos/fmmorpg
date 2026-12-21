@@ -66,3 +66,18 @@ function killed(s,p,t){const a=s.boss(p);a.h=0;s.hit(p,a,t)}
  rebooted.recover(p);assert.equal(p.room,3)
 }
 console.log('Cripta: acesso, duas instâncias, raízes solo/trio, pulsos simultâneos, saída, receita única e recuperação após reinício OK')
+{
+ const p=create('oracle'),{svc:s}=setup(p)
+ assert.match(s.action(p,'cryptStart',t0,'abyss'),/fragmento/)
+ p.ecos={key:10,shards:1};p.cryptRecord={title:'Vigia das Raízes'}
+ s.action(p,'cryptStart',t0,'abyss')
+ assert.equal(p.ecos.shards,0)
+ assert.equal(s.boss(p).max,284)
+ killed(s,p,t0+500)
+ killed(s,p,t0+1000)
+ assert.equal(s.view(p,t0+1200).active.stage,3)
+ assert.equal(s.boss(p).barrier,false)
+ killed(s,p,t0+1500)
+ assert.equal(p.cryptRecord.abyss,10)
+ assert.equal(p.gold,150)
+}

@@ -232,7 +232,8 @@ function adorn(a){
  if(a.facing<-.7&&a.facing> -2.5){
  box(-5,-19,11,8,rules.hair[a.hair]);box(-3,-13,7,2,'#211c38')
  }
- for(const o of rules.loadout(a).equipped){
+ for(const item of rules.loadout(a).equipped){
+ const o=a.visual?.[item.slot]?{...item,...a.visual[item.slot]}:item
  const color=rules.palette[o.rank],edge=['#38ceac','#fa713e','#ab74ff'][o.set]
  switch(o.slot){
  case 0:

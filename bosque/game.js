@@ -75,6 +75,11 @@ function sprite(a,x,y,z,seated=false){
  let accent=rules.colors[a.color],skin=rules.skin[a.skin],hair=rules.hair[a.hair]
  c.save();c.translate(x,y);c.scale(a.facing!=null&&Math.cos(a.facing)<0?-z:z,z)
  if(a.bag?.[18])accent='#9a60dc'
+ if(a.dye!=null)accent=rules.colors[a.dye]
+ if(a.familiar!=null){
+  const tint=rules.colors[a.familiar]
+  oval(-16,-4,5,4,tint);box(-20,-10,2,4,tint);box(-15,-10,2,4,tint);box(-16,-6,1,1,'white')
+ }
  let pal={k:'#0b1224',a:accent,s:skin,g:'#ffc562',l:'#fff0ab',h:hair,b:'#344061',w:'#f4fbff',v:'#93b5d6',d:'#18233f'}
  function art(rows,x,y,feet=false){rows.forEach((line,j)=>[...line].forEach((ch,i)=>{
   if(!pal[ch])return
@@ -94,8 +99,8 @@ function sprite(a,x,y,z,seated=false){
  if(!a.worn?.[0]&&a.job===2)art(['   g','  gw',' gw','gw','gw','gw','gw',' gw','  gw','   g'],-11,-15)
  if(!a.worn?.[0]&&[1,5,4,6,7].includes(a.job))art(['   g','  gag',' gaway'.replace('y','g'),'  gag',' ggggg','   g','   g','   g','   g','   g','   g','   g','   g','   g','   g','   g','   g','   g','   g'],6,-20)
  else if(!a.worn?.[0]&&a.job!==2)art(['   w','  wv','  wv','  wv','  wv','  wv','  wv','gglgg','  g'],6,a.job===3?-13:-15)
- if(a.bag?.[11]||a.bag?.[17]){
- let f=a.bag[17]?gold:'#6af6ff'
+ if(a.look||a.aurora||a.bag?.[11]||a.bag?.[17]){
+ let f=a.look===1?'#6af6ff':a.look===2?'#ff833a':a.aurora?['','#8af','#e9f','#ffd54e'][a.aurora]:a.bag?.[17]?gold:'#6af6ff'
  glow(8,-15,7,f+'99')
  if(a.job===2){for(let j=0;j<12;j++)box(8+Math.round(Math.sin(j/4)*3),-17+j,1,1,f)}
  else if([1,4,5].includes(a.job))oval(9,-18,2,2,f)
@@ -216,6 +221,7 @@ function panel(i,details=false,npc){
  if(i===16)return caravanPanel()
  if(i===17)return vigiliaPanel()
  if(i===18)return companhiasPanel()
+ if(i===22)return ecosPanel()
  if(i===21)return collectionPanel()
  if(i===20)return cryptPanel()
  if(i===19)return muralPanel()
@@ -347,7 +353,7 @@ async function sync(){
  let dx=(keys.d||0)-(keys.a||0),dy=(keys.s||0)-(keys.w||0)
  if(dx||dy){let [x,y]=inverse(dx*9,dy*9);Object.assign(cmd,{x:p.x+x,y:p.y+y,auto:null})}
  }
- let request={...cmd,token};communityRequest(request)
+ let request={...cmd,token,ecoView:current===22&&(!state?.ecos||cmd.action||Date.now()-ecoUpdate>1500)?true:undefined};communityRequest(request)
  let body=JSON.stringify(request),lastSecond=Math.floor(state?.now/1000);cmd={}
  try{
  let data=await (await fetch('/sync',{method:'POST',body})).json()
@@ -357,7 +363,9 @@ async function sync(){
  if(request.token===token&&token){localStorage.removeItem('valdora');token=null;roster()}
  setTimeout(sync,180);return
  }
+ if(!data.ecos)data.ecos=state?.ecos
  state=data
+ if(current===22&&request.ecoView){ecoUpdate=Date.now();ecosPanel()}
  walkingSnapshot(performance.now())
  data.adventure.balance.forEach((stats,i)=>rules.classes[i].splice(1,4,...stats))
  let old=p;p=data.players.find(a=>a.id===data.id)
@@ -536,6 +544,11 @@ function draw(frameMs){
  c.save();c.transform(.84,.42,-.54,.65,0,0);c.drawImage(floors[state.crypt?.active?1:state.farol?.active?15:p.room],p.room?-750:-1460,-550);c.restore()
  let now=state.now
  if(!p.room)water(now)
+ if(state.echoMap){
+  const {site,gate}=state.echoMap
+  if(site){const [x,y]=project(...site);glow(x,y,17,'#fed45666');title(x,y-12,'◇ Escavação',gold)}
+  if(gate){const [x,y]=project(...gate);marker(x,y,now,'#83ffc6');title(x,y-30,'⚑ Circuito','#83ffc6')}
+ }
  areaEffects(now);drawCrypt(now);drawFarolFocus(now);drawAdventure(now);drawSurveyBeacons(now)
  if(pointerMark&&now-pointerMark.time<750)marker(...project(pointerMark.x,pointerMark.y),now,gold)
  let list=[]
@@ -605,7 +618,45 @@ function draw(frameMs){
  let light=Math.max(0,-Math.sin(now/90000))
  if(light){let shade=c.createRadialGradient(w/2,h/2,20,w/2,h/2,190);shade.addColorStop(0,'transparent');shade.addColorStop(1,'rgba(6,9,45,'+light*.49+')');box(0,0,w,h,shade)}
  }
+ if(state.echoMap){
+  const mode=state.echoMap.weather
+  if(mode===0)box(0,0,w,h,'#c4dbeb10')
+  else for(let i=0;i<60;i++){
+   const x=(i*193+now/60)%w,y=(i*157+now/(mode===1?3:18))%h
+   box(x,y,mode===1?1:2,mode===1?7:2,mode===1?'#9acfff77':'#ffffffaa')
+  }
+ }
  mini(map,p.x,p.y,3)
  if(current===8&&tab===4)drawStable(performance.now())
 }
 boot()
+
+let ecoTab='Mundo',ecoUpdate=0
+function ecosPanel(){
+ const scroll=popup.scrollTop
+ popup.replaceChildren()
+ const close=node(popup,'button','✕')
+ close.onclick=closePanel
+ close.setAttribute('aria-label','Fechar Ecos')
+ node(popup,'b','Ecos dos Ancestrais')
+ const cards=state.ecos
+ if(!cards){node(popup,'p','Consultando o reino…');return}
+ const tabs=node(popup,'div')
+ for(const tabName of new Set(cards.map(a=>a.tab))){
+  const b=node(tabs,'button',tabName)
+  b.disabled=tabName===ecoTab
+  b.onclick=()=>{ecoTab=tabName;popup.scrollTop=0;ecosPanel()}
+ }
+ if(state.note)node(popup,'p',state.note)
+ for(const a of cards.filter(a=>a.tab===ecoTab)){
+  const card=node(popup,'div',null,'codexCard')
+  node(card,'h3',a.title)
+  node(card,'p',a.desc)
+  for(const option of a.options){
+   const b=node(card,'button',option.label,'story-action')
+   b.disabled=!option.ok
+   b.onclick=()=>{b.disabled=true;send('ecos',{key:option.id})}
+  }
+ }
+ popup.scrollTop=scroll
+}

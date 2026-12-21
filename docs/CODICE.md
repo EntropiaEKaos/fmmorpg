@@ -181,3 +181,50 @@ Abra **Diário (L) → Coleções**. O álbum usa seus registros existentes de m
 - **Cartógrafo de Éldor:** entregue **Marcos de Éldor** à Maia e registre pelo menos **3 abates de cada** Limo verde, azul e rubro. Com o Corcel obtido, vá ao **Estábulo** do Cedro ou do Porto para equipar ou guardar o **Manto do Cartógrafo**. Ele muda o visual do Corcel, não a velocidade nem sua passiva.
 - **Luzes do Farol:** vença **Tempestade de Aster** e **Focos da Vigília** no **Desafio normal**. Em **Imóveis → Galeria**, selecione um pedestal livre e use **Expor lanterna**. A **Lanterna Azul do Farol** é um troféu único e pode ser retirada, não ocupa a bolsa e pode aparecer para visitantes da galeria.
 - **Diário de desafio:** acompanha as duas rotações do Farol Veterano, o Vínculo do Corcel e o título **Vigia das Raízes**. Completar essas marcas não dá poder adicional.
+
+## Ecos dos Ancestrais · versão de teste
+
+Abra **Cidades (T) → Ecos dos Ancestrais**. Os botões funcionam por toque. As coordenadas da aba Mundo ajudam a encontrar os encontros. Feche o painel para andar e lutar normalmente. Para trocar conjuntos, pare o ataque automático e fique fora de combate por oito segundos em campo seguro.
+
+### Mundo e Herói
+
+A cada dez minutos um batedor invade o posto a oeste da vila. Derrote-o em quatro minutos para abrir o Cerco em **−310, 110**. Se o prazo acabar, o Senhor das Tempestades ocupa o posto em **−100, 95**. A vitória em qualquer um dos desfechos liberta o posto até o próximo ciclo. A vila continua acessível. O Lobo Alfa aparece separadamente em **−280, 180**.
+
+Neblina, tempestade e nevasca alternam o alcance do pulso entre 84, 115 e 98 unidades. A tempestade também aumenta o dano. Saia da área ou interrompa a conjuração a menos de 40 unidades pela aba Mundo. A interrupção recarrega em 18 segundos.
+
+Cause dano nos últimos 30 segundos e permaneça vivo a até 230 unidades para ganhar ouro, fragmentos e uma essência. O Lobo concede um fragmento e os outros encontros, dois. Em **Herói → Selo de Absorção**, absorva a essência antes de vencer outro encontro. Apenas a última fica guardada.
+
+| Criatura | Elite | Efeito no próximo acerto de evento |
+| --- | --- | --- |
+| Aranha Matriarca | Prisão de Teias | Imobilização por 5 s |
+| Rei dos Mortos | Legião Espectral | 8 de dano e 8 de cura |
+| Dragão Ancestral | Sopro Infernal | Marca por 6 s, mais forte para quem atacar em conjunto |
+| Guardião da Floresta | Raízes Protetoras | Cura em área |
+| Lobo Alfa | Chamado da Alcateia | Aliados próximos causam mais dano por 8 s |
+| Senhor das Tempestades | Tempestade Elétrica | Interrupção e 20 de dano |
+
+Equipe uma elite e prepare-a até 12 segundos antes de acertar. A recarga compartilhada é de 30 s. Escolha Batedor ou Curandeiro como disciplina secundária. Os dois conjuntos guardam equipamento da mochila, aparência, disciplina e elite. O Grimório mantém suas próprias regras. Visite o ateliê com peças na mochila para registrar seus visuais. Equipe uma peça do mesmo tipo para trocar sua aparência.
+
+**Aurora de Éldor** é uma evolução vinculada ao herói que aplica brilho à arma e +2 de dano por etapa no PvE em campo seguro. Fabrique uma receita e entregue 2 fragmentos, restaure a relíquia e entregue 4, depois vença o chefe do Cerco e entregue 6.
+
+### Trilhas e Companhia
+
+- Escave nos três marcadores dourados em sequência. Procure as lajes a oeste e escolha a runa indicada para abrir o baú.
+- Monte e marque os portões em **0, 0 → −280, 180 → 30, 160 → 0, 0** em até três minutos. Desmontar ou retornar pelo atalho cancela a tentativa. Fora da corrida, salte o rio perto de 180, 0.
+- Para domesticar, aproxime-se de uma criatura de evento com metade da vida ou menos. Escolha o acompanhante em Companhia. Na arena contra o rival automático, golpe vence finta, finta vence guarda e guarda vence golpe.
+- A partir do nível 3, ative mentoria e lute ao lado de um iniciante. O dano básico do mentor é limitado antes dos bônus. Ambos recebem 10 moedas extras por vitória conjunta.
+- Deposite ouro na sede. O primeiro membro da guilda administra o cofre e as relações. Alianças exigem reciprocidade e rendem 5 moedas extras em vitórias conjuntas. Rivalidade é uma declaração diplomática. Cinco vitórias pessoais na semana rendem uma insígnia e 50 moedas para a sede.
+- Cada melhoria custa 100 moedas. Desbloqueie ferreiro, treino temporário, partida montada, portal e depósito de fragmentos. A sede funciona pelo painel.
+- Na Oficina, escolha entre oito especializações e converta fragmentos em itens da bolsa. Em casa, plante ervas e colha após dois minutos. Galinhas aumentam a produção. Visitantes podem ver o quintal.
+
+### Abismo
+
+**Chave por turnos** custa um fragmento. Ataque, defenda ou salte, observando a próxima ação do adversário. O quadro semanal registra dez resultados por nível e tempo.
+
+**Cripta em tempo real** exige uma vitória normal. Em Missões → Cripta das Raízes, reúna até três aventureiros junto a Lia e escolha a chave. O iniciador paga um fragmento. Cada nível adiciona 10% de vida aos chefes. A partir de +2, afaste-se do Nó quando ele cair. Em +3, evite poças roxas. Em +4, os ataques aceleram. Em +5, a área aumenta. Em +10, enfrente o Oráculo depois da Sentinela. A dificuldade progride nos dois modos.
+
+**Coração de Pedra** é uma incursão pelo painel. Reúna dez heróis a menos de 50 unidades de 0, 0, em campo aberto. Cada um escolhe Reunir. Ataquem a cada três segundos. Abaixo de metade da vida, alternem Sol e Lua conforme a ordem de entrada. O grupo tem cinco minutos para vencer e obter 100 moedas e 5 fragmentos por pessoa.
+
+### Guerra dos Três Reinos
+
+Campanha opcional por ordens no painel Reinos. A semana começa na quinta-feira às 00h UTC. Escolha Althar, Sylvar ou Varkhan até o fim da semana. Converta um fragmento em suprimentos e use aríetes ou catapultas contra portões. O intervalo entre ordens é de 30 segundos. Capture acampamento, torre e castelo por 1, 2 e 3 pontos. O acampamento melhora entregas e a torre fortalece ataques. Repare objetivos aliados. Na virada da semana, resgate o prêmio da vitória antes de escolher a nova bandeira.

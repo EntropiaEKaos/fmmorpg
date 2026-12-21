@@ -76,6 +76,7 @@ for(let i=0;i<12;i++){
  mobs.push({id:'south'+i,x,y,h,max:h,tier:3,native:true,elite:x>310,label:'Vespa do âmbar'})
  nodes.push({id:'amber'+i,x:x-32,y:y+36,type:i%2,ready:0})
 }
+import {createEcos} from "./ecos.mjs"
 const world=realm(db,players,mobs,messages,earn,stop,save,craft)
 const caravan=caravans({players,earn,saveHero,announce:line=>messages.push(line),damage(p,n,t){
  p.hp-=wardDamage(p,receivedDamage(p,Math.ceil(n*(p.guard>t?.35:1)),t,players.values()),t)
@@ -86,6 +87,7 @@ const expansion=frontier(players,mobs,nodes,world,messages,stop,home,earn)
 for(const m of mobs)if(m.id==='m2'||/^wild(6|7|8|9|10|11|12|13)-3$/.test(m.id)){
  m.elite=true;m.max*=2;m.h=m.max
 }
+const ecos=createEcos(world.data,players)
 const same=rules.sameSpace
 const community=social(world.data,players,same,limit)
 let marketTick=0
@@ -105,7 +107,7 @@ const crypt=cryptRuns({players,stop,hub:home,save:saveHero,damage(p,amount,t){
 }})
 const now=()=>Date.now()
 function stop(p){p.auto=null;p.gx=p.x;p.gy=p.y}
-function home(p){rideStep(p,now(),0);delete p.grimWard;clearMark(p);breakCast(p,'Conjuração interrompida.');clearSpecialty(p);p.down=0;p.hot=null;p.summon=null;p.room=0;p.x=0;p.y=0;stop(p);p.hp=rules.stats(p).hp;p.root=0}
+function home(p){if(p.ecos)delete p.ecos.race;rideStep(p,now(),0);delete p.grimWard;clearMark(p);breakCast(p,'Conjuração interrompida.');clearSpecialty(p);p.down=0;p.hot=null;p.summon=null;p.room=0;p.x=0;p.y=0;stop(p);p.hp=rules.stats(p).hp;p.root=0}
 function earn(p,xp){
  p.xp+=xp
  while(p.xp>=100*p.level){p.xp-=100*p.level++;p.hp=rules.stats(p).hp}
@@ -124,6 +126,7 @@ function localMobs(p){
  const list=[...mobs.filter(a=>same(p,a)),...caravan.visible(p)],guardian=farol.boss(p)??lighthouseGuardian(p)
  if(guardian)list.push(guardian)
  const rootBoss=crypt.boss(p);if(rootBoss)list.push(rootBoss)
+ if(!p.room&&!p.match)list.push(...ecos.visible())
  return list
 }
 function enemies(p){
@@ -170,6 +173,7 @@ function act(p,k,extra,finished=false){
  const strike=echoHit?{...skill,element:3,masteryEcho:true}:skill
  const result=elementalHit(p,a,k,strike,outgoingDamage(p,a,k,echoHit?skill.classMastery.echoDamage:skill.damage,t),t)
  let damage=a.cryptBoss&&a.barrier?0:a.challenge?farol.strike(p,a,k,result,t):a.farolGuardian?strikeGuardian(a,k,result,t):result.damage
+ damage=ecos.damage(p,a,t,damage)
  if(a.farolGuardian&&!a.barrier)clearMark(a)
  if(k===6)p.iceUntil=t+4000
  if(k===1)p.iceUntil=0
@@ -187,6 +191,7 @@ function act(p,k,extra,finished=false){
  if(a.runBoss&&a.phase===1&&a.h-damage<=a.max*.7){damage=a.h-Math.floor(a.max*.7);a.shield=true}
  if(!servant)p.strikes.push([a.x,a.y,damage,a.h<=damage,result]);const applied=Math.max(0,Math.min(a.h,damage));a.h-=damage
  if(applied>0)appliedHits++;specialtyHit(p,a,k,applied,t)
+ if(a.eco){ecos.hit(p,a,t,applied);continue}
  if(a.cryptBoss){crypt.hit(p,a,t);continue}
  if(a.caravan){caravan.hit(p,a,t,applied);continue}
  if(a.farolGuardian){
@@ -221,6 +226,7 @@ function act(p,k,extra,finished=false){
 }
 setInterval(()=>{
  const t=now()
+ ecos.tick(t)
  if(t>=marketTick){marketTick=t+1000;const marketExpired=world.market.expire(t),workExpired=world.orders.expire(t);if(marketExpired||workExpired)world.persist()}
  community.tick(t);world.tick(t);expansion.tick(t);adventures.tick(t);battle.tickMobs(t);caravan.tick(t);farol.tick(t);crypt.tick(t)
  for(const m of mobs)if(m.sigil?.until<=t)clearMark(m)
@@ -231,6 +237,7 @@ setInterval(()=>{
  for(let [token,p] of players){
  if(p.sigil?.until<=t)clearMark(p)
  if(t-p.last>12000){adventures.leave(p);save.run(token,JSON.stringify(p));mountDirty.delete(p);players.delete(token);continue}
+ if(p.hp<=0&&!p.down&&!p.out){battle.down(p,t);continue}
  tickCast(p,t)
  if(p.out||battle.tickHero(p,t)){rideStep(p,t,0);continue}
  if(p.auto){
@@ -279,7 +286,7 @@ http.createServer(async(req,res)=>{
  if(req.url==='/sync'&&req.method==='POST'){
  try{
  let body='';for await(let chunk of req){body+=chunk;if(body.length>2048)throw Error()}
- let {cancelCast,shot,rite,ally,release,focus,action,token,x,y,k,msg,auto,create,recipe,recall,talent,community:communityRequest,market}=JSON.parse(body),p=players.get(token),note
+ let {ecoView,cancelCast,shot,rite,ally,release,focus,action,token,x,y,k,msg,auto,create,recipe,recall,talent,community:communityRequest,market}=JSON.parse(body),p=players.get(token),note
  const login=user(req),owns=owner(token)
  if(owns&&owns!==login)return res.end(JSON.stringify({note:'Entre na conta do personagem.'}))
  if(process.env.ACCOUNTS_ONLY==='1'&&(!login||token&&!owns))return res.end(JSON.stringify({note:'Entre na sua conta.'}))
@@ -323,6 +330,10 @@ http.createServer(async(req,res)=>{
  }
  if(action&&(isMural(action.op)||action.op==='declineInvite')){
   note=adventures.action(p,action,p.last);action=null
+ }
+ if(action?.op==='ecos'){
+  note=casting(p)?'Aguarde a conjuração.':typeof action.key==='string'?ecos.menu(p,p.last,action.key).note:'Ação inválida.'
+  action=null;ecoView=true
  }
  if(action?.op==='southSupply'){
   note=casting(p)?'Aguarde o fim da conjuração.':expansion.act(p,action,p.last)
@@ -382,12 +393,12 @@ http.createServer(async(req,res)=>{
  const host=p.visiting?hosts.find(a=>a.id===p.visiting):p
  if(!host){p.room=3;p.visiting=null;p.x=p.y=0;stop(p);note='A visita terminou.'}
  const estate={list:[3,4].includes(p.room)?hosts.map(a=>({id:a.id,name:a.name,town:a.house,count:a.gallery.filter(Boolean).length})):[]}
- if(p.room===5){estate.name=host.name;estate.gallery=host.gallery}
+ if(p.room===5){estate.name=host.name;estate.gallery=host.gallery;estate.garden=host.ecos?.crop;estate.hen=host.ecos?.hen}
  if(reachValley(p)){saveHero(p);note=note||'Vale dos Raios encontrado · Siga até as ruínas.'}
  const found=discoverLandmark(p,p.last)
  if(found){save.run(token,JSON.stringify(p));note=note||'Descoberta: '+found}
  const castingNote=castNote(p)
- res.end(JSON.stringify({token,id:p.id,estate,collection:collectionView(p),note:note||castingNote,casting:casting(p),walkers:walkerView(p,p.last),story:storyView(p),survey:surveyView(p),lighthouse:lighthouseView(p),crypt:crypt.view(p,p.last),farol:farol.view(p,p.last),caravan:caravan.view(p,p.last),adventure:adventures.view(p,p.last),wanted:[...players.values()].filter(a=>a.bounty).map(a=>[a.name,a.bounty]),players:[...players.values()].filter(a=>same(p,a)).map(a=>p===a?a:{...a,invite:undefined,mountDistance:undefined,amberCaravan:undefined,gallery:undefined,lighthouse:undefined,cryptRecord:undefined,cryptLast:undefined,farolRecord:undefined,farolLast:undefined,farolStartAfter:undefined,farolRuneAfter:undefined,book:undefined,grimoire:undefined,storyEldor:undefined,surveyEldor:undefined,cael:undefined,day:undefined,strikes:undefined,bank:undefined,vault:undefined,defense:undefined}),front:expansion.view(p,now()),nodes:nodes.filter(a=>same(p,a)),mobs:localMobs(p),messages,now:now(),realm:world.view(p,p.last,market!==false),...(communityRequest||msg!=null?{community:community.view(p,p.last,communityRequest?.find)}:{})}))
+ res.end(JSON.stringify({token,id:p.id,echoMap:ecos.markers(p),ecos:ecoView===true?ecos.menu(p,p.last).cards:undefined,estate,collection:collectionView(p),note:note||castingNote,casting:casting(p),walkers:walkerView(p,p.last),story:storyView(p),survey:surveyView(p),lighthouse:lighthouseView(p),crypt:crypt.view(p,p.last),farol:farol.view(p,p.last),caravan:caravan.view(p,p.last),adventure:adventures.view(p,p.last),wanted:[...players.values()].filter(a=>a.bounty).map(a=>[a.name,a.bounty]),players:[...players.values()].filter(a=>same(p,a)).map(a=>p===a?a:{...a,ecos:undefined,invite:undefined,mountDistance:undefined,amberCaravan:undefined,gallery:undefined,lighthouse:undefined,cryptRecord:undefined,cryptLast:undefined,farolRecord:undefined,farolLast:undefined,farolStartAfter:undefined,farolRuneAfter:undefined,book:undefined,grimoire:undefined,storyEldor:undefined,surveyEldor:undefined,cael:undefined,day:undefined,strikes:undefined,bank:undefined,vault:undefined,defense:undefined}),front:expansion.view(p,now()),nodes:nodes.filter(a=>same(p,a)),mobs:localMobs(p),messages,now:now(),realm:world.view(p,p.last,market!==false),...(communityRequest||msg!=null?{community:community.view(p,p.last,communityRequest?.find)}:{})}))
  }catch{res.writeHead(400);res.end()}return}
  let file={'/crypt-ui.js':'crypt-ui.js','/vigilia-ui.js':'vigilia-ui.js','/caravan-ui.js':'caravan-ui.js','/wanderers.js':'wanderers.js','/ride-motion.js':'ride-motion.js','/inventory-ui.js':'inventory-ui.js','/inventory.css':'inventory.css','/grimoire.js':'grimoire.js','/grimoire-ui.js':'grimoire-ui.js','/grimoire.css':'grimoire.css','/community.js':'community.js','/community.css':'community.css','/mounts.png':'mounts.png','/mounts.js':'mounts.js','/camera.js':'camera.js','/story.js':'story.js','/adventure.js':'adventure.js','/codex.js':'codex.js','/studio.js':'studio.js','/admin':'admin.html','/admin.js':'admin.js','/rites.js':'rites.js','/attributes.js':'attributes.js','/subclasses.js':'subclasses.js','/support.js':'support.js','/support.css':'support.css','/journal.js':'journal.js','/finish.js':'finish.js','/finish.css':'finish.css','/awakening.js':'awakening.js','/play.js':'play.js','/life.js':'life.js','/realm.js':'realm.js','/':'index.html','/game.js':'game.js','/rules.js':'rules.js','/ui.css':'ui.css','/companhias-ui.js':'companhias-ui.js','/collections-ui.js':'collections-ui.js','/mural-ui.js':'mural-ui.js'}[req.url]
  if(!file){res.writeHead(404);res.end();return}

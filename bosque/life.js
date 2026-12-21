@@ -122,6 +122,7 @@ function city(i){
  }
  html+=row('Caravanas de Âmbar','Escolta PvE no nível 3 · Vila do Cedro','<button type=button onclick="panel(16)">Abrir</button>')
  html+=row('Vigília Viva','Caravanas, guerras de guilda e desafios do Farol','<button type=button onclick="panel(17)">Abrir Vigília Viva</button>')
+ html+=row('Ecos dos Ancestrais','Invasão, selos, trilhas e reinos','<button type=button onclick="panel(22)">Explorar</button>')
  html+=row('Companhias de Éldor','Grupos, Cripta e conquistas','<button type=button onclick="panel(18)">Abrir Companhias de Éldor</button>')
  html+='<p>Visite uma cidade para falar com os moradores e escolher uma profissão. A primeira escolha é gratuita.</p>'
  }else if(i===1){
@@ -209,7 +210,13 @@ function village(i){
 }
 const people=[[-112,-20,'Yara',1],[-29,-26,'Ivo',2],[65,-42,'Banco',3],[119,13,'Estábulo',4],[22,84,'Lia',5],[-92,74,'Imóveis',6]]
 function townObjects(){
- if(p.room===5)return [...exhibits(),{x:-170,y:0,paint(x,y){
+ if(p.room===5)return [...exhibits(),{x:0,y:80,paint(x,y){
+ if(state.estate.garden){
+  box(x-26,y-8,52,16,'#804425')
+  for(let j=-20;j<=20;j+=10){box(x+j,y-6,3,9,'#62bf69');if(state.estate.garden<=state.now)box(x+j-1,y-8,5,5,gold)}
+ }
+ if(state.estate.hen){oval(x+37,y,7,5,'#fff9de');box(x+39,y-9,5,7,'white');box(x+39,y-11,4,3,'#df4936');box(x+44,y-7,3,2,gold)}
+ },service:6},{x:-170,y:0,paint(x,y){
  box(x-25,y-25,50,42,'#613523');box(x-21,y-22,42,35,'#cb5651');box(x-18,y-22,36,9,'#fff2ce');if(!p.visiting)title(x,y-31,'Descansar',gold)
  },service:6},{x:171,y:0,paint(x,y){
  box(x-16,y-18,32,20,'#4b281e');box(x-15,y-17,30,8,'#d68c44');box(x-3,y-12,6,8,gold);if(!p.visiting)title(x,y-25,'Baú',gold)

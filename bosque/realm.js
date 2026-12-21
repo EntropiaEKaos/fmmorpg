@@ -39,7 +39,12 @@ function dungeon(room){
  return a
 }
 function boss(a,x,y){
- let f=a.relic===17?'#f78c3e':a.relic===19?'#ff4962':'#57ddff'
+ if(a.eco&&a.cast){
+  const seconds=Math.max(0,Math.ceil((a.cast-state.now)/1000))
+  title(x,y+21,'Pulso · '+seconds+' s',seconds<=2?'#ff8368':'#ffde98')
+  glow(x,y,seconds<=2?51:28,'#ff673d60')
+ }
+ let f=a.eco?rules.colors[a.index]:a.relic===17?'#f78c3e':a.relic===19?'#ff4962':'#57ddff'
  glow(x,y-20,48,f+'99')
  oval(x,y,28,7,'#090e1b99')
  for(let i of [-1,1]){

@@ -13,6 +13,10 @@ function cryptPanel(){
  if(!a){
   node(popup,'p','Nível 3 · 1 a 3 heróis · 12 min. Jogue sozinho para aprender ou leve seu grupo até Lia, na Vila do Cedro.')
   button('Abrir expedição','cryptStart',!v.near)
+  if(v.title){
+   button('Chave do Abismo +'+v.key+' · 1 fragmento','cryptStart',!v.near||!v.shards,'abyss')
+   node(popup,'p','+10% de vida por nível · +2 explosão do Nó · +3 poças · +4 fúria · +5 impacto ampliado · +10 encontro secreto.')
+  }
   if(v.last)node(popup,'p',v.last)
   if(v.title){
    node(popup,'strong',v.title)
@@ -31,7 +35,7 @@ function cryptPanel(){
   button('Voltar à Vila do Cedro','cryptLeave')
   return
  }
- node(popup,'strong',(a.solo?'APRENDIZADO SOLO':'EXPEDIÇÃO DE GRUPO')+' · '+a.stage+'/2')
+ node(popup,'strong',(a.solo?'APRENDIZADO SOLO':'EXPEDIÇÃO DE GRUPO')+' · '+a.stage+(a.key===10?'/3':'/2')+(a.key?' · Chave +'+a.key:''))
  node(popup,'p',a.name+' · '+a.hp+' / '+a.max+' PV'+(a.barrier?' · Barreira ativa':''))
  if(a.stage===1&&a.barrier){
   node(popup,'p',a.solo?'Contenha uma raiz e corra até a outra. Você tem 12 s.':'Dois aventureiros diferentes devem conter as raízes juntas. Cada raiz fica presa por 3,7 s.')
@@ -49,7 +53,7 @@ function syncCrypt(){
  const v=state.crypt,a=v?.active
  if(a){
   storyName.textContent='Cripta das Raízes'
-  storyHint.textContent=a.won?'Expedição concluída':a.stage===1?(a.barrier?'Separe as raízes':'Ataque o Nó Ancestral'):'Proteja as lanternas'
+  storyHint.textContent=a.won?'Expedição concluída':a.stage===1?(a.barrier?'Separe as raízes':'Ataque o Nó Ancestral'):a.stage===3?'Enfrente o Oráculo':'Proteja as lanternas'
   storyCount.textContent=farolClock(a.end-state.now)
  }
  const sig=JSON.stringify([v,v?.active?.stage===2?Math.ceil((v.active.nextPulse-state.now)/1000):null])
@@ -75,6 +79,7 @@ function drawRootLantern(x,y,t){
 function drawCrypt(t){
  const a=state.crypt?.active
  if(!a||a.won)return
+ if(a.pool)castZone(a.pool.x,a.pool.y,26,'#ae59ff',.38)
  if(a.attack)castZone(a.attack.x,a.attack.y,a.attack.radius,'#ff6558',.22)
  if(a.stage===1&&a.barrier)for(const [i,q] of a.roots.entries()){
   const [x,y]=project(q.x,q.y)

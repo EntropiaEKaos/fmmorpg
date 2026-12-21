@@ -14,6 +14,7 @@ export function prepareLife(p){
 export function life(p,a,earn,stop,players=[]){
  const {op,item:i,qty:q}=a
  const town=[3,4,17,18].includes(p.room),home=p.room===5
+ if(op==='supplyBuy'||op==='supplyUse')return supplies(p,i,op==='supplyBuy',town)
  if(op==='tour'&&town){
  const host=[...players].find(h=>h.id===i&&h!==p&&h.house&&h.publicHome)
  if(!host)return 'Galeria indisponível.'
@@ -120,4 +121,38 @@ export function justice(p,a,t,messages){
  p.bounty+=50;messages.push('☠ '+p.name+' está procurado por '+p.bounty+' moedas.')
  }
  delete p.defense?.[a.id];delete a.defense?.[p.id]
+}
+
+function supplies(p,i,buy,town){
+ const r=Number.isInteger(i)&&rules.sundries[i]
+ if(!r||p.down||p.out||p.match)return 'Indisponível.'
+ const n=p.supplies?.[i]||0
+ if(buy){
+  if(!town)return 'Visite a Feira.'
+  if(r.atk&&n)return 'Você já possui esta relíquia.'
+  if(p.gold<r.price)return 'Ouro insuficiente.'
+  p.gold-=r.price
+  rules.awardSupply(p,i)
+  return 'Compra concluída · '+r.name
+ }
+ if(!n)return 'Item ausente.'
+ if(r.atk){
+  p.relic=p.relic===i?undefined:i
+  const s=rules.stats(p)
+  p.hp=Math.min(p.hp,s.hp)
+  p.mp=Math.min(p.mp,s.mp)
+  return p.relic===i?'Equipada · '+r.name:'Relíquia removida.'
+ }
+ if(r.contents){
+  for(const [k,count] of r.contents)p.bag[k]+=count
+ }else{
+  if(p.supplyReady>p.last)return 'Aguarde '+Math.ceil((p.supplyReady-p.last)/1000)+' s.'
+  const s=rules.stats(p)
+  if(p.hp>=s.hp&&p.mp>=s.mp)return 'Vida e mana cheias.'
+  p.hp=Math.min(s.hp,p.hp+r.hp)
+  p.mp=Math.min(s.mp,p.mp+r.mp)
+  p.supplyReady=p.last+15000
+ }
+ if(!--p.supplies[i])delete p.supplies[i]
+ return r.name+' · '+r.text
 }

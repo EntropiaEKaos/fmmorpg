@@ -441,3 +441,914 @@ A balsa no extremo leste de cada cidade liga as duas capitais. Aproxime-se do po
 | Imóveis | Vila das Pontes | Terraços da Névoa |
 
 Fale com o representante de cada bairro e escolha **Carimbar**. Ao reunir os seis carimbos de uma capital, o herói recebe **80 de ouro e 100 de experiência**. Cada capital paga a recompensa uma vez por herói. Os carimbos ficam salvos entre sessões.
+
+<!-- alforje:inicio -->
+## Alforje das 36 regiões
+
+Abra **T → Alforje**. Em **Meus itens**, equipe uma relíquia, consuma uma provisão ou abra um kit. Escolha uma região na lista para consultar seus 20 itens em duas páginas. Em Aurévia, Lunargenta, Vila do Cedro e Porto da Lua, use **Comprar** para pagar em ouro.
+
+Cada abate comum nas caçadas do Atlas tem 12% de chance de render um item local. Elites dessas caçadas sempre dão um item. Se sair uma relíquia que você já possui, recebe uma provisão da mesma região.
+
+As 216 relíquias ocupam um único espaço compartilhado. Trocar a relíquia altera os máximos de vida e mana sem restaurá-los. As 216 provisões respeitam esses máximos e compartilham uma espera de 15 segundos. Os 288 kits transferem o conteúdo para a bolsa ao abrir.
+
+### Pomar da Alvorada
+
+| Item | Tipo | Efeito ou conteúdo | Ouro |
+| --- | --- | --- | ---: |
+| Broche da Vigília · Pomar da Alvorada | Relíquia | +1 ataque · +18 PV · +4 mana | 117 |
+| Bússola de Jade · Pomar da Alvorada | Relíquia | +2 ataque · +15 PV · +5 mana | 120 |
+| Medalhão do Vento · Pomar da Alvorada | Relíquia | +3 ataque · +12 PV · +6 mana | 123 |
+| Ídolo de Âmbar · Pomar da Alvorada | Relíquia | +4 ataque · +9 PV · +7 mana | 126 |
+| Sinete de Ferro · Pomar da Alvorada | Relíquia | +5 ataque · +6 PV · +8 mana | 129 |
+| Dente do Predador · Pomar da Alvorada | Relíquia | +6 ataque · +3 PV · +9 mana | 132 |
+| Chá de Lótus · Pomar da Alvorada | Provisão | Recupera 6 PV e 55 mana | 12 |
+| Suco de Amora · Pomar da Alvorada | Provisão | Recupera 16 PV e 45 mana | 12 |
+| Pão de Mel · Pomar da Alvorada | Provisão | Recupera 26 PV e 35 mana | 12 |
+| Torta de Pêssego · Pomar da Alvorada | Provisão | Recupera 36 PV e 25 mana | 12 |
+| Caldo de Raízes · Pomar da Alvorada | Provisão | Recupera 46 PV e 15 mana | 12 |
+| Ensopado de Caça · Pomar da Alvorada | Provisão | Recupera 56 PV e 5 mana | 12 |
+| Caixa do Mineiro · Pomar da Alvorada | Kit | 1 × Minério · 1 × Essência · 1 × Poção | 21 |
+| Cesto da Herbalista · Pomar da Alvorada | Kit | 1 × Erva · 1 × Minério · 2 × Poção | 28 |
+| Estojo do Alquimista · Pomar da Alvorada | Kit | 1 × Essência · 1 × Minério · 3 × Poção | 41 |
+| Carga do Ferreiro · Pomar da Alvorada | Kit | 1 × Lingote · 1 × Minério · 4 × Poção | 57 |
+| Maleta do Escriba · Pomar da Alvorada | Kit | 1 × Tinta · 1 × Minério · 5 × Poção | 66 |
+| Saco do Lapidador · Pomar da Alvorada | Kit | 1 × Pedra lisa · 1 × Minério · 6 × Poção | 73 |
+| Aljava de Brasas · Pomar da Alvorada | Kit | 1 × Runa de fogo · 1 × Minério · 7 × Poção | 89 |
+| Aljava de Geada · Pomar da Alvorada | Kit | 1 × Runa de gelo · 1 × Minério · 8 × Poção | 99 |
+
+### Bosque das Safiras
+
+| Item | Tipo | Efeito ou conteúdo | Ouro |
+| --- | --- | --- | ---: |
+| Broche da Vigília · Bosque das Safiras | Relíquia | +1 ataque · +20 PV · +4 mana | 119 |
+| Bússola de Jade · Bosque das Safiras | Relíquia | +2 ataque · +17 PV · +5 mana | 122 |
+| Medalhão do Vento · Bosque das Safiras | Relíquia | +3 ataque · +14 PV · +6 mana | 125 |
+| Ídolo de Âmbar · Bosque das Safiras | Relíquia | +4 ataque · +11 PV · +7 mana | 128 |
+| Sinete de Ferro · Bosque das Safiras | Relíquia | +5 ataque · +8 PV · +8 mana | 131 |
+| Dente do Predador · Bosque das Safiras | Relíquia | +6 ataque · +5 PV · +9 mana | 134 |
+| Chá de Lótus · Bosque das Safiras | Provisão | Recupera 7 PV e 55 mana | 13 |
+| Suco de Amora · Bosque das Safiras | Provisão | Recupera 17 PV e 45 mana | 13 |
+| Pão de Mel · Bosque das Safiras | Provisão | Recupera 27 PV e 35 mana | 13 |
+| Torta de Pêssego · Bosque das Safiras | Provisão | Recupera 37 PV e 25 mana | 13 |
+| Caldo de Raízes · Bosque das Safiras | Provisão | Recupera 47 PV e 15 mana | 13 |
+| Ensopado de Caça · Bosque das Safiras | Provisão | Recupera 57 PV e 5 mana | 13 |
+| Caixa do Mineiro · Bosque das Safiras | Kit | 2 × Minério · 1 × Essência · 1 × Poção | 25 |
+| Cesto da Herbalista · Bosque das Safiras | Kit | 2 × Erva · 1 × Minério · 2 × Poção | 32 |
+| Estojo do Alquimista · Bosque das Safiras | Kit | 2 × Essência · 1 × Minério · 3 × Poção | 48 |
+| Carga do Ferreiro · Bosque das Safiras | Kit | 2 × Lingote · 1 × Minério · 4 × Poção | 70 |
+| Maleta do Escriba · Bosque das Safiras | Kit | 2 × Tinta · 1 × Minério · 5 × Poção | 78 |
+| Saco do Lapidador · Bosque das Safiras | Kit | 2 × Pedra lisa · 1 × Minério · 6 × Poção | 82 |
+| Aljava de Brasas · Bosque das Safiras | Kit | 2 × Runa de fogo · 1 × Minério · 7 × Poção | 104 |
+| Aljava de Geada · Bosque das Safiras | Kit | 2 × Runa de gelo · 1 × Minério · 8 × Poção | 114 |
+
+### Ruínas de Vitra
+
+| Item | Tipo | Efeito ou conteúdo | Ouro |
+| --- | --- | --- | ---: |
+| Broche da Vigília · Ruínas de Vitra | Relíquia | +1 ataque · +22 PV · +4 mana | 121 |
+| Bússola de Jade · Ruínas de Vitra | Relíquia | +2 ataque · +19 PV · +5 mana | 124 |
+| Medalhão do Vento · Ruínas de Vitra | Relíquia | +3 ataque · +16 PV · +6 mana | 127 |
+| Ídolo de Âmbar · Ruínas de Vitra | Relíquia | +4 ataque · +13 PV · +7 mana | 130 |
+| Sinete de Ferro · Ruínas de Vitra | Relíquia | +5 ataque · +10 PV · +8 mana | 133 |
+| Dente do Predador · Ruínas de Vitra | Relíquia | +6 ataque · +7 PV · +9 mana | 136 |
+| Chá de Lótus · Ruínas de Vitra | Provisão | Recupera 8 PV e 55 mana | 14 |
+| Suco de Amora · Ruínas de Vitra | Provisão | Recupera 18 PV e 45 mana | 14 |
+| Pão de Mel · Ruínas de Vitra | Provisão | Recupera 28 PV e 35 mana | 14 |
+| Torta de Pêssego · Ruínas de Vitra | Provisão | Recupera 38 PV e 25 mana | 14 |
+| Caldo de Raízes · Ruínas de Vitra | Provisão | Recupera 48 PV e 15 mana | 14 |
+| Ensopado de Caça · Ruínas de Vitra | Provisão | Recupera 58 PV e 5 mana | 14 |
+| Caixa do Mineiro · Ruínas de Vitra | Kit | 3 × Minério · 1 × Essência · 1 × Poção | 29 |
+| Cesto da Herbalista · Ruínas de Vitra | Kit | 3 × Erva · 1 × Minério · 2 × Poção | 36 |
+| Estojo do Alquimista · Ruínas de Vitra | Kit | 3 × Essência · 1 × Minério · 3 × Poção | 55 |
+| Carga do Ferreiro · Ruínas de Vitra | Kit | 3 × Lingote · 1 × Minério · 4 × Poção | 83 |
+| Maleta do Escriba · Ruínas de Vitra | Kit | 3 × Tinta · 1 × Minério · 5 × Poção | 90 |
+| Saco do Lapidador · Ruínas de Vitra | Kit | 3 × Pedra lisa · 1 × Minério · 6 × Poção | 91 |
+| Aljava de Brasas · Ruínas de Vitra | Kit | 3 × Runa de fogo · 1 × Minério · 7 × Poção | 119 |
+| Aljava de Geada · Ruínas de Vitra | Kit | 3 × Runa de gelo · 1 × Minério · 8 × Poção | 129 |
+
+### Charco das Almas
+
+| Item | Tipo | Efeito ou conteúdo | Ouro |
+| --- | --- | --- | ---: |
+| Broche da Vigília · Charco das Almas | Relíquia | +1 ataque · +24 PV · +4 mana | 123 |
+| Bússola de Jade · Charco das Almas | Relíquia | +2 ataque · +21 PV · +5 mana | 126 |
+| Medalhão do Vento · Charco das Almas | Relíquia | +3 ataque · +18 PV · +6 mana | 129 |
+| Ídolo de Âmbar · Charco das Almas | Relíquia | +4 ataque · +15 PV · +7 mana | 132 |
+| Sinete de Ferro · Charco das Almas | Relíquia | +5 ataque · +12 PV · +8 mana | 135 |
+| Dente do Predador · Charco das Almas | Relíquia | +6 ataque · +9 PV · +9 mana | 138 |
+| Chá de Lótus · Charco das Almas | Provisão | Recupera 9 PV e 55 mana | 15 |
+| Suco de Amora · Charco das Almas | Provisão | Recupera 19 PV e 45 mana | 15 |
+| Pão de Mel · Charco das Almas | Provisão | Recupera 29 PV e 35 mana | 15 |
+| Torta de Pêssego · Charco das Almas | Provisão | Recupera 39 PV e 25 mana | 15 |
+| Caldo de Raízes · Charco das Almas | Provisão | Recupera 49 PV e 15 mana | 15 |
+| Ensopado de Caça · Charco das Almas | Provisão | Recupera 59 PV e 5 mana | 15 |
+| Caixa do Mineiro · Charco das Almas | Kit | 4 × Minério · 1 × Essência · 1 × Poção | 33 |
+| Cesto da Herbalista · Charco das Almas | Kit | 4 × Erva · 1 × Minério · 2 × Poção | 40 |
+| Estojo do Alquimista · Charco das Almas | Kit | 4 × Essência · 1 × Minério · 3 × Poção | 62 |
+| Carga do Ferreiro · Charco das Almas | Kit | 4 × Lingote · 1 × Minério · 4 × Poção | 96 |
+| Maleta do Escriba · Charco das Almas | Kit | 4 × Tinta · 1 × Minério · 5 × Poção | 102 |
+| Saco do Lapidador · Charco das Almas | Kit | 4 × Pedra lisa · 1 × Minério · 6 × Poção | 100 |
+| Aljava de Brasas · Charco das Almas | Kit | 4 × Runa de fogo · 1 × Minério · 7 × Poção | 134 |
+| Aljava de Geada · Charco das Almas | Kit | 4 × Runa de gelo · 1 × Minério · 8 × Poção | 144 |
+
+### Vale das Orquídeas
+
+| Item | Tipo | Efeito ou conteúdo | Ouro |
+| --- | --- | --- | ---: |
+| Broche da Vigília · Vale das Orquídeas | Relíquia | +1 ataque · +26 PV · +4 mana | 125 |
+| Bússola de Jade · Vale das Orquídeas | Relíquia | +2 ataque · +23 PV · +5 mana | 128 |
+| Medalhão do Vento · Vale das Orquídeas | Relíquia | +3 ataque · +20 PV · +6 mana | 131 |
+| Ídolo de Âmbar · Vale das Orquídeas | Relíquia | +4 ataque · +17 PV · +7 mana | 134 |
+| Sinete de Ferro · Vale das Orquídeas | Relíquia | +5 ataque · +14 PV · +8 mana | 137 |
+| Dente do Predador · Vale das Orquídeas | Relíquia | +6 ataque · +11 PV · +9 mana | 140 |
+| Chá de Lótus · Vale das Orquídeas | Provisão | Recupera 10 PV e 55 mana | 16 |
+| Suco de Amora · Vale das Orquídeas | Provisão | Recupera 20 PV e 45 mana | 16 |
+| Pão de Mel · Vale das Orquídeas | Provisão | Recupera 30 PV e 35 mana | 16 |
+| Torta de Pêssego · Vale das Orquídeas | Provisão | Recupera 40 PV e 25 mana | 16 |
+| Caldo de Raízes · Vale das Orquídeas | Provisão | Recupera 50 PV e 15 mana | 16 |
+| Ensopado de Caça · Vale das Orquídeas | Provisão | Recupera 60 PV e 5 mana | 16 |
+| Caixa do Mineiro · Vale das Orquídeas | Kit | 5 × Minério · 1 × Essência · 1 × Poção | 37 |
+| Cesto da Herbalista · Vale das Orquídeas | Kit | 5 × Erva · 1 × Minério · 2 × Poção | 44 |
+| Estojo do Alquimista · Vale das Orquídeas | Kit | 5 × Essência · 1 × Minério · 3 × Poção | 69 |
+| Carga do Ferreiro · Vale das Orquídeas | Kit | 5 × Lingote · 1 × Minério · 4 × Poção | 109 |
+| Maleta do Escriba · Vale das Orquídeas | Kit | 5 × Tinta · 1 × Minério · 5 × Poção | 114 |
+| Saco do Lapidador · Vale das Orquídeas | Kit | 5 × Pedra lisa · 1 × Minério · 6 × Poção | 109 |
+| Aljava de Brasas · Vale das Orquídeas | Kit | 5 × Runa de fogo · 1 × Minério · 7 × Poção | 149 |
+| Aljava de Geada · Vale das Orquídeas | Kit | 5 × Runa de gelo · 1 × Minério · 8 × Poção | 159 |
+
+### Fiorde de Nacre
+
+| Item | Tipo | Efeito ou conteúdo | Ouro |
+| --- | --- | --- | ---: |
+| Broche da Vigília · Fiorde de Nacre | Relíquia | +1 ataque · +28 PV · +4 mana | 127 |
+| Bússola de Jade · Fiorde de Nacre | Relíquia | +2 ataque · +25 PV · +5 mana | 130 |
+| Medalhão do Vento · Fiorde de Nacre | Relíquia | +3 ataque · +22 PV · +6 mana | 133 |
+| Ídolo de Âmbar · Fiorde de Nacre | Relíquia | +4 ataque · +19 PV · +7 mana | 136 |
+| Sinete de Ferro · Fiorde de Nacre | Relíquia | +5 ataque · +16 PV · +8 mana | 139 |
+| Dente do Predador · Fiorde de Nacre | Relíquia | +6 ataque · +13 PV · +9 mana | 142 |
+| Chá de Lótus · Fiorde de Nacre | Provisão | Recupera 11 PV e 55 mana | 17 |
+| Suco de Amora · Fiorde de Nacre | Provisão | Recupera 21 PV e 45 mana | 17 |
+| Pão de Mel · Fiorde de Nacre | Provisão | Recupera 31 PV e 35 mana | 17 |
+| Torta de Pêssego · Fiorde de Nacre | Provisão | Recupera 41 PV e 25 mana | 17 |
+| Caldo de Raízes · Fiorde de Nacre | Provisão | Recupera 51 PV e 15 mana | 17 |
+| Ensopado de Caça · Fiorde de Nacre | Provisão | Recupera 61 PV e 5 mana | 17 |
+| Caixa do Mineiro · Fiorde de Nacre | Kit | 6 × Minério · 1 × Essência · 1 × Poção | 41 |
+| Cesto da Herbalista · Fiorde de Nacre | Kit | 6 × Erva · 1 × Minério · 2 × Poção | 48 |
+| Estojo do Alquimista · Fiorde de Nacre | Kit | 6 × Essência · 1 × Minério · 3 × Poção | 76 |
+| Carga do Ferreiro · Fiorde de Nacre | Kit | 6 × Lingote · 1 × Minério · 4 × Poção | 122 |
+| Maleta do Escriba · Fiorde de Nacre | Kit | 6 × Tinta · 1 × Minério · 5 × Poção | 126 |
+| Saco do Lapidador · Fiorde de Nacre | Kit | 6 × Pedra lisa · 1 × Minério · 6 × Poção | 118 |
+| Aljava de Brasas · Fiorde de Nacre | Kit | 6 × Runa de fogo · 1 × Minério · 7 × Poção | 164 |
+| Aljava de Geada · Fiorde de Nacre | Kit | 6 × Runa de gelo · 1 × Minério · 8 × Poção | 174 |
+
+### Dunas de Mirra
+
+| Item | Tipo | Efeito ou conteúdo | Ouro |
+| --- | --- | --- | ---: |
+| Broche da Vigília · Dunas de Mirra | Relíquia | +1 ataque · +18 PV · +7 mana | 120 |
+| Bússola de Jade · Dunas de Mirra | Relíquia | +2 ataque · +15 PV · +8 mana | 123 |
+| Medalhão do Vento · Dunas de Mirra | Relíquia | +3 ataque · +12 PV · +9 mana | 126 |
+| Ídolo de Âmbar · Dunas de Mirra | Relíquia | +4 ataque · +9 PV · +10 mana | 129 |
+| Sinete de Ferro · Dunas de Mirra | Relíquia | +5 ataque · +6 PV · +11 mana | 132 |
+| Dente do Predador · Dunas de Mirra | Relíquia | +6 ataque · +3 PV · +12 mana | 135 |
+| Chá de Lótus · Dunas de Mirra | Provisão | Recupera 6 PV e 56 mana | 13 |
+| Suco de Amora · Dunas de Mirra | Provisão | Recupera 16 PV e 46 mana | 13 |
+| Pão de Mel · Dunas de Mirra | Provisão | Recupera 26 PV e 36 mana | 13 |
+| Torta de Pêssego · Dunas de Mirra | Provisão | Recupera 36 PV e 26 mana | 13 |
+| Caldo de Raízes · Dunas de Mirra | Provisão | Recupera 46 PV e 16 mana | 13 |
+| Ensopado de Caça · Dunas de Mirra | Provisão | Recupera 56 PV e 6 mana | 13 |
+| Caixa do Mineiro · Dunas de Mirra | Kit | 1 × Minério · 2 × Essência · 1 × Poção | 28 |
+| Cesto da Herbalista · Dunas de Mirra | Kit | 1 × Erva · 2 × Minério · 2 × Poção | 32 |
+| Estojo do Alquimista · Dunas de Mirra | Kit | 1 × Essência · 2 × Minério · 3 × Poção | 45 |
+| Carga do Ferreiro · Dunas de Mirra | Kit | 1 × Lingote · 2 × Minério · 4 × Poção | 61 |
+| Maleta do Escriba · Dunas de Mirra | Kit | 1 × Tinta · 2 × Minério · 5 × Poção | 70 |
+| Saco do Lapidador · Dunas de Mirra | Kit | 1 × Pedra lisa · 2 × Minério · 6 × Poção | 77 |
+| Aljava de Brasas · Dunas de Mirra | Kit | 1 × Runa de fogo · 2 × Minério · 7 × Poção | 93 |
+| Aljava de Geada · Dunas de Mirra | Kit | 1 × Runa de gelo · 2 × Minério · 8 × Poção | 103 |
+
+### Templo da Chuva
+
+| Item | Tipo | Efeito ou conteúdo | Ouro |
+| --- | --- | --- | ---: |
+| Broche da Vigília · Templo da Chuva | Relíquia | +1 ataque · +20 PV · +7 mana | 122 |
+| Bússola de Jade · Templo da Chuva | Relíquia | +2 ataque · +17 PV · +8 mana | 125 |
+| Medalhão do Vento · Templo da Chuva | Relíquia | +3 ataque · +14 PV · +9 mana | 128 |
+| Ídolo de Âmbar · Templo da Chuva | Relíquia | +4 ataque · +11 PV · +10 mana | 131 |
+| Sinete de Ferro · Templo da Chuva | Relíquia | +5 ataque · +8 PV · +11 mana | 134 |
+| Dente do Predador · Templo da Chuva | Relíquia | +6 ataque · +5 PV · +12 mana | 137 |
+| Chá de Lótus · Templo da Chuva | Provisão | Recupera 7 PV e 56 mana | 14 |
+| Suco de Amora · Templo da Chuva | Provisão | Recupera 17 PV e 46 mana | 14 |
+| Pão de Mel · Templo da Chuva | Provisão | Recupera 27 PV e 36 mana | 14 |
+| Torta de Pêssego · Templo da Chuva | Provisão | Recupera 37 PV e 26 mana | 14 |
+| Caldo de Raízes · Templo da Chuva | Provisão | Recupera 47 PV e 16 mana | 14 |
+| Ensopado de Caça · Templo da Chuva | Provisão | Recupera 57 PV e 6 mana | 14 |
+| Caixa do Mineiro · Templo da Chuva | Kit | 2 × Minério · 2 × Essência · 1 × Poção | 32 |
+| Cesto da Herbalista · Templo da Chuva | Kit | 2 × Erva · 2 × Minério · 2 × Poção | 36 |
+| Estojo do Alquimista · Templo da Chuva | Kit | 2 × Essência · 2 × Minério · 3 × Poção | 52 |
+| Carga do Ferreiro · Templo da Chuva | Kit | 2 × Lingote · 2 × Minério · 4 × Poção | 74 |
+| Maleta do Escriba · Templo da Chuva | Kit | 2 × Tinta · 2 × Minério · 5 × Poção | 82 |
+| Saco do Lapidador · Templo da Chuva | Kit | 2 × Pedra lisa · 2 × Minério · 6 × Poção | 86 |
+| Aljava de Brasas · Templo da Chuva | Kit | 2 × Runa de fogo · 2 × Minério · 7 × Poção | 108 |
+| Aljava de Geada · Templo da Chuva | Kit | 2 × Runa de gelo · 2 × Minério · 8 × Poção | 118 |
+
+### Mata do Eclipse
+
+| Item | Tipo | Efeito ou conteúdo | Ouro |
+| --- | --- | --- | ---: |
+| Broche da Vigília · Mata do Eclipse | Relíquia | +1 ataque · +22 PV · +7 mana | 124 |
+| Bússola de Jade · Mata do Eclipse | Relíquia | +2 ataque · +19 PV · +8 mana | 127 |
+| Medalhão do Vento · Mata do Eclipse | Relíquia | +3 ataque · +16 PV · +9 mana | 130 |
+| Ídolo de Âmbar · Mata do Eclipse | Relíquia | +4 ataque · +13 PV · +10 mana | 133 |
+| Sinete de Ferro · Mata do Eclipse | Relíquia | +5 ataque · +10 PV · +11 mana | 136 |
+| Dente do Predador · Mata do Eclipse | Relíquia | +6 ataque · +7 PV · +12 mana | 139 |
+| Chá de Lótus · Mata do Eclipse | Provisão | Recupera 8 PV e 56 mana | 15 |
+| Suco de Amora · Mata do Eclipse | Provisão | Recupera 18 PV e 46 mana | 15 |
+| Pão de Mel · Mata do Eclipse | Provisão | Recupera 28 PV e 36 mana | 15 |
+| Torta de Pêssego · Mata do Eclipse | Provisão | Recupera 38 PV e 26 mana | 15 |
+| Caldo de Raízes · Mata do Eclipse | Provisão | Recupera 48 PV e 16 mana | 15 |
+| Ensopado de Caça · Mata do Eclipse | Provisão | Recupera 58 PV e 6 mana | 15 |
+| Caixa do Mineiro · Mata do Eclipse | Kit | 3 × Minério · 2 × Essência · 1 × Poção | 36 |
+| Cesto da Herbalista · Mata do Eclipse | Kit | 3 × Erva · 2 × Minério · 2 × Poção | 40 |
+| Estojo do Alquimista · Mata do Eclipse | Kit | 3 × Essência · 2 × Minério · 3 × Poção | 59 |
+| Carga do Ferreiro · Mata do Eclipse | Kit | 3 × Lingote · 2 × Minério · 4 × Poção | 87 |
+| Maleta do Escriba · Mata do Eclipse | Kit | 3 × Tinta · 2 × Minério · 5 × Poção | 94 |
+| Saco do Lapidador · Mata do Eclipse | Kit | 3 × Pedra lisa · 2 × Minério · 6 × Poção | 95 |
+| Aljava de Brasas · Mata do Eclipse | Kit | 3 × Runa de fogo · 2 × Minério · 7 × Poção | 123 |
+| Aljava de Geada · Mata do Eclipse | Kit | 3 × Runa de gelo · 2 × Minério · 8 × Poção | 133 |
+
+### Fornalha de Bronze
+
+| Item | Tipo | Efeito ou conteúdo | Ouro |
+| --- | --- | --- | ---: |
+| Broche da Vigília · Fornalha de Bronze | Relíquia | +1 ataque · +24 PV · +7 mana | 126 |
+| Bússola de Jade · Fornalha de Bronze | Relíquia | +2 ataque · +21 PV · +8 mana | 129 |
+| Medalhão do Vento · Fornalha de Bronze | Relíquia | +3 ataque · +18 PV · +9 mana | 132 |
+| Ídolo de Âmbar · Fornalha de Bronze | Relíquia | +4 ataque · +15 PV · +10 mana | 135 |
+| Sinete de Ferro · Fornalha de Bronze | Relíquia | +5 ataque · +12 PV · +11 mana | 138 |
+| Dente do Predador · Fornalha de Bronze | Relíquia | +6 ataque · +9 PV · +12 mana | 141 |
+| Chá de Lótus · Fornalha de Bronze | Provisão | Recupera 9 PV e 56 mana | 16 |
+| Suco de Amora · Fornalha de Bronze | Provisão | Recupera 19 PV e 46 mana | 16 |
+| Pão de Mel · Fornalha de Bronze | Provisão | Recupera 29 PV e 36 mana | 16 |
+| Torta de Pêssego · Fornalha de Bronze | Provisão | Recupera 39 PV e 26 mana | 16 |
+| Caldo de Raízes · Fornalha de Bronze | Provisão | Recupera 49 PV e 16 mana | 16 |
+| Ensopado de Caça · Fornalha de Bronze | Provisão | Recupera 59 PV e 6 mana | 16 |
+| Caixa do Mineiro · Fornalha de Bronze | Kit | 4 × Minério · 2 × Essência · 1 × Poção | 40 |
+| Cesto da Herbalista · Fornalha de Bronze | Kit | 4 × Erva · 2 × Minério · 2 × Poção | 44 |
+| Estojo do Alquimista · Fornalha de Bronze | Kit | 4 × Essência · 2 × Minério · 3 × Poção | 66 |
+| Carga do Ferreiro · Fornalha de Bronze | Kit | 4 × Lingote · 2 × Minério · 4 × Poção | 100 |
+| Maleta do Escriba · Fornalha de Bronze | Kit | 4 × Tinta · 2 × Minério · 5 × Poção | 106 |
+| Saco do Lapidador · Fornalha de Bronze | Kit | 4 × Pedra lisa · 2 × Minério · 6 × Poção | 104 |
+| Aljava de Brasas · Fornalha de Bronze | Kit | 4 × Runa de fogo · 2 × Minério · 7 × Poção | 138 |
+| Aljava de Geada · Fornalha de Bronze | Kit | 4 × Runa de gelo · 2 × Minério · 8 × Poção | 148 |
+
+### Jardins Suspensos
+
+| Item | Tipo | Efeito ou conteúdo | Ouro |
+| --- | --- | --- | ---: |
+| Broche da Vigília · Jardins Suspensos | Relíquia | +1 ataque · +26 PV · +7 mana | 128 |
+| Bússola de Jade · Jardins Suspensos | Relíquia | +2 ataque · +23 PV · +8 mana | 131 |
+| Medalhão do Vento · Jardins Suspensos | Relíquia | +3 ataque · +20 PV · +9 mana | 134 |
+| Ídolo de Âmbar · Jardins Suspensos | Relíquia | +4 ataque · +17 PV · +10 mana | 137 |
+| Sinete de Ferro · Jardins Suspensos | Relíquia | +5 ataque · +14 PV · +11 mana | 140 |
+| Dente do Predador · Jardins Suspensos | Relíquia | +6 ataque · +11 PV · +12 mana | 143 |
+| Chá de Lótus · Jardins Suspensos | Provisão | Recupera 10 PV e 56 mana | 17 |
+| Suco de Amora · Jardins Suspensos | Provisão | Recupera 20 PV e 46 mana | 17 |
+| Pão de Mel · Jardins Suspensos | Provisão | Recupera 30 PV e 36 mana | 17 |
+| Torta de Pêssego · Jardins Suspensos | Provisão | Recupera 40 PV e 26 mana | 17 |
+| Caldo de Raízes · Jardins Suspensos | Provisão | Recupera 50 PV e 16 mana | 17 |
+| Ensopado de Caça · Jardins Suspensos | Provisão | Recupera 60 PV e 6 mana | 17 |
+| Caixa do Mineiro · Jardins Suspensos | Kit | 5 × Minério · 2 × Essência · 1 × Poção | 44 |
+| Cesto da Herbalista · Jardins Suspensos | Kit | 5 × Erva · 2 × Minério · 2 × Poção | 48 |
+| Estojo do Alquimista · Jardins Suspensos | Kit | 5 × Essência · 2 × Minério · 3 × Poção | 73 |
+| Carga do Ferreiro · Jardins Suspensos | Kit | 5 × Lingote · 2 × Minério · 4 × Poção | 113 |
+| Maleta do Escriba · Jardins Suspensos | Kit | 5 × Tinta · 2 × Minério · 5 × Poção | 118 |
+| Saco do Lapidador · Jardins Suspensos | Kit | 5 × Pedra lisa · 2 × Minério · 6 × Poção | 113 |
+| Aljava de Brasas · Jardins Suspensos | Kit | 5 × Runa de fogo · 2 × Minério · 7 × Poção | 153 |
+| Aljava de Geada · Jardins Suspensos | Kit | 5 × Runa de gelo · 2 × Minério · 8 × Poção | 163 |
+
+### Tundra das Estrelas
+
+| Item | Tipo | Efeito ou conteúdo | Ouro |
+| --- | --- | --- | ---: |
+| Broche da Vigília · Tundra das Estrelas | Relíquia | +1 ataque · +28 PV · +7 mana | 130 |
+| Bússola de Jade · Tundra das Estrelas | Relíquia | +2 ataque · +25 PV · +8 mana | 133 |
+| Medalhão do Vento · Tundra das Estrelas | Relíquia | +3 ataque · +22 PV · +9 mana | 136 |
+| Ídolo de Âmbar · Tundra das Estrelas | Relíquia | +4 ataque · +19 PV · +10 mana | 139 |
+| Sinete de Ferro · Tundra das Estrelas | Relíquia | +5 ataque · +16 PV · +11 mana | 142 |
+| Dente do Predador · Tundra das Estrelas | Relíquia | +6 ataque · +13 PV · +12 mana | 145 |
+| Chá de Lótus · Tundra das Estrelas | Provisão | Recupera 11 PV e 56 mana | 18 |
+| Suco de Amora · Tundra das Estrelas | Provisão | Recupera 21 PV e 46 mana | 18 |
+| Pão de Mel · Tundra das Estrelas | Provisão | Recupera 31 PV e 36 mana | 18 |
+| Torta de Pêssego · Tundra das Estrelas | Provisão | Recupera 41 PV e 26 mana | 18 |
+| Caldo de Raízes · Tundra das Estrelas | Provisão | Recupera 51 PV e 16 mana | 18 |
+| Ensopado de Caça · Tundra das Estrelas | Provisão | Recupera 61 PV e 6 mana | 18 |
+| Caixa do Mineiro · Tundra das Estrelas | Kit | 6 × Minério · 2 × Essência · 1 × Poção | 48 |
+| Cesto da Herbalista · Tundra das Estrelas | Kit | 6 × Erva · 2 × Minério · 2 × Poção | 52 |
+| Estojo do Alquimista · Tundra das Estrelas | Kit | 6 × Essência · 2 × Minério · 3 × Poção | 80 |
+| Carga do Ferreiro · Tundra das Estrelas | Kit | 6 × Lingote · 2 × Minério · 4 × Poção | 126 |
+| Maleta do Escriba · Tundra das Estrelas | Kit | 6 × Tinta · 2 × Minério · 5 × Poção | 130 |
+| Saco do Lapidador · Tundra das Estrelas | Kit | 6 × Pedra lisa · 2 × Minério · 6 × Poção | 122 |
+| Aljava de Brasas · Tundra das Estrelas | Kit | 6 × Runa de fogo · 2 × Minério · 7 × Poção | 168 |
+| Aljava de Geada · Tundra das Estrelas | Kit | 6 × Runa de gelo · 2 × Minério · 8 × Poção | 178 |
+
+### Pântano Carmesim
+
+| Item | Tipo | Efeito ou conteúdo | Ouro |
+| --- | --- | --- | ---: |
+| Broche da Vigília · Pântano Carmesim | Relíquia | +1 ataque · +18 PV · +10 mana | 123 |
+| Bússola de Jade · Pântano Carmesim | Relíquia | +2 ataque · +15 PV · +11 mana | 126 |
+| Medalhão do Vento · Pântano Carmesim | Relíquia | +3 ataque · +12 PV · +12 mana | 129 |
+| Ídolo de Âmbar · Pântano Carmesim | Relíquia | +4 ataque · +9 PV · +13 mana | 132 |
+| Sinete de Ferro · Pântano Carmesim | Relíquia | +5 ataque · +6 PV · +14 mana | 135 |
+| Dente do Predador · Pântano Carmesim | Relíquia | +6 ataque · +3 PV · +15 mana | 138 |
+| Chá de Lótus · Pântano Carmesim | Provisão | Recupera 6 PV e 57 mana | 14 |
+| Suco de Amora · Pântano Carmesim | Provisão | Recupera 16 PV e 47 mana | 14 |
+| Pão de Mel · Pântano Carmesim | Provisão | Recupera 26 PV e 37 mana | 14 |
+| Torta de Pêssego · Pântano Carmesim | Provisão | Recupera 36 PV e 27 mana | 14 |
+| Caldo de Raízes · Pântano Carmesim | Provisão | Recupera 46 PV e 17 mana | 14 |
+| Ensopado de Caça · Pântano Carmesim | Provisão | Recupera 56 PV e 7 mana | 14 |
+| Caixa do Mineiro · Pântano Carmesim | Kit | 1 × Minério · 3 × Essência · 1 × Poção | 35 |
+| Cesto da Herbalista · Pântano Carmesim | Kit | 1 × Erva · 3 × Minério · 2 × Poção | 36 |
+| Estojo do Alquimista · Pântano Carmesim | Kit | 1 × Essência · 3 × Minério · 3 × Poção | 49 |
+| Carga do Ferreiro · Pântano Carmesim | Kit | 1 × Lingote · 3 × Minério · 4 × Poção | 65 |
+| Maleta do Escriba · Pântano Carmesim | Kit | 1 × Tinta · 3 × Minério · 5 × Poção | 74 |
+| Saco do Lapidador · Pântano Carmesim | Kit | 1 × Pedra lisa · 3 × Minério · 6 × Poção | 81 |
+| Aljava de Brasas · Pântano Carmesim | Kit | 1 × Runa de fogo · 3 × Minério · 7 × Poção | 97 |
+| Aljava de Geada · Pântano Carmesim | Kit | 1 × Runa de gelo · 3 × Minério · 8 × Poção | 107 |
+
+### Minas do Zênite
+
+| Item | Tipo | Efeito ou conteúdo | Ouro |
+| --- | --- | --- | ---: |
+| Broche da Vigília · Minas do Zênite | Relíquia | +1 ataque · +20 PV · +10 mana | 125 |
+| Bússola de Jade · Minas do Zênite | Relíquia | +2 ataque · +17 PV · +11 mana | 128 |
+| Medalhão do Vento · Minas do Zênite | Relíquia | +3 ataque · +14 PV · +12 mana | 131 |
+| Ídolo de Âmbar · Minas do Zênite | Relíquia | +4 ataque · +11 PV · +13 mana | 134 |
+| Sinete de Ferro · Minas do Zênite | Relíquia | +5 ataque · +8 PV · +14 mana | 137 |
+| Dente do Predador · Minas do Zênite | Relíquia | +6 ataque · +5 PV · +15 mana | 140 |
+| Chá de Lótus · Minas do Zênite | Provisão | Recupera 7 PV e 57 mana | 15 |
+| Suco de Amora · Minas do Zênite | Provisão | Recupera 17 PV e 47 mana | 15 |
+| Pão de Mel · Minas do Zênite | Provisão | Recupera 27 PV e 37 mana | 15 |
+| Torta de Pêssego · Minas do Zênite | Provisão | Recupera 37 PV e 27 mana | 15 |
+| Caldo de Raízes · Minas do Zênite | Provisão | Recupera 47 PV e 17 mana | 15 |
+| Ensopado de Caça · Minas do Zênite | Provisão | Recupera 57 PV e 7 mana | 15 |
+| Caixa do Mineiro · Minas do Zênite | Kit | 2 × Minério · 3 × Essência · 1 × Poção | 39 |
+| Cesto da Herbalista · Minas do Zênite | Kit | 2 × Erva · 3 × Minério · 2 × Poção | 40 |
+| Estojo do Alquimista · Minas do Zênite | Kit | 2 × Essência · 3 × Minério · 3 × Poção | 56 |
+| Carga do Ferreiro · Minas do Zênite | Kit | 2 × Lingote · 3 × Minério · 4 × Poção | 78 |
+| Maleta do Escriba · Minas do Zênite | Kit | 2 × Tinta · 3 × Minério · 5 × Poção | 86 |
+| Saco do Lapidador · Minas do Zênite | Kit | 2 × Pedra lisa · 3 × Minério · 6 × Poção | 90 |
+| Aljava de Brasas · Minas do Zênite | Kit | 2 × Runa de fogo · 3 × Minério · 7 × Poção | 112 |
+| Aljava de Geada · Minas do Zênite | Kit | 2 × Runa de gelo · 3 × Minério · 8 × Poção | 122 |
+
+### Selva dos Sinos
+
+| Item | Tipo | Efeito ou conteúdo | Ouro |
+| --- | --- | --- | ---: |
+| Broche da Vigília · Selva dos Sinos | Relíquia | +1 ataque · +22 PV · +10 mana | 127 |
+| Bússola de Jade · Selva dos Sinos | Relíquia | +2 ataque · +19 PV · +11 mana | 130 |
+| Medalhão do Vento · Selva dos Sinos | Relíquia | +3 ataque · +16 PV · +12 mana | 133 |
+| Ídolo de Âmbar · Selva dos Sinos | Relíquia | +4 ataque · +13 PV · +13 mana | 136 |
+| Sinete de Ferro · Selva dos Sinos | Relíquia | +5 ataque · +10 PV · +14 mana | 139 |
+| Dente do Predador · Selva dos Sinos | Relíquia | +6 ataque · +7 PV · +15 mana | 142 |
+| Chá de Lótus · Selva dos Sinos | Provisão | Recupera 8 PV e 57 mana | 16 |
+| Suco de Amora · Selva dos Sinos | Provisão | Recupera 18 PV e 47 mana | 16 |
+| Pão de Mel · Selva dos Sinos | Provisão | Recupera 28 PV e 37 mana | 16 |
+| Torta de Pêssego · Selva dos Sinos | Provisão | Recupera 38 PV e 27 mana | 16 |
+| Caldo de Raízes · Selva dos Sinos | Provisão | Recupera 48 PV e 17 mana | 16 |
+| Ensopado de Caça · Selva dos Sinos | Provisão | Recupera 58 PV e 7 mana | 16 |
+| Caixa do Mineiro · Selva dos Sinos | Kit | 3 × Minério · 3 × Essência · 1 × Poção | 43 |
+| Cesto da Herbalista · Selva dos Sinos | Kit | 3 × Erva · 3 × Minério · 2 × Poção | 44 |
+| Estojo do Alquimista · Selva dos Sinos | Kit | 3 × Essência · 3 × Minério · 3 × Poção | 63 |
+| Carga do Ferreiro · Selva dos Sinos | Kit | 3 × Lingote · 3 × Minério · 4 × Poção | 91 |
+| Maleta do Escriba · Selva dos Sinos | Kit | 3 × Tinta · 3 × Minério · 5 × Poção | 98 |
+| Saco do Lapidador · Selva dos Sinos | Kit | 3 × Pedra lisa · 3 × Minério · 6 × Poção | 99 |
+| Aljava de Brasas · Selva dos Sinos | Kit | 3 × Runa de fogo · 3 × Minério · 7 × Poção | 127 |
+| Aljava de Geada · Selva dos Sinos | Kit | 3 × Runa de gelo · 3 × Minério · 8 × Poção | 137 |
+
+### Deserto de Ossos
+
+| Item | Tipo | Efeito ou conteúdo | Ouro |
+| --- | --- | --- | ---: |
+| Broche da Vigília · Deserto de Ossos | Relíquia | +1 ataque · +24 PV · +10 mana | 129 |
+| Bússola de Jade · Deserto de Ossos | Relíquia | +2 ataque · +21 PV · +11 mana | 132 |
+| Medalhão do Vento · Deserto de Ossos | Relíquia | +3 ataque · +18 PV · +12 mana | 135 |
+| Ídolo de Âmbar · Deserto de Ossos | Relíquia | +4 ataque · +15 PV · +13 mana | 138 |
+| Sinete de Ferro · Deserto de Ossos | Relíquia | +5 ataque · +12 PV · +14 mana | 141 |
+| Dente do Predador · Deserto de Ossos | Relíquia | +6 ataque · +9 PV · +15 mana | 144 |
+| Chá de Lótus · Deserto de Ossos | Provisão | Recupera 9 PV e 57 mana | 17 |
+| Suco de Amora · Deserto de Ossos | Provisão | Recupera 19 PV e 47 mana | 17 |
+| Pão de Mel · Deserto de Ossos | Provisão | Recupera 29 PV e 37 mana | 17 |
+| Torta de Pêssego · Deserto de Ossos | Provisão | Recupera 39 PV e 27 mana | 17 |
+| Caldo de Raízes · Deserto de Ossos | Provisão | Recupera 49 PV e 17 mana | 17 |
+| Ensopado de Caça · Deserto de Ossos | Provisão | Recupera 59 PV e 7 mana | 17 |
+| Caixa do Mineiro · Deserto de Ossos | Kit | 4 × Minério · 3 × Essência · 1 × Poção | 47 |
+| Cesto da Herbalista · Deserto de Ossos | Kit | 4 × Erva · 3 × Minério · 2 × Poção | 48 |
+| Estojo do Alquimista · Deserto de Ossos | Kit | 4 × Essência · 3 × Minério · 3 × Poção | 70 |
+| Carga do Ferreiro · Deserto de Ossos | Kit | 4 × Lingote · 3 × Minério · 4 × Poção | 104 |
+| Maleta do Escriba · Deserto de Ossos | Kit | 4 × Tinta · 3 × Minério · 5 × Poção | 110 |
+| Saco do Lapidador · Deserto de Ossos | Kit | 4 × Pedra lisa · 3 × Minério · 6 × Poção | 108 |
+| Aljava de Brasas · Deserto de Ossos | Kit | 4 × Runa de fogo · 3 × Minério · 7 × Poção | 142 |
+| Aljava de Geada · Deserto de Ossos | Kit | 4 × Runa de gelo · 3 × Minério · 8 × Poção | 152 |
+
+### Abismo de Coral
+
+| Item | Tipo | Efeito ou conteúdo | Ouro |
+| --- | --- | --- | ---: |
+| Broche da Vigília · Abismo de Coral | Relíquia | +1 ataque · +26 PV · +10 mana | 131 |
+| Bússola de Jade · Abismo de Coral | Relíquia | +2 ataque · +23 PV · +11 mana | 134 |
+| Medalhão do Vento · Abismo de Coral | Relíquia | +3 ataque · +20 PV · +12 mana | 137 |
+| Ídolo de Âmbar · Abismo de Coral | Relíquia | +4 ataque · +17 PV · +13 mana | 140 |
+| Sinete de Ferro · Abismo de Coral | Relíquia | +5 ataque · +14 PV · +14 mana | 143 |
+| Dente do Predador · Abismo de Coral | Relíquia | +6 ataque · +11 PV · +15 mana | 146 |
+| Chá de Lótus · Abismo de Coral | Provisão | Recupera 10 PV e 57 mana | 18 |
+| Suco de Amora · Abismo de Coral | Provisão | Recupera 20 PV e 47 mana | 18 |
+| Pão de Mel · Abismo de Coral | Provisão | Recupera 30 PV e 37 mana | 18 |
+| Torta de Pêssego · Abismo de Coral | Provisão | Recupera 40 PV e 27 mana | 18 |
+| Caldo de Raízes · Abismo de Coral | Provisão | Recupera 50 PV e 17 mana | 18 |
+| Ensopado de Caça · Abismo de Coral | Provisão | Recupera 60 PV e 7 mana | 18 |
+| Caixa do Mineiro · Abismo de Coral | Kit | 5 × Minério · 3 × Essência · 1 × Poção | 51 |
+| Cesto da Herbalista · Abismo de Coral | Kit | 5 × Erva · 3 × Minério · 2 × Poção | 52 |
+| Estojo do Alquimista · Abismo de Coral | Kit | 5 × Essência · 3 × Minério · 3 × Poção | 77 |
+| Carga do Ferreiro · Abismo de Coral | Kit | 5 × Lingote · 3 × Minério · 4 × Poção | 117 |
+| Maleta do Escriba · Abismo de Coral | Kit | 5 × Tinta · 3 × Minério · 5 × Poção | 122 |
+| Saco do Lapidador · Abismo de Coral | Kit | 5 × Pedra lisa · 3 × Minério · 6 × Poção | 117 |
+| Aljava de Brasas · Abismo de Coral | Kit | 5 × Runa de fogo · 3 × Minério · 7 × Poção | 157 |
+| Aljava de Geada · Abismo de Coral | Kit | 5 × Runa de gelo · 3 × Minério · 8 × Poção | 167 |
+
+### Pinhal de Prata
+
+| Item | Tipo | Efeito ou conteúdo | Ouro |
+| --- | --- | --- | ---: |
+| Broche da Vigília · Pinhal de Prata | Relíquia | +1 ataque · +28 PV · +10 mana | 133 |
+| Bússola de Jade · Pinhal de Prata | Relíquia | +2 ataque · +25 PV · +11 mana | 136 |
+| Medalhão do Vento · Pinhal de Prata | Relíquia | +3 ataque · +22 PV · +12 mana | 139 |
+| Ídolo de Âmbar · Pinhal de Prata | Relíquia | +4 ataque · +19 PV · +13 mana | 142 |
+| Sinete de Ferro · Pinhal de Prata | Relíquia | +5 ataque · +16 PV · +14 mana | 145 |
+| Dente do Predador · Pinhal de Prata | Relíquia | +6 ataque · +13 PV · +15 mana | 148 |
+| Chá de Lótus · Pinhal de Prata | Provisão | Recupera 11 PV e 57 mana | 19 |
+| Suco de Amora · Pinhal de Prata | Provisão | Recupera 21 PV e 47 mana | 19 |
+| Pão de Mel · Pinhal de Prata | Provisão | Recupera 31 PV e 37 mana | 19 |
+| Torta de Pêssego · Pinhal de Prata | Provisão | Recupera 41 PV e 27 mana | 19 |
+| Caldo de Raízes · Pinhal de Prata | Provisão | Recupera 51 PV e 17 mana | 19 |
+| Ensopado de Caça · Pinhal de Prata | Provisão | Recupera 61 PV e 7 mana | 19 |
+| Caixa do Mineiro · Pinhal de Prata | Kit | 6 × Minério · 3 × Essência · 1 × Poção | 55 |
+| Cesto da Herbalista · Pinhal de Prata | Kit | 6 × Erva · 3 × Minério · 2 × Poção | 56 |
+| Estojo do Alquimista · Pinhal de Prata | Kit | 6 × Essência · 3 × Minério · 3 × Poção | 84 |
+| Carga do Ferreiro · Pinhal de Prata | Kit | 6 × Lingote · 3 × Minério · 4 × Poção | 130 |
+| Maleta do Escriba · Pinhal de Prata | Kit | 6 × Tinta · 3 × Minério · 5 × Poção | 134 |
+| Saco do Lapidador · Pinhal de Prata | Kit | 6 × Pedra lisa · 3 × Minério · 6 × Poção | 126 |
+| Aljava de Brasas · Pinhal de Prata | Kit | 6 × Runa de fogo · 3 × Minério · 7 × Poção | 172 |
+| Aljava de Geada · Pinhal de Prata | Kit | 6 × Runa de gelo · 3 × Minério · 8 × Poção | 182 |
+
+### Coroa das Cinzas
+
+| Item | Tipo | Efeito ou conteúdo | Ouro |
+| --- | --- | --- | ---: |
+| Broche da Vigília · Coroa das Cinzas | Relíquia | +1 ataque · +18 PV · +13 mana | 126 |
+| Bússola de Jade · Coroa das Cinzas | Relíquia | +2 ataque · +15 PV · +14 mana | 129 |
+| Medalhão do Vento · Coroa das Cinzas | Relíquia | +3 ataque · +12 PV · +15 mana | 132 |
+| Ídolo de Âmbar · Coroa das Cinzas | Relíquia | +4 ataque · +9 PV · +16 mana | 135 |
+| Sinete de Ferro · Coroa das Cinzas | Relíquia | +5 ataque · +6 PV · +17 mana | 138 |
+| Dente do Predador · Coroa das Cinzas | Relíquia | +6 ataque · +3 PV · +18 mana | 141 |
+| Chá de Lótus · Coroa das Cinzas | Provisão | Recupera 6 PV e 58 mana | 15 |
+| Suco de Amora · Coroa das Cinzas | Provisão | Recupera 16 PV e 48 mana | 15 |
+| Pão de Mel · Coroa das Cinzas | Provisão | Recupera 26 PV e 38 mana | 15 |
+| Torta de Pêssego · Coroa das Cinzas | Provisão | Recupera 36 PV e 28 mana | 15 |
+| Caldo de Raízes · Coroa das Cinzas | Provisão | Recupera 46 PV e 18 mana | 15 |
+| Ensopado de Caça · Coroa das Cinzas | Provisão | Recupera 56 PV e 8 mana | 15 |
+| Caixa do Mineiro · Coroa das Cinzas | Kit | 1 × Minério · 4 × Essência · 1 × Poção | 42 |
+| Cesto da Herbalista · Coroa das Cinzas | Kit | 1 × Erva · 4 × Minério · 2 × Poção | 40 |
+| Estojo do Alquimista · Coroa das Cinzas | Kit | 1 × Essência · 4 × Minério · 3 × Poção | 53 |
+| Carga do Ferreiro · Coroa das Cinzas | Kit | 1 × Lingote · 4 × Minério · 4 × Poção | 69 |
+| Maleta do Escriba · Coroa das Cinzas | Kit | 1 × Tinta · 4 × Minério · 5 × Poção | 78 |
+| Saco do Lapidador · Coroa das Cinzas | Kit | 1 × Pedra lisa · 4 × Minério · 6 × Poção | 85 |
+| Aljava de Brasas · Coroa das Cinzas | Kit | 1 × Runa de fogo · 4 × Minério · 7 × Poção | 101 |
+| Aljava de Geada · Coroa das Cinzas | Kit | 1 × Runa de gelo · 4 × Minério · 8 × Poção | 111 |
+
+### Monte do Relâmpago
+
+| Item | Tipo | Efeito ou conteúdo | Ouro |
+| --- | --- | --- | ---: |
+| Broche da Vigília · Monte do Relâmpago | Relíquia | +1 ataque · +20 PV · +13 mana | 128 |
+| Bússola de Jade · Monte do Relâmpago | Relíquia | +2 ataque · +17 PV · +14 mana | 131 |
+| Medalhão do Vento · Monte do Relâmpago | Relíquia | +3 ataque · +14 PV · +15 mana | 134 |
+| Ídolo de Âmbar · Monte do Relâmpago | Relíquia | +4 ataque · +11 PV · +16 mana | 137 |
+| Sinete de Ferro · Monte do Relâmpago | Relíquia | +5 ataque · +8 PV · +17 mana | 140 |
+| Dente do Predador · Monte do Relâmpago | Relíquia | +6 ataque · +5 PV · +18 mana | 143 |
+| Chá de Lótus · Monte do Relâmpago | Provisão | Recupera 7 PV e 58 mana | 16 |
+| Suco de Amora · Monte do Relâmpago | Provisão | Recupera 17 PV e 48 mana | 16 |
+| Pão de Mel · Monte do Relâmpago | Provisão | Recupera 27 PV e 38 mana | 16 |
+| Torta de Pêssego · Monte do Relâmpago | Provisão | Recupera 37 PV e 28 mana | 16 |
+| Caldo de Raízes · Monte do Relâmpago | Provisão | Recupera 47 PV e 18 mana | 16 |
+| Ensopado de Caça · Monte do Relâmpago | Provisão | Recupera 57 PV e 8 mana | 16 |
+| Caixa do Mineiro · Monte do Relâmpago | Kit | 2 × Minério · 4 × Essência · 1 × Poção | 46 |
+| Cesto da Herbalista · Monte do Relâmpago | Kit | 2 × Erva · 4 × Minério · 2 × Poção | 44 |
+| Estojo do Alquimista · Monte do Relâmpago | Kit | 2 × Essência · 4 × Minério · 3 × Poção | 60 |
+| Carga do Ferreiro · Monte do Relâmpago | Kit | 2 × Lingote · 4 × Minério · 4 × Poção | 82 |
+| Maleta do Escriba · Monte do Relâmpago | Kit | 2 × Tinta · 4 × Minério · 5 × Poção | 90 |
+| Saco do Lapidador · Monte do Relâmpago | Kit | 2 × Pedra lisa · 4 × Minério · 6 × Poção | 94 |
+| Aljava de Brasas · Monte do Relâmpago | Kit | 2 × Runa de fogo · 4 × Minério · 7 × Poção | 116 |
+| Aljava de Geada · Monte do Relâmpago | Kit | 2 × Runa de gelo · 4 × Minério · 8 × Poção | 126 |
+
+### Catedral Submersa
+
+| Item | Tipo | Efeito ou conteúdo | Ouro |
+| --- | --- | --- | ---: |
+| Broche da Vigília · Catedral Submersa | Relíquia | +1 ataque · +22 PV · +13 mana | 130 |
+| Bússola de Jade · Catedral Submersa | Relíquia | +2 ataque · +19 PV · +14 mana | 133 |
+| Medalhão do Vento · Catedral Submersa | Relíquia | +3 ataque · +16 PV · +15 mana | 136 |
+| Ídolo de Âmbar · Catedral Submersa | Relíquia | +4 ataque · +13 PV · +16 mana | 139 |
+| Sinete de Ferro · Catedral Submersa | Relíquia | +5 ataque · +10 PV · +17 mana | 142 |
+| Dente do Predador · Catedral Submersa | Relíquia | +6 ataque · +7 PV · +18 mana | 145 |
+| Chá de Lótus · Catedral Submersa | Provisão | Recupera 8 PV e 58 mana | 17 |
+| Suco de Amora · Catedral Submersa | Provisão | Recupera 18 PV e 48 mana | 17 |
+| Pão de Mel · Catedral Submersa | Provisão | Recupera 28 PV e 38 mana | 17 |
+| Torta de Pêssego · Catedral Submersa | Provisão | Recupera 38 PV e 28 mana | 17 |
+| Caldo de Raízes · Catedral Submersa | Provisão | Recupera 48 PV e 18 mana | 17 |
+| Ensopado de Caça · Catedral Submersa | Provisão | Recupera 58 PV e 8 mana | 17 |
+| Caixa do Mineiro · Catedral Submersa | Kit | 3 × Minério · 4 × Essência · 1 × Poção | 50 |
+| Cesto da Herbalista · Catedral Submersa | Kit | 3 × Erva · 4 × Minério · 2 × Poção | 48 |
+| Estojo do Alquimista · Catedral Submersa | Kit | 3 × Essência · 4 × Minério · 3 × Poção | 67 |
+| Carga do Ferreiro · Catedral Submersa | Kit | 3 × Lingote · 4 × Minério · 4 × Poção | 95 |
+| Maleta do Escriba · Catedral Submersa | Kit | 3 × Tinta · 4 × Minério · 5 × Poção | 102 |
+| Saco do Lapidador · Catedral Submersa | Kit | 3 × Pedra lisa · 4 × Minério · 6 × Poção | 103 |
+| Aljava de Brasas · Catedral Submersa | Kit | 3 × Runa de fogo · 4 × Minério · 7 × Poção | 131 |
+| Aljava de Geada · Catedral Submersa | Kit | 3 × Runa de gelo · 4 × Minério · 8 × Poção | 141 |
+
+### Necrópole de Sal
+
+| Item | Tipo | Efeito ou conteúdo | Ouro |
+| --- | --- | --- | ---: |
+| Broche da Vigília · Necrópole de Sal | Relíquia | +1 ataque · +24 PV · +13 mana | 132 |
+| Bússola de Jade · Necrópole de Sal | Relíquia | +2 ataque · +21 PV · +14 mana | 135 |
+| Medalhão do Vento · Necrópole de Sal | Relíquia | +3 ataque · +18 PV · +15 mana | 138 |
+| Ídolo de Âmbar · Necrópole de Sal | Relíquia | +4 ataque · +15 PV · +16 mana | 141 |
+| Sinete de Ferro · Necrópole de Sal | Relíquia | +5 ataque · +12 PV · +17 mana | 144 |
+| Dente do Predador · Necrópole de Sal | Relíquia | +6 ataque · +9 PV · +18 mana | 147 |
+| Chá de Lótus · Necrópole de Sal | Provisão | Recupera 9 PV e 58 mana | 18 |
+| Suco de Amora · Necrópole de Sal | Provisão | Recupera 19 PV e 48 mana | 18 |
+| Pão de Mel · Necrópole de Sal | Provisão | Recupera 29 PV e 38 mana | 18 |
+| Torta de Pêssego · Necrópole de Sal | Provisão | Recupera 39 PV e 28 mana | 18 |
+| Caldo de Raízes · Necrópole de Sal | Provisão | Recupera 49 PV e 18 mana | 18 |
+| Ensopado de Caça · Necrópole de Sal | Provisão | Recupera 59 PV e 8 mana | 18 |
+| Caixa do Mineiro · Necrópole de Sal | Kit | 4 × Minério · 4 × Essência · 1 × Poção | 54 |
+| Cesto da Herbalista · Necrópole de Sal | Kit | 4 × Erva · 4 × Minério · 2 × Poção | 52 |
+| Estojo do Alquimista · Necrópole de Sal | Kit | 4 × Essência · 4 × Minério · 3 × Poção | 74 |
+| Carga do Ferreiro · Necrópole de Sal | Kit | 4 × Lingote · 4 × Minério · 4 × Poção | 108 |
+| Maleta do Escriba · Necrópole de Sal | Kit | 4 × Tinta · 4 × Minério · 5 × Poção | 114 |
+| Saco do Lapidador · Necrópole de Sal | Kit | 4 × Pedra lisa · 4 × Minério · 6 × Poção | 112 |
+| Aljava de Brasas · Necrópole de Sal | Kit | 4 × Runa de fogo · 4 × Minério · 7 × Poção | 146 |
+| Aljava de Geada · Necrópole de Sal | Kit | 4 × Runa de gelo · 4 × Minério · 8 × Poção | 156 |
+
+### Véu das Auroras
+
+| Item | Tipo | Efeito ou conteúdo | Ouro |
+| --- | --- | --- | ---: |
+| Broche da Vigília · Véu das Auroras | Relíquia | +1 ataque · +26 PV · +13 mana | 134 |
+| Bússola de Jade · Véu das Auroras | Relíquia | +2 ataque · +23 PV · +14 mana | 137 |
+| Medalhão do Vento · Véu das Auroras | Relíquia | +3 ataque · +20 PV · +15 mana | 140 |
+| Ídolo de Âmbar · Véu das Auroras | Relíquia | +4 ataque · +17 PV · +16 mana | 143 |
+| Sinete de Ferro · Véu das Auroras | Relíquia | +5 ataque · +14 PV · +17 mana | 146 |
+| Dente do Predador · Véu das Auroras | Relíquia | +6 ataque · +11 PV · +18 mana | 149 |
+| Chá de Lótus · Véu das Auroras | Provisão | Recupera 10 PV e 58 mana | 19 |
+| Suco de Amora · Véu das Auroras | Provisão | Recupera 20 PV e 48 mana | 19 |
+| Pão de Mel · Véu das Auroras | Provisão | Recupera 30 PV e 38 mana | 19 |
+| Torta de Pêssego · Véu das Auroras | Provisão | Recupera 40 PV e 28 mana | 19 |
+| Caldo de Raízes · Véu das Auroras | Provisão | Recupera 50 PV e 18 mana | 19 |
+| Ensopado de Caça · Véu das Auroras | Provisão | Recupera 60 PV e 8 mana | 19 |
+| Caixa do Mineiro · Véu das Auroras | Kit | 5 × Minério · 4 × Essência · 1 × Poção | 58 |
+| Cesto da Herbalista · Véu das Auroras | Kit | 5 × Erva · 4 × Minério · 2 × Poção | 56 |
+| Estojo do Alquimista · Véu das Auroras | Kit | 5 × Essência · 4 × Minério · 3 × Poção | 81 |
+| Carga do Ferreiro · Véu das Auroras | Kit | 5 × Lingote · 4 × Minério · 4 × Poção | 121 |
+| Maleta do Escriba · Véu das Auroras | Kit | 5 × Tinta · 4 × Minério · 5 × Poção | 126 |
+| Saco do Lapidador · Véu das Auroras | Kit | 5 × Pedra lisa · 4 × Minério · 6 × Poção | 121 |
+| Aljava de Brasas · Véu das Auroras | Kit | 5 × Runa de fogo · 4 × Minério · 7 × Poção | 161 |
+| Aljava de Geada · Véu das Auroras | Kit | 5 × Runa de gelo · 4 × Minério · 8 × Poção | 171 |
+
+### Trono do Crepúsculo
+
+| Item | Tipo | Efeito ou conteúdo | Ouro |
+| --- | --- | --- | ---: |
+| Broche da Vigília · Trono do Crepúsculo | Relíquia | +1 ataque · +28 PV · +13 mana | 136 |
+| Bússola de Jade · Trono do Crepúsculo | Relíquia | +2 ataque · +25 PV · +14 mana | 139 |
+| Medalhão do Vento · Trono do Crepúsculo | Relíquia | +3 ataque · +22 PV · +15 mana | 142 |
+| Ídolo de Âmbar · Trono do Crepúsculo | Relíquia | +4 ataque · +19 PV · +16 mana | 145 |
+| Sinete de Ferro · Trono do Crepúsculo | Relíquia | +5 ataque · +16 PV · +17 mana | 148 |
+| Dente do Predador · Trono do Crepúsculo | Relíquia | +6 ataque · +13 PV · +18 mana | 151 |
+| Chá de Lótus · Trono do Crepúsculo | Provisão | Recupera 11 PV e 58 mana | 20 |
+| Suco de Amora · Trono do Crepúsculo | Provisão | Recupera 21 PV e 48 mana | 20 |
+| Pão de Mel · Trono do Crepúsculo | Provisão | Recupera 31 PV e 38 mana | 20 |
+| Torta de Pêssego · Trono do Crepúsculo | Provisão | Recupera 41 PV e 28 mana | 20 |
+| Caldo de Raízes · Trono do Crepúsculo | Provisão | Recupera 51 PV e 18 mana | 20 |
+| Ensopado de Caça · Trono do Crepúsculo | Provisão | Recupera 61 PV e 8 mana | 20 |
+| Caixa do Mineiro · Trono do Crepúsculo | Kit | 6 × Minério · 4 × Essência · 1 × Poção | 62 |
+| Cesto da Herbalista · Trono do Crepúsculo | Kit | 6 × Erva · 4 × Minério · 2 × Poção | 60 |
+| Estojo do Alquimista · Trono do Crepúsculo | Kit | 6 × Essência · 4 × Minério · 3 × Poção | 88 |
+| Carga do Ferreiro · Trono do Crepúsculo | Kit | 6 × Lingote · 4 × Minério · 4 × Poção | 134 |
+| Maleta do Escriba · Trono do Crepúsculo | Kit | 6 × Tinta · 4 × Minério · 5 × Poção | 138 |
+| Saco do Lapidador · Trono do Crepúsculo | Kit | 6 × Pedra lisa · 4 × Minério · 6 × Poção | 130 |
+| Aljava de Brasas · Trono do Crepúsculo | Kit | 6 × Runa de fogo · 4 × Minério · 7 × Poção | 176 |
+| Aljava de Geada · Trono do Crepúsculo | Kit | 6 × Runa de gelo · 4 × Minério · 8 × Poção | 186 |
+
+### Baía das Lanternas
+
+| Item | Tipo | Efeito ou conteúdo | Ouro |
+| --- | --- | --- | ---: |
+| Broche da Vigília · Baía das Lanternas | Relíquia | +1 ataque · +18 PV · +16 mana | 129 |
+| Bússola de Jade · Baía das Lanternas | Relíquia | +2 ataque · +15 PV · +17 mana | 132 |
+| Medalhão do Vento · Baía das Lanternas | Relíquia | +3 ataque · +12 PV · +18 mana | 135 |
+| Ídolo de Âmbar · Baía das Lanternas | Relíquia | +4 ataque · +9 PV · +19 mana | 138 |
+| Sinete de Ferro · Baía das Lanternas | Relíquia | +5 ataque · +6 PV · +20 mana | 141 |
+| Dente do Predador · Baía das Lanternas | Relíquia | +6 ataque · +3 PV · +21 mana | 144 |
+| Chá de Lótus · Baía das Lanternas | Provisão | Recupera 6 PV e 59 mana | 16 |
+| Suco de Amora · Baía das Lanternas | Provisão | Recupera 16 PV e 49 mana | 16 |
+| Pão de Mel · Baía das Lanternas | Provisão | Recupera 26 PV e 39 mana | 16 |
+| Torta de Pêssego · Baía das Lanternas | Provisão | Recupera 36 PV e 29 mana | 16 |
+| Caldo de Raízes · Baía das Lanternas | Provisão | Recupera 46 PV e 19 mana | 16 |
+| Ensopado de Caça · Baía das Lanternas | Provisão | Recupera 56 PV e 9 mana | 16 |
+| Caixa do Mineiro · Baía das Lanternas | Kit | 1 × Minério · 5 × Essência · 1 × Poção | 49 |
+| Cesto da Herbalista · Baía das Lanternas | Kit | 1 × Erva · 5 × Minério · 2 × Poção | 44 |
+| Estojo do Alquimista · Baía das Lanternas | Kit | 1 × Essência · 5 × Minério · 3 × Poção | 57 |
+| Carga do Ferreiro · Baía das Lanternas | Kit | 1 × Lingote · 5 × Minério · 4 × Poção | 73 |
+| Maleta do Escriba · Baía das Lanternas | Kit | 1 × Tinta · 5 × Minério · 5 × Poção | 82 |
+| Saco do Lapidador · Baía das Lanternas | Kit | 1 × Pedra lisa · 5 × Minério · 6 × Poção | 89 |
+| Aljava de Brasas · Baía das Lanternas | Kit | 1 × Runa de fogo · 5 × Minério · 7 × Poção | 105 |
+| Aljava de Geada · Baía das Lanternas | Kit | 1 × Runa de gelo · 5 × Minério · 8 × Poção | 115 |
+
+### Ilhas do Albatroz
+
+| Item | Tipo | Efeito ou conteúdo | Ouro |
+| --- | --- | --- | ---: |
+| Broche da Vigília · Ilhas do Albatroz | Relíquia | +1 ataque · +20 PV · +16 mana | 131 |
+| Bússola de Jade · Ilhas do Albatroz | Relíquia | +2 ataque · +17 PV · +17 mana | 134 |
+| Medalhão do Vento · Ilhas do Albatroz | Relíquia | +3 ataque · +14 PV · +18 mana | 137 |
+| Ídolo de Âmbar · Ilhas do Albatroz | Relíquia | +4 ataque · +11 PV · +19 mana | 140 |
+| Sinete de Ferro · Ilhas do Albatroz | Relíquia | +5 ataque · +8 PV · +20 mana | 143 |
+| Dente do Predador · Ilhas do Albatroz | Relíquia | +6 ataque · +5 PV · +21 mana | 146 |
+| Chá de Lótus · Ilhas do Albatroz | Provisão | Recupera 7 PV e 59 mana | 17 |
+| Suco de Amora · Ilhas do Albatroz | Provisão | Recupera 17 PV e 49 mana | 17 |
+| Pão de Mel · Ilhas do Albatroz | Provisão | Recupera 27 PV e 39 mana | 17 |
+| Torta de Pêssego · Ilhas do Albatroz | Provisão | Recupera 37 PV e 29 mana | 17 |
+| Caldo de Raízes · Ilhas do Albatroz | Provisão | Recupera 47 PV e 19 mana | 17 |
+| Ensopado de Caça · Ilhas do Albatroz | Provisão | Recupera 57 PV e 9 mana | 17 |
+| Caixa do Mineiro · Ilhas do Albatroz | Kit | 2 × Minério · 5 × Essência · 1 × Poção | 53 |
+| Cesto da Herbalista · Ilhas do Albatroz | Kit | 2 × Erva · 5 × Minério · 2 × Poção | 48 |
+| Estojo do Alquimista · Ilhas do Albatroz | Kit | 2 × Essência · 5 × Minério · 3 × Poção | 64 |
+| Carga do Ferreiro · Ilhas do Albatroz | Kit | 2 × Lingote · 5 × Minério · 4 × Poção | 86 |
+| Maleta do Escriba · Ilhas do Albatroz | Kit | 2 × Tinta · 5 × Minério · 5 × Poção | 94 |
+| Saco do Lapidador · Ilhas do Albatroz | Kit | 2 × Pedra lisa · 5 × Minério · 6 × Poção | 98 |
+| Aljava de Brasas · Ilhas do Albatroz | Kit | 2 × Runa de fogo · 5 × Minério · 7 × Poção | 120 |
+| Aljava de Geada · Ilhas do Albatroz | Kit | 2 × Runa de gelo · 5 × Minério · 8 × Poção | 130 |
+
+### Cânion dos Titãs
+
+| Item | Tipo | Efeito ou conteúdo | Ouro |
+| --- | --- | --- | ---: |
+| Broche da Vigília · Cânion dos Titãs | Relíquia | +1 ataque · +22 PV · +16 mana | 133 |
+| Bússola de Jade · Cânion dos Titãs | Relíquia | +2 ataque · +19 PV · +17 mana | 136 |
+| Medalhão do Vento · Cânion dos Titãs | Relíquia | +3 ataque · +16 PV · +18 mana | 139 |
+| Ídolo de Âmbar · Cânion dos Titãs | Relíquia | +4 ataque · +13 PV · +19 mana | 142 |
+| Sinete de Ferro · Cânion dos Titãs | Relíquia | +5 ataque · +10 PV · +20 mana | 145 |
+| Dente do Predador · Cânion dos Titãs | Relíquia | +6 ataque · +7 PV · +21 mana | 148 |
+| Chá de Lótus · Cânion dos Titãs | Provisão | Recupera 8 PV e 59 mana | 18 |
+| Suco de Amora · Cânion dos Titãs | Provisão | Recupera 18 PV e 49 mana | 18 |
+| Pão de Mel · Cânion dos Titãs | Provisão | Recupera 28 PV e 39 mana | 18 |
+| Torta de Pêssego · Cânion dos Titãs | Provisão | Recupera 38 PV e 29 mana | 18 |
+| Caldo de Raízes · Cânion dos Titãs | Provisão | Recupera 48 PV e 19 mana | 18 |
+| Ensopado de Caça · Cânion dos Titãs | Provisão | Recupera 58 PV e 9 mana | 18 |
+| Caixa do Mineiro · Cânion dos Titãs | Kit | 3 × Minério · 5 × Essência · 1 × Poção | 57 |
+| Cesto da Herbalista · Cânion dos Titãs | Kit | 3 × Erva · 5 × Minério · 2 × Poção | 52 |
+| Estojo do Alquimista · Cânion dos Titãs | Kit | 3 × Essência · 5 × Minério · 3 × Poção | 71 |
+| Carga do Ferreiro · Cânion dos Titãs | Kit | 3 × Lingote · 5 × Minério · 4 × Poção | 99 |
+| Maleta do Escriba · Cânion dos Titãs | Kit | 3 × Tinta · 5 × Minério · 5 × Poção | 106 |
+| Saco do Lapidador · Cânion dos Titãs | Kit | 3 × Pedra lisa · 5 × Minério · 6 × Poção | 107 |
+| Aljava de Brasas · Cânion dos Titãs | Kit | 3 × Runa de fogo · 5 × Minério · 7 × Poção | 135 |
+| Aljava de Geada · Cânion dos Titãs | Kit | 3 × Runa de gelo · 5 × Minério · 8 × Poção | 145 |
+
+### Mar de Vidro
+
+| Item | Tipo | Efeito ou conteúdo | Ouro |
+| --- | --- | --- | ---: |
+| Broche da Vigília · Mar de Vidro | Relíquia | +1 ataque · +24 PV · +16 mana | 135 |
+| Bússola de Jade · Mar de Vidro | Relíquia | +2 ataque · +21 PV · +17 mana | 138 |
+| Medalhão do Vento · Mar de Vidro | Relíquia | +3 ataque · +18 PV · +18 mana | 141 |
+| Ídolo de Âmbar · Mar de Vidro | Relíquia | +4 ataque · +15 PV · +19 mana | 144 |
+| Sinete de Ferro · Mar de Vidro | Relíquia | +5 ataque · +12 PV · +20 mana | 147 |
+| Dente do Predador · Mar de Vidro | Relíquia | +6 ataque · +9 PV · +21 mana | 150 |
+| Chá de Lótus · Mar de Vidro | Provisão | Recupera 9 PV e 59 mana | 19 |
+| Suco de Amora · Mar de Vidro | Provisão | Recupera 19 PV e 49 mana | 19 |
+| Pão de Mel · Mar de Vidro | Provisão | Recupera 29 PV e 39 mana | 19 |
+| Torta de Pêssego · Mar de Vidro | Provisão | Recupera 39 PV e 29 mana | 19 |
+| Caldo de Raízes · Mar de Vidro | Provisão | Recupera 49 PV e 19 mana | 19 |
+| Ensopado de Caça · Mar de Vidro | Provisão | Recupera 59 PV e 9 mana | 19 |
+| Caixa do Mineiro · Mar de Vidro | Kit | 4 × Minério · 5 × Essência · 1 × Poção | 61 |
+| Cesto da Herbalista · Mar de Vidro | Kit | 4 × Erva · 5 × Minério · 2 × Poção | 56 |
+| Estojo do Alquimista · Mar de Vidro | Kit | 4 × Essência · 5 × Minério · 3 × Poção | 78 |
+| Carga do Ferreiro · Mar de Vidro | Kit | 4 × Lingote · 5 × Minério · 4 × Poção | 112 |
+| Maleta do Escriba · Mar de Vidro | Kit | 4 × Tinta · 5 × Minério · 5 × Poção | 118 |
+| Saco do Lapidador · Mar de Vidro | Kit | 4 × Pedra lisa · 5 × Minério · 6 × Poção | 116 |
+| Aljava de Brasas · Mar de Vidro | Kit | 4 × Runa de fogo · 5 × Minério · 7 × Poção | 150 |
+| Aljava de Geada · Mar de Vidro | Kit | 4 × Runa de gelo · 5 × Minério · 8 × Poção | 160 |
+
+### Mangue dos Sussurros
+
+| Item | Tipo | Efeito ou conteúdo | Ouro |
+| --- | --- | --- | ---: |
+| Broche da Vigília · Mangue dos Sussurros | Relíquia | +1 ataque · +26 PV · +16 mana | 137 |
+| Bússola de Jade · Mangue dos Sussurros | Relíquia | +2 ataque · +23 PV · +17 mana | 140 |
+| Medalhão do Vento · Mangue dos Sussurros | Relíquia | +3 ataque · +20 PV · +18 mana | 143 |
+| Ídolo de Âmbar · Mangue dos Sussurros | Relíquia | +4 ataque · +17 PV · +19 mana | 146 |
+| Sinete de Ferro · Mangue dos Sussurros | Relíquia | +5 ataque · +14 PV · +20 mana | 149 |
+| Dente do Predador · Mangue dos Sussurros | Relíquia | +6 ataque · +11 PV · +21 mana | 152 |
+| Chá de Lótus · Mangue dos Sussurros | Provisão | Recupera 10 PV e 59 mana | 20 |
+| Suco de Amora · Mangue dos Sussurros | Provisão | Recupera 20 PV e 49 mana | 20 |
+| Pão de Mel · Mangue dos Sussurros | Provisão | Recupera 30 PV e 39 mana | 20 |
+| Torta de Pêssego · Mangue dos Sussurros | Provisão | Recupera 40 PV e 29 mana | 20 |
+| Caldo de Raízes · Mangue dos Sussurros | Provisão | Recupera 50 PV e 19 mana | 20 |
+| Ensopado de Caça · Mangue dos Sussurros | Provisão | Recupera 60 PV e 9 mana | 20 |
+| Caixa do Mineiro · Mangue dos Sussurros | Kit | 5 × Minério · 5 × Essência · 1 × Poção | 65 |
+| Cesto da Herbalista · Mangue dos Sussurros | Kit | 5 × Erva · 5 × Minério · 2 × Poção | 60 |
+| Estojo do Alquimista · Mangue dos Sussurros | Kit | 5 × Essência · 5 × Minério · 3 × Poção | 85 |
+| Carga do Ferreiro · Mangue dos Sussurros | Kit | 5 × Lingote · 5 × Minério · 4 × Poção | 125 |
+| Maleta do Escriba · Mangue dos Sussurros | Kit | 5 × Tinta · 5 × Minério · 5 × Poção | 130 |
+| Saco do Lapidador · Mangue dos Sussurros | Kit | 5 × Pedra lisa · 5 × Minério · 6 × Poção | 125 |
+| Aljava de Brasas · Mangue dos Sussurros | Kit | 5 × Runa de fogo · 5 × Minério · 7 × Poção | 165 |
+| Aljava de Geada · Mangue dos Sussurros | Kit | 5 × Runa de gelo · 5 × Minério · 8 × Poção | 175 |
+
+### Jardim dos Gigantes
+
+| Item | Tipo | Efeito ou conteúdo | Ouro |
+| --- | --- | --- | ---: |
+| Broche da Vigília · Jardim dos Gigantes | Relíquia | +1 ataque · +28 PV · +16 mana | 139 |
+| Bússola de Jade · Jardim dos Gigantes | Relíquia | +2 ataque · +25 PV · +17 mana | 142 |
+| Medalhão do Vento · Jardim dos Gigantes | Relíquia | +3 ataque · +22 PV · +18 mana | 145 |
+| Ídolo de Âmbar · Jardim dos Gigantes | Relíquia | +4 ataque · +19 PV · +19 mana | 148 |
+| Sinete de Ferro · Jardim dos Gigantes | Relíquia | +5 ataque · +16 PV · +20 mana | 151 |
+| Dente do Predador · Jardim dos Gigantes | Relíquia | +6 ataque · +13 PV · +21 mana | 154 |
+| Chá de Lótus · Jardim dos Gigantes | Provisão | Recupera 11 PV e 59 mana | 21 |
+| Suco de Amora · Jardim dos Gigantes | Provisão | Recupera 21 PV e 49 mana | 21 |
+| Pão de Mel · Jardim dos Gigantes | Provisão | Recupera 31 PV e 39 mana | 21 |
+| Torta de Pêssego · Jardim dos Gigantes | Provisão | Recupera 41 PV e 29 mana | 21 |
+| Caldo de Raízes · Jardim dos Gigantes | Provisão | Recupera 51 PV e 19 mana | 21 |
+| Ensopado de Caça · Jardim dos Gigantes | Provisão | Recupera 61 PV e 9 mana | 21 |
+| Caixa do Mineiro · Jardim dos Gigantes | Kit | 6 × Minério · 5 × Essência · 1 × Poção | 69 |
+| Cesto da Herbalista · Jardim dos Gigantes | Kit | 6 × Erva · 5 × Minério · 2 × Poção | 64 |
+| Estojo do Alquimista · Jardim dos Gigantes | Kit | 6 × Essência · 5 × Minério · 3 × Poção | 92 |
+| Carga do Ferreiro · Jardim dos Gigantes | Kit | 6 × Lingote · 5 × Minério · 4 × Poção | 138 |
+| Maleta do Escriba · Jardim dos Gigantes | Kit | 6 × Tinta · 5 × Minério · 5 × Poção | 142 |
+| Saco do Lapidador · Jardim dos Gigantes | Kit | 6 × Pedra lisa · 5 × Minério · 6 × Poção | 134 |
+| Aljava de Brasas · Jardim dos Gigantes | Kit | 6 × Runa de fogo · 5 × Minério · 7 × Poção | 180 |
+| Aljava de Geada · Jardim dos Gigantes | Kit | 6 × Runa de gelo · 5 × Minério · 8 × Poção | 190 |
+
+### Vila das Forjas
+
+| Item | Tipo | Efeito ou conteúdo | Ouro |
+| --- | --- | --- | ---: |
+| Broche da Vigília · Vila das Forjas | Relíquia | +1 ataque · +18 PV · +19 mana | 132 |
+| Bússola de Jade · Vila das Forjas | Relíquia | +2 ataque · +15 PV · +20 mana | 135 |
+| Medalhão do Vento · Vila das Forjas | Relíquia | +3 ataque · +12 PV · +21 mana | 138 |
+| Ídolo de Âmbar · Vila das Forjas | Relíquia | +4 ataque · +9 PV · +22 mana | 141 |
+| Sinete de Ferro · Vila das Forjas | Relíquia | +5 ataque · +6 PV · +23 mana | 144 |
+| Dente do Predador · Vila das Forjas | Relíquia | +6 ataque · +3 PV · +24 mana | 147 |
+| Chá de Lótus · Vila das Forjas | Provisão | Recupera 6 PV e 60 mana | 17 |
+| Suco de Amora · Vila das Forjas | Provisão | Recupera 16 PV e 50 mana | 17 |
+| Pão de Mel · Vila das Forjas | Provisão | Recupera 26 PV e 40 mana | 17 |
+| Torta de Pêssego · Vila das Forjas | Provisão | Recupera 36 PV e 30 mana | 17 |
+| Caldo de Raízes · Vila das Forjas | Provisão | Recupera 46 PV e 20 mana | 17 |
+| Ensopado de Caça · Vila das Forjas | Provisão | Recupera 56 PV e 10 mana | 17 |
+| Caixa do Mineiro · Vila das Forjas | Kit | 1 × Minério · 6 × Essência · 1 × Poção | 56 |
+| Cesto da Herbalista · Vila das Forjas | Kit | 1 × Erva · 6 × Minério · 2 × Poção | 48 |
+| Estojo do Alquimista · Vila das Forjas | Kit | 1 × Essência · 6 × Minério · 3 × Poção | 61 |
+| Carga do Ferreiro · Vila das Forjas | Kit | 1 × Lingote · 6 × Minério · 4 × Poção | 77 |
+| Maleta do Escriba · Vila das Forjas | Kit | 1 × Tinta · 6 × Minério · 5 × Poção | 86 |
+| Saco do Lapidador · Vila das Forjas | Kit | 1 × Pedra lisa · 6 × Minério · 6 × Poção | 93 |
+| Aljava de Brasas · Vila das Forjas | Kit | 1 × Runa de fogo · 6 × Minério · 7 × Poção | 109 |
+| Aljava de Geada · Vila das Forjas | Kit | 1 × Runa de gelo · 6 × Minério · 8 × Poção | 119 |
+
+### Caldeira do Dragão
+
+| Item | Tipo | Efeito ou conteúdo | Ouro |
+| --- | --- | --- | ---: |
+| Broche da Vigília · Caldeira do Dragão | Relíquia | +1 ataque · +20 PV · +19 mana | 134 |
+| Bússola de Jade · Caldeira do Dragão | Relíquia | +2 ataque · +17 PV · +20 mana | 137 |
+| Medalhão do Vento · Caldeira do Dragão | Relíquia | +3 ataque · +14 PV · +21 mana | 140 |
+| Ídolo de Âmbar · Caldeira do Dragão | Relíquia | +4 ataque · +11 PV · +22 mana | 143 |
+| Sinete de Ferro · Caldeira do Dragão | Relíquia | +5 ataque · +8 PV · +23 mana | 146 |
+| Dente do Predador · Caldeira do Dragão | Relíquia | +6 ataque · +5 PV · +24 mana | 149 |
+| Chá de Lótus · Caldeira do Dragão | Provisão | Recupera 7 PV e 60 mana | 18 |
+| Suco de Amora · Caldeira do Dragão | Provisão | Recupera 17 PV e 50 mana | 18 |
+| Pão de Mel · Caldeira do Dragão | Provisão | Recupera 27 PV e 40 mana | 18 |
+| Torta de Pêssego · Caldeira do Dragão | Provisão | Recupera 37 PV e 30 mana | 18 |
+| Caldo de Raízes · Caldeira do Dragão | Provisão | Recupera 47 PV e 20 mana | 18 |
+| Ensopado de Caça · Caldeira do Dragão | Provisão | Recupera 57 PV e 10 mana | 18 |
+| Caixa do Mineiro · Caldeira do Dragão | Kit | 2 × Minério · 6 × Essência · 1 × Poção | 60 |
+| Cesto da Herbalista · Caldeira do Dragão | Kit | 2 × Erva · 6 × Minério · 2 × Poção | 52 |
+| Estojo do Alquimista · Caldeira do Dragão | Kit | 2 × Essência · 6 × Minério · 3 × Poção | 68 |
+| Carga do Ferreiro · Caldeira do Dragão | Kit | 2 × Lingote · 6 × Minério · 4 × Poção | 90 |
+| Maleta do Escriba · Caldeira do Dragão | Kit | 2 × Tinta · 6 × Minério · 5 × Poção | 98 |
+| Saco do Lapidador · Caldeira do Dragão | Kit | 2 × Pedra lisa · 6 × Minério · 6 × Poção | 102 |
+| Aljava de Brasas · Caldeira do Dragão | Kit | 2 × Runa de fogo · 6 × Minério · 7 × Poção | 124 |
+| Aljava de Geada · Caldeira do Dragão | Kit | 2 × Runa de gelo · 6 × Minério · 8 × Poção | 134 |
+
+### Bosque dos Esporos
+
+| Item | Tipo | Efeito ou conteúdo | Ouro |
+| --- | --- | --- | ---: |
+| Broche da Vigília · Bosque dos Esporos | Relíquia | +1 ataque · +22 PV · +19 mana | 136 |
+| Bússola de Jade · Bosque dos Esporos | Relíquia | +2 ataque · +19 PV · +20 mana | 139 |
+| Medalhão do Vento · Bosque dos Esporos | Relíquia | +3 ataque · +16 PV · +21 mana | 142 |
+| Ídolo de Âmbar · Bosque dos Esporos | Relíquia | +4 ataque · +13 PV · +22 mana | 145 |
+| Sinete de Ferro · Bosque dos Esporos | Relíquia | +5 ataque · +10 PV · +23 mana | 148 |
+| Dente do Predador · Bosque dos Esporos | Relíquia | +6 ataque · +7 PV · +24 mana | 151 |
+| Chá de Lótus · Bosque dos Esporos | Provisão | Recupera 8 PV e 60 mana | 19 |
+| Suco de Amora · Bosque dos Esporos | Provisão | Recupera 18 PV e 50 mana | 19 |
+| Pão de Mel · Bosque dos Esporos | Provisão | Recupera 28 PV e 40 mana | 19 |
+| Torta de Pêssego · Bosque dos Esporos | Provisão | Recupera 38 PV e 30 mana | 19 |
+| Caldo de Raízes · Bosque dos Esporos | Provisão | Recupera 48 PV e 20 mana | 19 |
+| Ensopado de Caça · Bosque dos Esporos | Provisão | Recupera 58 PV e 10 mana | 19 |
+| Caixa do Mineiro · Bosque dos Esporos | Kit | 3 × Minério · 6 × Essência · 1 × Poção | 64 |
+| Cesto da Herbalista · Bosque dos Esporos | Kit | 3 × Erva · 6 × Minério · 2 × Poção | 56 |
+| Estojo do Alquimista · Bosque dos Esporos | Kit | 3 × Essência · 6 × Minério · 3 × Poção | 75 |
+| Carga do Ferreiro · Bosque dos Esporos | Kit | 3 × Lingote · 6 × Minério · 4 × Poção | 103 |
+| Maleta do Escriba · Bosque dos Esporos | Kit | 3 × Tinta · 6 × Minério · 5 × Poção | 110 |
+| Saco do Lapidador · Bosque dos Esporos | Kit | 3 × Pedra lisa · 6 × Minério · 6 × Poção | 111 |
+| Aljava de Brasas · Bosque dos Esporos | Kit | 3 × Runa de fogo · 6 × Minério · 7 × Poção | 139 |
+| Aljava de Geada · Bosque dos Esporos | Kit | 3 × Runa de gelo · 6 × Minério · 8 × Poção | 149 |
+
+### Ossário Esquecido
+
+| Item | Tipo | Efeito ou conteúdo | Ouro |
+| --- | --- | --- | ---: |
+| Broche da Vigília · Ossário Esquecido | Relíquia | +1 ataque · +24 PV · +19 mana | 138 |
+| Bússola de Jade · Ossário Esquecido | Relíquia | +2 ataque · +21 PV · +20 mana | 141 |
+| Medalhão do Vento · Ossário Esquecido | Relíquia | +3 ataque · +18 PV · +21 mana | 144 |
+| Ídolo de Âmbar · Ossário Esquecido | Relíquia | +4 ataque · +15 PV · +22 mana | 147 |
+| Sinete de Ferro · Ossário Esquecido | Relíquia | +5 ataque · +12 PV · +23 mana | 150 |
+| Dente do Predador · Ossário Esquecido | Relíquia | +6 ataque · +9 PV · +24 mana | 153 |
+| Chá de Lótus · Ossário Esquecido | Provisão | Recupera 9 PV e 60 mana | 20 |
+| Suco de Amora · Ossário Esquecido | Provisão | Recupera 19 PV e 50 mana | 20 |
+| Pão de Mel · Ossário Esquecido | Provisão | Recupera 29 PV e 40 mana | 20 |
+| Torta de Pêssego · Ossário Esquecido | Provisão | Recupera 39 PV e 30 mana | 20 |
+| Caldo de Raízes · Ossário Esquecido | Provisão | Recupera 49 PV e 20 mana | 20 |
+| Ensopado de Caça · Ossário Esquecido | Provisão | Recupera 59 PV e 10 mana | 20 |
+| Caixa do Mineiro · Ossário Esquecido | Kit | 4 × Minério · 6 × Essência · 1 × Poção | 68 |
+| Cesto da Herbalista · Ossário Esquecido | Kit | 4 × Erva · 6 × Minério · 2 × Poção | 60 |
+| Estojo do Alquimista · Ossário Esquecido | Kit | 4 × Essência · 6 × Minério · 3 × Poção | 82 |
+| Carga do Ferreiro · Ossário Esquecido | Kit | 4 × Lingote · 6 × Minério · 4 × Poção | 116 |
+| Maleta do Escriba · Ossário Esquecido | Kit | 4 × Tinta · 6 × Minério · 5 × Poção | 122 |
+| Saco do Lapidador · Ossário Esquecido | Kit | 4 × Pedra lisa · 6 × Minério · 6 × Poção | 120 |
+| Aljava de Brasas · Ossário Esquecido | Kit | 4 × Runa de fogo · 6 × Minério · 7 × Poção | 154 |
+| Aljava de Geada · Ossário Esquecido | Kit | 4 × Runa de gelo · 6 × Minério · 8 × Poção | 164 |
+
+### Glaciar da Meia-Noite
+
+| Item | Tipo | Efeito ou conteúdo | Ouro |
+| --- | --- | --- | ---: |
+| Broche da Vigília · Glaciar da Meia-Noite | Relíquia | +1 ataque · +26 PV · +19 mana | 140 |
+| Bússola de Jade · Glaciar da Meia-Noite | Relíquia | +2 ataque · +23 PV · +20 mana | 143 |
+| Medalhão do Vento · Glaciar da Meia-Noite | Relíquia | +3 ataque · +20 PV · +21 mana | 146 |
+| Ídolo de Âmbar · Glaciar da Meia-Noite | Relíquia | +4 ataque · +17 PV · +22 mana | 149 |
+| Sinete de Ferro · Glaciar da Meia-Noite | Relíquia | +5 ataque · +14 PV · +23 mana | 152 |
+| Dente do Predador · Glaciar da Meia-Noite | Relíquia | +6 ataque · +11 PV · +24 mana | 155 |
+| Chá de Lótus · Glaciar da Meia-Noite | Provisão | Recupera 10 PV e 60 mana | 21 |
+| Suco de Amora · Glaciar da Meia-Noite | Provisão | Recupera 20 PV e 50 mana | 21 |
+| Pão de Mel · Glaciar da Meia-Noite | Provisão | Recupera 30 PV e 40 mana | 21 |
+| Torta de Pêssego · Glaciar da Meia-Noite | Provisão | Recupera 40 PV e 30 mana | 21 |
+| Caldo de Raízes · Glaciar da Meia-Noite | Provisão | Recupera 50 PV e 20 mana | 21 |
+| Ensopado de Caça · Glaciar da Meia-Noite | Provisão | Recupera 60 PV e 10 mana | 21 |
+| Caixa do Mineiro · Glaciar da Meia-Noite | Kit | 5 × Minério · 6 × Essência · 1 × Poção | 72 |
+| Cesto da Herbalista · Glaciar da Meia-Noite | Kit | 5 × Erva · 6 × Minério · 2 × Poção | 64 |
+| Estojo do Alquimista · Glaciar da Meia-Noite | Kit | 5 × Essência · 6 × Minério · 3 × Poção | 89 |
+| Carga do Ferreiro · Glaciar da Meia-Noite | Kit | 5 × Lingote · 6 × Minério · 4 × Poção | 129 |
+| Maleta do Escriba · Glaciar da Meia-Noite | Kit | 5 × Tinta · 6 × Minério · 5 × Poção | 134 |
+| Saco do Lapidador · Glaciar da Meia-Noite | Kit | 5 × Pedra lisa · 6 × Minério · 6 × Poção | 129 |
+| Aljava de Brasas · Glaciar da Meia-Noite | Kit | 5 × Runa de fogo · 6 × Minério · 7 × Poção | 169 |
+| Aljava de Geada · Glaciar da Meia-Noite | Kit | 5 × Runa de gelo · 6 × Minério · 8 × Poção | 179 |
+
+### Observatório Polar
+
+| Item | Tipo | Efeito ou conteúdo | Ouro |
+| --- | --- | --- | ---: |
+| Broche da Vigília · Observatório Polar | Relíquia | +1 ataque · +28 PV · +19 mana | 142 |
+| Bússola de Jade · Observatório Polar | Relíquia | +2 ataque · +25 PV · +20 mana | 145 |
+| Medalhão do Vento · Observatório Polar | Relíquia | +3 ataque · +22 PV · +21 mana | 148 |
+| Ídolo de Âmbar · Observatório Polar | Relíquia | +4 ataque · +19 PV · +22 mana | 151 |
+| Sinete de Ferro · Observatório Polar | Relíquia | +5 ataque · +16 PV · +23 mana | 154 |
+| Dente do Predador · Observatório Polar | Relíquia | +6 ataque · +13 PV · +24 mana | 157 |
+| Chá de Lótus · Observatório Polar | Provisão | Recupera 11 PV e 60 mana | 22 |
+| Suco de Amora · Observatório Polar | Provisão | Recupera 21 PV e 50 mana | 22 |
+| Pão de Mel · Observatório Polar | Provisão | Recupera 31 PV e 40 mana | 22 |
+| Torta de Pêssego · Observatório Polar | Provisão | Recupera 41 PV e 30 mana | 22 |
+| Caldo de Raízes · Observatório Polar | Provisão | Recupera 51 PV e 20 mana | 22 |
+| Ensopado de Caça · Observatório Polar | Provisão | Recupera 61 PV e 10 mana | 22 |
+| Caixa do Mineiro · Observatório Polar | Kit | 6 × Minério · 6 × Essência · 1 × Poção | 76 |
+| Cesto da Herbalista · Observatório Polar | Kit | 6 × Erva · 6 × Minério · 2 × Poção | 68 |
+| Estojo do Alquimista · Observatório Polar | Kit | 6 × Essência · 6 × Minério · 3 × Poção | 96 |
+| Carga do Ferreiro · Observatório Polar | Kit | 6 × Lingote · 6 × Minério · 4 × Poção | 142 |
+| Maleta do Escriba · Observatório Polar | Kit | 6 × Tinta · 6 × Minério · 5 × Poção | 146 |
+| Saco do Lapidador · Observatório Polar | Kit | 6 × Pedra lisa · 6 × Minério · 6 × Poção | 138 |
+| Aljava de Brasas · Observatório Polar | Kit | 6 × Runa de fogo · 6 × Minério · 7 × Poção | 184 |
+| Aljava de Geada · Observatório Polar | Kit | 6 × Runa de gelo · 6 × Minério · 8 × Poção | 194 |
+
+<!-- alforje:fim -->

@@ -99,11 +99,11 @@ function btn(label,op,i,q){
 function row(label,description,controls){
  return '<div class=row><div>'+label+'<small>'+description+'</small></div><div>'+controls+'</div></div>'
 }
-const services=['Cidades','Profissões','Feira','Banco','Estábulo','Contratos','Imóveis','Procurados']
+const services=['Cidades','Profissões','Feira','Banco','Estábulo','Contratos','Imóveis','Procurados','Alforje']
 let tab=0
 let stand=0
 function city(i){
- if(p.visiting&&i!==0)i=6
+ if(p.visiting&&i!==0&&i!==8)i=6
  tab=i
  const town=[3,4,17,18].includes(p.room),home=p.room===5
  let html='<button onclick="closePanel()">✕</button><b>'+services[i]+'</b><p>'+rooms[p.room]+' · '+p.gold+' moedas</p><hr>'
@@ -111,6 +111,8 @@ function city(i){
  html+='<button class="'+(i===j?'on':'')+'" onclick="city('+j+')">'+services[j]+'</button>'
  }
  html+='<hr>'
+ html+='<button onclick="city(8)">Alforje · '+Object.keys(p.supplies||{}).length+'</button>'
+ if(i===8){popup.innerHTML=html+supplyList(town);return}
  if(rules.isCapital(p.room)&&i>0&&i<7){
   const cap=rules.capital(p.room),[x,y]=cap.sites[i-1]
   html+=row(cap.districts[i-1],'Passaporte · '+(p.citySeals?.[p.room]?.length||0)+'/6',
@@ -139,7 +141,7 @@ function city(i){
  html+=row(name,rules.tradeInfo[j]+' · '+gearLabel(b.gear[0],b.name),p.trade===j?'◆ Ativa':btn('Aprender','trade',j))
  })
  }else if(i===2){
- html+='<em>Mercador Ivo</em>'
+ html+='<em>Mercador Ivo</em> <button onclick="city(8)">Catálogo regional</button>'
  for(let [j,cost] of rules.shop)html+=row(items[j],cost+' moedas por unidade',btn('×1','shop',j,1)+btn('×5','shop',j,5))
  }else if(i===3){
  html+='<em>Saldo · '+p.bank+' moedas</em><div class=deal><input id=amount type=number min=1 value=1><div>'+btn('Depositar','bank',0,'+amount.value')+btn('Sacar','bank',0,'-amount.value')+'</div></div><hr>Baú compartilhado com sua casa'
@@ -337,4 +339,33 @@ function elementTip(k,s){
  const pairs=rules.reactions.filter(([a,b])=>a===type||b===type).map(([a,b,name])=>rules.elementNames[a===type?b:a]+' → '+name)
  return '<div class="bond active"><strong style="color:'+rules.elementColors[type]+'">'+rules.elementNames[type]+'</strong> · Crítico '+stats.crit+'%'+(!type?' · Perfuração '+stats.pen+' pp':'')+detail+
  (k!==0&&k!==12?'<small>Combine em 4 s com outra classe · +30% PvE / +15% PvP<br>'+pairs.join('<br>')+'</small>':'')+'</div>'
+}
+
+let supplyRegion=-1,supplyPage=0
+function browseSupply(region,page){
+ supplyRegion=region
+ supplyPage=page
+ city(8)
+ popup.scrollTop=0
+}
+function supplyList(town){
+ const equipped=rules.sundries[p.relic]
+ let html='<p>'+(equipped?'◆ '+equipped.name+' · '+equipped.text:'Uma relíquia ativa por vez')+'</p>'
+ html+='<small>Caçadas do Atlas · Provisões compartilham 15 s de espera. '+(town?'Compre por região.':'Compre nas cidades.')+'</small><p><select style="max-width:100%" aria-label="Região" onchange="browseSupply(+this.value,0)"><option value="-1">Meus itens</option>'
+ for(const z of rules.provinces)html+='<option value="'+z.i+'" '+(supplyRegion===z.i?'selected':'')+'>'+z.name+'</option>'
+ html+='</select></p>'
+ const list=rules.sundries.filter(r=>supplyRegion<0?p.supplies?.[r.id]:r.region===supplyRegion)
+ if(!list.length)return html+'Escolha uma região para ver os 20 itens locais.'
+ const last=Math.ceil(list.length/10)-1
+ supplyPage=Math.min(last,supplyPage)
+ if(supplyPage)html+='<button onclick="browseSupply(supplyRegion,supplyPage-1)">‹</button>'
+ html+=' '+(supplyPage+1)+' / '+(last+1)+' '
+ if(supplyPage<last)html+='<button onclick="browseSupply(supplyRegion,supplyPage+1)">›</button>'
+ for(const r of list.slice(supplyPage*10,supplyPage*10+10)){
+  const n=p.supplies?.[r.id]||0
+  let buttons=n?btn(r.atk?(p.relic===r.id?'Remover':'Equipar'):r.contents?'Abrir':'Consumir','supplyUse',r.id):''
+  if(town&&!(n&&r.atk))buttons+=btn('Comprar · '+r.price,'supplyBuy',r.id)
+  html+=row(r.name+' × '+n,r.type+' · '+r.text,buttons)
+ }
+ return html
 }

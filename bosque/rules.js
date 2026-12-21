@@ -295,3 +295,36 @@ connectEldor('lua','boat',4,30,-103,18,-560,0)
 connectEldor('duas-coroas','boat',17,560,0,18,560,0)
 connectEldor('pomar-real','gate',17,-210,385,0,-1560,460)
 connectEldor('safira-real','gate',18,210,385,0,-1560,-440)
+
+// Stable IDs: province index and position in its 20-entry collection.
+rules.sundries=rules.provinces.flatMap(({i,name:origin})=>{
+ const x=i%6,y=Math.floor(i/6)
+ const list=[]
+ function add(label,type,price,text,data){
+  list.push({id:i*20+list.length,region:i,name:label+' · '+origin,type,price,text,...data})
+ }
+ ;['Broche da Vigília','Bússola de Jade','Medalhão do Vento','Ídolo de Âmbar','Sinete de Ferro','Dente do Predador'].forEach((label,j)=>{
+  const atk=j+1,hp=18-3*j+2*x,mp=4+3*y+j
+  add(label,'Relíquia',90+hp+mp+atk*5,'+'+atk+' ataque · +'+hp+' PV · +'+mp+' mana',{atk,hp,mp})
+ })
+ ;['Chá de Lótus','Suco de Amora','Pão de Mel','Torta de Pêssego','Caldo de Raízes','Ensopado de Caça'].forEach((label,j)=>{
+  const hp=6+10*j+x,mp=55-10*j+y
+  add(label,'Provisão',12+x+y,'Recupera '+hp+' PV e '+mp+' mana',{hp,mp})
+ })
+ ;['Caixa do Mineiro','Cesto da Herbalista','Estojo do Alquimista','Carga do Ferreiro','Maleta do Escriba','Saco do Lapidador','Aljava de Brasas','Aljava de Geada'].forEach((label,j)=>{
+  const k=[0,1,2,3,4,5,7,8][j],contents=[[k,x+1],[j===0?2:0,y+1],[6,1+j]]
+  const price=contents.reduce((total,[id,n])=>total+n*[4,4,7,13,12,9,10,15,15][id],0)
+  add(label,'Kit',price,contents.map(([id,n])=>n+' × '+rules.items[id]).join(' · '),{contents})
+ })
+ return list
+})
+const statsWithoutRelic=rules.stats
+rules.stats=function(p){
+ const s=statsWithoutRelic.call(this,p),r=rules.sundries[p.relic]
+ if(r?.atk){s.hp+=r.hp;s.mp+=r.mp;s.atk+=r.atk}
+ return s
+}
+rules.awardSupply=(p,id)=>{
+ const bag=p.supplies??={}
+ bag[id]=(bag[id]||0)+1
+}

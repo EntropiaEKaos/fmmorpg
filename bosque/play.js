@@ -1,5 +1,5 @@
 rooms.push(...rules.places)
-let accountName='',accountHeroes=[],journeyTab=0,selected,dragging
+let accountName='',accountHeroes=[],journeyTab=0,selected
 const guestList=()=>JSON.parse(localStorage.heroes||'[]')
 async function accountCall(op,extra={}){
  const res=await fetch('/account',{method:'POST',body:JSON.stringify({op,...extra})})
@@ -36,11 +36,12 @@ async function authenticate(op){
 }
 const weaponNames=['Espada','Machado','Arco','','Cajado']
 const pieceName=o=>o.name||(o.slot?rules.slots[o.slot]:weaponNames[o.kind])+' de '+rules.sets[o.set]
+const safePieceName=o=>pieceName(o).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 function comparison(el){
  let o=p.pack.find(o=>o.id===el.dataset.piece)
  if(!o)return ''
  let old=rules.loadout(p),next=rules.loadout(p,o),worn=p.worn[o.slot]===o.id
- let text='<strong style="color:'+rules.palette[o.rank]+'">'+rules.rarity[o.rank].toUpperCase()+(worn?' · EQUIPADO':'')+'</strong><h3>'+pieceName(o)+' +'+o.plus+'</h3>'
+ let text='<strong style="color:'+rules.palette[o.rank]+'">'+rules.rarity[o.rank].toUpperCase()+(worn?' · EQUIPADO':'')+'</strong><h3>'+safePieceName(o)+' +'+o.plus+'</h3>'
  text+='Atributo aleatório · +'+o.roll+' '+rules.affixes[o.affix]+'<br>Encanto · '+(rules.affixes[o.charm]||'nenhum')+'<br>Runas · '+(o.sockets.map(j=>rules.affixes[j]).join(', ')||'vazio')+' ('+o.sockets.length+'/'+(1+Math.floor(o.rank/2))+')'
  if(!o.slot)text+='<br>Alcance · '+[63,57,195,0,164][o.kind]
  if(!worn)text+='<div class=bond>Ao equipar<br>'+next.v.map((v,i)=>rules.affixes[i]+' '+(v-old.v[i]>=0?'+':'')+(v-old.v[i])).join(' · ')+'</div>'
@@ -68,35 +69,7 @@ function journey(j=0){
  const add=html=>area.insertAdjacentHTML('beforeend',html)
  const f=state.front
  if(j===0){
- add('<strong>VESTIMENTA</strong><p>Arraste uma peça para o espaço correspondente ou selecione e clique em Equipar.</p>')
- function grid(list,slots){
- let div=document.createElement('div');div.className='pieces';area.append(div)
- list.forEach((o,i)=>{
- let b=document.createElement('button');b.className='tile'
- if(o){
- b.dataset.piece=o.id;b.draggable=true;b.style.color=rules.palette[o.rank]
- b.innerHTML='<span>'+['⚔︎','♛','♜','✥','♟','◉'][o.slot]+'</span>'+rules.slots[o.slot]+' +'+o.plus
- if(o.id===selected)b.classList.add('on')
- b.onclick=()=>{selected=o.id;journey()}
- b.ondragstart=e=>{dragging=o;e.dataTransfer.setData('text/plain',o.id)}
- }else b.textContent=rules.slots[i]
- if(slots){b.ondragover=e=>e.preventDefault();b.ondrop=e=>{e.preventDefault();if(dragging?.slot===i&&!p.worn.includes(dragging.id))invoke('equip',0,dragging.id);dragging=null}}
- div.append(b)
- })
- }
- grid(p.worn.map(id=>p.pack.find(o=>o.id===id)),true)
- add('<hr><strong>MOCHILA　'+p.pack.length+' / 36</strong>')
- grid(p.pack.filter(o=>!p.worn.includes(o.id)))
- let o=p.pack.find(o=>o.id===selected)||p.pack[0]
- if(o){
- selected=o.id
- add('<hr><em data-piece="'+o.id+'" tabindex="0">'+pieceName(o)+' +'+o.plus+' · '+rules.rarity[o.rank]+'</em><br>')
- area.append(control(p.worn.includes(o.id)?'Remover':'Equipar','equip',0,o.id),control('Refinar · '+((o.plus+1)*5)+' ouro + 1 minério','refine',0,o.id),control('Reciclar','recycle',0,o.id))
- add('<p>Substituir encanto · 3 essências</p>')
- rules.affixes.forEach((v,i)=>area.append(control(v,'enchant',i,o.id)))
- add('<p>Gravar runa permanente · consome 1 carga</p>')
- ;['Fogo · ATQ','Gelo · PV','Vital · PM'].forEach((v,i)=>area.append(control(v,'socket',i,o.id)))
- }
+ renderEquipped(area,{workshop:true})
  add('<hr><strong>FORJA DE CONJUNTOS</strong><p>Madeira '+p.stock[1]+'/2 · Peixe '+p.stock[0]+'/1 · Minério '+p.bag[0]+'/2</p><select id=slotPick>'+rules.slots.map(s=>'<option>'+s+'</option>').join('')+'</select>')
  rules.sets.forEach((s,n)=>{let b=control(s);b.onclick=()=>invoke('forge',slotPick.selectedIndex,null,n);area.append(b)})
  }else if(j===1){

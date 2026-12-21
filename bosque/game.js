@@ -204,7 +204,7 @@ function init(){
 }
 function closePanel(){current=-1;popup.hidden=true;delete popup.dataset.view}
 function inventory(){return p.bag.map((n,i)=>n?(gearIds.includes(i)?gearLabel(i):items[i])+' × '+n:'').filter(Boolean).join(' · ')}
-function panel(i){
+function panel(i,details=false){
  if(!p)return
  current=i;popup.hidden=false;popup.dataset.view=i
  aim=null
@@ -229,6 +229,9 @@ function panel(i){
  popup.innerHTML+='<div class=row><div>'+(gearIds.includes(id)?gearLabel(id):items[id])+(q>1?' × '+q:'')+' <em>'+desc+'</em><small>'+req+'</small></div><button onclick="cmd.recipe='+j+'">'+(rules.craftLevel(p)<l?'Ofício '+l:'Criar')+'</button></div>'
  })
  }else if(i===1){
+ gearScreen=details?'details':'gear'
+ if(!details){renderEquipped(popup);return}
+ popup.insertAdjacentHTML('beforeend','<button type=button class=kit-back aria-label="Voltar para equipamentos" onclick="panel(1)">← Equipamentos</button>')
  let s=rules.stats(p)
  popup.innerHTML+='<strong>EQUIPAMENTO · '+(rules.trades[p.trade]||'Sem profissão')+'</strong><p>'+gearIds.map(j=>gearLabel(j,items[j]+(p.bag[j]?' ◆':' ◇'))).join('　')+'</p><hr>'
  popup.innerHTML+=(p.race?'Elfo':'Humano')+' · '+classes[p.job][0]+' · Nível '+p.level+'<br>XP '+p.xp+' / '+100*p.level+' · Ataque '+s.atk+' · Ouro '+p.gold+'<br>Abates '+p.kills+' · Honra PvP '+p.honor+'<hr>Domínio de combate +'+Math.floor(Math.sqrt(p.hits/5))+' · Coleta +'+Math.floor(Math.sqrt(p.gathers/10))+' · Ofício '+rules.craftLevel(p)
@@ -278,7 +281,7 @@ function panel(i){
  go.onclick=()=>{closePanel();Object.assign(cmd,{x:-35,y:655,auto:null})}
  }
  }else if(i===3){
- popup.innerHTML+='Clique em um aliado para selecionar ou em você para curar a si. E socorre. R e F são de Templários e Ocultistas. Só Necromantes ressuscitam com X. Y e U ativam a mira. O usa a mira da classe. M mostra as rotas. P atravessa uma passagem próxima. N abre as Crônicas. Q atinge inimigos ao redor. O Necromante invoca com Z. Saia das áreas vermelhas antes do impacto.<hr>K　Missões de Éldor<br>L　Diário, bestiário e estatísticas<br>Tab　Alternar alvo · Espaço　Atacar<br>Elites têm coroa, vida dobrada e deixam equipamento. Mantenha os abates em sequência por até 15 s para ganhar ouro adicional.<hr>WASD ou clique para andar. Clique em um inimigo para atacar ou em cristais e plantas para coletar. Atravesse o rio pela ponte.<hr>'+classes[p.job].slice(5).map((v,k)=>(k+1)+'　'+v+' · '+hintText(k)).join('<br>')+'<br>5　Poção<hr>'+runes.map((v,k)=>shortcuts[k+5]+'　'+items[v]+' · '+effects[k]).join('<br>')+'<hr>Shift + R　Montar ou desmontar<br>T　Cidades · V　Mercado · J　Expedições<br>C　Oficina · B　Personagem · M　Mapa<br>Enter　Chat · Esc　Fechar<br>O equipamento criado é aplicado automaticamente. No PvP, vencer rende honra, ouro e experiência. Ao cair fora da arena, aguarde até 30 s por ressurreição ou volte ao bosque.'
+ popup.innerHTML+='Clique em um aliado para selecionar ou em você para curar a si. E socorre. R e F são de Templários e Ocultistas. Só Necromantes ressuscitam com X. Y e U ativam a mira. O usa a mira da classe. M mostra as rotas. P atravessa uma passagem próxima. N abre as Crônicas. Q atinge inimigos ao redor. O Necromante invoca com Z. Saia das áreas vermelhas antes do impacto.<hr>K　Missões de Éldor<br>L　Diário, bestiário e estatísticas<br>Tab　Alternar alvo · Espaço　Atacar<br>Elites têm coroa, vida dobrada e deixam equipamento. Mantenha os abates em sequência por até 15 s para ganhar ouro adicional.<hr>WASD ou clique para andar. Clique em um inimigo para atacar ou em cristais e plantas para coletar. Atravesse o rio pela ponte.<hr>'+classes[p.job].slice(5).map((v,k)=>(k+1)+'　'+v+' · '+hintText(k)).join('<br>')+'<br>5　Poção<hr>'+runes.map((v,k)=>shortcuts[k+5]+'　'+items[v]+' · '+effects[k]).join('<br>')+'<hr>Shift + R　Montar ou desmontar<br>T　Cidades · V　Mercado · J　Expedições<br>C　Oficina · B　Personagem · M　Mapa · F2　Bolsa<br>Enter　Chat · Esc　Fechar<br>O equipamento criado é aplicado automaticamente. No PvP, vencer rende honra, ouro e experiência. Ao cair fora da arena, aguarde até 30 s por ressurreição ou volte ao bosque.'
  }else popup.innerHTML+='A cada três limos, ganhe 30 moedas e uma poção. Limos azuis ao norte e sul dão o dobro de experiência.<hr>Progresso　'+p.kills%3+' / 3'
 }
 function newHero(){
@@ -287,7 +290,8 @@ function newHero(){
 onkeydown=e=>{
  if(!p)return
  let k=e.key.toLowerCase()
- if(k==='escape'){cancelMagic();setTouchMenu(false);closePanel();document.activeElement.blur();return}
+ if(k==='escape'){const modal=!popup.hidden;cancelMagic();setTouchMenu(false);closePanel();if(!modal&&!bagWindow.hidden&&!bagPrefs.pinned)showBag(false);document.activeElement.blur();return}
+ if(k==='f2'){e.preventDefault();if(!e.repeat)showBag();return}
  if(e.target.tagName==='SELECT')return
  if(e.target.tagName==='INPUT')return
  if((k==='enter'||k===' ')&&e.target.id==='missions'){e.preventDefault();panel(4);return}
@@ -346,7 +350,7 @@ async function sync(){
  if(!old){
  token=localStorage.valdora=data.token
  if(!archive.some(h=>h.token===token)){archive.push({token,name:p.name});if(!accountName)localStorage.heroes=JSON.stringify(archive)}
- init();initSupport();initCommunity();initTouchActions();awaken.hidden=false;applyHud()
+ init();initBag();initSupport();initCommunity();initTouchActions();awaken.hidden=false;applyHud()
  }else{
  if(current===9&&(request.action||old.room!==p.room||old.pack.length!==p.pack.length||journeyTab>0&&journeyTab<5&&lastSecond!==Math.floor(state.now/1000))){
  let top=popup.scrollTop;journey(journeyTab);popup.scrollTop=top
@@ -368,15 +372,16 @@ async function sync(){
  if(p.gathers>old.gathers)tell('Coleta concluída · +4 XP')
  if(p.kills>old.kills)tell('+'+(p.gold-old.gold)+' ouro · +Essência')
  if(p.honor>old.honor)tell('Vitória PvP · +1 honra')
- if(p.pack.length>old.pack.length)tell('Nova peça · '+pieceName(p.pack.at(-1))+' [I]')
+ if(p.pack.length>old.pack.length)tell('Nova peça · '+pieceName(p.pack.at(-1))+' [F2]')
  if(!old.owned.includes(0)&&p.owned.includes(0))tell('Corcel recebido! Shift + R para montar.')
  else if(p.level>old.level)tell('Nível '+p.level+' · B para especializar')
- if(current===1&&(p.discipline?.length!==old.discipline?.length||rules.points(p)!==rules.points(old)||rules.attributePoints(p)!==rules.attributePoints(old))){const top=popup.scrollTop;panel(1);popup.scrollTop=top}
+ if(current===1&&gearScreen==='gear'&&(request.action||p.pack.length!==old.pack.length||p.level!==old.level||p.worn.some((id,i)=>id!==old.worn[i])))panel(1)
+ if(current===1&&gearScreen==='details'&&(p.discipline?.length!==old.discipline?.length||rules.points(p)!==rules.points(old)||rules.attributePoints(p)!==rules.attributePoints(old))){const top=popup.scrollTop;panel(1,true);popup.scrollTop=top}
  if(current===0&&(p.crafts!==old.crafts||p.gathers!==old.gathers||p.kills!==old.kills)){let top=popup.scrollTop;panel(0);popup.scrollTop=top}
  }
  if(data.note)tell(data.note)
  syncCastHud(data.casting,data.now);syncTouchActions()
- syncSupport();syncGrimoire(request.action);updateTip()
+ syncSupport();syncGrimoire(request.action);syncBag();updateTip()
  storyTracker()
  let s=rules.stats(p)
  document.querySelector('header div').textContent=p.match?(p.out?'ELIMINADO':p.team?'EQUIPE RUBRA':'EQUIPE AZUL'):state.front.raid?'⚔ INVASÃO NAS CIDADES':Math.sin(state.now/90000)<0?'☾ NOITE':'☀ DIA'

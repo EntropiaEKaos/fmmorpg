@@ -1,0 +1,62 @@
+/* The bag is a HUD surface, not a modal: only its own footprint intercepts input. */
+#bagToggle{align-self:stretch;min-width:54px;padding:4px 7px;color:#f5d393}
+#bagToggle kbd{display:block;color:#adbbb9;font:10px Arial}
+#bagWindow{position:fixed;z-index:9;isolation:isolate;display:flex;flex-direction:column;width:min(296px,calc(100vw - 12px));max-height:min(455px,calc(100dvh - 12px));border:1px solid #bd985b;border-radius:10px;background:linear-gradient(145deg,#17262cfb,#0a111bfc);box-shadow:0 12px 34px #020a10b8,inset 0 0 0 3px #080f16;color:#f5e8c7;overflow:hidden}
+#bagWindow[hidden]{display:none}
+#bagTop{display:flex;align-items:center;gap:5px;flex-shrink:0;padding:6px 7px;border-bottom:1px solid #9e81505c;background:linear-gradient(90deg,#343326,#17272d)}
+#bagTop button{padding:4px 7px;min-height:29px}
+#bagTitle{flex:1;font:bold 18px Georgia;color:#ffe0a0}
+#bagTop #bagHandle{position:relative;min-width:29px;cursor:grab;touch-action:none}
+#bagHandle:active{cursor:grabbing}
+#bagHandle span{position:static;display:block;background:none;color:#e2bd7d;font:22px/19px Georgia}
+#bagTabs{display:flex;gap:6px;padding:8px 9px 3px}
+#bagTabs button{flex:1;padding:5px 4px;font-size:12px}
+#bagWindow button[aria-pressed=true]{border-color:#f3ce82;background:#483c29}
+#bagBody{overflow:auto;overscroll-behavior:contain;min-height:0;padding:3px 9px 8px;scrollbar-width:thin;scrollbar-color:#927142 transparent}
+#bagFoot{display:flex;justify-content:space-between;gap:5px;border-top:1px solid #9e81505c;padding:7px 10px;font-size:11px;color:#efc985}
+.kit-hero{text-align:center;margin:4px 0 8px}
+.kit-hero strong{font:700 20px Georgia;letter-spacing:.4px}
+.kit-hero p{margin:3px 0 0;font-size:12px}
+.kit-paperdoll{display:grid;grid-template-columns:minmax(45px,62px) minmax(0,1fr) minmax(45px,62px);gap:8px;align-items:stretch}
+.kit-side{display:grid;grid-template-rows:repeat(3,1fr);gap:6px}
+.kit-left{grid-column:1;grid-row:1}.kit-right{grid-column:3;grid-row:1}
+.kit-portrait{grid-column:2;grid-row:1;display:grid;place-items:center;overflow:hidden;position:relative;border:1px solid #8a7148;border-radius:8px;background:radial-gradient(ellipse at 50% 47%,#8b72454d 0,transparent 55%),repeating-linear-gradient(130deg,#71959812 0 1px,transparent 1px 25px),linear-gradient(#263a40,#0a1821);box-shadow:inset 0 0 0 4px #0b141a,inset 0 -25px 36px #0009}
+.kit-portrait::before{content:"";position:absolute;left:10%;right:10%;top:10%;bottom:13%;border:1px solid #a4874f5e;border-radius:48% 48% 8% 8%;box-shadow:0 0 0 3px #c6a95d18,0 0 22px #c6a95d21}
+#popup .kit-portrait canvas{width:min(100%,184px);height:auto;position:relative;display:block}
+#popup .kit-tile,#bagWindow .kit-tile{float:none;margin:0;display:grid;place-content:center;gap:3px;text-align:center;padding:2px;min-width:0;position:relative;min-height:34px;color:var(--rarity,#8d8570);border:1px solid color-mix(in srgb,var(--rarity,#796348),#101a23 48%);border-radius:6px;background:radial-gradient(ellipse at 50% 35%,color-mix(in srgb,var(--rarity,#877558) 22%,#12202a),#0b121b);box-shadow:inset 0 0 0 2px #0b131a}
+#popup .kit-paperdoll .kit-tile{min-height:51px}
+#popup .kit-tile.kit-empty,#bagWindow .kit-tile.kit-empty{border-color:#806b463f;background:#0a141e;box-shadow:inset 0 0 0 2px #131f28;color:#9a917c}
+#popup .kit-tile.kit-selected,#bagWindow .kit-tile.kit-selected,#popup .kit-tile.kit-target{outline:2px solid #edc47e;outline-offset:-1px}
+.kit-tile .kit-icon{display:block;position:static;background:none;color:inherit;font:20px/1 Georgia;text-shadow:0 2px 2px #000}
+.kit-label,.kit-plus{font:10px/1.1 Arial;color:inherit}
+.kit-plus{position:absolute;bottom:1px;right:3px}
+.kit-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:9px;text-align:center}
+.kit-stats>div{border:1px solid #a384484f;background:#172630;padding:5px 2px;border-radius:5px;color:#bccdc9;font-size:10px}
+.kit-stats em{display:block;font:bold 16px Georgia}
+.kit-hint{font-size:11px;margin:5px 0}
+.kit-actions{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+#popup .kit-actions button,#popup .kit-detail button,#popup .kit-back{float:none;margin:0;padding:5px 8px;font-size:12px}
+#popup .kit-back{display:block;margin:0 0 8px}
+.kit-bag-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.kit-detail{margin-top:7px;border-top:1px solid #9c7b4f66;padding-top:6px}
+.kit-detail p{margin:1px 0 5px;font-size:11px}
+.kit-detail b{font:bold 14px Georgia}
+.kit-detail details{margin-top:5px;color:#dbc79f;font-size:12px}
+.kit-detail summary{cursor:pointer}
+.kit-detail details h3{font:15px Georgia;margin:4px 0}
+.kit-materials{display:grid;gap:4px}
+.kit-materials div{display:flex;justify-content:space-between;gap:8px;padding:7px 8px;border-radius:5px;background:#1a2832;color:#d1dad2;font-size:12px}
+@media(max-width:600px){
+ #bagWindow{width:min(248px,calc(100vw - 12px));max-height:min(345px,54dvh)}
+ #bagTop button{min-height:34px;min-width:30px}
+ #bagWindow .kit-tile{min-height:31px}
+ #bagToggle{min-width:46px;padding:4px;font-size:12px}
+ #bagToggle kbd{display:none}
+ #popup .kit-portrait canvas{max-height:185px;object-fit:contain}
+}
+@media(pointer:coarse){#bagWindow .kit-tile{touch-action:pan-y}}
+#bagTop{cursor:grab;touch-action:none}
+#bagTop:active{cursor:grabbing}
+#bagSelection{padding:0 9px 7px;max-height:32dvh;overflow:auto;overscroll-behavior:contain;flex-shrink:0}
+#bagSelection .kit-detail{margin-top:0}
+#bagSelection button{padding:5px 10px}

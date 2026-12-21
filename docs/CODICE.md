@@ -45,3 +45,11 @@ Ao tocar em uma magia de mira, toque no chão para confirmar ou use **Cancelar m
 | Necromante | 2 | Colheita dos Ossos | 10× Minério, 10× Essência, 4× Pedra lisa + 55 ouro | 23 / 11.5 s | Explosão de Sombra com dreno de 18%. Não invoca um servo. |
 | Tempestário | 1 | Condutor de Raios | 8× Minério, 5× Essência, 2× Lingote + 35 ouro | 22 / 10.4 s | Coloca um condutor no chão que pulsa uma vez em Raio e pode deixar marca. Não ativa a Maestria da Fenda elétrica. |
 | Tempestário | 2 | Corte Boreal | 11× Minério, 9× Essência, 3× Lingote + 55 ouro | 19 / 10 s | Disparo de Gelo em linha que imobiliza e prepara reações. Não conta como assinatura. |
+
+## 21/12/2026 · Ficha de equipamento e bolsa flutuante
+
+**Ficha do herói (B).** O retrato usa o mesmo pixel art do jogo e mostra o equipamento de verdade. Os seis encaixes são Elmo, Peitoral, Luvas, Arma, Botas e Anel; cores indicam raridade e os espaços vazios continuam visíveis. A ficha resume ataque, vida, mana, armadura e peças dos conjuntos ativos. Clique em **Atributos e talentos** para abrir a ficha de progressão; **Forja de conjuntos** leva ao Arsenal da Jornada, que continua permitindo forjar, refinar, encantar, gravar runas e reciclar.
+
+**Bolsa (F2 ou botão Bolsa).** É uma janela separada que não fecha ao clicar no mapa. Arraste a barra do título com mouse ou toque. Para mover pelo teclado, dê foco ao botão de arraste e use as setas. **Fixar** mantém a bolsa aberta ao pressionar Esc ou recarregar a página; **×** fecha, e **↺** restaura a posição. A posição é lembrada neste navegador. A bolsa tem abas de equipamentos e materiais/consumíveis. A capacidade de 36 peças conta tanto as guardadas quanto as equipadas; materiais empilháveis ficam à parte.
+
+**Equipar ou comparar.** Selecione uma peça e clique em **Equipar**. No desktop, também dá para arrastar uma peça da bolsa até o encaixe correto da ficha. Passe o cursor sobre a peça para ver a comparação de atributos; no celular, selecione e expanda **Comparar atributos**. Para remover uma peça, selecione-a na ficha e clique em **Desequipar**. A troca continua sendo validada pelo servidor.

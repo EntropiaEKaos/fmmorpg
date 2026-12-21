@@ -99,3 +99,20 @@ button:disabled{opacity:.48;cursor:default}#hero{display:inline-block;max-width:
 .huntGrid button{white-space:normal;line-height:1.35;text-align:left;min-height:68px;color:#fff5d8;border:1px solid #ffffff21;border-left:3px solid var(--gem);background:linear-gradient(120deg,var(--land),#101c2c);padding:9px}
 .huntGrid small{display:block;margin-top:5px;color:var(--gem)}
 .huntGrid button:hover{border-color:var(--gem);filter:brightness(1.24)}
+#popup[data-view="2"]{width:min(1010px,96vw);max-height:90dvh}
+#popup .worldBook{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(235px,1fr);gap:16px;margin:12px 0;line-height:1.42;text-align:left}
+#popup .worldBook button{float:none;white-space:normal;min-height:34px;margin:2px;padding:7px 12px}
+.seaTools{display:flex;align-items:center;gap:3px;flex-wrap:wrap;margin-bottom:7px}
+.seaTools strong{flex:1;font-size:13px}
+.seaFrame{border:1px solid #bea16a88;overflow:auto;aspect-ratio:10/9;max-width:100%;border-radius:8px;touch-action:pan-x pan-y}
+#popup .seaFrame canvas{display:block;width:100%;max-width:none;height:auto;cursor:pointer;position:static}
+.seaInfo{min-width:0;padding:12px;border:1px solid #7f9f993d;border-radius:8px;background:linear-gradient(150deg,#153438,#0a1928)}
+#popup .seaInfo input{box-sizing:border-box;width:100%;height:40px;background:#081d27;color:#fff;border:1px solid #6d868a;border-radius:6px;padding:9px}
+.seaInfo input+div{max-height:125px;overflow:auto;margin-bottom:12px}
+#popup .seaInfo small{color:#8fdcca;font-size:12px;float:none}
+.seaInfo h3,.seaInfo h4{margin:8px 0;color:#ffdb93}
+#popup .seaInfo p{font-size:13px;color:#c7d5dc;margin:8px 0}
+#popup .seaInfo div:last-child>button{background:#235553;border-color:#66beac;color:white;width:100%}
+.faunaRow{padding:6px 0;border-top:1px solid #aaccee26;font-size:14px}
+.voyage summary{padding:12px 0;color:#edcf99;cursor:pointer}
+@media(max-width:730px){#popup .worldBook{display:block}.seaInfo{margin-top:10px}.seaTools strong{font-size:11px}#popup .worldBook button{padding:6px 8px}}

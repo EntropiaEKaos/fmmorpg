@@ -229,22 +229,150 @@ Equipe uma elite e prepare-a até 12 segundos antes de acertar. A recarga compar
 
 Campanha opcional por ordens no painel Reinos. A semana começa na quinta-feira às 00h UTC. Escolha Althar, Sylvar ou Varkhan até o fim da semana. Converta um fragmento em suprimentos e use aríetes ou catapultas contra portões. O intervalo entre ordens é de 30 segundos. Capture acampamento, torre e castelo por 1, 2 e 3 pontos. O acampamento melhora entregas e a torre fortalece ataques. Repare objetivos aliados. Na virada da semana, resgate o prêmio da vitória antes de escolher a nova bandeira.
 
-## Atlas do Poente · As terras além do Farol
+## Atlas do Poente · Terras Boreais
 
-Abra **Mapa (M)** ou **Cidades → Atlas do Poente → Mapa** em campo aberto. Toque no nome de uma província para viajar ao círculo central. Para viajar, interrompa o ataque automático e fique oito segundos fora de combate. **Cedro** traz você de volta. Também dá para seguir a pé ou de montaria para oeste, passando pelas Ruínas do Farol.
+**Abra M em campo aberto** ou use **Cidades → Atlas do Poente → Mapa**. Toque em uma região para consultar a fauna e o grau de dificuldade. Use **+** e **−** para ajustar o zoom. Arraste o mapa ampliado no celular ou use a rolagem no computador. Procure por lugar, bioma, marco ou criatura, mesmo sem acentos. A busca por “mamute”, por exemplo, leva ao Glaciar da Meia-Noite.
 
-As 24 províncias são contíguas. Cada uma mede 1.000 por 900 unidades e contém 14 criaturas comuns, uma elite com ataques sinalizados e cinco pontos de coleta. As colunas abaixo seguem do sul para o norte. Os graus indicam dificuldade, sem bloqueio por nível.
+![Mapa interativo das 36 províncias](imagens/terras-boreais.png)
 
-| Faixa de leste para oeste | Sul | Centro-sul | Centro-norte | Norte |
-| --- | --- | --- | --- | --- |
-| 1 | Pomar da Alvorada | Bosque das Safiras | Ruínas de Vitra | Charco das Almas |
-| 2 | Vale das Orquídeas | Fiorde de Nacre | Dunas de Mirra | Templo da Chuva |
-| 3 | Mata do Eclipse | Fornalha de Bronze | Jardins Suspensos | Tundra das Estrelas |
-| 4 | Pântano Carmesim | Minas do Zênite | Selva dos Sinos | Deserto de Ossos |
-| 5 | Abismo de Coral | Pinhal de Prata | Coroa das Cinzas | Monte do Relâmpago |
-| 6 | Catedral Submersa | Necrópole de Sal | Véu das Auroras | Trono do Crepúsculo |
+**Viagem e exploração.** Toque em **Viajar** fora de combate, sem ataque automático e após oito segundos de trégua. Também dá para seguir a pé ou de montaria para oeste pelas Ruínas do Farol. **Cedro** leva você de volta. As 12 regiões novas ficam ao norte das 24 originais. O atlas cobre uma faixa de 6.000 por 5.400 unidades. As fronteiras curvas seguem a posição real do herói.
 
-![Oráculo no Véu das Auroras](imagens/atlas-aurora.png)
+- A estrela marca a província atual. As regiões inéditas aparecem escurecidas. Ao entrar nelas, você revela a cor e registra a visita. O número de cada destino indica dificuldade de 1 a 5, sem bloqueio de nível.
+- Cada região tem um marco fora do círculo de chegada. Siga a linha pontilhada ou selecione **Caminhar ao marco**. Chegue a até 35 unidades para ganhar 10 moedas por grau, uma única vez por herói. Os 36 marcos valem 1.080 moedas ao todo. O losango dourado registra a descoberta.
+- Cada província tem seis pontos de coleta e 21 criaturas. São sete nativas, sete em patrulha, seis com ataques de área e um guardião de elite. Os círculos de ataque têm raio de 27 unidades para os atacantes de área e 55 para os guardiões. Saia antes do impacto.
+- Os cursos de água, gelo e lava indicam o terreno e podem ser atravessados. As cores e o relevo são visuais. A afinidade da fauna altera o dano em combate.
+
+![Bosque dos Esporos](imagens/bosque-esporos.png)
+
+### Bestiário do Poente · 144 registros
+
+Abra **Diário (L) → Bestiário → Atlas do Poente** para ver as espécies por província e o total de abates. O mapa também exibe os quatro registros da região selecionada. Os nomes dos guardiões substituem a antiga designação de matriarca. Abates anteriores com a designação antiga continuam no salvamento, sem contar para o novo nome.
+
+<!-- atlas:inicio -->
+
+#### Pradaria
+
+Resistência a Luz (−25% de dano recebido). Fraqueza a Sombra (+20%).
+
+| Região e grau | Centro | Nativa | Patrulha | Ataque em área | Guardião | Marco e coordenadas |
+| --- | --- | --- | --- | --- | --- | --- |
+| Pomar da Alvorada · 1 | -1560, 460 | Raposa solar | Lebre dourada | Melro do orvalho | Íris, a colhedora | Pedra do Sol · -1269, 567 |
+
+#### Cristal
+
+Resistência a Raio (−25% de dano recebido). Fraqueza a Sombra (+20%).
+
+| Região e grau | Centro | Nativa | Patrulha | Ataque em área | Guardião | Marco e coordenadas |
+| --- | --- | --- | --- | --- | --- | --- |
+| Bosque das Safiras · 1 | -1560, -440 | Cervo celeste | Vespa prismática | Golem de safira | Azel, o lapidador | Prisma Antigo · -1858, -348 |
+| Minas do Zênite · 3 | -4560, -440 | Golem de cristal | Morcego do zênite | Aranha de quartzo | Broca profunda | Prisma Antigo · -4249, -390 |
+
+#### Ruínas
+
+Sem afinidade elemental. A armadura reduz o dano físico.
+
+| Região e grau | Centro | Nativa | Patrulha | Ataque em área | Guardião | Marco e coordenadas |
+| --- | --- | --- | --- | --- | --- | --- |
+| Ruínas de Vitra · 1 | -1560, -1340 | Autômato de cobre | Chacal de cobre | Corvo de bronze | O relojoeiro | Arco Perdido · -1412, -1584 |
+| Templo da Chuva · 2 | -2560, -2240 | Serpente índigo | Rã da chuva | Vigia índigo | Iara dos trovões | Arco Perdido · -2585, -2515 |
+| Necrópole de Sal · 4 | -6560, -440 | Cavaleiro vazio | Cão de sal | Espectro das urnas | Regente do vazio | Arco Perdido · -6288, -300 |
+| Vila das Forjas · 4 | -4560, -3140 | Sentinela de latão | Rato de latão | Faísca da bigorna | Mestre do fole | Arco Perdido · -4873, -3179 |
+| Ossário Esquecido · 5 | -5560, -4040 | Gárgula de sal | Guardião de ossos | Cobra da cripta | A voz das tumbas | Arco Perdido · -5715, -4281 |
+
+#### Mangue
+
+Resistência a Sombra (−25% de dano recebido). Fraqueza a Luz (+20%).
+
+| Região e grau | Centro | Nativa | Patrulha | Ataque em área | Guardião | Marco e coordenadas |
+| --- | --- | --- | --- | --- | --- | --- |
+| Charco das Almas · 1 | -1560, -2240 | Lume errante | Enguia das almas | Aranha do junco | A bruxa da turfa | Totem da Bruma · -1481, -1973 |
+| Pântano Carmesim · 3 | -4560, 460 | Sapo de sangue | Víbora de sangue | Mosquito rubro | A viúva escarlate | Totem da Bruma · -4750, 240 |
+| Mangue dos Sussurros · 4 | -3560, -3140 | Jacaré musgoso | Sapo sussurrante | Mosca do lodo | Avô do mangue | Totem da Bruma · -3543, -3416 |
+
+#### Selva
+
+Resistência a Luz (−25% de dano recebido). Fraqueza a Sombra (+20%).
+
+| Região e grau | Centro | Nativa | Patrulha | Ataque em área | Guardião | Marco e coordenadas |
+| --- | --- | --- | --- | --- | --- | --- |
+| Vale das Orquídeas · 1 | -2560, 460 | Louva-a-deus real | Gato das orquídeas | Cobra violeta | Rainha das pétalas | Árvore-Mãe · -2825, 310 |
+| Jardins Suspensos · 2 | -3560, -1340 | Vespa de jade | Lagarto de jade | Cervo florido | Dama das raízes | Árvore-Mãe · -3325, -1525 |
+| Selva dos Sinos · 3 | -4560, -1340 | Javali de âmbar | Macaco sineiro | Papagaio de âmbar | O badalo vivo | Árvore-Mãe · -4828, -1194 |
+| Jardim dos Gigantes · 4 | -3560, -4040 | Besouro de pétala | Corça gigante | Borboleta imperial | A jardineira | Árvore-Mãe · -3360, -3827 |
+
+#### Glaciar
+
+Resistência a Gelo (−25% de dano recebido). Fraqueza a Fogo (+20%).
+
+| Região e grau | Centro | Nativa | Patrulha | Ataque em área | Guardião | Marco e coordenadas |
+| --- | --- | --- | --- | --- | --- | --- |
+| Fiorde de Nacre · 1 | -2560, -440 | Urso de pérola | Foca de gelo | Gaivota de nácar | O quebra-gelo | Pilar de Gelo · -2248, -486 |
+| Tundra das Estrelas · 2 | -3560, -2240 | Lince de neve | Arminho boreal | Coruja estelar | Koru, o silencioso | Pilar de Gelo · -3590, -1965 |
+| Glaciar da Meia-Noite · 5 | -6560, -3140 | Mamute de safira | Leopardo do gelo | Morcego de geada | O marfim eterno | Pilar de Gelo · -6260, -3054 |
+
+#### Deserto
+
+Resistência a Fogo (−25% de dano recebido). Fraqueza a Gelo (+20%).
+
+| Região e grau | Centro | Nativa | Patrulha | Ataque em área | Guardião | Marco e coordenadas |
+| --- | --- | --- | --- | --- | --- | --- |
+| Dunas de Mirra · 2 | -2560, -1340 | Escorpião de vidro | Serpente dourada | Abutre das dunas | Sahir, o escaldante | Obelisco · -2754, -1122 |
+| Deserto de Ossos · 3 | -4560, -2240 | Verme de marfim | Hiena de marfim | Escaravelho de osso | Rei da carcaça | Obelisco · -4475, -2506 |
+| Mar de Vidro · 3 | -2560, -4040 | Basilisco de sílica | Escorpião de sílica | Chacal espelhado | O prisma vivo | Obelisco · -2786, -3847 |
+
+#### Vulcão
+
+Resistência a Fogo (−25% de dano recebido). Fraqueza a Gelo (+20%).
+
+| Região e grau | Centro | Nativa | Patrulha | Ataque em área | Guardião | Marco e coordenadas |
+| --- | --- | --- | --- | --- | --- | --- |
+| Fornalha de Bronze · 2 | -3560, -440 | Salamandra ígnea | Cão de bronze | Escorpião da forja | O fundidor | Altar de Cinzas · -3876, -442 |
+| Coroa das Cinzas · 4 | -5560, -1340 | Draco do ocaso | Gato de fuligem | Salamandra do ocaso | Garra de cinza | Altar de Cinzas · -5267, -1443 |
+| Caldeira do Dragão · 4 | -4560, -4040 | Serpe do magma | Besouro de lava | Grifo de carvão | A garganta ardente | Altar de Cinzas · -4299, -4196 |
+
+#### Litoral
+
+Resistência a Gelo (−25% de dano recebido). Fraqueza a Fogo (+20%).
+
+| Região e grau | Centro | Nativa | Patrulha | Ataque em área | Guardião | Marco e coordenadas |
+| --- | --- | --- | --- | --- | --- | --- |
+| Abismo de Coral · 3 | -5560, 460 | Quimera coralina | Caranguejo coral | Arraia de névoa | Dama dos recifes | Farol · -5417, 706 |
+| Catedral Submersa · 4 | -6560, 460 | Sentinela das marés | Serpente da maré | Medusa do sino | O bispo afogado | Farol · -6652, 196 |
+| Baía das Lanternas · 3 | -1560, -3140 | Lontra de âmbar | Siri da lanterna | Garça de âmbar | Capitã da baía | Farol · -1522, -2866 |
+| Ilhas do Albatroz · 3 | -1560, -4040 | Albatroz azul | Tartaruga de espuma | Raia azul | O almirante alado | Farol · -1800, -4220 |
+
+#### Cogumelos
+
+Resistência a Sombra (−25% de dano recebido). Fraqueza a Luz (+20%).
+
+| Região e grau | Centro | Nativa | Patrulha | Ataque em área | Guardião | Marco e coordenadas |
+| --- | --- | --- | --- | --- | --- | --- |
+| Mata do Eclipse · 2 | -3560, 460 | Pantera lunar | Esporo noturno | Mariposa lunar | Umbra, a devoradora | Coroa Fúngica · -3329, 648 |
+| Trono do Crepúsculo · 4 | -6560, -2240 | Devorador de sóis | Morcego solar | Aracnídeo do poente | O último monarca | Coroa Fúngica · -6376, -2464 |
+| Bosque dos Esporos · 5 | -5560, -3140 | Micélio errante | Lesma de esporos | Aranha fúngica | O enxame branco | Coroa Fúngica · -5632, -2871 |
+
+#### Montanha
+
+Resistência a Raio (−25% de dano recebido). Fraqueza a Sombra (+20%).
+
+| Região e grau | Centro | Nativa | Patrulha | Ataque em área | Guardião | Marco e coordenadas |
+| --- | --- | --- | --- | --- | --- | --- |
+| Pinhal de Prata · 3 | -5560, -440 | Lobo de aço | Alce de prata | Falcão do pinhal | O alfa de ferro | Mirante · -5856, -537 |
+| Monte do Relâmpago · 4 | -5560, -2240 | Grifo elétrico | Bode elétrico | Golem do trovão | Tor, o fulminante | Mirante · -5696, -1991 |
+| Cânion dos Titãs · 3 | -2560, -3140 | Carneiro de ferro | Águia ferrugem | Colosso de basalto | O titã partido | Mirante · -2244, -3149 |
+
+#### Aurora
+
+Resistência a Raio (−25% de dano recebido). Fraqueza a Sombra (+20%).
+
+| Região e grau | Centro | Nativa | Patrulha | Ataque em área | Guardião | Marco e coordenadas |
+| --- | --- | --- | --- | --- | --- | --- |
+| Véu das Auroras · 4 | -6560, -1340 | Fênix boreal | Raposa das luzes | Serpe do véu | O primeiro clarão | Astrolábio · -6869, -1283 |
+| Observatório Polar · 5 | -6560, -4040 | Dragão de aurora | Sentinela polar | Lobo das constelações | A estrela caída | Astrolábio · -6848, -3926 |
+
+<!-- atlas:fim -->
+
+![Caldeira do Dragão](imagens/caldeira-dragao.png)
 
 ### Quatro novas classes
 

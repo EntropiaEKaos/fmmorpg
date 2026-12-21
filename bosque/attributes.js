@@ -190,7 +190,7 @@ rules.battleStats=p=>{
  return {crit:crit+(sets[1]>=2?5:0),pen:pen+(sets[2]>=2?5:0),
  armor:(plate?5+2*plate.rank:0)+(p.bag?.[12]?5:0),ward:ward+(sets[0]>=2?5:0)}
 }
-rules.affinity=m=>m.west?3:({1:1,2:2,6:3,7:1,8:2,9:4,10:1,11:3,12:4,13:5,15:4,16:5})[m.room]||0
+rules.affinity=m=>m.atlas!=null?rules.provinces[m.atlas].affinity:m.west?3:({1:1,2:2,6:3,7:1,8:2,9:4,10:1,11:3,12:4,13:5,15:4,16:5})[m.room]||0
 rules.defenses=m=>{
  if(!m.tier)return rules.battleStats(m)
  const type=rules.affinity(m)

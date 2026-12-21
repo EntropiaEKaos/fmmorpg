@@ -186,5 +186,95 @@ rules.provinces=[
 ].map(([name,beast,base,light,accent],i)=>({
  name,beast,base,light,accent,i,x:-1560-1000*Math.floor(i/4),y:460-900*(i%4),tier:1+Math.floor(i/6)
 }))
-rules.province=(x,y)=>x< -1060&&x>=-7060&&y<910&&y>=-2690?
- rules.provinces[Math.floor((-1060-x)/1000)*4+Math.min(3,Math.floor((910-y)/900))]:null
+
+// Keep the original indexes stable for saves, waypoints and travel requests.
+const borealLands=[
+ ['Baía das Lanternas','Lontra de âmbar','#105565','#319398','#ffcf74'],
+ ['Ilhas do Albatroz','Albatroz azul','#23456a','#4793ac','#cdfbff'],
+ ['Cânion dos Titãs','Carneiro de ferro','#773b2b','#bc7042','#ffbd64'],
+ ['Mar de Vidro','Basilisco de sílica','#956437','#d59f5c','#ffffbb'],
+ ['Mangue dos Sussurros','Jacaré musgoso','#18443b','#40826b','#c4fa75'],
+ ['Jardim dos Gigantes','Besouro de pétala','#374952','#897ba1','#ff95ca'],
+ ['Vila das Forjas','Sentinela de latão','#483434','#965344','#ff9964'],
+ ['Caldeira do Dragão','Serpe do magma','#43202b','#8b342d','#ff663a'],
+ ['Bosque dos Esporos','Micélio errante','#332959','#764d93','#e9a7ff'],
+ ['Ossário Esquecido','Gárgula de sal','#3a354b','#767187','#e0d5ff'],
+ ['Glaciar da Meia-Noite','Mamute de safira','#224164','#6fa7c6','#a6ffff'],
+ ['Observatório Polar','Dragão de aurora','#172847','#396399','#6effcc']
+]
+borealLands.forEach(([name,beast,base,light,accent],j)=>rules.provinces.push({
+ name,beast,base,light,accent,i:24+j,x:-1560-Math.floor(j/2)*1000,y:-3140-j%2*900,tier:3+Math.floor(j/4)
+}))
+rules.biomes=['Pradaria','Cristal','Ruínas','Mangue','Selva','Glaciar','Deserto','Vulcão','Litoral','Cogumelos','Montanha','Aurora']
+const fauna=[
+ [0,0,'Lebre dourada','Melro do orvalho','Íris, a colhedora'],
+ [1,1,'Vespa prismática','Golem de safira','Azel, o lapidador'],
+ [2,2,'Chacal de cobre','Corvo de bronze','O relojoeiro'],
+ [3,3,'Enguia das almas','Aranha do junco','A bruxa da turfa'],
+ [4,4,'Gato das orquídeas','Cobra violeta','Rainha das pétalas'],
+ [5,0,'Foca de gelo','Gaivota de nácar','O quebra-gelo'],
+ [6,5,'Serpente dourada','Abutre das dunas','Sahir, o escaldante'],
+ [2,6,'Rã da chuva','Vigia índigo','Iara dos trovões'],
+ [9,0,'Esporo noturno','Mariposa lunar','Umbra, a devoradora'],
+ [7,6,'Cão de bronze','Escorpião da forja','O fundidor'],
+ [4,4,'Lagarto de jade','Cervo florido','Dama das raízes'],
+ [5,0,'Arminho boreal','Coruja estelar','Koru, o silencioso'],
+ [3,5,'Víbora de sangue','Mosquito rubro','A viúva escarlate'],
+ [1,2,'Morcego do zênite','Aranha de quartzo','Broca profunda'],
+ [4,0,'Macaco sineiro','Papagaio de âmbar','O badalo vivo'],
+ [6,6,'Hiena de marfim','Escaravelho de osso','Rei da carcaça'],
+ [8,4,'Caranguejo coral','Arraia de névoa','Dama dos recifes'],
+ [10,0,'Alce de prata','Falcão do pinhal','O alfa de ferro'],
+ [7,4,'Gato de fuligem','Salamandra do ocaso','Garra de cinza'],
+ [10,4,'Bode elétrico','Golem do trovão','Tor, o fulminante'],
+ [8,2,'Serpente da maré','Medusa do sino','O bispo afogado'],
+ [2,2,'Cão de sal','Espectro das urnas','Regente do vazio'],
+ [11,4,'Raposa das luzes','Serpe do véu','O primeiro clarão'],
+ [9,3,'Morcego solar','Aracnídeo do poente','O último monarca'],
+ [8,0,'Siri da lanterna','Garça de âmbar','Capitã da baía'],
+ [8,4,'Tartaruga de espuma','Raia azul','O almirante alado'],
+ [10,1,'Águia ferrugem','Colosso de basalto','O titã partido'],
+ [6,6,'Escorpião de sílica','Chacal espelhado','O prisma vivo'],
+ [3,6,'Sapo sussurrante','Mosca do lodo','Avô do mangue'],
+ [4,5,'Corça gigante','Borboleta imperial','A jardineira'],
+ [2,2,'Rato de latão','Faísca da bigorna','Mestre do fole'],
+ [7,6,'Besouro de lava','Grifo de carvão','A garganta ardente'],
+ [9,3,'Lesma de esporos','Aranha fúngica','O enxame branco'],
+ [2,4,'Guardião de ossos','Cobra da cripta','A voz das tumbas'],
+ [5,0,'Leopardo do gelo','Morcego de geada','O marfim eterno'],
+ [11,4,'Sentinela polar','Lobo das constelações','A estrela caída']
+]
+rules.provinces.forEach((z,i)=>{
+ const [b,form,a,c,boss]=fauna[i]
+ z.biome=b;z.species=[z.beast,a,c,boss]
+ z.forms=[form,...[[0,4],[4,2],[0,4],[6,5],[0,6],[0,4],[6,4],[0,5],[5,4],[3,4],[1,4],[0,6]][b],(form+2)%7]
+ z.affinity=[5,3,0,4,5,2,1,1,2,4,3,3][b]
+})
+rules.province=(x,y)=>{
+ if(x>=-1060||x<=-7060||y>=910||y<=-4490)return null
+ const [u,v]=rules.worldCell(x,y)
+ const col=Math.floor(u),row=Math.floor(v)
+ return rules.provinces[row<4?col*4+row:24+col*2+row-4]
+}
+// Two reversible shears make roads and edges continuous across adjacent areas.
+const bendX=v=>.13*Math.sin(Math.PI*v)*Math.cos(2.7*v)
+const bendY=u=>.11*Math.sin(Math.PI*u)*Math.cos(3.6*u)
+const unbend=(x,k)=>x<.25+k?x/(1+4*k):x>5.75+k?6-(6-x)/(1-4*k):x-k
+rules.worldCell=(x,y)=>{
+ const a=(-1060-x)/1000,b=(910-y)/900
+ const u=unbend(a,bendX(b))
+ return [u,unbend(b,bendY(u))]
+}
+rules.worldPoint=(u,v)=>{
+ const b=v+bendY(u)*Math.min(1,v*4,(6-v)*4)
+ const a=u+bendX(b)*Math.min(1,u*4,(6-u)*4)
+ return [-1060-a*1000,910-b*900]
+}
+// Survey monuments stay inside their home region and away from the portal.
+for(const z of rules.provinces){
+ const angle=z.i*2.39996+.4
+ z.monument={
+  name:['Pedra do Sol','Prisma Antigo','Arco Perdido','Totem da Bruma','Árvore-Mãe','Pilar de Gelo','Obelisco','Altar de Cinzas','Farol','Coroa Fúngica','Mirante','Astrolábio'][z.biome],
+  x:z.x+Math.round(316*Math.cos(angle)),y:z.y+Math.round(276*Math.sin(angle))
+ }
+}

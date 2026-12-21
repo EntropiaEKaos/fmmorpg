@@ -11,10 +11,10 @@ import {createEcos} from './ecos.mjs'
 
 const mobs=[],nodes=[]
 populate(mobs,nodes)
-assert.equal(new Set([...mobs,...nodes].map(o=>o.id)).size,480)
+assert.equal(new Set([...mobs,...nodes].map(o=>o.id)).size,972)
 for(const z of rules.provinces){
  const hunt=mobs.filter(a=>a.atlas===z.i)
- assert.equal(hunt.length,15)
+ assert.equal(hunt.length,21)
  assert.equal(hunt.filter(a=>a.elite).length,1)
  for(const a of [...hunt,...nodes.filter(a=>a.atlas===z.i)])assert.equal(rules.province(a.x,a.y),z)
 }
@@ -78,4 +78,40 @@ assert.equal(lands.passable(q,...rules.keeps[0],t+50000),false)
 assert.equal(lands.passable(p,...rules.keeps[0],t+50000),true)
 lands.tick(t+604800000)
 assert.equal(p.x,0)
-console.log('Atlas: 24 províncias, 4 classes, PvP por facção, escolta, interceptação, brecha e fim da campanha OK')
+console.log('Atlas: 36 províncias, 4 classes, PvP por facção, escolta, interceptação, brecha e fim da campanha OK')
+assert.equal(new Set(rules.provinces.flatMap(z=>z.species)).size,144)
+for(let i=0;i<60;i++)for(let j=0;j<60;j++){
+ const u=(i+.5)/10,v=(j+.5)/10
+ const [x,y]=rules.worldPoint(u,v),[a,b]=rules.worldCell(x,y)
+ assert.ok(Math.abs(a-u)<1e-7&&Math.abs(b-v)<1e-7)
+ assert.ok(rules.province(x,y))
+}
+const temp=[]
+const patrol=populate(temp,[])
+for(const t of [0,3000,6000,9000]){
+ patrol(t)
+ for(const m of temp)assert.equal(rules.province(m.x,m.y)?.i,m.atlas)
+}
+const traveler=create(8),explorer=atlas({},new Map([[8,traveler]]),()=>{})
+for(const z of rules.provinces){
+ explorer.travel(traveler,z.i,t)
+ explorer.tick(t+=500)
+}
+assert.equal(traveler.explored.length,36)
+traveler.gold=0
+const initialGold=traveler.gold
+for(const z of rules.provinces){
+ const {x,y}=z.monument
+ assert.equal(rules.province(x,y),z)
+ Object.assign(traveler,{x,y})
+ explorer.tick(t+=200)
+ explorer.tick(t+=200)
+}
+assert.equal(traveler.monuments.length,36)
+assert.equal(traveler.gold-initialGold,rules.provinces.reduce((s,z)=>s+10*z.tier,0))
+for(const z of rules.provinces){
+ for(let step=0;step<=35;step++){
+  const x=z.x+(z.monument.x-z.x)*step/35,y=z.y+(z.monument.y-z.y)*step/35
+  for(const a of mobs)assert.ok(Math.hypot(a.x-x,a.y-y)>117+(a.variant===1?21:0),z.name+' · '+a.label)
+ }
+}

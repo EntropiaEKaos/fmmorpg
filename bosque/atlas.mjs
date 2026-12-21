@@ -1,12 +1,24 @@
 const week=604800000
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
 export function populate(mobs,nodes){
+ const roam=[]
  for(const z of rules.provinces){
-  for(let i=0;i<15;i++){
-   const angle=i*2.4+z.i,r=140+i%5*58,x=Math.round(z.x+r*Math.cos(angle)),y=Math.round(z.y+r*Math.sin(angle))
-   const elite=i===14,tier=Math.min(z.tier,3),max=z.tier*(elite?190:60)
-   mobs.push({id:'hunt-'+z.i+'-'+i,atlas:z.i,x,y,h:max,max,tier,elite,label:(elite?'Matriarca · ':'')+z.beast,xp:z.tier*(elite?85:24),gold:z.tier*(elite?21:5),power:10+5*z.tier})
-   if(i%3===0)nodes.push({id:'ore-'+z.i+'-'+i,x:x+45,y:y+48,atlas:z.i,ready:0,type:i%4})
+  for(let i=0;i<21;i++){
+   // Leave the approach to each survey marker clear of the patrol arcs.
+   const bearing=Math.atan2(z.monument.y-z.y,z.monument.x-z.x)
+   const ring=i%3,angle=bearing+1.04+(i%7)*.665+ring*.095
+   const r=175+ring*65,x=Math.round(z.x+r*Math.cos(angle)),y=Math.round(z.y+r*Math.sin(angle))
+   const elite=i===20,variant=elite?3:i%3,tier=Math.min(z.tier,3),max=z.tier*[60,48,76,220][variant]
+   mobs.push({id:'hunt-'+z.i+'-'+i,atlas:z.i,x,y,h:max,max,tier,elite,variant,label:z.species[variant],xp:z.tier*(elite?85:24),gold:z.tier*(elite?21:5),power:10+5*z.tier})
+   if(variant===1)roam.push({mob:mobs.at(-1),x,y,angle})
+   if(i%4===0)nodes.push({id:'ore-'+z.i+'-'+i,x:x+45,y:y+48,atlas:z.i,ready:0,type:i%4})
+  }
+ }
+ return t=>{
+  for(const {mob,x,y,angle} of roam){
+   if(mob.h<=0||mob.root>t)continue
+   mob.x=Math.round(x+20*Math.cos(t/1800+angle))
+   mob.y=Math.round(y+20*Math.sin(t/1800+angle))
   }
  }
 }
@@ -18,6 +30,16 @@ export function atlas(data,players,stop){
   last=t
   const w=data.ecos?.war
   for(const p of players.values()){
+   const region=!p.room&&rules.province(p.x,p.y)
+   if(region&&p.hp>0&&!p.down){
+    p.explored??=[]
+    if(!p.explored.includes(region.i))p.explored.push(region.i)
+    p.monuments??=[]
+    if(distance(p,region.monument)<=35&&!p.monuments.includes(region.i)){
+     p.monuments.push(region.i)
+     p.gold+=region.tier*10
+    }
+   }
    if(p.ecos?.race&&p.x< -1060)delete p.ecos.race
    if(!rules.inWar(p)){delete p.banner;continue}
    p.banner=side(p,t)

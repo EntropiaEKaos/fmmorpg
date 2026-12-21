@@ -38,7 +38,14 @@ function journal(j=journalTab){
  b.disabled=claimed||n<goal;box.prepend(b);lines.append(box)
  })
  }else if(j===1){
- lines.innerHTML='<p>Abates registrados desde a atualização. Uma coroa identifica a versão de elite, com o dobro de vida e saque de equipamento.</p>'
+ lines.innerHTML='<p>Abates registrados desde a atualização. Uma coroa identifica uma elite. Abra uma província para ver seus quatro registros.</p>'
+ const atlasBook=node(lines,'details')
+ node(atlasBook,'summary','Atlas do Poente · '+rules.provinces.flatMap(z=>z.species).filter(n=>p.book[n]).length+' / 144')
+ for(const z of rules.provinces){
+  const part=node(atlasBook,'details')
+  node(part,'summary',z.name+' · '+z.species.filter(n=>p.book[n]).length+'/4')
+  for(const name of z.species)part.insertAdjacentHTML('beforeend',row(name,rules.biomes[z.biome],(p.book[name]||0)+' abates'))
+ }
  for(const [name,region] of [['Limo verde','Bosque'],['Vespa do âmbar','Campos de Âmbar'],['Fagulha errante','Oeste de Éldor'],['Vigia do trovão','Oeste de Éldor'],['Limo azul','Norte e sul do bosque'],['Limo rubro','Fronteira'],['Invasor','Cidades'],['Tharos','Noroeste do bosque'],['Vesper','Fronteira'],['Guarda das cinzas',rooms[1]],['Vigia de cinzas',rooms[1]],['Guarda glacial',rooms[2]],['Rainha do gelo',rooms[2]],...rules.regional.map((name,i)=>[name,rules.places[i]]),...rules.places.slice(0,8).map((region,i)=>[rules.species({room:i+6}),region])]){
  lines.insertAdjacentHTML('beforeend',row((p.book[name]?'◆ ':'◇ ')+name,region,(p.book[name]||0)+' abates'))
  }
@@ -70,6 +77,11 @@ function huntUpdate(old,request,second){
  tone(p.fx===0?240:740,p.fx===0?65:220,.15,'triangle')
  }
  if(p.hp!==old.hp&&p.room===old.room&&(p.hp<old.hp||p.hp-old.hp>6))feedback.push({x:p.x,y:p.y,s:p.hp<old.hp?'−'+(old.hp-p.hp):'+'+(p.hp-old.hp),f:p.hp<old.hp?'#ff7066':'#7dffbf',time:state.now,hero:true})
+ if((p.monuments?.length||0)>(old.monuments?.length||0)){
+  const z=rules.provinces[p.monuments.at(-1)]
+  tell(z.monument.name+' registrado · +'+z.tier*10+' ouro')
+  tone(520,1070,.4)
+ }
  if(p.kills>old.kills||p.level>old.level)tone(580,1180,.33)
  if(p.gathers>old.gathers)tone(380,890,.14)
  if(current===10&&(request.action||p.kills!==old.kills||p.gathers!==old.gathers||old.crafts!==p.crafts||p.day.key!==old.day.key||journalTab===2&&second!==Math.floor(state.now/1000))){

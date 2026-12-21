@@ -142,9 +142,49 @@ rules.signature=job=>{
  ['Aurora radiante',1,5,23,6000,720,62,160,190],
  ['Poço do ocaso',1,4,26,6300,880,73,152,194],
  ['Estilhaço sepulcral',0,4,19,5500,510,27,185,215],
- ['Fenda elétrica',0,3,22,5100,310,17,232,215]
+ ['Fenda elétrica',0,3,22,5100,310,17,232,215],
+ ['Inverno verde',1,2,23,6100,740,72,165,189],
+ ['Fissura de lava',0,1,17,4700,350,29,142,210],
+ ['Canhão de indução',0,3,20,5600,440,16,260,223],
+ ['Eclipse das luas',1,4,24,6800,900,79,180,205]
  ][job]
  if(!row)return
  const [name,shape,element,cost,cd,delay,radius,reach,power]=row
  return {name,shape,element,cost,cd,delay,radius,reach,power,id:'class-'+job,signature:true,color:rules.elementColors[element]}
 }
+
+// The west is continuous with the forest. The isolated valley requires a faction.
+rules.inWar=p=>!p.room&&p.x< -7300
+rules.camps=[[-9300,-850],[-7820,-1530],[-7820,-170]]
+rules.keeps=[[-8640,-1200],[-8640,-500],[-8180,-850]]
+rules.factionColors=['#ffbc57','#56edbe','#ff6280']
+rules.provinces=[
+ ['Pomar da Alvorada','Raposa solar','#435f36','#838849','#ffc660'],
+ ['Bosque das Safiras','Cervo celeste','#154953','#277074','#65f6fd'],
+ ['Ruínas de Vitra','Autômato de cobre','#66422f','#976549','#ffc780'],
+ ['Charco das Almas','Lume errante','#164545','#36705b','#8affb5'],
+ ['Vale das Orquídeas','Louva-a-deus real','#492e57','#814c7c','#ff9ccc'],
+ ['Fiorde de Nacre','Urso de pérola','#365676','#57899a','#c3fbff'],
+ ['Dunas de Mirra','Escorpião de vidro','#835238','#c18c50','#ffe193'],
+ ['Templo da Chuva','Serpente índigo','#28375a','#40578a','#79caff'],
+ ['Mata do Eclipse','Pantera lunar','#262845','#504073','#bd91ff'],
+ ['Fornalha de Bronze','Salamandra ígnea','#492e33','#7d3930','#ff8844'],
+ ['Jardins Suspensos','Vespa de jade','#1a5041','#438263','#ace788'],
+ ['Tundra das Estrelas','Lince de neve','#364664','#68749a','#caaaff'],
+ ['Pântano Carmesim','Sapo de sangue','#4d2339','#832f47','#ff7582'],
+ ['Minas do Zênite','Golem de cristal','#22445b','#306383','#85f5f5'],
+ ['Selva dos Sinos','Javali de âmbar','#3c542d','#667a3d','#ffee84'],
+ ['Deserto de Ossos','Verme de marfim','#644739','#987661','#ffdebd'],
+ ['Abismo de Coral','Quimera coralina','#243357','#375381','#ff7bb5'],
+ ['Pinhal de Prata','Lobo de aço','#324350','#516775','#c6edff'],
+ ['Coroa das Cinzas','Draco do ocaso','#3f2632','#702c38','#ff6045'],
+ ['Monte do Relâmpago','Grifo elétrico','#2a2d53','#43457a','#97afff'],
+ ['Catedral Submersa','Sentinela das marés','#123748','#1c6279','#53fbd5'],
+ ['Necrópole de Sal','Cavaleiro vazio','#39344e','#665379','#d7baff'],
+ ['Véu das Auroras','Fênix boreal','#193c51','#285875','#57ffb3'],
+ ['Trono do Crepúsculo','Devorador de sóis','#332242','#592654','#ff9c69']
+].map(([name,beast,base,light,accent],i)=>({
+ name,beast,base,light,accent,i,x:-1560-1000*Math.floor(i/4),y:460-900*(i%4),tier:1+Math.floor(i/6)
+}))
+rules.province=(x,y)=>x< -1060&&x>=-7060&&y<910&&y>=-2690?
+ rules.provinces[Math.floor((-1060-x)/1000)*4+Math.min(3,Math.floor((910-y)/900))]:null

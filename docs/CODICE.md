@@ -228,3 +228,57 @@ Equipe uma elite e prepare-a até 12 segundos antes de acertar. A recarga compar
 ### Guerra dos Três Reinos
 
 Campanha opcional por ordens no painel Reinos. A semana começa na quinta-feira às 00h UTC. Escolha Althar, Sylvar ou Varkhan até o fim da semana. Converta um fragmento em suprimentos e use aríetes ou catapultas contra portões. O intervalo entre ordens é de 30 segundos. Capture acampamento, torre e castelo por 1, 2 e 3 pontos. O acampamento melhora entregas e a torre fortalece ataques. Repare objetivos aliados. Na virada da semana, resgate o prêmio da vitória antes de escolher a nova bandeira.
+
+## Atlas do Poente · As terras além do Farol
+
+Abra **Mapa (M)** ou **Cidades → Atlas do Poente → Mapa** em campo aberto. Toque no nome de uma província para viajar ao círculo central. Para viajar, interrompa o ataque automático e fique oito segundos fora de combate. **Cedro** traz você de volta. Também dá para seguir a pé ou de montaria para oeste, passando pelas Ruínas do Farol.
+
+As 24 províncias são contíguas. Cada uma mede 1.000 por 900 unidades e contém 14 criaturas comuns, uma elite com ataques sinalizados e cinco pontos de coleta. As colunas abaixo seguem do sul para o norte. Os graus indicam dificuldade, sem bloqueio por nível.
+
+| Faixa de leste para oeste | Sul | Centro-sul | Centro-norte | Norte |
+| --- | --- | --- | --- | --- |
+| 1 | Pomar da Alvorada | Bosque das Safiras | Ruínas de Vitra | Charco das Almas |
+| 2 | Vale das Orquídeas | Fiorde de Nacre | Dunas de Mirra | Templo da Chuva |
+| 3 | Mata do Eclipse | Fornalha de Bronze | Jardins Suspensos | Tundra das Estrelas |
+| 4 | Pântano Carmesim | Minas do Zênite | Selva dos Sinos | Deserto de Ossos |
+| 5 | Abismo de Coral | Pinhal de Prata | Coroa das Cinzas | Monte do Relâmpago |
+| 6 | Catedral Submersa | Necrópole de Sal | Véu das Auroras | Trono do Crepúsculo |
+
+![Oráculo no Véu das Auroras](imagens/atlas-aurora.png)
+
+### Quatro novas classes
+
+Os atalhos **1–4** ativam as habilidades de classe, **Q** atinge a área próxima e **O** abre a mira da assinatura. Druida e Oráculo também usam Renovação (R) e Santuário (F).
+
+| Classe | Estilo | Q / O | Subclasses e bônus de mira |
+| --- | --- | --- | --- |
+| Druida | Imobiliza com Cipó glacial e cura aliados | Bosque súbito / Inverno verde | Silvestre amplia o raio em 25%. Raiz ancestral reduz a conjuração em 30%. |
+| Berserker | Usa machado e recupera vida com Mordida | Ruptura vulcânica / Fissura de lava | Predador aumenta o dano em 18%. Colosso reduz o custo em 35%. |
+| Artífice | Atua de longe com virotes, Âncora e Mina térmica | Bombardeio / Canhão de indução | Artilheiro aumenta o alcance em 20%. Sabotador reduz a recarga em 20%. |
+| Oráculo | Recupera vida ao acertar Constelação e oferece suporte | Chuva de estrelas / Eclipse das luas | Astrólogo aumenta o dano em 15%. Vidente amplia o raio em 30%. |
+
+Em **Jornada → Treino**, escolha a subclasse a partir do nível 2. Em **Personagem → Atributos**, invista até dez pontos em Maestria. Nas quatro classes novas, a primeira especialização concede +2% de dano por ponto à assinatura e a segunda reduz a recarga dela em 1% por ponto. Os talentos de assinatura continuam nos níveis 3, 6 e 10.
+
+No Grimório, complete os capítulos I e II para fabricar os seguintes tomos na cidade. O Farol Veterano libera um Eco do primeiro tomo de cada classe.
+
+| Classe | Capítulo I | Capítulo II |
+| --- | --- | --- |
+| Druida | Hera lunar | Clareira vital |
+| Berserker | Presa rubra | Forja de guerra |
+| Artífice | Rede de cobre | Projétil solar |
+| Oráculo | Signo da aurora | Lua negra |
+
+![Seleção das doze classes](imagens/atlas-classes.png)
+
+### Guerra dos Três Reinos em tempo real
+
+O painel de ordens agora envia tropas ao campo. Abra **M → Bandeiras e cerco**, escolha uma facção, depois use **M → Entrar em PvP**. O vale é separado das caçadas. Um companheiro da mesma bandeira é aliado. Membros de outras facções podem atacar você, mesmo se fizerem parte da sua guilda. Use **M → Cedro** fora de combate para sair.
+
+- **Mobilização.** Entregue fragmentos no painel Reinos. O aríete custa 1 suprimento e causa 2 de dano. A catapulta custa 3 e causa 7. A torre acrescenta 1 ao dano. O intervalo entre ordens é de 30 segundos.
+- **Marcha.** A coluna parte do acampamento da facção. Siga o traçado colorido. A escolta e a máquina compartilham a barra de vida. Os adversários podem selecionar e destruir a coluna antes de ela atingir o portão. Saia do círculo de ataque da escolta em até 1,5 segundo.
+- **Conquista.** Um portão tem 12 PV. Ao cair, a bandeira muda e a passagem fica aberta para todos por 15 segundos. Depois, apenas aliados passam pelo centro. É possível contornar as muralhas. O mapa mostra o acampamento, a torre e o castelo. Toque em um objetivo para caminhar até ele.
+- **Virada semanal.** Os heróis voltam ao Cedro quando a campanha termina. Escolha uma nova bandeira para voltar à guerra.
+
+![Chegada ao castelo](imagens/atlas-castelo.png)
+
+![Berserker interceptando uma catapulta inimiga](imagens/atlas-cerco.png)

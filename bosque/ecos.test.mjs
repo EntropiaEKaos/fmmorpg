@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import {atlas} from './atlas.mjs'
 import './rules.js'
 import './awakening.js'
 import {createEcos} from './ecos.mjs'
@@ -60,6 +61,9 @@ assert.equal(data.ecos.war.supply[0],4)
 command('siege01')
 assert.equal(data.ecos.war.points[0].h,12)
 t+=31000;command('siege01')
+assert.equal(data.ecos.war.points[0].h,12)
+const lands=atlas(data,players,()=>{})
+lands.tick(t+60000)
 assert.equal(data.ecos.war.points[0].h,5)
 p.down=1
 command('spec1')

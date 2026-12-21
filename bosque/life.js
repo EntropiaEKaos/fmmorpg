@@ -8,7 +8,7 @@ function hintText(k){
  const s=rules.skill(p,k,state.now)
  let text=s.damage?s.damage+' de dano':s.heal+' de cura'
  if((k===3||k===7)&&!rules.support(p))text+=' · Autocura reduzida (até 35 PV)'
- if(k===1&&p.job===6)text+=" · Drena "+s.leechPct+"% do dano antes da proteção"
+ if(k===1&&[6,9].includes(p.job))text+=" · Drena "+s.leechPct+"% do dano antes da proteção"
  if(s.guardMs)text+=' · Proteção por '+combatSeconds(s.guardMs)
  if(s.rootMs)text+=' · Imobiliza por '+combatSeconds(s.rootMs)+' em PvE e '+combatSeconds(s.rootPvpMs)+' em PvP'
  if(s.restoreHit)text+=' · +'+s.restoreHit+' PV por alvo'
@@ -122,6 +122,7 @@ function city(i){
  }
  html+=row('Caravanas de Âmbar','Escolta PvE no nível 3 · Vila do Cedro','<button type=button onclick="panel(16)">Abrir</button>')
  html+=row('Vigília Viva','Caravanas, guerras de guilda e desafios do Farol','<button type=button onclick="panel(17)">Abrir Vigília Viva</button>')
+ html+=row('Atlas do Poente','24 caçadas e o vale de guerra','<button type=button onclick="panel(2)">Mapa</button>')
  html+=row('Ecos dos Ancestrais','Invasão, selos, trilhas e reinos','<button type=button onclick="panel(22)">Explorar</button>')
  html+=row('Companhias de Éldor','Grupos, Cripta e conquistas','<button type=button onclick="panel(18)">Abrir Companhias de Éldor</button>')
  html+='<p>Visite uma cidade para falar com os moradores e escolher uma profissão. A primeira escolha é gratuita.</p>'

@@ -1,0 +1,81 @@
+import assert from 'node:assert/strict'
+import './rules.js'
+import './awakening.js'
+import './rites.js'
+import './attributes.js'
+import './grimoire.js'
+import './subclasses.js'
+import './journal.js'
+import {atlas,populate} from './atlas.mjs'
+import {createEcos} from './ecos.mjs'
+
+const mobs=[],nodes=[]
+populate(mobs,nodes)
+assert.equal(new Set([...mobs,...nodes].map(o=>o.id)).size,480)
+for(const z of rules.provinces){
+ const hunt=mobs.filter(a=>a.atlas===z.i)
+ assert.equal(hunt.length,15)
+ assert.equal(hunt.filter(a=>a.elite).length,1)
+ for(const a of [...hunt,...nodes.filter(a=>a.atlas===z.i)])assert.equal(rules.province(a.x,a.y),z)
+}
+const create=job=>({job,id:String(job),name:'Hero'+job,x:0,y:0,level:10,room:0,practice:Array(9).fill(0),depth:0,
+ pack:[],worn:Array(6).fill(null),talents:[0,0,0],bag:Array(22).fill(0),hits:0,hp:120,mp:100,race:0})
+for(let j=8;j<12;j++){
+ for(const path of [0,1]){
+  const p=create(j)
+  p.path=path
+  rules.investSpecializationMastery(p)
+  const sig=rules.aimedSkill(p,rules.signature(j),true)
+  assert.equal(sig.classMastery.rank,1)
+  assert.ok(sig.damage>0&&sig.reach>0&&sig.cd>0)
+  for(let k=0;k<4;k++){
+   const s=rules.skill(p,k,0,true)
+   assert.ok(s.name&&s.cd>0&&(s.damage>0||s.heal>0))
+  }
+  assert.ok(rules.rites(p)[0].name)
+  assert.equal(rules.allowed(p,3),j===8||j===11)
+  assert.equal(rules.grimoire[j].length,3)
+  assert.ok(rules.node(p,path).name&&rules.specialties[j][path])
+ }
+}
+const p=create(8),q=create(10),r=create(11)
+const players=new Map([[1,p],[2,q],[3,r]])
+const data={guilds:[]},events=createEcos(data,players),lands=atlas(data,players,()=>{})
+let t=700000000
+events.tick(t)
+lands.travel(p,-2,t);assert.equal(p.x,0)
+for(const z of rules.provinces){
+ lands.travel(p,z.i,t);assert.equal(rules.province(p.x,p.y),z)
+}
+for(const a of players.values()){
+ events.menu(a,t,a===q?'flag1':'flag0')
+ lands.travel(a,-2,t)
+ assert.ok(rules.inWar(a))
+}
+assert.ok(rules.hostile(p,q)&&!rules.friend(p,q))
+assert.ok(!rules.hostile(p,r)&&rules.friend(p,r))
+const w=data.ecos.war
+w.supply[0]=10
+const launch=()=>{t+=31000;events.menu(p,t,'siege01');lands.tick(t)}
+launch()
+assert.equal(w.armies.length,1)
+assert.equal(lands.visible(p).length,0)
+q.x=p.x;q.y=p.y
+assert.equal(lands.visible(q).length,1)
+lands.tick(t+100)
+lands.tick(t+1600)
+assert.ok(q.hp<120)
+w.armies[0].h=0
+lands.tick(t+30000)
+assert.equal(w.points[0].h,12)
+launch();lands.tick(t+30000)
+assert.equal(w.points[0].h,5)
+launch();lands.tick(t+30000)
+assert.equal(w.points[0].owner,0)
+assert.equal(w.scores[0],1)
+assert.equal(lands.passable(q,...rules.keeps[0],t+31000),true)
+assert.equal(lands.passable(q,...rules.keeps[0],t+50000),false)
+assert.equal(lands.passable(p,...rules.keeps[0],t+50000),true)
+lands.tick(t+604800000)
+assert.equal(p.x,0)
+console.log('Atlas: 24 províncias, 4 classes, PvP por facção, escolta, interceptação, brecha e fim da campanha OK')

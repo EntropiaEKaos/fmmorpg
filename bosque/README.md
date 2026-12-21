@@ -43,7 +43,7 @@ Pressione **N** para abrir as Crônicas.
 - Y e U preparam as duas primeiras magias de mira. Clique para disparar, Esc ou botão direito para cancelar. Outras magias podem ser escolhidas em Mira. O servidor calcula o acerto na hora do impacto.
 - Ajuda recebe chamados, denúncias, respostas e advertências.
 
-Em **/admin → Editor**, ajuste atributos das oito classes ou crie, edite e remova equipamentos, criaturas, mistérios, raids, eventos e skillshots. Crie o equipamento antes de escolher o prêmio. Agende eventos em UTC com uma ocorrência ou repetição diária ou semanal. Alterar uma criatura reinicia seu encontro. As peças já entregues mantêm os atributos. O editor não altera terrenos, scripts ou habilidades básicas das classes.
+Em **/admin → Editor**, ajuste atributos das doze classes ou crie, edite e remova equipamentos, criaturas, mistérios, raids, eventos e skillshots. Crie o equipamento antes de escolher o prêmio. Agende eventos em UTC com uma ocorrência ou repetição diária ou semanal. Alterar uma criatura reinicia seu encontro. As peças já entregues mantêm os atributos. O editor não altera terrenos, scripts ou habilidades básicas das classes.
 
 GMs podem observar posições, ir até jogadores em áreas permitidas com um herói próprio online, responder chamados e enviar advertências. Só o administrador edita o catálogo e aplica ou remove suspensões de 1 hora, 24 horas, 7 ou 30 dias.
 

@@ -25,6 +25,19 @@ rules.grimoire = [
   ['condutor','Condutor de Raios','ϟ',3,1,22,10400,960,53,179,135,'',0,'Coloca um condutor no chão que pulsa uma vez em Raio e pode deixar marca. Não ativa a Maestria da Fenda elétrica.',{0:8,2:5,3:2}],
   ['corte-boreal','Corte Boreal','❄',2,0,19,10000,410,17,215,125,'root',1000,'Disparo de Gelo em linha que imobiliza e prepara reações. Não conta como assinatura.',{0:11,2:9,3:3}]
  ]
+,[
+  ['hera-lunar','Hera lunar','❧',2,0,18,8500,410,18,205,114,'root',1800,'Cipós de gelo detêm criaturas em linha.',{1:8,2:5,4:2}],
+  ['clareira','Clareira vital','✚',5,1,25,12200,820,66,165,112,'heal',25,'Restaura vida aliada na clareira.',{1:12,2:8,5:4}]
+ ],[
+  ['presa-rubra','Presa rubra','◆',0,0,14,8200,350,25,140,174,'leech',22,'Recupera vida ao rasgar uma linha.',{0:8,2:5,3:2}],
+  ['fornalha-aco','Forja de guerra','✹',1,1,21,11000,730,58,140,160,'ward',15,'Escudo entre as brasas.',{0:12,2:7,3:4}]
+ ],[
+  ['rede-cobre','Rede de cobre','ϟ',3,1,19,9800,780,52,190,120,'root',1300,'Prende criaturas na descarga.',{0:8,2:5,3:2}],
+  ['bala-sol','Projétil solar','☀',1,0,23,10000,430,15,245,192,'',0,'Perfura uma linha de fogo.',{0:14,2:6,4:3}]
+ ],[
+  ['signo-aurora','Signo da aurora','✦',5,1,21,9900,800,60,161,110,'heal',22,'Cura aliados no círculo de luz.',{1:8,2:5,4:2}],
+  ['lua-negra','Lua negra','☾',4,1,24,11800,870,70,170,148,'leech',16,'Absorve vida na sombra.',{1:10,2:8,5:4}]
+ ]
 ].map(list=>{
  const entries=list.map((r,i)=>{
  const [key,name,icon,element,shape,cost,cd,delay,radius,reach,power,effect,value,description,materials]=r

@@ -7,12 +7,12 @@ Object.assign(rules,{
  branches:[['Bastião','Gladiador'],['Oráculo','Piromante'],['Batedor','Atirador'],['Fantasma','Duelista'],['Hospitalário','Inquisidor'],['Médium','Ceifador']],
  places:['Selva de Jade','Dunas de Sol','Tundra Azul','Pântano Violeta','Caldeira Rubra','Gruta I','Gruta II','Gruta III','Arena'],
  affixes:['Ataque','Vida','Mana'],
- zone:p=>p.room===10||(!p.room&&p.x>310),
- hostile:(p,a)=>rules.sameSpace(p,a)&&(p.room===14?p.team!==a.team:rules.zone(p)&&rules.zone(a)&&(!p.squad||p.squad!==a.squad)&&(!p.guild||p.guild!==a.guild)),
+ zone:p=>rules.inWar(p)||p.room===10||(!p.room&&p.x>310),
+ hostile:(p,a)=>rules.sameSpace(p,a)&&(rules.inWar(p)||rules.inWar(a)?rules.inWar(p)&&rules.inWar(a)&&p.banner!=null&&a.banner!=null&&p.banner!==a.banner:p.room===14?p.team!==a.team:rules.zone(p)&&rules.zone(a)&&(!p.squad||p.squad!==a.squad)&&(!p.guild||p.guild!==a.guild)),
  mastery:(p,i)=>Math.floor(Math.sqrt((p.practice?.[i]||0)/3))
 })
 rules.loadout=(p,alternative)=>{
- let v=[0,0,0],sets=[0,0,0],weapon=[0,4,2,0,1,4,4,4][p.job],equipped=[]
+ let v=[0,0,0],sets=[0,0,0],weapon=[0,4,2,0,1,4,4,4,4,1,2,4][p.job],equipped=[]
  for(let i=0;i<6;i++){
  const piece=alternative?.slot===i?alternative:p.pack?.find(o=>o.id===p.worn[i])
  if(!piece)continue
@@ -48,7 +48,7 @@ rules.skill=function(p,k,t){
  else{s.cost=Math.max(0,s.cost-5);s.power+=20;s.damage=Math.round(s.base*(100+s.power)/100)}
  }
  if(k===4)s.heal+=rules.mastery(p,8)*2
- if((k===3||k===7)&&p.job!==4&&p.job!==5)s.heal=Math.min(35,Math.ceil(s.heal*(k===3?.5:.3)))
+ if((k===3||k===7)&&![4,5,8,11].includes(p.job))s.heal=Math.min(35,Math.ceil(s.heal*(k===3?.5:.3)))
  return s
 }
 rules.techniques=[

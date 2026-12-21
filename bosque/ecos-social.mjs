@@ -89,14 +89,21 @@ export function society({p,e,t,add,world,data,heroes,peace,field,init,names}){
   ...factions.map((l,i)=>['flag'+i,l,side==null&&peace,()=>{e.season=season;e.side=i}])
  ])
  if(side!=null){
-  const ready=peace&&!(e.warTime>t) && !(p.root>t)
+  const ready=(peace||rules.inWar(p))&&!(e.warTime>t) && !(p.root>t)
   add('Reinos',factions[side],'Comandante '+(w.commanders?.[side]||'—')+' · '+w.supply[side]+' suprimentos · uma ordem a cada 30 s. Entregue um fragmento por comboio.',[
    ['supply','Enviar caravana',ready&&e.shards>0,()=>{e.shards--;w.supply[side]+=4+(w.points[0].owner===side?2:0);e.warTime=t+30000}]
   ])
   w.points.forEach((a,i)=>add('Reinos',a.name+' · '+(factions[a.owner]||'Neutro'),'Portão '+a.h+'/12 · captura vale '+(i+1)+' pontos',[
    ...['Aríete','Catapulta'].map((l,j)=>['siege'+i+j,l+' · '+(j?3:1),ready&&a.owner!==side&&w.supply[side]>=(j?3:1),()=>{
-    e.warTime=t+30000;w.supply[side]-=j?3:1;a.h-=(j?7:2)+(w.points[1].owner===side?1:0)
-    if(a.h<=0){a.h=12;a.owner=side;w.scores[side]+=i+1;w.commanders??=[];w.commanders[side]=p.name}
+    const [x,y]=rules.camps[side], [tx,ty]=rules.keeps[i]
+    const max=j?230:165
+    w.armies??=[]
+    if(w.armies.length>=36)return 'As estradas estão ocupadas.'
+    w.armies.push({siege:true,label:j?'Catapulta':'Aríete',id:'march-'+p.id+'-'+t,leader:p.name,side,index:i,engine:j,
+     x,y,fromX:x,fromY:y,start:t,duration:Math.ceil(Math.hypot(x-tx,y-ty)*32),
+     h:max,max,tier:2,power:(j?7:2)+(w.points[1].owner===side?1:0)})
+    e.warTime=t+30000;w.supply[side]-=j?3:1
+    return 'Coluna em marcha para '+a.name
    }]),
    ['repair'+i,'Reparar · 1',ready&&a.owner===side&&a.h<12&&w.supply[side]>0,()=>{w.supply[side]--;a.h=Math.min(12,a.h+3);e.warTime=t+30000}]
   ]))

@@ -90,3 +90,12 @@ button:disabled{opacity:.48;cursor:default}#hero{display:inline-block;max-width:
 #popup .talentNote,#popup .talentTier small{display:block;float:none;margin:5px 0 0;line-height:1.35}
 #popup .talentTier{clear:both;grid-template-columns:46px repeat(2,minmax(0,1fr))}
 #popup .talentTier b{font:600 13px Arial}
+#colors{flex-wrap:wrap}
+#jobs button{min-width:0;padding:5px 2px;font-size:12px}
+#jobs canvas{image-rendering:pixelated}
+.voyage h3{color:#ffdc92;margin-bottom:4px}
+.voyage button{min-height:40px}
+.huntGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(154px,100%),1fr));gap:7px;margin:12px 0}
+.huntGrid button{white-space:normal;line-height:1.35;text-align:left;min-height:68px;color:#fff5d8;border:1px solid #ffffff21;border-left:3px solid var(--gem);background:linear-gradient(120deg,var(--land),#101c2c);padding:9px}
+.huntGrid small{display:block;margin-top:5px;color:var(--gem)}
+.huntGrid button:hover{border-color:var(--gem);filter:brightness(1.24)}

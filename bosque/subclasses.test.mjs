@@ -12,7 +12,7 @@ const hero=(job,path,extra={})=>({
  bag:Array(20).fill(0),talents:[0,0,0],practice:Array(9).fill(0),cool:Array(6).fill(0),...extra
 })
 const t=1000,enemy={x:30,y:0},other={x:30,y:0}
-assert.equal(rules.specialties.length,8)
+assert.equal(rules.specialties.length,12)
 assert(rules.specialties.every((pair,i)=>pair.length===rules.branches[i].length))
 
 const bastion=hero(0,0,{x:10,guard:t+5500}),friend=hero(4,0)

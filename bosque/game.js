@@ -117,6 +117,7 @@ function sprite(a,x,y,z,seated=false){
  art(['  g       g','  ag     ga','  kagaaagak',' kaaaaaaaaak','kaddwwwwwddak','kadvwwwwwvdak','kadvkkwkkvdak','kadwkawakwdak','kadwwwkwwwdak',' kadwkwkwdak','  kdwwwwwdk','   kdaaadk'],-6,-26)
  glow(9,-18,6,'#41ffb4aa')
  }
+ if(a.job>=8)atlasHero(a,art,accent)
  adorn(a)
  c.restore()
 }
@@ -145,7 +146,7 @@ function refresh(){
  }
  trait.textContent=a.race?'Afinidade arcana · +20 mana':'Vigor natural · +15 vida'
  jobName.textContent=classes[a.job][0]
- role.textContent=['Linha de frente • Defesa prolongada','Magia • Explosões em área','Longo alcance • Imobilização','Corpo a corpo • Dano explosivo','Suporte • Cura e proteção','Suporte • Cura e drenagem','Mortos-vivos • Drenagem de vida','Raio • Mira com conjuração 20% mais rápida'][a.job]
+ role.textContent=['Linha de frente • Defesa prolongada','Magia • Explosões em área','Longo alcance • Imobilização','Corpo a corpo • Dano explosivo','Suporte • Cura e proteção','Suporte • Cura e drenagem','Mortos-vivos • Drenagem de vida','Raio • Mira com conjuração 20% mais rápida','Natureza • Raízes e cura','Machado • Roubo de vida','Engenharia • Alcance e controle','Astros • Cura e dano em área'][a.job]
  let s=rules.stats({...a,level:1,hits:0,talents:[0,0,0],bag:Array(16).fill(0)})
  stats.textContent='♥ '+s.hp+' PV　　 ✦ '+s.mp+' PM　　 ⚔ '+s.atk
  c=avatar.getContext('2d');c.clearRect(0,0,200,190)
@@ -262,7 +263,7 @@ function panel(i,details=false,npc){
   rules.attributeCatalog.forEach(([name,info],i)=>{
    popup.innerHTML+='<div class=row><div>'+name+' · '+ranks[i]+'<small>'+info+'</small></div><button aria-label="Investir em '+name+'" '+(points&&ranks[i]<rules.attributeCap?'':'disabled')+' onclick="spendAttribute('+i+')">+</button></div>'
   })
-  if(p.job===7){
+  if(p.job>=7){
    const profile=rules.aimedSkill(p,state.adventure.signature).classMastery
    if(profile){
     const allowed=points>0&&profile.rank<rules.specializationMasteryCap
@@ -294,14 +295,15 @@ function panel(i,details=false,npc){
  b.onclick=()=>{closePanel();approach(r)}
  popup.append(b)
  }
- mini(atlas,p.room?0:-240,p.room?0:245,p.room?4:6.55)
+ mini(atlas,p.room?0:state.war?-8500:p.x,p.room?0:state.war?-850:p.y,p.room?4:state.war?9:6.55)
+ if(!p.room)atlasMenu()
  if(!p.room){
  node(popup,'p','Sul · Siga a estrada até os Campos de Âmbar. A ponte a leste leva à Torre da Vigília em PvP livre.')
  const go=node(popup,'button','Caminhar para o sul')
  go.onclick=()=>{closePanel();Object.assign(cmd,{x:-35,y:655,auto:null})}
  }
  }else if(i===3){
- popup.innerHTML+='Clique em um aliado para selecionar ou em você para curar a si. E socorre. R e F são de Templários e Ocultistas. Só Necromantes ressuscitam com X. Y e U ativam a mira. O usa a mira da classe. M mostra as rotas. P atravessa uma passagem próxima. N abre as Crônicas. Q atinge inimigos ao redor. O Necromante invoca com Z. Saia das áreas vermelhas antes do impacto.<hr>K　Missões de Éldor<br>L　Diário, bestiário e estatísticas<br>Tab　Alternar alvo · Espaço　Atacar<br>Elites têm coroa, vida dobrada e deixam equipamento. Mantenha os abates em sequência por até 15 s para ganhar ouro adicional.<hr>WASD ou clique para andar. Clique em um inimigo para atacar ou em cristais e plantas para coletar. Atravesse o rio pela ponte.<hr>'+classes[p.job].slice(5).map((v,k)=>(k+1)+'　'+v+' · '+hintText(k)).join('<br>')+'<br>5　Poção<hr>'+runes.map((v,k)=>shortcuts[k+5]+'　'+items[v]+' · '+effects[k]).join('<br>')+'<hr>Shift + R　Montar ou desmontar<br>T　Cidades · V　Mercado · J　Expedições<br>C　Oficina · B　Personagem · M　Mapa · F2　Bolsa<br>Enter　Chat · Esc　Fechar<br>O equipamento criado é aplicado automaticamente. No PvP, vencer rende honra, ouro e experiência. Ao cair fora da arena, aguarde até 30 s por ressurreição ou volte ao bosque.'
+ popup.innerHTML+='Clique em um aliado para selecionar ou em você para curar a si. E socorre. R e F são de Templários, Ocultistas, Druidas e Oráculos. Só Necromantes ressuscitam com X. Y e U ativam a mira. O usa a mira da classe. M mostra as rotas. P atravessa uma passagem próxima. N abre as Crônicas. Q atinge inimigos ao redor. O Necromante invoca com Z. Saia das áreas vermelhas antes do impacto.<hr>K　Missões de Éldor<br>L　Diário, bestiário e estatísticas<br>Tab　Alternar alvo · Espaço　Atacar<br>Elites têm coroa, vida dobrada e deixam equipamento. Mantenha os abates em sequência por até 15 s para ganhar ouro adicional.<hr>WASD ou clique para andar. Clique em um inimigo para atacar ou em cristais e plantas para coletar. Atravesse o rio pela ponte.<hr>'+classes[p.job].slice(5).map((v,k)=>(k+1)+'　'+v+' · '+hintText(k)).join('<br>')+'<br>5　Poção<hr>'+runes.map((v,k)=>shortcuts[k+5]+'　'+items[v]+' · '+effects[k]).join('<br>')+'<hr>Shift + R　Montar ou desmontar<br>T　Cidades · V　Mercado · J　Expedições<br>C　Oficina · B　Personagem · M　Mapa · F2　Bolsa<br>Enter　Chat · Esc　Fechar<br>O equipamento criado é aplicado automaticamente. No PvP, vencer rende honra, ouro e experiência. Ao cair fora da arena, aguarde até 30 s por ressurreição ou volte ao bosque.'
  }else popup.innerHTML+='A cada três limos, ganhe 30 moedas e uma poção. Limos azuis ao norte e sul dão o dobro de experiência.<hr>Progresso　'+p.kills%3+' / 3'
 }
 function newHero(){
@@ -417,7 +419,7 @@ async function sync(){
  let s=rules.stats(p)
  document.querySelector('header div').textContent=p.match?(p.out?'ELIMINADO':p.team?'EQUIPE RUBRA':'EQUIPE AZUL'):state.front.raid?'⚔ INVASÃO NAS CIDADES':Math.sin(state.now/90000)<0?'☾ NOITE':'☀ DIA'
  syncCrypt()
- document.querySelector('header h2').textContent=state.crypt?.active?'Cripta das Raízes':state.farol?.active?'Farol · '+state.farol.active.name:p.room===5?'Casa de '+state.estate.name:p.room?rooms[p.room]:p.y>405?(p.x>310?'⚔ Torre da Vigília':p.x>160?'Atenção • PvP a leste':'Campos de Âmbar'):rules.zone(p)?'⚔ Fronteira PvP':p.x>175?'Atenção • PvP a leste':p.x< -855?'Ruínas do Farol':p.x< -580?'Vale dos Raios':'Bosque de Éldor'
+ document.querySelector('header h2').textContent=state.crypt?.active?'Cripta das Raízes':state.farol?.active?'Farol · '+state.farol.active.name:p.room===5?'Casa de '+state.estate.name:p.room?rooms[p.room]:state.war?'⚔ Guerra dos Três Reinos':rules.province(p.x,p.y)?.name??(p.y>405?(p.x>310?'⚔ Torre da Vigília':p.x>160?'Atenção • PvP a leste':'Campos de Âmbar'):rules.zone(p)?'⚔ Fronteira PvP':p.x>175?'Atenção • PvP a leste':p.x< -855?'Ruínas do Farol':p.x< -580?'Vale dos Raios':'Bosque de Éldor')
  hero.textContent=p.name;lvl.textContent='Nv. '+p.level
  for(let [el,v,max,f] of [[life,p.hp,s.hp,'#de4044'],[mana,p.mp,s.mp,'#287dde']]){
  el.textContent=v+' / '+max;el.style.background='linear-gradient(90deg,'+f+' '+v/max*100+'%,#283037 0%)'}
@@ -433,8 +435,10 @@ async function sync(){
 }
 function mini(a,x,y,z){
  let ctx=a.getContext('2d'),w=a.width,h=a.height
+ ctx.fillStyle="#0d2429";ctx.fillRect(0,0,w,h)
  ctx.drawImage(floors[state.crypt?.active?1:state.farol?.active?15:p.room],(p.room?750:1460)+x-w*z/2,550+y-h*z/2,w*z,h*z,0,0,w,h)
- ctx.fillStyle='#071c25aa';ctx.fillRect(0,0,w,h)
+ if(!p.room)atlasMini(ctx,w,h,x,y,z)
+ ctx.fillStyle='#071c2566';ctx.fillRect(0,0,w,h)
  if(!p.room){ctx.fillStyle=gold;ctx.font='14px Arial';ctx.fillText('⚑',w/2+(445-x)/z,h/2-y/z)}
  for(let m of [...state.nodes,...state.mobs,...state.players])if(m.h>0||m.hp||m.ready<=state.now){
  ctx.fillStyle=m===p?'white':m.type!=null?(m.type?'lime':'#68bcff'):m.hp?'cyan':'#ff6556'
@@ -543,7 +547,7 @@ function draw(frameMs){
  box(0,0,w,h,'#132f2b');c.save();c.translate(ox,oy)
  c.save();c.transform(.84,.42,-.54,.65,0,0);c.drawImage(floors[state.crypt?.active?1:state.farol?.active?15:p.room],p.room?-750:-1460,-550);c.restore()
  let now=state.now
- if(!p.room)water(now)
+ if(!p.room){if(p.x> -1350)water(now);atlasFloor()}
  if(state.echoMap){
   const {site,gate}=state.echoMap
   if(site){const [x,y]=project(...site);glow(x,y,17,'#fed45666');title(x,y-12,'◇ Escavação',gold)}
@@ -552,7 +556,7 @@ function draw(frameMs){
  areaEffects(now);drawCrypt(now);drawFarolFocus(now);drawAdventure(now);drawSurveyBeacons(now)
  if(pointerMark&&now-pointerMark.time<750)marker(...project(pointerMark.x,pointerMark.y),now,gold)
  let list=[]
- for(let a of [...(p.room>=15?pillars:p.room>=6?wildObjects():p.room>=3?townObjects():p.room?pillars:scenery),...crossingObjects(),...supplyPosts(),...walkingNPCs(),...caravanObjects(frameTime),...state.nodes,...state.mobs,...state.players,...(state.story.guide?[{...state.story.guide,paint:drawStoryGuide,service:true}]:[])]){
+ for(let a of [...(p.room>=15?pillars:p.room>=6?wildObjects():p.room>=3?townObjects():p.room?pillars:scenery),...atlasObjects(),...crossingObjects(),...supplyPosts(),...walkingNPCs(),...caravanObjects(frameTime),...state.nodes,...state.mobs,...state.players,...(state.story.guide?[{...state.story.guide,paint:drawStoryGuide,service:true}]:[])]){
  let [x,y]=riderProjection(a.x,a.y,a)
  if(x+ox<-80||x+ox>w+80||y+oy<-30||y+oy>h+115)continue
  list.push({a,x:Math.round(x),y:Math.round(y)})
@@ -568,6 +572,8 @@ function draw(frameMs){
  if(a.tier&&a.h<a.max*.35&&(a.elite||a.name||a.x0!=null&&a.tier>=3))glow(x,y-11,29,'#ff374394')
  if(a.id===p.target)marker(x,y,now,'#ffe076')
  if(a.elite)crown(x,y-(p.room?10:0))
+ if(a.siege){atlasColumn(a,x,y,now);continue}
+ if(a.atlas!=null){atlasBeast(a,x,y,now);continue}
  if(a.name&&a.tier){boss(a,x,y);continue}
  if(a.ward||a.design){sentinel(a,x,y);title(x,y-50,a.label||"Guardião",gold);continue}
  if(a.cryptBoss){drawCryptBoss(a,x,y,now);continue}
@@ -591,7 +597,7 @@ function draw(frameMs){
  sprite(a,x,y+(walking?Math.round(Math.sin(now/65)*2):0),1.6)
  }
  const champion=a.guild&&state.realm.guilds.some(g=>g.name===a.guild&&g.vigiliaWins>0)
- title(x,y-48,(champion?'⚑ ':'')+(a.bounty?'☠ '+a.bounty+' ':'')+(a.farolAppearance==='aurora'?'✷ ':a.farolAppearance?'✦ ':'')+(a.guild?'['+a.guild+'] ':'')+a.name,a===p?'#fff5c7':rules.zone(a)?'#ff7564':'#75eaff')
+ title(x,y-48,(a.banner!=null?['☀ ','❧ ','♨ '][a.banner]:'')+(champion?'⚑ ':'')+(a.bounty?'☠ '+a.bounty+' ':'')+(a.farolAppearance==='aurora'?'✷ ':a.farolAppearance?'✦ ':'')+(a.guild?'['+a.guild+'] ':'')+a.name,a===p?'#fff5c7':rules.zone(a)?'#ff7564':'#75eaff')
  if(a.cryptLantern)drawRootLantern(x+19,y-9,now)
  if(a.match)title(x,y-61,a.team?'Rubro':'Azul',a.team?'#ff6855':'#81d3ff')
  if(a!==p){box(x-14,y-45,28,3,ink);box(x-14,y-45,Math.ceil(28*a.hp/rules.stats(a).hp),2,'#fd5851')}
@@ -618,7 +624,7 @@ function draw(frameMs){
  let light=Math.max(0,-Math.sin(now/90000))
  if(light){let shade=c.createRadialGradient(w/2,h/2,20,w/2,h/2,190);shade.addColorStop(0,'transparent');shade.addColorStop(1,'rgba(6,9,45,'+light*.49+')');box(0,0,w,h,shade)}
  }
- if(state.echoMap){
+ if(state.echoMap&&!state.war){
   const mode=state.echoMap.weather
   if(mode===0)box(0,0,w,h,'#c4dbeb10')
   else for(let i=0;i<60;i++){
@@ -626,6 +632,7 @@ function draw(frameMs){
    box(x,y,mode===1?1:2,mode===1?7:2,mode===1?'#9acfff77':'#ffffffaa')
   }
  }
+ atlasSky(w,h,now)
  mini(map,p.x,p.y,3)
  if(current===8&&tab===4)drawStable(performance.now())
 }

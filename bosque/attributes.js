@@ -16,12 +16,12 @@ rules.attributeRanks=p=>rules.attributeCatalog.map((_,i)=>{
 })
 // This pilot has its own rank, but consumes the existing attribute budget.
 rules.specializationMasteryCap=10
-rules.canUseSpecializationMastery=p=>p.job===7&&p.level>=2&&[0,1].includes(p.path)
+rules.canUseSpecializationMastery=p=>p.job>=7&&p.level>=2&&[0,1].includes(p.path)
 rules.specializationMasteryRank=p=>rules.canUseSpecializationMastery(p)&&Number.isInteger(p.specializationMastery)?
  Math.min(rules.specializationMasteryCap,Math.max(0,p.specializationMastery)):0
 rules.attributePoints=p=>Math.max(0,2*(p.level-1)-rules.attributeRanks(p).reduce((sum,n)=>sum+n,0)-rules.specializationMasteryRank(p))
 rules.investSpecializationMastery=p=>{
- if(!rules.canUseSpecializationMastery(p))return 'Escolha sua subclasse de Tempestário no nível 2.'
+ if(!rules.canUseSpecializationMastery(p))return 'Escolha sua subclasse no nível 2.'
  const rank=rules.specializationMasteryRank(p)
  if(rank>=rules.specializationMasteryCap)return 'Maestria já está no limite.'
  if(!rules.attributePoints(p))return 'Sem pontos de atributo disponíveis.'
@@ -29,12 +29,13 @@ rules.investSpecializationMastery=p=>{
  return 'Maestria de Especialização +1'
 }
 rules.specializationMasteryEffect=(p,skill)=>{
- if(!rules.canUseSpecializationMastery(p)||!skill.signature||skill.id!=='class-7')return null
+ if(!rules.canUseSpecializationMastery(p)||!skill.signature||skill.id!=='class-'+p.job)return null
  const rank=rules.specializationMasteryRank(p)
+ if(p.job>=8)return {rank,custom:true,path:p.path}
  return p.path===0?{path:0,rank,markedPct:rank*2,markedDamage:Math.round(skill.damage*(1+rank*.02))}:
  {path:1,rank,echoRange:rank?48+rank*4:0,echoDamage:rank?Math.max(1,Math.round(skill.damage*.35)):0}
 }
-rules.specializationMasteryText=m=>!m?'':m.path===0?
+rules.specializationMasteryText=m=>!m?'':m.custom?'Maestria '+m.rank+' · '+(m.path?'−'+m.rank+'% de recarga da assinatura':'+'+m.rank*2+'% de dano da assinatura'):m.path===0?
  'Maestria '+m.rank+' · Alvo com marca de Raio ativa: +'+m.markedPct+'% ('+m.markedDamage+' de dano antes de mitigação e crítico). Só PvE.':
  m.rank?'Maestria '+m.rank+' · 1 salto para outro inimigo fora da linha, até '+m.echoRange+' de distância do primeiro alvo atingido: '+m.echoDamage+' de dano antes de mitigação. Sem crítico nem reação. Só PvE.':
  'Maestria 0 · O primeiro ponto libera um salto de alcance 52 e 35% do dano. Só PvE.'
@@ -106,13 +107,13 @@ rules.skill=(p,k,t,details=false)=>{
  const base=baseAttributeSkill(p,k,t)
  if(k===2)base.radius=115
  if(k===5||k===10)base.radius=195
- const magical=[1,5,6,7].includes(p.job)
+ const magical=[1,5,6,7,8,11].includes(p.job)
  const physical=k===0?rules.loadout(p).weapon!==4:k<3&&!magical
  const effects=[]
  if(k===3)effects.push(['guardMs','Proteção',p.job===0?5500:3200,p.job===0?27.5:16,' ms'])
- if(k===6||k===1&&p.job===2)effects.push(['rootMs','Imobilização (PvE)',2000,25,' ms'],['rootPvpMs','Imobilização (PvP)',2000,10,' ms'])
- if(k===1&&p.job===6)effects.push(['leechPct','Dreno de vida',30,.5,'%'])
- if([8,10].includes(k)||k===1&&p.job===5||k===2&&p.job===4)effects.push(['restoreHit','Cura por acerto',18,.4,' PV'])
+ if(k===6||k===1&&[2,8,10].includes(p.job))effects.push(['rootMs','Imobilização (PvE)',2000,25,' ms'],['rootPvpMs','Imobilização (PvP)',2000,10,' ms'])
+ if(k===1&&[6,9].includes(p.job))effects.push(['leechPct','Dreno de vida',30,.5,'%'])
+ if([8,10].includes(k)||k===1&&p.job===5||k===2&&[4,11].includes(p.job))effects.push(['restoreHit','Cura por acerto',18,.4,' PV'])
  return attributeProfile(p,base,{name:rules.skillName(p,k),physical,heavy:k===1||k===2,cast:k===2&&magical?500:k===1&&p.job===1?400:0,fixed:k===4,
    healCap:(k===3||k===7)&&!rules.support(p)?35:0,effects},details)
 }
@@ -134,6 +135,22 @@ rules.aimedSkill=(p,s,details=false)=>{
  boost('cast','Conjuração',.8,' ms','Tempestário · −20%')
  if(p.level>=2&&p.path===0&&!s.shape)boost('damage','Dano em linha',1.2,'','Fulminante · +20%')
  if(p.level>=2&&p.path===1&&s.shape)boost('radius','Raio',1.25,'','Tecelão dos ventos · +25%')
+ }
+ if(p.job>=8&&p.level>=2&&[0,1].includes(p.path)){
+  const [field,scale]=[
+   [['radius',1.25],['cast',.7]],[['damage',1.18],['cost',.65]],
+   [['reach',1.2],['cd',.8]],[['damage',1.15],['radius',1.3]]
+  ][p.job-8][p.path]
+  const change=(key,n,source)=>{
+   const from=skill[key]
+   skill[key]=Math.round(from*n)
+   if(details)skill.scaling.push({label:key,from,value:skill[key],unit:['cd','cast'].includes(key)?' ms':'',source})
+  }
+  change(field,scale,rules.branches[p.job][p.path])
+  if(s.signature){
+   const rank=rules.specializationMasteryRank(p)
+   change(p.path?'cd':'damage',p.path?1-rank*.01:1+rank*.02,'Maestria')
+  }
  }
  if(s.signature)for(const [tier,i] of (p.discipline||[]).entries()){
  const [key,label,mult]=rules.paths[i][tier],from=skill[key]
@@ -160,6 +177,7 @@ rules.damageType=(p,k,s={})=>{
  if(k===13)return s.element??(s.shape?1:3)
  if(k===12)return 4
  if(k>=5&&k<=10)return [1,2,0,4,3,5][k-5]
+ if(p.job>=8)return [[2,2,5,2],[0,0,1,1],[0,3,1,3],[5,5,4,5]][p.job-8][k===11?3:k]??0
  if(p.job===7)return 3
  if(k===0)return rules.loadout(p).weapon===4?4:0
  if(k===11)return [0,1,2,4,5,4,4][p.job]
@@ -185,7 +203,7 @@ rules.resisted=(damage,def,type,pen=0)=>Math.max(1,Math.round(damage*(100-rules.
 // Three earned choices, separate from existing specialization points.
 rules.disciplines=[
  ['Muralha partida','Guarda ágil'],['Caldeira','Fluxo astral'],['Inverno longo','Vento norte'],['Lua de sangue','Passo sombrio'],
- ['Sol nascente','Vigília'],['Abismo','Eco noturno'],['Ossuário','Almas errantes'],['Sobrecarga','Vento livre']
+ ['Sol nascente','Vigília'],['Abismo','Eco noturno'],['Ossuário','Almas errantes'],['Sobrecarga','Vento livre'],['Espinhos','Primavera'],['Devastação','Fôlego'],['Pólvora','Engrenagens'],['Zodíaco','Órbita']
 ]
 rules.paths=[
  [['damage','Dano',1.12],['radius','Área',1.18],['damage','Dano',1.16]],

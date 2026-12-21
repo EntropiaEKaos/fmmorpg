@@ -5,12 +5,14 @@ MMORPG isométrico em pixel art para navegador. Crie um herói, explore o Bosque
 
 ![Um patrulheiro no Bosque de Éldor, com minimapa e barra de habilidades](docs/imagens/bosque.jpg)
 
-## Comece a jogar
+## Comece a jogar · versão em desenvolvimento
+
+Esta é a branch compartilhada de desenvolvimento, `recurso/montarias-e-galerias`. A `main` mantém a versão-base 0.8. Para testar as novidades, clone a branch explicitamente:
 
 No modo local, basta **Node.js 24 ou mais recente**. O jogo usa SQLite e não precisa instalar dependências.
 
 ```bash
-git clone https://github.com/EntropiaEKaos/fmmorpg.git
+git clone --branch recurso/montarias-e-galerias https://github.com/EntropiaEKaos/fmmorpg.git
 cd fmmorpg/bosque
 node server.mjs
 ```

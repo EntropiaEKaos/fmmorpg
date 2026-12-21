@@ -206,6 +206,23 @@ borealLands.forEach(([name,beast,base,light,accent],j)=>rules.provinces.push({
  name,beast,base,light,accent,i:24+j,x:-1560-Math.floor(j/2)*1000,y:-3140-j%2*900,tier:3+Math.floor(j/4)
 }))
 rules.biomes=['Pradaria','Cristal','Ruínas','Mangue','Selva','Glaciar','Deserto','Vulcão','Litoral','Cogumelos','Montanha','Aurora']
+// Stable order and positions; only the material at each of the six spots varies.
+rules.gatherNames=['Minério','Erva','Peixe','Madeira']
+const biomeGather=[
+ [0,1,0,3,1,3], // Pradaria
+ [0,1,0,0,1,0], // Cristal
+ [0,1,0,3,1,0], // Ruínas
+ [0,1,2,3,1,2], // Mangue
+ [0,1,3,1,3,1], // Selva
+ [0,1,2,0,2,0], // Glaciar
+ [0,1,0,0,1,0], // Deserto
+ [0,1,0,0,1,0], // Vulcão
+ [0,1,2,3,2,2], // Litoral
+ [0,1,3,1,3,1], // Cogumelos
+ [0,1,0,3,0,3], // Montanha
+ [0,1,2,0,1,2]  // Aurora
+]
+rules.atlasGathering=z=>biomeGather[z.biome]
 const fauna=[
  [0,0,'Lebre dourada','Melro do orvalho','Íris, a colhedora'],
  [1,1,'Vespa prismática','Golem de safira','Azel, o lapidador'],

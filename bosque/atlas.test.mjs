@@ -16,7 +16,13 @@ for(const z of rules.provinces){
  const hunt=mobs.filter(a=>a.atlas===z.i)
  assert.equal(hunt.length,21)
  assert.equal(hunt.filter(a=>a.elite).length,1)
- for(const a of [...hunt,...nodes.filter(a=>a.atlas===z.i)])assert.equal(rules.province(a.x,a.y),z)
+ const gathering=nodes.filter(a=>a.atlas===z.i)
+ assert.equal(gathering.length,6)
+ assert.deepEqual(gathering.map(n=>n.type),rules.atlasGathering(z))
+ assert.ok(gathering.some(n=>n.type===0)&&gathering.some(n=>n.type===1))
+ assert.equal(gathering.some(n=>n.type===2),[3,5,8,11].includes(z.biome))
+ assert.equal(gathering.some(n=>n.type===3),[0,2,3,4,8,9,10].includes(z.biome))
+ for(const a of [...hunt,...gathering])assert.equal(rules.province(a.x,a.y),z)
 }
 const create=job=>({job,id:String(job),name:'Hero'+job,x:0,y:0,level:10,room:0,practice:Array(9).fill(0),depth:0,
  pack:[],worn:Array(6).fill(null),talents:[0,0,0],bag:Array(22).fill(0),hits:0,hp:120,mp:100,race:0})

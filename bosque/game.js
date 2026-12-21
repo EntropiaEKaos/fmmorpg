@@ -287,12 +287,12 @@ function panel(i,details=false,npc){
  })
  }else if(i===2){
  if(rules.isCapital(p.room))return capitalMap()
- popup.innerHTML+='<canvas id=atlas width=300 height=212></canvas>Branco · você　 Vermelho · inimigos　 Azul · minério　 Verde · ervas<hr>Ao leste da ponte começa o PvP livre. Os limos vermelhos dão o triplo de XP.'
+ popup.innerHTML+='<canvas id=atlas width=300 height=212></canvas>Branco · você　 Vermelho · inimigos　 Azul · minério　 Verde · erva　 Turquesa · peixe　 Âmbar · madeira<hr>Ao leste da ponte começa o PvP livre. Os limos vermelhos dão o triplo de XP.'
  if(!p.room)popup.innerHTML+='<hr>Oeste · Siga a estrada até o Vale dos Raios e as Ruínas do Farol. As criaturas resistem a raio e são vulneráveis a sombra.'
  popup.insertAdjacentHTML('beforeend','<hr>Rotas locais · Clique para caminhar. Use P ao chegar.<br>')
  for(const r of rules.routes.filter(r=>r.from===p.room)){
  const b=document.createElement('button')
- b.textContent=(r.kind==='boat'?'⚓ ':r.kind==='cave'?'▼ ':'♜ ')+rooms[r.to]
+ b.textContent=rules.isCapital(r.to)?'Caminhar até a passagem para '+rooms[r.to]:(r.kind==='boat'?'⚓ ':r.kind==='cave'?'▼ ':'♜ ')+rooms[r.to]
  b.onclick=()=>{closePanel();approach(r)}
  popup.append(b)
  }
@@ -444,7 +444,7 @@ function mini(a,x,y,z){
  ctx.fillStyle='#071c2566';ctx.fillRect(0,0,w,h)
  if(!p.room){ctx.fillStyle=gold;ctx.font='14px Arial';ctx.fillText('⚑',w/2+(445-x)/z,h/2-y/z)}
  for(let m of [...state.nodes,...state.mobs,...state.players])if(m.h>0||m.hp||m.ready<=state.now){
- ctx.fillStyle=m===p?'white':m.type!=null?(m.type?'lime':'#68bcff'):m.hp?'cyan':'#ff6556'
+ ctx.fillStyle=m===p?'white':m.type!=null?(['#68bcff','#83f67c','#48efd9','#e0a360'][m.type]||'#d1c6a0'):m.hp?'cyan':'#ff6556'
  if(m.tier&&(m.name||m.elite)){ctx.fillStyle=gold;ctx.font='12px Arial';ctx.fillText('◆',w/2+(m.x-x)/z-5,h/2+(m.y-y)/z+4);continue}
  ctx.fillRect(w/2+(m.x-x)/z-2,h/2+(m.y-y)/z-2,5,5)}
  const guide=state.story.guide

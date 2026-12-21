@@ -3,6 +3,7 @@ const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
 export function populate(mobs,nodes){
  const roam=[]
  for(const z of rules.provinces){
+  const resources=rules.atlasGathering(z)
   for(let i=0;i<21;i++){
    // Leave the approach to each survey marker clear of the patrol arcs.
    const bearing=Math.atan2(z.monument.y-z.y,z.monument.x-z.x)
@@ -11,7 +12,7 @@ export function populate(mobs,nodes){
    const elite=i===20,variant=elite?3:i%3,tier=Math.min(z.tier,3),max=z.tier*[60,48,76,220][variant]
    mobs.push({id:'hunt-'+z.i+'-'+i,atlas:z.i,x,y,h:max,max,tier,elite,variant,label:z.species[variant],xp:z.tier*(elite?85:24),gold:z.tier*(elite?21:5),power:10+5*z.tier})
    if(variant===1)roam.push({mob:mobs.at(-1),x,y,angle})
-   if(i%4===0)nodes.push({id:'ore-'+z.i+'-'+i,x:x+45,y:y+48,atlas:z.i,ready:0,type:i%4})
+   if(i%4===0)nodes.push({id:'ore-'+z.i+'-'+i,x:x+45,y:y+48,atlas:z.i,ready:0,type:resources[i/4]})
   }
  }
  return t=>{

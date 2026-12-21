@@ -2,6 +2,10 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
+## 21/12/2026 · Trilhas de Coleta
+
+O cartão de cada província no **Atlas do Poente (M)** mostra o número de pontos de minério, erva, pesca e madeira da região. A legenda do minimapa distingue os quatro materiais. Os nomes dos atalhos para as capitais deixam claro quando a ação é uma viagem direta e quando apenas indica a caminhada até a passagem.
+
 ## 20/12/2026 · Ações por toque
 
 O botão **Ações** aparece no navegador quando a entrada principal é por toque, depois que você entra com um personagem. Não muda a barra de habilidades, a movimentação ao tocar no mapa nem os atalhos do teclado.
@@ -239,7 +243,7 @@ Campanha opcional por ordens no painel Reinos. A semana começa na quinta-feira 
 
 - A estrela marca a província atual. As regiões inéditas aparecem escurecidas. Ao entrar nelas, você revela a cor e registra a visita. O número de cada destino indica dificuldade de 1 a 5, sem bloqueio de nível.
 - Cada região tem um marco fora do círculo de chegada. Siga a linha pontilhada ou selecione **Caminhar ao marco**. Chegue a até 35 unidades para ganhar 10 moedas por grau, uma única vez por herói. Os 36 marcos valem 1.080 moedas ao todo. O losango dourado registra a descoberta.
-- Cada província tem seis pontos de coleta e 21 criaturas. São sete nativas, sete em patrulha, seis com ataques de área e um guardião de elite. Os círculos de ataque têm raio de 27 unidades para os atacantes de área e 55 para os guardiões. Saia antes do impacto.
+- Cada província tem seis pontos de coleta e 21 criaturas. O cartão do Atlas mostra a quantidade de cada material: há minério e ervas em todas as províncias, madeira nas regiões arborizadas e em alguns assentamentos, e peixe em mangues, glaciar, litoral e aurora. A coleta mantém o mesmo tempo de reaparecimento. São sete nativas, sete em patrulha, seis com ataques de área e um guardião de elite. Os círculos de ataque têm raio de 27 unidades para os atacantes de área e 55 para os guardiões. Saia antes do impacto.
 - Os cursos de água, gelo e lava indicam o terreno e podem ser atravessados. As cores e o relevo são visuais. A afinidade da fauna altera o dano em combate.
 
 ![Bosque dos Esporos](imagens/bosque-esporos.png)
@@ -413,7 +417,7 @@ O painel de ordens agora envia tropas ao campo. Abra **M → Bandeiras e cerco**
 
 ## As duas capitais de Éldor
 
-Abra **T → Cidades**, escolha uma capital e clique em **Viajar**. Dentro da cidade, abra **M** e selecione um bairro para caminhar até o representante local. As duas capitais são áreas seguras e permitem montarias.
+Abra **T → Cidades**, escolha uma capital e clique em **Viajar**. No mapa de campo aberto, **Viajar para Aurévia/Lunargenta** leva diretamente à capital; **Caminhar até a passagem para…** segue até o portão ou embarque, onde você confirma com **P**. Dentro da cidade, abra **M** e selecione um bairro para caminhar até o representante local. As duas capitais são áreas seguras e permitem montarias.
 
 Ao caminhar com as teclas, use as pontes e avenidas pavimentadas para atravessar a água. Edifícios, bancas, cercas dos estábulos e fontes bloqueiam a passagem. Clique em um destino distante ou escolha um bairro em **M** para contornar os obstáculos automaticamente. Se você entrar com um personagem salvo dentro de uma área bloqueada, ele reaparece na praça da mesma capital.
 

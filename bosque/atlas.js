@@ -326,7 +326,7 @@ function atlasMenu(){
  node(block,'p','Viagem após 8 s sem combate. Pare o ataque automático antes de partir.')
  travelButton('⌂ Cedro',-1)
  if(!state.war)for(const cap of rules.capitals){
-  const b=node(block,'button','♜ '+cap.name)
+  const b=node(block,'button','Viajar para '+cap.name)
   b.onclick=()=>{send('visit',{item:cap.room});closePanel()}
  }
  if(state.war){
@@ -608,6 +608,11 @@ function drawWorldBook(block,travelButton){
    const follow=node(card,'button','Caminhar ao marco')
    follow.onclick=()=>{closePanel();Object.assign(cmd,{x:m.x,y:m.y,auto:null})}
   }
+  const supply=rules.atlasGathering(z)
+  node(card,'p','Coleta · '+rules.gatherNames.flatMap((name,i)=>{
+   const count=supply.filter(t=>t===i).length
+   return count?[count+' × '+name]:[]
+  }).join(' · '))
   node(card,'h4','Bestiário · '+rules.elementNames[z.affinity])
   z.species.forEach((s,i)=>{
    const row=node(card,'div',null,'faunaRow')

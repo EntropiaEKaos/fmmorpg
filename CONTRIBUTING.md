@@ -12,9 +12,9 @@ Use Node.js 24 ou mais recente. As instruções para entrar no mundo estão no [
 
 ## Antes de abrir uma alteração
 
-1. Crie uma branch a partir de `main`; não inclua dados reais nem credenciais.
+1. Sincronize com `origin/recurso/montarias-e-galerias` antes de editar. Se usar uma branch de trabalho, crie-a a partir dessa versão e direcione a integração para ela, não para `main`. Não inclua dados reais nem credenciais.
 2. Execute `npm test` de `bosque/` com Node.js 24, fora do banco usado por jogadores.
 3. Se mudou a interface, teste pelo menos em desktop e em janela estreita. Anexe capturas reais usando heróis de teste.
-4. Descreva como reproduzir a mudança e, se ela alterar dados salvos, como atualizar sem perder progresso.
+4. Descreva como reproduzir a mudança e, se ela alterar dados salvos, como atualizar sem perder progresso. Mudanças que o jogador vê também devem atualizar o [Códice](docs/CODICE.md). Não promova para `main` nem publique na AWS sem combinar o lançamento.
 
 O servidor local grava dados no diretório de execução. Bancos SQLite, arquivos `.env` e chaves de administração não entram no Git.

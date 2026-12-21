@@ -94,7 +94,7 @@ const patrol=populate(mobs,nodes)
 const same=rules.sameSpace
 const community=social(world.data,players,same,limit)
 let marketTick=0
-const open=(p,x,y)=>p.room?Math.abs(x)<225&&Math.abs(y)<127:rules.inWar(p)?lands.passable(p,x,y,now()):x< -1060||y< -405?x> -7060&&x<160&&y>(x< -1060?-4490:-2690)&&y<910:walk(x,y)
+const open=(p,x,y)=>rules.isCapital(p.room)?Math.abs(x)<620&&Math.abs(y)<440:p.room?Math.abs(x)<225&&Math.abs(y)<127:rules.inWar(p)?lands.passable(p,x,y,now()):x< -1060||y< -405?x> -7060&&x<160&&y>(x< -1060?-4490:-2690)&&y<910:walk(x,y)
 const adventures=campaign({players,mobs,world,messages,earn,home,stop,act,same,limit})
 const team=staff(world,mobs,players,messages,adventures)
 const battle=encounters({players,mobs,stop,home,same,enemies,act,messages,onHeal:caravan.heal})
@@ -325,7 +325,7 @@ http.createServer(async(req,res)=>{
   if(recall||action&&!['farolLeave','farolIce','farolLightning','farolAppearance','farolInterrupt'].includes(action.op)) {action=null;note='Saia pelo painel do Farol antes de viajar ou interagir.'}
   recall=false;recipe=null
  }
- if(p.room>=15&&action&&['queue','road','travel','visit'].includes(action.op)){action=null;note='Saia da raid pelo painel N.'}
+ if(p.room>=15&&!rules.isCapital(p.room)&&action&&['queue','road','travel','visit'].includes(action.op)){action=null;note='Saia da raid pelo painel N.'}
  if(p.match){recall=false;action=null;recipe=null;talent=null}
  if((action||recipe!=null||talent!=null||recall)&&!limit('act'+token,15,1000)){action=null;recipe=talent=null;recall=false;note='Aguarde um instante.'}
  if(action&&['joinCaravan','repairCaravan','recoverCaravan','cedarRecipe','amberBanner'].includes(action.op)){
@@ -401,7 +401,7 @@ http.createServer(async(req,res)=>{
  if(p.room!==5)p.visiting=null
  const host=p.visiting?hosts.find(a=>a.id===p.visiting):p
  if(!host){p.room=3;p.visiting=null;p.x=p.y=0;stop(p);note='A visita terminou.'}
- const estate={list:[3,4].includes(p.room)?hosts.map(a=>({id:a.id,name:a.name,town:a.house,count:a.gallery.filter(Boolean).length})):[]}
+ const estate={list:[3,4,17,18].includes(p.room)?hosts.map(a=>({id:a.id,name:a.name,town:a.house,count:a.gallery.filter(Boolean).length})):[]}
  if(p.room===5){estate.name=host.name;estate.gallery=host.gallery;estate.garden=host.ecos?.crop;estate.hen=host.ecos?.hen}
  if(reachValley(p)){saveHero(p);note=note||'Vale dos Raios encontrado · Siga até as ruínas.'}
  const found=discoverLandmark(p,p.last)
@@ -409,7 +409,7 @@ http.createServer(async(req,res)=>{
  const castingNote=castNote(p)
  res.end(JSON.stringify({token,id:p.id,war:lands.view(p),echoMap:ecos.markers(p),ecos:ecoView===true?ecos.menu(p,p.last).cards:undefined,estate,collection:collectionView(p),note:note||castingNote,casting:casting(p),walkers:walkerView(p,p.last),story:storyView(p),survey:surveyView(p),lighthouse:lighthouseView(p),crypt:crypt.view(p,p.last),farol:farol.view(p,p.last),caravan:caravan.view(p,p.last),adventure:adventures.view(p,p.last),wanted:[...players.values()].filter(a=>a.bounty).map(a=>[a.name,a.bounty]),players:[...players.values()].filter(a=>same(p,a)).map(a=>p===a?a:{...a,ecos:undefined,explored:undefined,monuments:undefined,invite:undefined,mountDistance:undefined,amberCaravan:undefined,gallery:undefined,lighthouse:undefined,cryptRecord:undefined,cryptLast:undefined,farolRecord:undefined,farolLast:undefined,farolStartAfter:undefined,farolRuneAfter:undefined,book:undefined,grimoire:undefined,storyEldor:undefined,surveyEldor:undefined,cael:undefined,day:undefined,strikes:undefined,bank:undefined,vault:undefined,defense:undefined}),front:expansion.view(p,now()),nodes:nodes.filter(a=>same(p,a)&&(a.atlas==null||dist(a,p)<900)),mobs:localMobs(p),messages,now:now(),realm:world.view(p,p.last,market!==false),...(communityRequest||msg!=null?{community:community.view(p,p.last,communityRequest?.find)}:{})}))
  }catch{res.writeHead(400);res.end()}return}
- let file={'/atlas.js':'atlas.js','/crypt-ui.js':'crypt-ui.js','/vigilia-ui.js':'vigilia-ui.js','/caravan-ui.js':'caravan-ui.js','/wanderers.js':'wanderers.js','/ride-motion.js':'ride-motion.js','/inventory-ui.js':'inventory-ui.js','/inventory.css':'inventory.css','/grimoire.js':'grimoire.js','/grimoire-ui.js':'grimoire-ui.js','/grimoire.css':'grimoire.css','/community.js':'community.js','/community.css':'community.css','/mounts.png':'mounts.png','/mounts.js':'mounts.js','/camera.js':'camera.js','/story.js':'story.js','/adventure.js':'adventure.js','/codex.js':'codex.js','/studio.js':'studio.js','/admin':'admin.html','/admin.js':'admin.js','/rites.js':'rites.js','/attributes.js':'attributes.js','/subclasses.js':'subclasses.js','/support.js':'support.js','/support.css':'support.css','/journal.js':'journal.js','/finish.js':'finish.js','/finish.css':'finish.css','/awakening.js':'awakening.js','/play.js':'play.js','/life.js':'life.js','/realm.js':'realm.js','/':'index.html','/game.js':'game.js','/rules.js':'rules.js','/ui.css':'ui.css','/companhias-ui.js':'companhias-ui.js','/collections-ui.js':'collections-ui.js','/mural-ui.js':'mural-ui.js'}[req.url]
+ let file={'/capitals.js':'capitals.js','/atlas.js':'atlas.js','/crypt-ui.js':'crypt-ui.js','/vigilia-ui.js':'vigilia-ui.js','/caravan-ui.js':'caravan-ui.js','/wanderers.js':'wanderers.js','/ride-motion.js':'ride-motion.js','/inventory-ui.js':'inventory-ui.js','/inventory.css':'inventory.css','/grimoire.js':'grimoire.js','/grimoire-ui.js':'grimoire-ui.js','/grimoire.css':'grimoire.css','/community.js':'community.js','/community.css':'community.css','/mounts.png':'mounts.png','/mounts.js':'mounts.js','/camera.js':'camera.js','/story.js':'story.js','/adventure.js':'adventure.js','/codex.js':'codex.js','/studio.js':'studio.js','/admin':'admin.html','/admin.js':'admin.js','/rites.js':'rites.js','/attributes.js':'attributes.js','/subclasses.js':'subclasses.js','/support.js':'support.js','/support.css':'support.css','/journal.js':'journal.js','/finish.js':'finish.js','/finish.css':'finish.css','/awakening.js':'awakening.js','/play.js':'play.js','/life.js':'life.js','/realm.js':'realm.js','/':'index.html','/game.js':'game.js','/rules.js':'rules.js','/ui.css':'ui.css','/companhias-ui.js':'companhias-ui.js','/collections-ui.js':'collections-ui.js','/mural-ui.js':'mural-ui.js'}[req.url]
  if(!file){res.writeHead(404);res.end();return}
  res.setHeader('Content-Type',file.endsWith('png')?'image/png':file.endsWith('js')?'text/javascript':file.endsWith('css')?'text/css':'text/html; charset=utf-8');fs.createReadStream(file).pipe(res)
 }).listen(Number(process.env.PORT)||3000)

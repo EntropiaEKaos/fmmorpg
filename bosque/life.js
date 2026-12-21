@@ -105,13 +105,19 @@ let stand=0
 function city(i){
  if(p.visiting&&i!==0)i=6
  tab=i
- const town=[3,4].includes(p.room),home=p.room===5
+ const town=[3,4,17,18].includes(p.room),home=p.room===5
  let html='<button onclick="closePanel()">✕</button><b>'+services[i]+'</b><p>'+rooms[p.room]+' · '+p.gold+' moedas</p><hr>'
  for(let j of (town?[0,1,2,3,4,5,6,7]:home?(p.visiting?[0,6]:[0,3,6]):[0,4,7])){
  html+='<button class="'+(i===j?'on':'')+'" onclick="city('+j+')">'+services[j]+'</button>'
  }
  html+='<hr>'
+ if(rules.isCapital(p.room)&&i>0&&i<7){
+  const cap=rules.capital(p.room),[x,y]=cap.sites[i-1]
+  html+=row(cap.districts[i-1],'Passaporte · '+(p.citySeals?.[p.room]?.length||0)+'/6',
+   p.citySeals?.[p.room]?.includes(i)?'✓ Selo obtido':Math.hypot(p.x-x,p.y-y)<=42?btn('Carimbar','citySeal',i):'<button onclick="walkDistrict('+i+')">Caminhar</button>')
+ }
  if(!i){
+ for(const cap of rules.capitals)html+=row('♜ '+cap.name,cap.theme,p.room===cap.room?'<button onclick="panel(2)">Ver distritos</button>':btn('Viajar','visit',cap.room))
  for(let j of [3,4,5,0]){
  if(j===p.room||j===5&&!p.house)continue
  html+=row(rooms[j],['Caça e coleta','','','Praça dos artesãos','Mercado do cais','Baú privado e repouso'][j],btn('Viajar','visit',j))

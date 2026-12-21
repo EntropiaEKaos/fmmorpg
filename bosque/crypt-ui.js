@@ -21,7 +21,7 @@ function cryptPanel(){
   if(v.title){
    node(popup,'strong',v.title)
    node(popup,'p','Melhor solo: '+(v.best.solo==null?'—':farolClock(v.best.solo))+' · Grupo: '+(v.best.group==null?'—':farolClock(v.best.group)))
-   if(v.forged)button(v.equipped?'Guardar Lanterna de Raiz':'Equipar Lanterna de Raiz','cryptLook',![3,4].includes(p.room))
+   if(v.forged)button(v.equipped?'Guardar Lanterna de Raiz':'Equipar Lanterna de Raiz','cryptLook',![3,4,17,18].includes(p.room))
    else {
     node(popup,'p','Receita cosmética: '+Object.entries(v.recipe).map(([i,n])=>n+'× '+rules.items[i]).join(' + ')+'.')
     button('Fabricar Lanterna de Raiz','cryptForge',!v.canForge)

@@ -13,7 +13,7 @@ export function prepareLife(p){
 }
 export function life(p,a,earn,stop,players=[]){
  const {op,item:i,qty:q}=a
- const town=[3,4].includes(p.room),home=p.room===5
+ const town=[3,4,17,18].includes(p.room),home=p.room===5
  if(op==='tour'&&town){
  const host=[...players].find(h=>h.id===i&&h!==p&&h.house&&h.publicHome)
  if(!host)return 'Galeria indisponível.'
@@ -38,9 +38,21 @@ export function life(p,a,earn,stop,players=[]){
  return 'Peça em exposição.'
  }
  }
+ if(op==='citySeal'){
+  const capital=rules.capital(p.room)
+  if(!capital||p.down||p.out||p.match||!Number.isInteger(i)||i<1||i>6)return 'Visite um dos seis distritos.'
+  const [x,y]=capital.sites[i-1]
+  if(Math.hypot(p.x-x,p.y-y)>42)return 'Aproxime-se do representante do distrito.'
+  const book=p.citySeals??={}
+  const stamps=book[p.room]??=[]
+  if(stamps.includes(i))return 'Distrito já registrado.'
+  stamps.push(i)
+  if(stamps.length===6){p.gold+=80;earn(p,100);return capital.name+' explorada · 80 ouro e 100 XP'}
+  return capital.districts[i-1]+' · '+stamps.length+'/6'
+ }
  if(op==='visit'){
  if(rules.zone(p))return 'Saia da fronteira antes de viajar.'
- if(![0,3,4,5].includes(i)||i===5&&!p.house)return 'Destino indisponível.'
+ if(![0,3,4,5,17,18].includes(i)||i===5&&!p.house)return 'Destino indisponível.'
  p.visiting=null;p.room=i;p.x=p.y=0;stop(p);return 'Viagem concluída.'
  }
  if(op==='animal'&&p.owned.includes(i)){

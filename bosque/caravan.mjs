@@ -148,7 +148,7 @@ export function caravans({players,earn,saveHero,announce=()=>{},damage=()=>{}},s
    return recipe.label+' · +'+recipe.quantity+' '+rules.items[recipe.item]+'.'
   }
   if(op==='amberBanner'){
-   if(!alive(p)||![3,4].includes(p.room))return 'Ajuste o estandarte na Vila do Cedro ou no Porto da Lua.'
+   if(!alive(p)||![3,4,17,18].includes(p.room))return 'Ajuste o estandarte na Vila do Cedro ou no Porto da Lua.'
    if(!p.amberBanner&&!(p.bag[banner]>0))return 'Crie um Estandarte de Âmbar na oficina.'
    if(p.amberBanner){p.amberBanner=false;p.bag[banner]=(p.bag[banner]||0)+1}
    else {p.bag[banner]--;p.amberBanner=true}

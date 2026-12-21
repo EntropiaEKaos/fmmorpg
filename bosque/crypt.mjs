@@ -32,7 +32,7 @@ export function cryptRuns({players,stop,hub,save,damage}){
  }
  function view(p,t){
   const r=get(p),v=p.cryptRecord
-  return {key:p.ecos?.key??1,shards:p.ecos?.shards??0,eligible:p.level>=3,near:near(p),title:v?.title??null,forged:v?.lantern===true,equipped:p.cryptLantern===true,best:v?.best??{},recipe:rootLanternRecipe,canForge:v?.title===TITLE&&!v.lantern&&live(p)&&[3,4].includes(p.room)&&!p.match&&!p.queue,last:p.cryptLast??null,
+  return {key:p.ecos?.key??1,shards:p.ecos?.shards??0,eligible:p.level>=3,near:near(p),title:v?.title??null,forged:v?.lantern===true,equipped:p.cryptLantern===true,best:v?.best??{},recipe:rootLanternRecipe,canForge:v?.title===TITLE&&!v.lantern&&live(p)&&[3,4,17,18].includes(p.room)&&!p.match&&!p.queue,last:p.cryptLast??null,
    active:r?.ids.has(p.id)?{key:r.key,pool:r.pool,solo:r.solo,stage:r.stage,end:r.end,name:r.boss.label,hp:r.boss.h,max:r.boss.max,barrier:r.boss.barrier,
     roots:r.stage===1?roots.map((q,i)=>({...q,ready:r.charge[i]?.until>t,near:d(p,q)<=32})):[],
     lanterns:r.stage===2?(r.solo?[lanterns[r.lamp%2]]:lanterns).map(q=>({...q,near:d(p,q)<=34})):[],
@@ -54,7 +54,7 @@ export function cryptRuns({players,stop,hub,save,damage}){
    return 'Cripta das Raízes · '+(r.solo?'aprendizado solo':'expedição de grupo')+'.'
   }
   if(op==='cryptForge'||op==='cryptLook'){
-   if(!live(p)||![3,4].includes(p.room)||p.match||p.queue)return 'Use a Oficina em uma cidade.'
+   if(!live(p)||![3,4,17,18].includes(p.room)||p.match||p.queue)return 'Use a Oficina em uma cidade.'
    if(p.cryptRecord?.title!==TITLE)return 'Conclua a Cripta para desbloquear a receita.'
    if(op==='cryptLook'){
     if(!p.cryptRecord.lantern)return 'Fabrique primeiro a Lanterna de Raiz.'

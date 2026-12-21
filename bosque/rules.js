@@ -82,7 +82,7 @@ rules.stable=[
  [300,7,'+75% de velocidade']
 ]
 rules.mounts=Object.freeze([0,1,4,5])
-rules.riding=p=>rules.mounts.includes(p.mount)&&(!p.room||p.room>=6&&p.room<=9)
+rules.riding=p=>rules.mounts.includes(p.mount)&&(!p.room||p.room>=6&&p.room<=9||rules.isCapital(p.room))
 rules.mountRanks=Object.freeze([0,800,2400,4800])
 rules.mountProgress=(p,id)=>{
  const stored=p.mountDistance?.[id]
@@ -278,3 +278,20 @@ for(const z of rules.provinces){
   x:z.x+Math.round(316*Math.cos(angle)),y:z.y+Math.round(276*Math.sin(angle))
  }
 }
+
+// Public city rooms follow the two raid rooms. District IDs match city services.
+rules.isCapital=room=>room===17||room===18
+rules.capitals=[
+ {room:17,name:'Aurévia',theme:'Capital do Sol · canais e comércio',square:'Praça do Sol',
+  districts:['Bairro dos Ourives','Mercado das Especiarias','Tesouro Real','Prado dos Grifos','Bastião da Guarda','Vila das Pontes'],
+  sites:[[-420,-255],[0,-300],[420,-255],[-420,255],[0,300],[420,255]]},
+ {room:18,name:'Lunargenta',theme:'Capital da Lua · magia e jardins',square:'Praça da Lua',
+  districts:['Academia de Vidro','Feira das Estrelas','Cofre de Nacre','Jardim dos Cervos','Ordem do Eclipse','Terraços da Névoa'],
+  sites:[[0,-330],[395,-210],[430,165],[-390,190],[-390,-210],[0,320]]}
+]
+rules.capital=room=>rules.capitals[room-17]
+connectEldor('sol','gate',3,20,-106,17,-560,0)
+connectEldor('lua','boat',4,30,-103,18,-560,0)
+connectEldor('duas-coroas','boat',17,560,0,18,560,0)
+connectEldor('pomar-real','gate',17,-210,385,0,-1560,460)
+connectEldor('safira-real','gate',18,210,385,0,-1560,-440)

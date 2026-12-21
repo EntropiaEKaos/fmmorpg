@@ -410,3 +410,34 @@ O painel de ordens agora envia tropas ao campo. Abra **M → Bandeiras e cerco**
 ![Chegada ao castelo](imagens/atlas-castelo.png)
 
 ![Berserker interceptando uma catapulta inimiga](imagens/atlas-cerco.png)
+
+## As duas capitais de Éldor
+
+Abra **T → Cidades**, escolha uma capital e clique em **Viajar**. Dentro da cidade, abra **M** e selecione um bairro para caminhar até o representante local. As duas capitais são áreas seguras e permitem montarias.
+
+### Aurévia, capital do Sol
+
+O relógio do palácio marca o centro da Praça do Sol. Siga para o norte entre as bancas de toldos coloridos para chegar ao Mercado das Especiarias. A passagem oeste leva a Cedro e o portão a sudoeste dá acesso ao Pomar da Alvorada.
+
+![Praça do Sol em Aurévia](imagens/aurevia.png)
+
+### Lunargenta, capital da Lua
+
+Partindo do mosaico lunar, siga ao norte até a Academia de Vidro ou a sudoeste até o Jardim dos Cervos. A embarcação a oeste faz a ligação com o Porto da Lua. A saída a sudeste leva ao Bosque das Safiras.
+
+![Praça da Lua em Lunargenta](imagens/lunargenta.png)
+
+### Bairros e passaporte
+
+A balsa no extremo leste de cada cidade liga as duas capitais. Aproxime-se do ponto de travessia e pressione **P**.
+
+| Serviço | Aurévia | Lunargenta |
+| --- | --- | --- |
+| Profissões | Bairro dos Ourives | Academia de Vidro |
+| Mercado | Mercado das Especiarias | Feira das Estrelas |
+| Banco | Tesouro Real | Cofre de Nacre |
+| Estábulo | Prado dos Grifos | Jardim dos Cervos |
+| Contratos | Bastião da Guarda | Ordem do Eclipse |
+| Imóveis | Vila das Pontes | Terraços da Névoa |
+
+Fale com o representante de cada bairro e escolha **Carimbar**. Ao reunir os seis carimbos de uma capital, o herói recebe **80 de ouro e 100 de experiência**. Cada capital paga a recompensa uma vez por herói. Os carimbos ficam salvos entre sessões.

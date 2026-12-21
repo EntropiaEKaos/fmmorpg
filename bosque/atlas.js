@@ -325,6 +325,10 @@ function atlasMenu(){
  node(block,'h3',state.war?'Guerra dos Três Reinos':'Atlas do Poente')
  node(block,'p','Viagem após 8 s sem combate. Pare o ataque automático antes de partir.')
  travelButton('⌂ Cedro',-1)
+ if(!state.war)for(const cap of rules.capitals){
+  const b=node(block,'button','♜ '+cap.name)
+  b.onclick=()=>{send('visit',{item:cap.room});closePanel()}
+ }
  if(state.war){
   node(block,'p','Clique em um objetivo para caminhar. As tropas inimigas podem ser atacadas. Evite os círculos vermelhos.')
   node(block,'p','Pontuação · '+state.war.scores.join(' / '))

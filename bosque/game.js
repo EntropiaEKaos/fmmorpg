@@ -286,6 +286,7 @@ function panel(i,details=false,npc){
  popup.innerHTML+='<div class=row><div>'+v+' · '+p.talents[j]+'<small>+'+n+' '+['ataque','vida máxima','mana por segundo'][j]+' por ponto</small></div><button '+(rules.points(p)?'':'disabled')+' onclick="cmd.talent='+j+'">+</button></div>'
  })
  }else if(i===2){
+ if(rules.isCapital(p.room))return capitalMap()
  popup.innerHTML+='<canvas id=atlas width=300 height=212></canvas>Branco · você　 Vermelho · inimigos　 Azul · minério　 Verde · ervas<hr>Ao leste da ponte começa o PvP livre. Os limos vermelhos dão o triplo de XP.'
  if(!p.room)popup.innerHTML+='<hr>Oeste · Siga a estrada até o Vale dos Raios e as Ruínas do Farol. As criaturas resistem a raio e são vulneráveis a sombra.'
  popup.insertAdjacentHTML('beforeend','<hr>Rotas locais · Clique para caminhar. Use P ao chegar.<br>')
@@ -384,6 +385,7 @@ async function sync(){
  }
  
  if(current===8&&tab===4&&lastSecond!==Math.floor(state.now/1000))updateStableProgress()
+ if(current===8&&request.action?.op==='visit'&&rules.isCapital(p.room)&&old.room!==p.room)closePanel()
  if(current===8&&(request.action||old.room!==p.room)){
  let top=popup.scrollTop
  if(old.room!==5&&p.room===5)closePanel()
@@ -436,7 +438,8 @@ async function sync(){
 function mini(a,x,y,z){
  let ctx=a.getContext('2d'),w=a.width,h=a.height
  ctx.fillStyle="#0d2429";ctx.fillRect(0,0,w,h)
- ctx.drawImage(floors[state.crypt?.active?1:state.farol?.active?15:p.room],(p.room?750:1460)+x-w*z/2,550+y-h*z/2,w*z,h*z,0,0,w,h)
+ if(rules.isCapital(p.room))cityMini(ctx,w,h,x,y,z)
+ else ctx.drawImage(floors[state.crypt?.active?1:state.farol?.active?15:p.room],(p.room?750:1460)+x-w*z/2,550+y-h*z/2,w*z,h*z,0,0,w,h)
  if(!p.room)atlasMini(ctx,w,h,x,y,z)
  ctx.fillStyle='#071c2566';ctx.fillRect(0,0,w,h)
  if(!p.room){ctx.fillStyle=gold;ctx.font='14px Arial';ctx.fillText('⚑',w/2+(445-x)/z,h/2-y/z)}
@@ -498,6 +501,12 @@ world.onpointerdown=e=>{
  if(pickWalker(u,v))return
  if(pickCaravan(u,v))return
  if(selectFriend(u,v))return
+ if(rules.isCapital(p.room)){
+  for(const npc of capitalObjects().filter(o=>o.service)){
+   const [sx,sy]=project(npc.x,npc.y)
+   if(Math.hypot(u-sx,v-sy+21)<26){current=8;popup.hidden=false;popup.dataset.view=8;city(npc.service);return}
+  }
+ }
  if(p.room>=3&&p.room<=5)for(let npc of townObjects()){
  const [sx,sy]=project(npc.x,npc.y)
  if(npc.service&&Math.hypot(u-sx,v-sy+15)<29){current=8;popup.hidden=false;if(npc.slot!=null)stand=npc.slot;city(npc.service);return}
@@ -542,10 +551,10 @@ function draw(frameMs){
  if(world.width!==w||world.height!==h){world.width=w;world.height=h}
  c=world.getContext('2d');c.imageSmoothingEnabled=false
  let [px,py]=riderProjection(p.x,p.y,p)
- if(p.room&&fixedRoom){px*=.28;py*=.32}
+ if(p.room&&fixedRoom&&!rules.isCapital(p.room)){px*=.28;py*=.32}
  ox=Math.round(w/2-px);oy=Math.round(h/2-py+13)
  box(0,0,w,h,'#132f2b');c.save();c.translate(ox,oy)
- c.save();c.transform(.84,.42,-.54,.65,0,0);c.drawImage(floors[state.crypt?.active?1:state.farol?.active?15:p.room],p.room?-750:-1460,-550);c.restore()
+ c.save();c.transform(.84,.42,-.54,.65,0,0);if(rules.isCapital(p.room))c.drawImage(cityFloor(p.room),-800,-600);else c.drawImage(floors[state.crypt?.active?1:state.farol?.active?15:p.room],p.room?-750:-1460,-550);c.restore()
  let now=state.now
  if(!p.room){if(p.x> -1350)water(now);atlasFloor()}
  if(state.echoMap){
@@ -556,7 +565,7 @@ function draw(frameMs){
  areaEffects(now);drawCrypt(now);drawFarolFocus(now);drawAdventure(now);drawSurveyBeacons(now)
  if(pointerMark&&now-pointerMark.time<750)marker(...project(pointerMark.x,pointerMark.y),now,gold)
  let list=[]
- for(let a of [...(p.room>=15?pillars:p.room>=6?wildObjects():p.room>=3?townObjects():p.room?pillars:scenery),...atlasObjects(),...crossingObjects(),...supplyPosts(),...walkingNPCs(),...caravanObjects(frameTime),...state.nodes,...state.mobs,...state.players,...(state.story.guide?[{...state.story.guide,paint:drawStoryGuide,service:true}]:[])]){
+ for(let a of [...(rules.isCapital(p.room)?capitalObjects():p.room>=15?pillars:p.room>=6?wildObjects():p.room>=3?townObjects():p.room?pillars:scenery),...atlasObjects(),...crossingObjects(),...supplyPosts(),...walkingNPCs(),...caravanObjects(frameTime),...state.nodes,...state.mobs,...state.players,...(state.story.guide?[{...state.story.guide,paint:drawStoryGuide,service:true}]:[])]){
  let [x,y]=riderProjection(a.x,a.y,a)
  if(x+ox<-80||x+ox>w+80||y+oy<-30||y+oy>h+115)continue
  list.push({a,x:Math.round(x),y:Math.round(y)})

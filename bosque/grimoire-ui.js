@@ -41,6 +41,16 @@ function openGrimoire(){
    b.className='tome-craft'
    b.disabled=!g.city||(!s.known&&(!s.chapterDone||p.gold<s.gold||Object.entries(s.materials).some(([i,n])=>p.bag[i]<n)))
    b.onclick=()=>{b.disabled=true;send(s.known?'equipTome':'craftTome',{id:s.id})}
+   if(!s.known&&s.amber){
+    const alt=node(card,'div');alt.className='tome-needs'
+    node(alt,'p','Alternativa com Resina de Âmbar · mesmo efeito')
+    for(const [id,n] of Object.entries(s.amber)){
+     const tag=node(alt,'span',items[id]+' '+p.bag[id]+'/'+n);tag.className=p.bag[id]>=n?'enough':'missing'
+    }
+    const amber=node(alt,'button','Fabricar com Resina')
+    amber.disabled=!g.city||!s.chapterDone||p.gold<s.gold||Object.entries(s.amber).some(([i,n])=>!(p.bag[i]>=n))
+    amber.onclick=()=>{amber.disabled=true;send('craftTome',{id:s.id,variant:'amber'})}
+   }
   }
  }
  const back=node(popup,'button','Voltar à Oficina');back.className='tome-back';back.onclick=()=>panel(0)

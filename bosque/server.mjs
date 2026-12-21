@@ -1,6 +1,9 @@
 import {execFileSync} from 'node:child_process'
 import {lighthouseView,lighthouseAction,reachValley,lighthouseGuardian,strikeGuardian,winLighthouse,lighthousePulse} from './lighthouse.mjs'
+import {farolChallenge} from './farol-challenge.mjs'
 import {social} from './social.mjs'
+import {isWorkOrder} from './work-orders.mjs'
+import {caravans} from './caravan.mjs'
 import {cross} from './crossings.mjs'
 import http from 'node:http'
 import fs from 'node:fs'
@@ -21,6 +24,7 @@ import {campaign,inside} from './campaign.mjs'
 import {staff} from './staff.mjs'
 import {encounters} from './encounters.mjs'
 import {life,prepareLife,justice} from './life.mjs'
+import {walkerView,walkerAction} from './wanderers.mjs'
 import {mountTravel,rideStep,mountContactDamage} from './mount-progress.mjs'
 import {realm} from './realm.mjs'
 import {storyView,finishStory,surveyView,discoverLandmark,finishSurvey} from './story.mjs'
@@ -69,7 +73,8 @@ for(let i=0;i<12;i++){
  mobs.push({id:'south'+i,x,y,h,max:h,tier:3,native:true,elite:x>310,label:'Vespa do âmbar'})
  nodes.push({id:'amber'+i,x:x-32,y:y+36,type:i%2,ready:0})
 }
-const world=realm(db,players,mobs,messages,earn,stop,save)
+const world=realm(db,players,mobs,messages,earn,stop,save,craft)
+const caravan=caravans({players,earn,saveHero})
 const expansion=frontier(players,mobs,nodes,world,messages,stop,home,earn)
 for(const m of mobs)if(m.id==='m2'||/^wild(6|7|8|9|10|11|12|13)-3$/.test(m.id)){
  m.elite=true;m.max*=2;m.h=m.max
@@ -81,6 +86,11 @@ const open=(p,x,y)=>p.room?Math.abs(x)<225&&Math.abs(y)<127:walk(x,y)
 const adventures=campaign({players,mobs,world,messages,earn,home,stop,act,same})
 const team=staff(world,mobs,players,messages,adventures)
 const battle=encounters({players,mobs,stop,home,same,enemies,act,messages})
+const farol=farolChallenge({players,stop,hub:home,save:saveHero,damage(p,amount,t){
+ p.hp-=wardDamage(p,receivedDamage(p,rules.resisted(Math.ceil(amount*(p.guard>t?.35:1)),rules.battleStats(p),3),t,players.values()),t)
+ p.flash=t
+ if(p.hp<=0)battle.down(p,t)
+}})
 const now=()=>Date.now()
 function stop(p){p.auto=null;p.gx=p.x;p.gy=p.y}
 function home(p){rideStep(p,now(),0);delete p.grimWard;clearMark(p);breakCast(p,'Conjuração interrompida.');clearSpecialty(p);p.down=0;p.hot=null;p.summon=null;p.room=0;p.x=0;p.y=0;stop(p);p.hp=rules.stats(p).hp;p.root=0}
@@ -99,12 +109,12 @@ function craft(p,i){
  return '+'+q+' '+rules.items[id]
 }
 function localMobs(p){
- const list=mobs.filter(a=>same(p,a)),guardian=lighthouseGuardian(p)
+ const list=[...mobs.filter(a=>same(p,a)),...caravan.visible(p)],guardian=farol.boss(p)??lighthouseGuardian(p)
  if(guardian)list.push(guardian)
  return list
 }
 function enemies(p){
- return [...localMobs(p).filter(a=>a.h>0),...[...players.values()].filter(a=>a!==p&&!a.down&&!a.out&&same(p,a)&&rules.hostile(p,a))]
+ return [...localMobs(p).filter(a=>a.h>0&&(!a.caravan||caravan.enemies(p,now()).includes(a))),...[...players.values()].filter(a=>a!==p&&!a.down&&!a.out&&same(p,a)&&rules.hostile(p,a))]
 }
 function act(p,k,extra,finished=false){
  const t=now(),s=rules.stats(p)
@@ -146,7 +156,7 @@ function act(p,k,extra,finished=false){
  const echoHit=a===echo
  const strike=echoHit?{...skill,element:3,masteryEcho:true}:skill
  const result=elementalHit(p,a,k,strike,outgoingDamage(p,a,k,echoHit?skill.classMastery.echoDamage:skill.damage,t),t)
- let damage=a.farolGuardian?strikeGuardian(a,k,result,t):result.damage
+ let damage=a.challenge?farol.strike(p,a,k,result,t):a.farolGuardian?strikeGuardian(a,k,result,t):result.damage
  if(a.farolGuardian&&!a.barrier)clearMark(a)
  if(k===6)p.iceUntil=t+4000
  if(k===1)p.iceUntil=0
@@ -164,8 +174,10 @@ function act(p,k,extra,finished=false){
  if(a.runBoss&&a.phase===1&&a.h-damage<=a.max*.7){damage=a.h-Math.floor(a.max*.7);a.shield=true}
  if(!servant)p.strikes.push([a.x,a.y,damage,a.h<=damage,result]);const applied=Math.max(0,Math.min(a.h,damage));a.h-=damage
  if(applied>0)appliedHits++;specialtyHit(p,a,k,applied,t)
+ if(a.caravan){caravan.hit(p,a,t,applied);continue}
  if(a.farolGuardian){
- if(winLighthouse(p,a))saveHero(p)
+ if(a.challenge)farol.win(p,a,t)
+ else if(winLighthouse(p,a))saveHero(p)
  continue
  }
  if(a.h<=0){clearMark(a);rules.creditKill(p,a,t);a.respawn=t+8500;p.kills++
@@ -195,8 +207,8 @@ function act(p,k,extra,finished=false){
 }
 setInterval(()=>{
  const t=now()
- if(t>=marketTick){marketTick=t+1000;if(world.market.expire(t))world.persist()}
- community.tick(t);world.tick(t);expansion.tick(t);adventures.tick(t);battle.tickMobs(t)
+ if(t>=marketTick){marketTick=t+1000;const marketExpired=world.market.expire(t),workExpired=world.orders.expire(t);if(marketExpired||workExpired)world.persist()}
+ community.tick(t);world.tick(t);expansion.tick(t);adventures.tick(t);battle.tickMobs(t);caravan.tick(t);farol.tick(t)
  for(const m of mobs)if(m.sigil?.until<=t)clearMark(m)
  for(let m of mobs)if(!m.disabled&&m.h<=0&&t>m.respawn){
  m.h=m.max
@@ -271,15 +283,24 @@ http.createServer(async(req,res)=>{
  p.x=p.gx=spawn[0];p.y=p.gy=spawn[1];p.mp=rules.stats(p).mp;players.set(token,p);save.run(token,JSON.stringify(p))
  }
  heroTokens.set(p,token)
- p.cool??=Array(6).fill(0);note=world.prepare(p);prepareLife(p);prepare(p);adventures.init(p);p.last=now();rules.resetDaily(p,p.last)
+ p.cool??=Array(6).fill(0);farol.recover(p);note=world.prepare(p);prepareLife(p);prepare(p);adventures.init(p);p.last=now();rules.resetDaily(p,p.last)
  if(!limit('sync'+token,60,1000)){res.writeHead(429);return res.end()}
  if(p.down||p.out){
- if(release===true&&p.down&&!p.match)home(p)
+ if(release===true&&p.down&&!p.match){if(p.room>=1000)farol.action(p,'farolLeave',p.last);else home(p)}
  x=y=action=focus=recipe=rite=k=talent=null;recall=false
+ }
+ if(p.room>=1000){
+  if(recall||action&&!['farolLeave','farolIce','farolLightning','farolAppearance'].includes(action.op)) {action=null;note='Saia pelo painel do Farol antes de viajar ou interagir.'}
+  recall=false;recipe=null
  }
  if(p.room>=15&&action&&['queue','road','travel','visit'].includes(action.op)){action=null;note='Saia da raid pelo painel N.'}
  if(p.match){recall=false;action=null;recipe=null;talent=null}
  if((action||recipe!=null||talent!=null||recall)&&!limit('act'+token,15,1000)){action=null;recipe=talent=null;recall=false;note='Aguarde um instante.'}
+ if(action&&['joinCaravan','repairCaravan','amberBanner'].includes(action.op)){
+  note=casting(p)?'Aguarde o fim da conjuração.':caravan.action(p,action,p.last)
+  if(action.op==='repairCaravan'&&note.startsWith('Consertando'))stop(p)
+  action=null
+ }
  if(action?.op==='mastery'){
   note=casting(p)?'Aguarde o fim da conjuração.':rules.investSpecializationMastery(p)
   if(note.endsWith(' +1'))save.run(token,JSON.stringify(p))
@@ -302,10 +323,23 @@ http.createServer(async(req,res)=>{
  if(Number.isInteger(k)&&k>=0&&k<=10)note=act(p,k)
  if(shot&&typeof shot==='object')note=adventures.fire(p,shot,p.last)
  if(rite!=null)note=battle.cast(p,rite,ally,now())
+ if(action&&['acceptWanderer','claimWanderer'].includes(action.op)){
+  const result=walkerAction(p,action.op,action.id,p.last,earn)
+  if(result.changed){saveHero(p);await checkpoint()}
+  note=result.note;action=null
+ }
+ if(action&&['farolStart','farolLeave','farolIce','farolLightning','farolAppearance'].includes(action.op)){
+  note=casting(p)?'Aguarde a conjuração.':farol.action(p,action.op,p.last);action=null
+ }
  if(action&&['startLighthouse','finishLighthouse'].includes(action.op)){
   const before=p.lighthouse?.stage
   note=lighthouseAction(p,action.op,p.last,earn)
   if(before!==p.lighthouse?.stage)saveHero(p)
+  action=null
+ }
+ if(isWorkOrder(action?.op)){
+  note=casting(p)?'Aguarde o fim da conjuração.':world.orders.handle(p,action,p.last)
+  world.persist();await checkpoint()
   action=null
  }
  if(action){note=action.op==='learn'?(casting(p)?'Aguarde a conjuração.':rules.learnPath(p,action.i)):action.op==='cross'?(casting(p)?'Aguarde a conjuração.':cross(p,action.id,mobs,p.last,stop)):action.op==='attribute'?(casting(p)?'Aguarde o fim da conjuração.':rules.investAttribute(p,action.i)):action.op==='finishSurvey'?finishSurvey(p,p.last,earn):action.op==='finishStory'?finishStory(p,p.last,earn):['craftTome','equipTome','seal','squad','invite','accept','leaveGroup','launch','exitRaid','mystery','report'].includes(action.op)?adventures.action(p,action,p.last):action.op==='daily'?rules.claim(p,action.i,p.last,earn):['queue','war','road','branch','tech','depth','forge','equip','recycle','refine','enchant','socket'].includes(action.op)?expansion.act(p,action):['sell','buy','cancel','bid','join','leave','found','travel'].includes(action.op)?world.handle(p,action,p.last):life(p,action,earn,stop,players.values());world.persist();if(['sell','buy','cancel','bid'].includes(action.op))await checkpoint();if(['display','house','publicHome','animal'].includes(action.op))save.run(token,JSON.stringify(p));if(action.op==='attribute'&&note?.endsWith(' +1'))save.run(token,JSON.stringify(p))}
@@ -319,9 +353,9 @@ http.createServer(async(req,res)=>{
  const found=discoverLandmark(p,p.last)
  if(found){save.run(token,JSON.stringify(p));note=note||'Descoberta: '+found}
  const castingNote=castNote(p)
- res.end(JSON.stringify({token,id:p.id,estate,note:note||castingNote,casting:casting(p),story:storyView(p),survey:surveyView(p),lighthouse:lighthouseView(p),adventure:adventures.view(p,p.last),wanted:[...players.values()].filter(a=>a.bounty).map(a=>[a.name,a.bounty]),players:[...players.values()].filter(a=>same(p,a)).map(a=>p===a?a:{...a,mountDistance:undefined,gallery:undefined,lighthouse:undefined,book:undefined,grimoire:undefined,storyEldor:undefined,surveyEldor:undefined,day:undefined,strikes:undefined,bank:undefined,vault:undefined,defense:undefined}),front:expansion.view(p,now()),nodes:nodes.filter(a=>same(p,a)),mobs:localMobs(p),messages,now:now(),realm:world.view(p,p.last,market!==false),...(communityRequest||msg!=null?{community:community.view(p,p.last,communityRequest?.find)}:{})}))
+ res.end(JSON.stringify({token,id:p.id,estate,note:note||castingNote,casting:casting(p),walkers:walkerView(p,p.last),story:storyView(p),survey:surveyView(p),lighthouse:lighthouseView(p),farol:farol.view(p,p.last),caravan:caravan.view(p,p.last),adventure:adventures.view(p,p.last),wanted:[...players.values()].filter(a=>a.bounty).map(a=>[a.name,a.bounty]),players:[...players.values()].filter(a=>same(p,a)).map(a=>p===a?a:{...a,mountDistance:undefined,amberCaravan:undefined,gallery:undefined,lighthouse:undefined,farolRecord:undefined,farolLast:undefined,farolStartAfter:undefined,farolRuneAfter:undefined,book:undefined,grimoire:undefined,storyEldor:undefined,surveyEldor:undefined,cael:undefined,day:undefined,strikes:undefined,bank:undefined,vault:undefined,defense:undefined}),front:expansion.view(p,now()),nodes:nodes.filter(a=>same(p,a)),mobs:localMobs(p),messages,now:now(),realm:world.view(p,p.last,market!==false),...(communityRequest||msg!=null?{community:community.view(p,p.last,communityRequest?.find)}:{})}))
  }catch{res.writeHead(400);res.end()}return}
- let file={'/ride-motion.js':'ride-motion.js','/inventory-ui.js':'inventory-ui.js','/inventory.css':'inventory.css','/grimoire.js':'grimoire.js','/grimoire-ui.js':'grimoire-ui.js','/grimoire.css':'grimoire.css','/community.js':'community.js','/community.css':'community.css','/mounts.png':'mounts.png','/mounts.js':'mounts.js','/camera.js':'camera.js','/story.js':'story.js','/adventure.js':'adventure.js','/codex.js':'codex.js','/studio.js':'studio.js','/admin':'admin.html','/admin.js':'admin.js','/rites.js':'rites.js','/attributes.js':'attributes.js','/subclasses.js':'subclasses.js','/support.js':'support.js','/support.css':'support.css','/journal.js':'journal.js','/finish.js':'finish.js','/finish.css':'finish.css','/awakening.js':'awakening.js','/play.js':'play.js','/life.js':'life.js','/realm.js':'realm.js','/':'index.html','/game.js':'game.js','/rules.js':'rules.js','/ui.css':'ui.css'}[req.url]
+ let file={'/caravan-ui.js':'caravan-ui.js','/wanderers.js':'wanderers.js','/ride-motion.js':'ride-motion.js','/inventory-ui.js':'inventory-ui.js','/inventory.css':'inventory.css','/grimoire.js':'grimoire.js','/grimoire-ui.js':'grimoire-ui.js','/grimoire.css':'grimoire.css','/community.js':'community.js','/community.css':'community.css','/mounts.png':'mounts.png','/mounts.js':'mounts.js','/camera.js':'camera.js','/story.js':'story.js','/adventure.js':'adventure.js','/codex.js':'codex.js','/studio.js':'studio.js','/admin':'admin.html','/admin.js':'admin.js','/rites.js':'rites.js','/attributes.js':'attributes.js','/subclasses.js':'subclasses.js','/support.js':'support.js','/support.css':'support.css','/journal.js':'journal.js','/finish.js':'finish.js','/finish.css':'finish.css','/awakening.js':'awakening.js','/play.js':'play.js','/life.js':'life.js','/realm.js':'realm.js','/':'index.html','/game.js':'game.js','/rules.js':'rules.js','/ui.css':'ui.css'}[req.url]
  if(!file){res.writeHead(404);res.end();return}
  res.setHeader('Content-Type',file.endsWith('png')?'image/png':file.endsWith('js')?'text/javascript':file.endsWith('css')?'text/css':'text/html; charset=utf-8');fs.createReadStream(file).pipe(res)
 }).listen(Number(process.env.PORT)||3000)

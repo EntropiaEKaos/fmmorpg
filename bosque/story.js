@@ -16,7 +16,13 @@ function storyTracker(){
  if(f.step>0&&f.step<4){
   storyName.textContent=f.title;storyHint.textContent=f.objective;storyCount.textContent=f.step+' / 3'
  }
- const signature=[f.unlocked,f.step,f.near,s.complete,s.near,q.visited,q.complete,p.room,p.quest?.i,...s.objectives.map(a=>a.count),p.quest?p[rules.quests[p.quest.i][1]]:null].join(':')
+ const challenge=state.farol?.active
+ if(challenge){
+  storyName.textContent=challenge.name
+  storyHint.textContent=challenge.won?'Vitória no Farol':challenge.barrier?(challenge.mode===0?'Alterne Gelo e Raio':'Defenda os focos'):'Derrote o Sentinela'
+  storyCount.textContent=farolClock(challenge.end-state.now)
+ }
+ const signature=[state.farol?.near,state.farol?.title,state.farol?.appearance,challenge?.hp,challenge?.barrier,challenge?.mark,challenge?.focus?.at,challenge?.focusResult,challenge?.won,f.unlocked,f.step,f.near,s.complete,s.near,q.visited,q.complete,p.room,p.quest?.i,...s.objectives.map(a=>a.count),p.quest?p[rules.quests[p.quest.i][1]]:null].join(':')
  if(current===4&&signature!==storySignature){const top=popup.scrollTop;storyPanel();popup.scrollTop=top}
  storySignature=signature
 }
@@ -31,6 +37,7 @@ function storyPanel(tab=storyTab){
   const b=node(popup,'button',name,'story-action');b.classList.toggle('on',tab===i)
   b.setAttribute('aria-pressed',String(tab===i));b.onclick=()=>storyPanel(i)
  }
+ const roam=node(popup,'button','Cael, andarilho','story-action');roam.onclick=()=>panel(14)
  if(tab===2){lighthousePanel(state.lighthouse);return}
  if(tab===1){surveyPanel(q);return}
  node(popup,'hr')
@@ -141,7 +148,7 @@ function lighthousePanel(f){
  node(popup,'strong','EXPLORAÇÃO · OESTE DE ÉLDOR')
  node(popup,'h3',f.title,'story-title')
  if(!f.unlocked){node(popup,'p','A expedição abre no nível '+f.minimumLevel+', quando você também recebe o Corcel.');return}
- if(f.step===4){node(popup,'p','✓ Título conquistado: '+f.reward.title+'.');return}
+ if(f.step===4){node(popup,'p','✓ Título conquistado: '+f.reward.title+'.');farolPanel(state.farol);return}
  const text=[
  'Lia perdeu o contato com o antigo Farol de Aster. Fale com ela na Vila do Cedro para investigar.',
  'Volte ao Bosque e siga a estrada para oeste. O Corcel ajuda na travessia; use Shift + R para montá-lo.',
@@ -173,4 +180,55 @@ function drawLighthouseBeacon(t){
  if(!a)return
  const [u,v]=project(a.x,a.y)
  title(u,v-47+Math.sin(t/240)*3,'✦','#75e8ff')
+}
+
+function farolClock(ms){
+ const seconds=Math.max(0,Math.ceil(ms/1000))
+ return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')
+}
+function farolPanel(f){
+ if(!f)return
+ node(popup,'hr')
+ node(popup,'h3','Farol · Modo Desafio','story-title')
+ const a=f.active
+ const button=(label,op,disabled=false)=>{
+  const b=node(popup,'button',label,'story-action')
+  b.disabled=disabled;b.onclick=()=>{cmd.action={op}}
+  return b
+ }
+ if(!a){
+  node(popup,'p','Rotação desta semana: '+f.rotation+' · 1 a 3 aventureiros · limite de 12 minutos.')
+  node(popup,'p','A mecânica muda às segundas, 00:00 UTC.')
+  node(popup,'p','Conclua a Expedição e reúna o grupo inteiro ao lado de Lia, na Vila do Cedro. A vitória concede título e insígnia de nome, sem poder de combate.')
+  button('Iniciar desafio','farolStart',!f.near)
+  if(f.last)node(popup,'p',f.last)
+ }else if(a.won){
+  node(popup,'p','Vitória! Você conquistou o título Guardião do Farol e a insígnia ✦.')
+  button('Voltar à Vila do Cedro','farolLeave')
+ }else{
+  node(popup,'div',a.name+' · Sentinela '+a.hp+' / '+a.max+' PV','story-step')
+  if(a.barrier&&a.mode===0){
+   node(popup,'p','Use Gelo e Raio em sequência em até 6,5 s. Toda classe pode usar as lentes abaixo.')
+   if(a.mark!==null)node(popup,'p',a.mark===2?'Gelo marcado · aplique Raio.':'Raio marcado · aplique Gelo.')
+   button('Lente de Gelo','farolIce')
+   button('Lente de Raio','farolLightning')
+  }else if(a.barrier){
+   node(popup,'p','Entre no círculo azul e fique até o pulso. Proteja dois focos seguidos ('+a.seals+'/2).')
+   if(a.focusResult)node(popup,'p',a.focusResult)
+  }else node(popup,'p','Barreira rompida. Ataque e saia dos círculos vermelhos.')
+  button('Abandonar desafio','farolLeave')
+ }
+ if(f.title){
+  node(popup,'p','Título: '+f.title+' · Melhores tempos: '+f.best.map(v=>v===null?'—':farolClock(v)).join(' / ')+' (Tempestade / Focos)')
+  button(f.appearance?'Ocultar insígnia':'Exibir insígnia','farolAppearance')
+ }
+}
+function drawFarolFocus(t){
+ const focus=state.farol?.active?.focus
+ if(!focus)return
+ const {x,y,at,radius}=focus
+ castZone(x,y,radius,'#39dcf7',.26+.10*Math.sin(t/130))
+ const [u,v]=project(x,y)
+ glow(u,v-10,21,'#70e9ff99')
+ title(u,v-13,'◇ Foco · '+Math.max(0,(at-t)/1000).toFixed(1),'#84eaff')
 }

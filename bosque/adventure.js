@@ -27,7 +27,7 @@ function adventure(j=adventureTab){
  if(!p.squad)btn(popup,'Criar grupo',{op:'squad'})
  else{
  node(popup,'p','XP e ouro compartilhados a até 240 unidades do atacante. Saque em rodízio.')
- for(const q of info.party)card((q.id===info.leader?'♛ ':'')+q.name,rooms[q.room]+' · '+q.hp+' PV')
+ for(const q of info.party)card((q.id===info.leader?'♛ ':'')+q.name,(rooms[q.room]??'Farol · Desafio')+' · '+q.hp+' PV')
  btn(popup,'Sair do grupo',{op:'leaveGroup'})
  }
  if(info.leader===p.id){

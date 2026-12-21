@@ -76,8 +76,12 @@ function sprite(a,x,y,z,seated=false){
  c.save();c.translate(x,y);c.scale(a.facing!=null&&Math.cos(a.facing)<0?-z:z,z)
  if(a.bag?.[18])accent='#9a60dc'
  let pal={k:'#0b1224',a:accent,s:skin,g:'#ffc562',l:'#fff0ab',h:hair,b:'#344061',w:'#f4fbff',v:'#93b5d6',d:'#18233f'}
- function art(rows,x,y){rows.forEach((line,j)=>[...line].forEach((ch,i)=>{if(pal[ch])box(x+i,y+j,1,1,pal[ch])}))}
- art(['     kkkkkkk','   kkhhhhhhhkk','  khhhllhhhhhhk','  khhhhhhhhhhhk',' khhhhhhsshhhhhkk',' khhhsssss shhhk'.replace(' ',' ').replace('s s','sss'),' khhskkssskkshhk','  khswkssswkshk','  khssssssssshk','  kkhssssssshkk','  kggkaaaaakggk',' kgllgkgggkgllgk','kvvvvgkalakgvvvvk','kbbbkavvgvvakbbbk',' kddkaavvvaakddk',' kggkggglgggkggk',' ksskdddgdddkssk',' kkkkvvvkvvvkkkk',' kabkbbbkbbbkbak','kadkgggkkkgggkdak','kakkdddkkkdddkkak','kkkbbbbkkkbbbbkkk','  kkkkk   kkkkk'], -8,-23)
+ function art(rows,x,y,feet=false){rows.forEach((line,j)=>[...line].forEach((ch,i)=>{
+  if(!pal[ch])return
+  const lift=feet&&a.stride&&j>=20?Math.max(0,(i<8?1:-1)*a.stride):0
+  box(x+i,y+j-lift,1,1,pal[ch])
+ }))}
+ art(['     kkkkkkk','   kkhhhhhhhkk','  khhhllhhhhhhk','  khhhhhhhhhhhk',' khhhhhhsshhhhhkk',' khhhsssss shhhk'.replace(' ',' ').replace('s s','sss'),' khhskkssskkshhk','  khswkssswkshk','  khssssssssshk','  kkhssssssshkk','  kggkaaaaakggk',' kgllgkgggkgllgk','kvvvvgkalakgvvvvk','kbbbkavvgvvakbbbk',' kddkaavvvaakddk',' kggkggglgggkggk',' ksskdddgdddkssk',' kkkkvvvkvvvkkkk',' kabkbbbkbbbkbak','kadkgggkkkgggkdak','kakkdddkkkdddkkak','kkkbbbbkkkbbbbkkk','  kkkkk   kkkkk'], -8,-23,true)
  if(seated){
  // Three-quarter profile and a bent arm on the near side of the saddle.
  art(['hhhhhsssssshh','hhhhskssswksh','hhhhskssssksk','khhhssssssss ',' khhhssssssk '],-6,-18)
@@ -204,10 +208,12 @@ function init(){
 }
 function closePanel(){current=-1;popup.hidden=true;delete popup.dataset.view}
 function inventory(){return p.bag.map((n,i)=>n?(gearIds.includes(i)?gearLabel(i):items[i])+' × '+n:'').filter(Boolean).join(' · ')}
-function panel(i,details=false){
+function panel(i,details=false,npc){
  if(!p)return
  current=i;popup.hidden=false;popup.dataset.view=i
  aim=null
+ if(i===14)return openWalkingTalk(npc)
+ if(i===16)return caravanPanel()
  if(i===13)return openGrimoire()
  if(i===12)return socialPanel()
  if(i===5)return marketPanel()
@@ -344,6 +350,7 @@ async function sync(){
  setTimeout(sync,180);return
  }
  state=data
+ walkingSnapshot(performance.now())
  data.adventure.balance.forEach((stats,i)=>rules.classes[i].splice(1,4,...stats))
  let old=p;p=data.players.find(a=>a.id===data.id)
  if(old?.room!==p.room||request.recall){rideMotion.reset();ridePoses.clear()}
@@ -372,6 +379,7 @@ async function sync(){
  if(p.x>175&&old.x<=175)tell('Atenção! PvP livre após a linha vermelha')
  if(rules.zone(p)&&!rules.zone(old))tell('⚔ PvP livre ativado')
  if(old.room!==p.room)keys={}
+ renderWalkingTalk()
  if(p.gathers>old.gathers)tell('Coleta concluída · +4 XP')
  if(p.kills>old.kills)tell('+'+(p.gold-old.gold)+' ouro · +Essência')
  if(p.honor>old.honor)tell('Vitória PvP · +1 honra')
@@ -388,11 +396,11 @@ async function sync(){
  }
  if(data.note)tell(data.note)
  syncCastHud(data.casting,data.now);syncTouchActions()
- syncSupport();syncGrimoire(request.action);syncBag();updateTip()
+ syncSupport();syncGrimoire(request.action);syncCaravan(request.action);syncBag();updateTip()
  storyTracker()
  let s=rules.stats(p)
  document.querySelector('header div').textContent=p.match?(p.out?'ELIMINADO':p.team?'EQUIPE RUBRA':'EQUIPE AZUL'):state.front.raid?'⚔ INVASÃO NAS CIDADES':Math.sin(state.now/90000)<0?'☾ NOITE':'☀ DIA'
- document.querySelector('header h2').textContent=p.room===5?'Casa de '+state.estate.name:p.room?rooms[p.room]:p.y>405?(p.x>310?'⚔ Torre da Vigília':p.x>160?'Atenção • PvP a leste':'Campos de Âmbar'):rules.zone(p)?'⚔ Fronteira PvP':p.x>175?'Atenção • PvP a leste':p.x< -855?'Ruínas do Farol':p.x< -580?'Vale dos Raios':'Bosque de Éldor'
+ document.querySelector('header h2').textContent=state.farol?.active?'Farol · '+state.farol.active.name:p.room===5?'Casa de '+state.estate.name:p.room?rooms[p.room]:p.y>405?(p.x>310?'⚔ Torre da Vigília':p.x>160?'Atenção • PvP a leste':'Campos de Âmbar'):rules.zone(p)?'⚔ Fronteira PvP':p.x>175?'Atenção • PvP a leste':p.x< -855?'Ruínas do Farol':p.x< -580?'Vale dos Raios':'Bosque de Éldor'
  hero.textContent=p.name;lvl.textContent='Nv. '+p.level
  for(let [el,v,max,f] of [[life,p.hp,s.hp,'#de4044'],[mana,p.mp,s.mp,'#287dde']]){
  el.textContent=v+' / '+max;el.style.background='linear-gradient(90deg,'+f+' '+v/max*100+'%,#283037 0%)'}
@@ -408,7 +416,7 @@ async function sync(){
 }
 function mini(a,x,y,z){
  let ctx=a.getContext('2d'),w=a.width,h=a.height
- ctx.drawImage(floors[p.room],(p.room?750:1460)+x-w*z/2,550+y-h*z/2,w*z,h*z,0,0,w,h)
+ ctx.drawImage(floors[state.farol?.active?15:p.room],(p.room?750:1460)+x-w*z/2,550+y-h*z/2,w*z,h*z,0,0,w,h)
  ctx.fillStyle='#071c25aa';ctx.fillRect(0,0,w,h)
  if(!p.room){ctx.fillStyle=gold;ctx.font='14px Arial';ctx.fillText('⚑',w/2+(445-x)/z,h/2-y/z)}
  for(let m of [...state.nodes,...state.mobs,...state.players])if(m.h>0||m.hp||m.ready<=state.now){
@@ -427,7 +435,9 @@ function mini(a,x,y,z){
  ctx.fillText(r.kind==='boat'?'⚓':r.kind==='cave'?'▼':'♜',w/2+(r.x-x)/z-6,h/2+(r.y-y)/z+4)
  }
  drawSurveyMap(ctx,w,h,x,y,z,a===map)
+ markWalker(ctx,w,h,x,y,z,a===map)
  lighthouseMap(ctx,w,h,x,y,z,a===map)
+ caravanMap(ctx,w,h,x,y,z)
 }
 function title(x,y,s,color='#fff'){
  c.font='bold 12px Arial';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#0b181c';c.strokeText(s,x,y);c.fillStyle=color;c.fillText(s,x,y)
@@ -458,13 +468,15 @@ world.onpointerdown=e=>{
  if(state.adventure.lore.some(m=>m.x!=null&&Math.hypot(x-m.x,y-m.y)<20)){adventure(2);return}
  const guide=state.story.guide
  if(guide){const [gx,gy]=project(guide.x,guide.y);if(Math.hypot(u-gx,v-gy+23)<19){panel(4);return}}
+ if(pickWalker(u,v))return
+ if(pickCaravan(u,v))return
  if(selectFriend(u,v))return
  if(p.room>=3&&p.room<=5)for(let npc of townObjects()){
  const [sx,sy]=project(npc.x,npc.y)
  if(npc.service&&Math.hypot(u-sx,v-sy+15)<29){current=8;popup.hidden=false;if(npc.slot!=null)stand=npc.slot;city(npc.service);return}
  }
  const a=cameraView.targetAt([...state.players.filter(a=>a!==p&&!a.down&&!a.out&&rules.hostile(p,a)),
- ...state.mobs.filter(a=>a.h>0),...state.nodes.filter(a=>a.ready<=state.now)],u,v,riderProjection)
+ ...state.mobs.filter(a=>a.h>0&&(!a.caravan||state.caravan?.joined)),...state.nodes.filter(a=>a.ready<=state.now)],u,v,riderProjection)
  pointerMark=a?null:{x,y,time:state.now};Object.assign(cmd,{x,y,auto:a?.id||null})
 }
 c=ground.getContext('2d')
@@ -506,13 +518,13 @@ function draw(frameMs){
  if(p.room&&fixedRoom){px*=.28;py*=.32}
  ox=Math.round(w/2-px);oy=Math.round(h/2-py+13)
  box(0,0,w,h,'#132f2b');c.save();c.translate(ox,oy)
- c.save();c.transform(.84,.42,-.54,.65,0,0);c.drawImage(floors[p.room],p.room?-750:-1460,-550);c.restore()
+ c.save();c.transform(.84,.42,-.54,.65,0,0);c.drawImage(floors[state.farol?.active?15:p.room],p.room?-750:-1460,-550);c.restore()
  let now=state.now
  if(!p.room)water(now)
- areaEffects(now);drawAdventure(now);drawSurveyBeacons(now)
+ areaEffects(now);drawFarolFocus(now);drawAdventure(now);drawSurveyBeacons(now)
  if(pointerMark&&now-pointerMark.time<750)marker(...project(pointerMark.x,pointerMark.y),now,gold)
  let list=[]
- for(let a of [...(p.room>=15?pillars:p.room>=6?wildObjects():p.room>=3?townObjects():p.room?pillars:scenery),...crossingObjects(),...state.nodes,...state.mobs,...state.players,...(state.story.guide?[{...state.story.guide,paint:drawStoryGuide,service:true}]:[])]){
+ for(let a of [...(p.room>=15?pillars:p.room>=6?wildObjects():p.room>=3?townObjects():p.room?pillars:scenery),...crossingObjects(),...walkingNPCs(),...caravanObjects(frameTime),...state.nodes,...state.mobs,...state.players,...(state.story.guide?[{...state.story.guide,paint:drawStoryGuide,service:true}]:[])]){
  let [x,y]=riderProjection(a.x,a.y,a)
  if(x+ox<-80||x+ox>w+80||y+oy<-30||y+oy>h+115)continue
  list.push({a,x:Math.round(x),y:Math.round(y)})
@@ -530,22 +542,26 @@ function draw(frameMs){
  if(a.elite)crown(x,y-(p.room?10:0))
  if(a.name&&a.tier){boss(a,x,y);continue}
  if(a.ward||a.design){sentinel(a,x,y);title(x,y-50,a.label||"Guardião",gold);continue}
- if(a.native){drawNative(a,x,y,now);continue}
+ if(a.farolGuardian){westSpirit(a,x,y,now);title(x,y-58,a.label,a.barrier?'#83ebff':gold);if(a.barrier)title(x,y-77,'◇ Barreira','#83ebff');continue}
+ if(a.native){drawNative(a,x,y,now);if(a.caravan)title(x,y-46,a.label,'#ffdc90');continue}
  if(a.tier&&p.room>=6){beast(a,x,y,now);continue}
  if(a.tier&&p.room){sentinel(a,x,y);continue}
- if(a.farolGuardian){westSpirit(a,x,y,now);title(x,y-58,a.label,a.barrier?'#83ebff':gold);if(a.barrier)title(x,y-77,'◇ Barreira','#83ebff');continue}
+
  if(a.west){westSpirit(a,x,y,now);continue}
  if(a.tier){slime(a,x,y,now);continue}
  if(a.out||drawAlly(a,x,y,now))continue
  companions(a,x,y,now)
  const walking=Math.hypot(a.x-a.gx,a.y-a.gy)>2
  const pose=ridePoses.get(a.id)
- if(mountedHeight(a)&&mountSheet.naturalWidth)y-=paintMount(a,x,y,frameTime,pose?pose.gait>0:riderMoving(a),false,pose)
+ if(mountedHeight(a)&&mountSheet.naturalWidth){
+  y-=paintMount(a,x,y,frameTime,pose?pose.gait>0:riderMoving(a),false,pose)
+  if(a.amberBanner)paintAmberBanner(a,x,y)
+ }
  else{
  oval(x+Math.round(Math.cos(now/90000)*9),y,17,6,'#101b2999')
  sprite(a,x,y+(walking?Math.round(Math.sin(now/65)*2):0),1.6)
  }
- title(x,y-48,(a.bounty?'☠ '+a.bounty+' ':'')+(a.guild?'['+a.guild+'] ':'')+a.name,a===p?'#fff5c7':rules.zone(a)?'#ff7564':'#75eaff')
+ title(x,y-48,(a.bounty?'☠ '+a.bounty+' ':'')+(a.farolAppearance?'✦ ':'')+(a.guild?'['+a.guild+'] ':'')+a.name,a===p?'#fff5c7':rules.zone(a)?'#ff7564':'#75eaff')
  if(a.match)title(x,y-61,a.team?'Rubro':'Azul',a.team?'#ff6855':'#81d3ff')
  if(a!==p){box(x-14,y-45,28,3,ink);box(x-14,y-45,Math.ceil(28*a.hp/rules.stats(a).hp),2,'#fd5851')}
  if(now-a.flash<230)glow(x,y-15,25,'#ff3322cc');if(a.guard>now)glow(x,y-20,30,'#6bfaff77')

@@ -90,7 +90,7 @@ function journey(j=0){
  add('<hr><strong>PROGRESSÃO POR USO</strong>')
  rules.skills.forEach((v,i)=>add(row(v,'Grau '+rules.mastery(p,i)+' · '+p.practice[i]+' usos', '<progress value="'+p.practice[i]+'" max="'+(3*(rules.mastery(p,i)+1)**2)+'"></progress>')))
  }else if(j===2){
- add('<em>'+rooms[p.room]+' · '+Math.round(p.x)+', '+Math.round(p.y)+'</em><p>'+(f.raid?'Invasão nas cidades':'Próxima invasão')+' · '+f.remaining+' s</p><p>À noite, os monstros dos novos mapas dão XP extra. Pesque nos peixes, corte madeira nos troncos. Elimine todos os monstros da gruta para descer.</p>')
+ add('<em>'+(rooms[p.room]??'Farol · Desafio')+' · '+Math.round(p.x)+', '+Math.round(p.y)+'</em><p>'+(f.raid?'Invasão nas cidades':'Próxima invasão')+' · '+f.remaining+' s</p><p>À noite, os monstros dos novos mapas dão XP extra. Pesque nos peixes, corte madeira nos troncos. Elimine todos os monstros da gruta para descer.</p>')
  area.append(control('Voltar ao bosque','road',0))
  rules.places.slice(0,8).forEach((v,i)=>{
  if(i===4)add('<hr><em>Alto risco · PvP e perda de 25% da essência, arredondada para cima. Saída pela borda oeste, x abaixo de −190.</em><br>')

@@ -120,6 +120,7 @@ function city(i){
  html+='<em>Casas abertas · '+state.estate.list.length+'</em>'
  for(const h of state.estate.list)html+=row(h.name,h.count+' peças expostas',btn('Visitar','tour',"'"+h.id+"'"))
  }
+ html+=row('Caravanas de Âmbar','Escolta PvE no nível 3 · Vila do Cedro','<button type=button onclick="panel(16)">Abrir</button>')
  html+='<p>Visite uma cidade para falar com os moradores e escolher uma profissão. A primeira escolha é gratuita.</p>'
  }else if(i===1){
  html+='<em>Mestra Yara</em><p>A primeira profissão é gratuita. A troca custa 30 moedas e substitui os bônus anteriores.</p>'
@@ -137,6 +138,7 @@ function city(i){
  })
  }else if(i===4){
  html+=stablePanel(town)
+ if(town&&(p.amberBanner||p.bag[21]))html+=row('Estandarte de Âmbar','Visual para suas montarias · não altera atributos','<button type=button onclick="send(&quot;amberBanner&quot;)">'+(p.amberBanner?'Guardar':'Equipar')+'</button>')
  rules.animals.forEach((name,j)=>{
  if(mounts[j])return
  const owned=p.owned.includes(j)

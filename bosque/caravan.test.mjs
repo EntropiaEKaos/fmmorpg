@@ -1,0 +1,115 @@
+import assert from 'node:assert/strict'
+import './rules.js'
+import './awakening.js'
+import './rites.js'
+import './attributes.js'
+import './grimoire.js'
+import {grimoireAction,grimoireView,prepareGrimoire} from './grimoire.mjs'
+import {caravans} from './caravan.mjs'
+
+const origin=250000
+function setup(){
+ const make=(id,level=3)=>({id,room:3,x:-124,y:73,hp:100,level,bag:Array(22).fill(0),gold:0,xp:0,last:origin})
+ const leader=make('a'),friend=make('b'),passenger=make('c'),novice=make('d',2)
+ const people=[leader,friend,passenger,novice],players=new Map(people.map(p=>[p.id,p]))
+ const saved=[]
+ const event=caravans({players,earn:(p,n)=>p.xp+=n,saveHero:p=>saved.push(JSON.parse(JSON.stringify(p)))},origin)
+ let t=origin
+ function advance(duration=50,follow=false){
+  for(let i=0;i<duration;i+=50){
+   t+=50
+   for(const p of people)p.last=t
+   if(follow)for(const p of people){
+    const w=event.view(p,t).wagon
+    if(w&&p.room===0){p.x=w.x;p.y=w.y}
+   }
+   event.tick(t)
+  }
+ }
+ function run(op,p){return event.action(p,{op},t)}
+ function start(first=true){
+  assert.equal(event.view(leader,t).phase,'staging')
+  assert.match(run('joinCaravan',novice),/nível 3/)
+  leader.x=160
+  assert.match(run('joinCaravan',leader),/Aproxime/)
+  leader.x=-124
+  assert.match(run('joinCaravan',leader),/aceita/)
+  assert.match(run('joinCaravan',leader),/já está/)
+  if(first)assert.match(run('joinCaravan',passenger),/aceita/)
+  advance(19950)
+  assert.equal(event.view(leader,t).phase,'staging')
+  advance()
+  assert.equal(event.view(leader,t).phase,'travel')
+  // Travel into the overworld through the Cedro gate.
+  for(const p of people){p.room=0;p.x=-113;p.y=5}
+  if(first)assert.match(run('joinCaravan',friend),/aceita/)
+ }
+ function until(phase,cap){
+  for(let i=0;i<cap&&event.view(leader,t).phase!==phase;i+=50)advance(50,true)
+  assert.equal(event.view(leader,t).phase,phase)
+ }
+ return {leader,friend,passenger,novice,event,people,run,start,advance,until,saved,get now(){return t}}
+}
+{
+ const s=setup(),{leader,friend,passenger,novice,event,people,advance,run,until,saved}=s
+ s.start()
+ until('ambush',30000)
+ assert.equal(event.enemies(novice,s.now).length,0)
+ assert.equal(event.visible(novice).length,4)
+ assert.equal(event.enemies(leader,s.now).length,4)
+ const foes=event.enemies(leader,s.now)
+ advance(1900,true);assert.equal(event.view(leader,s.now).integrity,108)
+ event.hit(leader,foes[0],s.now,40);event.hit(friend,foes[3],s.now,30)
+ for(const m of foes)m.h=0
+ until('repair',40000)
+ assert.match(run('repairCaravan',novice),/nível 3/)
+ assert.match(run('repairCaravan',leader),/Consertando/)
+ assert.match(run('repairCaravan',friend),/Já tem/)
+ leader.x+=12;advance()
+ assert.equal(event.view(friend,s.now).canRepair,true)
+ assert.match(run('repairCaravan',friend),/Consertando/)
+ advance(2600,true)
+ assert.equal(event.view(friend,s.now).integrity,120)
+ until('success',30000)
+ assert.deepEqual(people.map(p=>[p.gold,p.xp,p.bag[20]]),[[65,95,3],[65,95,3],[0,0,0],[0,0,0]])
+ assert.deepEqual(saved.map(p=>p.id),['a','b'])
+ assert.equal(event.view(leader,s.now).rewarded,true)
+ assert.match(run('joinCaravan',leader),/ainda não saiu/)
+ advance(180000)
+ assert.equal(event.view(leader,s.now).phase,'staging')
+ assert.equal(event.view(leader,s.now).rewarded,false)
+ assert.equal(leader.bag[20],3)
+ leader.room=3
+ assert.match(run('amberBanner',leader),/Crie/)
+ leader.bag[21]=1
+ assert.match(run('amberBanner',leader),/equipado/)
+ assert.equal(leader.bag[21],0)
+ assert.equal(leader.amberBanner,true)
+ assert.match(run('amberBanner',leader),/devolvido/)
+ assert.equal(leader.bag[21],1)
+ const recipe=rules.recipes.find(r=>r[0]===21)
+ assert.deepEqual(recipe,[21,1,{20:3,4:1},1])
+}
+{
+ const s=setup();s.start(false)
+ s.until('ambush',30000)
+ s.advance(40000,true)
+ assert.equal(s.event.view(s.leader,s.now).phase,'failed')
+ assert.equal(s.event.visible(s.leader).length,0)
+ assert.equal(s.leader.bag[20],0)
+}
+{
+ const p={job:0,room:3,down:0,out:false,gold:150,bag:Array(22).fill(40),storyEldor:{completedAt:1}}
+ prepareGrimoire(p)
+ const [a,b]=grimoireView(p,origin).recipes
+ assert.equal(a.amber[20],2)
+ assert.equal(b.amber,null)
+ p.bag[20]=0
+ assert.match(grimoireAction(p,{op:'craftTome',id:a.id,variant:'amber'},origin),/Faltam/)
+ p.bag[20]=2
+ assert.match(grimoireAction(p,{op:'craftTome',id:a.id,variant:'amber'},origin),/aprendido/)
+ assert.equal(p.bag[20],0)
+ assert.equal(p.bag[0],40-a.materials[0]+2)
+ assert.equal(p.gold,115)
+}
+console.log('Caravanas: escolta em grupo, emboscada, reparo, entrega, falha e receitas verificadas.')

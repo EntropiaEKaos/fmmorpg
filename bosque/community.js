@@ -1,5 +1,5 @@
 const channels={all:'Todos',global:'Geral',local:'Local',guild:'Guilda',trade:'Comércio',private:'Sussurros',system:'Sistema'}
-const socialUI={channel:'all',find:'',data:{chat:[],friends:[],requests:[],people:[],blocked:[]},due:0,marketDue:0,privateTo:'',seen:new Set(),unread:0,offers:[],first:true}
+const socialUI={channel:'all',find:'',data:{chat:[],friends:[],requests:[],people:[],blocked:[]},due:0,marketDue:0,privateTo:'',seen:new Set(),unread:0,offers:[],workOrders:[],marketView:'lots',first:true}
 const byEl=id=>document.getElementById(id)
 function communityEl(parent,tag,value,cls){
  const el=document.createElement(tag)
@@ -139,9 +139,21 @@ function marketPanel(){
  popup.replaceChildren()
  communityButton(popup,'✕',closePanel,'communityClose').setAttribute('aria-label','Fechar Casa de Leilões')
  communityEl(popup,'b','Casa de Leilões')
- communityEl(popup,'p','Negocie lotes com outros heróis por ouro do jogo.')
- communityEl(popup,'em').id='marketGold'
- const listing=communityEl(popup,'details',null,'marketListing')
+ const tabs=communityEl(popup,'div',null,'marketTabs')
+ const sell=communityButton(tabs,'Anúncios e leilões',()=>showMarket('lots'))
+ const work=communityButton(tabs,'Mural de Encomendas',()=>showMarket('work'))
+ const lots=communityEl(popup,'div'),board=communityEl(popup,'div')
+ board.id='workBoard'
+ function showMarket(key){
+  socialUI.marketView=key
+  lots.hidden=key!=='lots';board.hidden=key!=='work'
+  sell.setAttribute('aria-pressed',String(!lots.hidden));work.setAttribute('aria-pressed',String(!board.hidden))
+  socialUI.marketDue=0
+  if(board.hidden)drawMarket(true);else drawWorkOrders(true)
+ }
+ communityEl(lots,'p','Negocie lotes com outros heróis por ouro do jogo.')
+ communityEl(lots,'em').id='marketGold'
+ const listing=communityEl(lots,'details',null,'marketListing')
  communityEl(listing,'summary','Anunciar um lote')
  const form=communityEl(listing,'form')
  const field=(text,type,id)=>{
@@ -171,13 +183,15 @@ function marketPanel(){
   if(!goods.value)return
   send('sell',{mode:type.value,item:Number(goods.value),qty:quantity.valueAsNumber,price:requested.valueAsNumber,hours:Number(duration.value),buyout:type.value==='auction'&&buyout.value?buyout.valueAsNumber:null})
  }
- const filters=communityEl(popup,'div',null,'marketFilters')
+ const filters=communityEl(lots,'div',null,'marketFilters')
  const search=communityEl(filters,'input');search.id='marketSearch';search.placeholder='Buscar item ou vendedor';search.setAttribute('aria-label','Buscar item ou vendedor')
  const filter=communityEl(filters,'select');filter.id='marketFilter';filter.setAttribute('aria-label','Tipo de oferta')
  ;[['all','Todos os lotes'],['auction','Só leilões'],['fixed','Preço fixo'],['mine','Meus anúncios e lances']].forEach(([v,l])=>communityEl(filter,'option',l).value=v)
  search.oninput=filter.onchange=()=>drawMarket(true)
- communityEl(popup,'div').id='marketRows'
- drawMarket()
+ communityEl(lots,'div').id='marketRows'
+ buildWorkBoard(board)
+ showMarket(socialUI.marketView)
+ if(socialUI.marketView==='lots')drawMarket()
  socialUI.marketDue=0
 }
 function drawMarket(force=false){
@@ -222,13 +236,76 @@ function drawMarket(force=false){
   if(o.buyout)act('buy','Compra imediata • '+coins(o.buyout),p.gold+(o.leading?o.bid:0)<o.buyout)
  }
 }
+function buildWorkBoard(root){
+ communityEl(root,'p','Peça itens fabricáveis. O ouro fica reservado por até 24 h. O item chega à mochila mesmo se você sair do jogo.')
+ communityEl(root,'em').id='workGold'
+ const listing=communityEl(root,'details',null,'marketListing')
+ communityEl(listing,'summary','Pedir um item')
+ const form=communityEl(listing,'form')
+ function field(label,type,id){
+  const wrap=communityEl(form,'div',null,'marketField')
+  communityEl(wrap,'label',label).htmlFor=id
+  const el=communityEl(wrap,type);el.id=id;el.required=true;return el
+ }
+ const goods=field('Item fabricável','select','workGoods')
+ communityEl(goods,'option','Selecione um item').value=''
+ const craftable=[...new Set(rules.recipes.map(r=>r[0]))].filter(id=>![11,12,13].includes(id))
+ for(const id of craftable)communityEl(goods,'option',items[id]).value=id
+ const qty=field('Quantidade','input','workQty')
+ const reward=field('Recompensa total em ouro','input','workReward')
+ for(const [el,max,value] of [[qty,20,1],[reward,999999,20]]){el.type='number';el.min=1;el.max=max;el.value=value}
+ communityEl(form,'button','Publicar encomenda')
+ form.onsubmit=e=>{
+  e.preventDefault()
+  if(goods.value==='')return
+  send('workPost',{item:Number(goods.value),qty:qty.valueAsNumber,reward:reward.valueAsNumber})
+ }
+ const filter=communityEl(root,'select');filter.id='workFilter';filter.setAttribute('aria-label','Filtrar encomendas')
+ for(const [value,label] of [['all','Todas as encomendas'],['open','Disponíveis'],['mine','Minhas encomendas'],['accepted','Encomenda aceita']]){
+  communityEl(filter,'option',label).value=value
+ }
+ filter.onchange=()=>drawWorkOrders(true)
+ communityEl(root,'div').id='workRows'
+}
+function drawWorkOrders(force=false){
+ const list=byEl('workRows'),wallet=byEl('workGold')
+ if(!list)return
+ wallet.textContent=coins(p.gold)+' na carteira'
+ const filter=byEl('workFilter').value
+ const orders=socialUI.workOrders.filter(o=>filter==='all'||filter==='mine'&&o.mine||filter==='accepted'&&o.accepted||filter==='open'&&!o.mine&&!o.busy)
+ const sig=JSON.stringify([orders,Math.floor(state.now/60000),p.bag])
+ if(!force&&list.dataset.sig===sig)return
+ list.dataset.sig=sig;list.replaceChildren()
+ if(!orders.length)communityEl(list,'p','Nenhuma encomenda nesta seleção.','chatEmpty')
+ const remaining=when=>{
+  const minutes=Math.max(1,Math.ceil((when-state.now)/60000))
+  return minutes>=60?Math.floor(minutes/60)+' h '+minutes%60+' min':minutes+' min'
+ }
+ for(const o of [...orders].sort((a,b)=>Number(b.accepted)-Number(a.accepted))){
+  const row=communityEl(list,'div',null,'marketLot')
+  const info=communityEl(row,'div')
+  communityEl(info,'strong',items[o.item]+' × '+o.qty+' · '+coins(o.reward))
+  communityEl(info,'p',o.name+' · vence em '+remaining(o.ends))
+  if(o.busy)communityEl(info,'p',(o.accepted?'Aceita por você':'Reservada')+' · '+remaining(o.holdUntil))
+  if(!o.mine){
+   communityEl(info,'p','Ofício Nv. '+o.level+' · '+o.cost.map(([id,n])=>items[id]+' '+(p.bag[id]||0)+'/'+n).join(' · '))
+  }
+  const buttons=communityEl(row,'div',null,'marketButtons')
+  function button(op,label,disabled){
+   communityButton(buttons,label,()=>send(op,{id:o.id})).disabled=Boolean(disabled)
+  }
+  if(o.mine)button('workCancel','Cancelar e recuperar ouro',o.busy)
+  else if(o.accepted){button('workFulfill','Produzir e entregar',!o.enough);button('workAbandon','Soltar')}
+  else button('workAccept',o.busy?'Reservada':'Aceitar',o.busy||rules.craftLevel(p)<o.level)
+ }
+}
 function communityRequest(request){
  const t=Date.now()
  if(p&&(t>=socialUI.due||request.community)){
   request.community??={find:current===12?socialUI.find:''}
   socialUI.due=t+950
  }
- request.market=current===5&&(t>=socialUI.marketDue||['sell','buy','cancel','bid'].includes(request.action?.op))
+ request.market=current===5&&(t>=socialUI.marketDue||['sell','buy','cancel','bid'].includes(request.action?.op)||request.action?.op?.startsWith('work'))
  if(request.market)socialUI.marketDue=t+1100
 }
 function communitySync(data){
@@ -244,6 +321,8 @@ function communitySync(data){
   if(current===12)drawSocialRows()
  }
  if(data.realm.orders)socialUI.offers=data.realm.orders
- if(current===5&&(data.realm.orders||byEl('marketGold')?.textContent!==coins(p.gold)+' na carteira'))drawMarket()
+ if(data.realm.workOrders)socialUI.workOrders=data.realm.workOrders
+ if(current===5&&socialUI.marketView==='work')drawWorkOrders()
+ if(current===5&&socialUI.marketView==='lots'&&(data.realm.orders||byEl('marketGold')?.textContent!==coins(p.gold)+' na carteira'))drawMarket()
  drawCommunityChat()
 }

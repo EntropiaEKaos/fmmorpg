@@ -9,12 +9,19 @@ export const usableTome=p=>!(p.match||p.out||p.down||rules.zone(p))
 export function findTome(p,id){
  return p.grimoire?.equipped===id&&p.grimoire.known.includes(id)?recipes(p).find(s=>s.id===id):undefined
 }
+// Keep the old recipe; resina is an optional alternative to two units of the
+// largest base ingredient in a chapter I tome.
+function amberRecipe(s){
+ if(s.chapter!==1)return null
+ const primary=Object.keys(s.materials).sort((a,b)=>s.materials[b]-s.materials[a])[0]
+ return {...s.materials,[primary]:s.materials[primary]-2,20:2}
+}
 export const chapterDone=(p,n)=>n===1?!!p.storyEldor?.completedAt:!!p.surveyEldor?.completedAt
 export function grimoireView(p,t){
  return {city:city(p,t),usable:usableTome(p),equipped:p.grimoire.equipped,
-  recipes:recipes(p).map(s=>({...s,chapterDone:chapterDone(p,s.chapter),known:p.grimoire.known.includes(s.id)}))}
+  recipes:recipes(p).map(s=>({...s,amber:amberRecipe(s),chapterDone:chapterDone(p,s.chapter),known:p.grimoire.known.includes(s.id)}))}
 }
-export function grimoireAction(p,{op,id},t=Date.now()){
+export function grimoireAction(p,{op,id,variant},t=Date.now()){
  const s=recipes(p).find(r=>r.id===id)
  if(!s)return 'Receita não pertence à sua classe.'
  if(!city(p,t))return 'Ajuste o Grimório em uma cidade, fora da fila e do combate.'
@@ -26,9 +33,11 @@ export function grimoireAction(p,{op,id},t=Date.now()){
  if(op!=='craftTome')return 'Ação desconhecida.'
  if(g.known.includes(s.id))return 'Tomo já aprendido.'
  if(!chapterDone(p,s.chapter))return 'Conclua primeiro o Capítulo '+(s.chapter===1?'I':'II')+'.'
- if(p.gold<s.gold||Object.entries(s.materials).some(([i,n])=>!(p.bag[i]>=n)))return 'Faltam materiais ou ouro.'
+ const cost=variant==='amber'?amberRecipe(s):s.materials
+ if(!cost||variant!=null&&variant!=='amber')return 'Variante de receita indisponível.'
+ if(p.gold<s.gold||Object.entries(cost).some(([i,n])=>!(p.bag[i]>=n)))return 'Faltam materiais ou ouro.'
  p.gold-=s.gold
- for(const [i,n] of Object.entries(s.materials))p.bag[i]-=n
+ for(const [i,n] of Object.entries(cost))p.bag[i]-=n
  g.known.push(s.id)
  g.equipped??=s.id
  return 'Tomo fabricado e aprendido · '+s.name

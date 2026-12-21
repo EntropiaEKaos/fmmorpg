@@ -87,3 +87,39 @@ Não custa ouro nem muda os requisitos de aquisição. O bônus do Vínculo e as
 - **Draco de Cinzas · Escamas de Cinza:** reduz em 25% o dano de proximidade dos monstros na Selva de Jade, Dunas de Sol, Tundra Azul e Pântano Violeta, antes das outras defesas. Não protege de golpes, magia ou dano de outros jogadores.
 
 Vínculo e passivas de velocidade somam seus percentuais sobre a mesma base; por exemplo, um Lobo no Vínculo 4 recebe +24% sobre sua própria velocidade-base quando cavalga na Tundra.
+
+## 21/12/2026 · Estradas vivas e novos desafios
+
+### Moradores e Cael, o andarilho
+
+**Bento, guarda**, e **Nara, mensageira**, circulam pela Vila do Cedro. **Ina, pescadora**, e **Rui, carregador**, percorrem o Porto da Lua. Toque ou clique em um deles: se estiver longe, o herói se aproxima; o diálogo aparece enquanto estiver ao alcance. Os serviços fixos, como Banco, Estábulo e Lia, não mudam de lugar.
+
+**Cael** anda entre Vila do Cedro, Bosque de Éldor e Porto da Lua. Abra **Missões (K) → Cael, andarilho** para ler a pista do trecho atual. Se estiver na mesma área, procure o losango vazado no mapa. Aceite e entregue cada uma das três missões perto dele. A contagem inicia na aceitação, e a recompensa fica registrada por herói.
+
+| Missão | Objetivo | Recompensa única |
+| --- | --- | --- |
+| Rastros na estrada | Derrotar 3 monstros | 35 ouro + 45 XP |
+| O herbário de Cael | Completar 3 coletas | 45 ouro + 55 XP |
+| Suprimentos de viagem | Fabricar 2 receitas na Oficina | 55 ouro + 65 XP |
+
+### Farol em modo Desafio
+
+Em **Missões (K) → Expedição ao Farol**, após concluir a expedição normal, fale com Lia na Vila do Cedro. Pode entrar sozinho ou com um grupo de até três heróis elegíveis. O desafio ocorre em uma instância separada, com limite de **12 minutos**. A variação alterna às segundas-feiras (UTC):
+
+- **Tempestade de Aster:** alterne Gelo e Raio até 6,5 s entre aplicações. Use suas habilidades ou as lentes disponíveis no painel.
+- **Focos da Vigília:** ocupe os círculos azuis em dois pulsos consecutivos. Fuja dos círculos vermelhos.
+- A defesa do chefe retorna a 55% de vida. Cada variação guarda o melhor tempo pessoal. Concluir libera **Guardião do Farol** e uma insígnia ✦ opcional, sem bônus de combate nem de ouro.
+
+### Mural de Encomendas
+
+Em **Casa de Leilões (V) → Mural de Encomendas**, escolha um item fabricável, quantidade (1–20) e recompensa total em ouro. O ouro é reservado por até 24 h, com até cinco pedidos abertos por herói. Arma, Armadura e Amuleto de aprimoramento pessoal não são opções. Lotes e lances normais continuam separados no mesmo painel.
+
+O artesão pode reservar um pedido por vez por até 15 min. **Produzir e entregar** usa os materiais e o nível de Ofício do artesão; o rendimento de profissão continua valendo e a sobra fica com quem fabricou. O artesão recebe o ouro imediatamente, e a mochila do comprador recebe os itens na próxima conexão se ele estiver offline. Cancelar um pedido sem reserva ou deixá-lo vencer restitui o ouro integralmente.
+
+### Caravanas de Âmbar
+
+A partir do **nível 3**, abra **Cidades → Caravana de Âmbar** e procure a carroça no portão oeste da Vila do Cedro. O primeiro inscrito abre uma espera de 20 s. Escolte sozinho ou com outros heróis; quem encontrar a caravana no caminho pode se juntar a ela. A rota passa pelo Bosque e chega aos Campos de Âmbar.
+
+Durante a **emboscada**, derrote as vespas. Na **avaria**, aproxime-se da carroça e escolha **Reparar**: o trabalho leva 2,6 s e pode ser interrompido. Siga com o comboio, participe de pelo menos um incidente e esteja perto na chegada; é preciso ter acompanhado a carroça em movimento por pelo menos 9 s. A viagem tem limite de 3 min e os embarques reabrem 3 min após o desfecho.
+
+A conclusão elegível dá **3 Resinas de Âmbar, 65 ouro e 95 XP**. A resina é negociável. Na Oficina, combine **3 resinas e 1 Tinta** para criar o **Estandarte de Âmbar**, cosmético equipado pelo Estábulo na cidade. Nos primeiros tomos de cada classe, uma receita alternativa usa duas resinas no lugar de duas unidades do ingrediente principal; as receitas originais continuam disponíveis.

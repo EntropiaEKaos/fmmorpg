@@ -18,9 +18,9 @@ talents:[
  colors:['#da5340','#9871ff','#36c591','#4694ec','#efa93f','#e855a1'],
 hair:['#483044','#ebad57','#e7e8fc','#ac473c','#233459'],
 skin:['#ffd09f','#cb8758','#935541','#64404a'],
-items:['Minério','Erva','Essência','Lingote','Tinta','Pedra lisa','Poção','Runa de fogo','Runa de gelo','Runa vital','Runa do vazio','Arma','Armadura','Amuleto','Runa do trovão','Runa solar','Núcleo ancestral','Lâmina da aurora','Manto abissal','Selo de âmbar'],
+items:['Minério','Erva','Essência','Lingote','Tinta','Pedra lisa','Poção','Runa de fogo','Runa de gelo','Runa vital','Runa do vazio','Arma','Armadura','Amuleto','Runa do trovão','Runa solar','Núcleo ancestral','Lâmina da aurora','Manto abissal','Selo de âmbar','Resina de Âmbar','Estandarte de Âmbar'],
 // produto, quantidade, ingredientes, nível de ofício
-recipes:[[3,1,{0:2},1],[4,1,{1:2,2:1},1],[5,3,{0:1,2:1},1],[6,2,{1:2},1],[7,4,{4:1,5:1},1],[8,4,{4:1,5:1},1],[9,4,{1:2,5:1},1],[10,4,{4:2,5:1},2],[11,1,{3:2,2:3},2],[12,1,{3:3,1:2},2],[13,1,{3:2,4:2},3],[14,5,{4:2,5:2},3],[15,6,{4:3,5:2},4],[17,1,{3:3,16:2},3],[18,1,{4:3,16:2},3],[19,1,{5:4,16:2},3]],
+recipes:[[3,1,{0:2},1],[4,1,{1:2,2:1},1],[5,3,{0:1,2:1},1],[6,2,{1:2},1],[7,4,{4:1,5:1},1],[8,4,{4:1,5:1},1],[9,4,{1:2,5:1},1],[10,4,{4:2,5:1},2],[11,1,{3:2,2:3},2],[12,1,{3:3,1:2},2],[13,1,{3:2,4:2},3],[14,5,{4:2,5:2},3],[15,6,{4:3,5:2},4],[17,1,{3:3,16:2},3],[18,1,{4:3,16:2},3],[19,1,{5:4,16:2},3],[21,1,{20:3,4:1},1]],
 runes:[7,8,9,10,14,15],
 effects:['Explosão em área','Imobiliza por 2 s','Recupera 60 PV','Rouba vida','Dano alto em um alvo','Dano em área e cura'],
 craftLevel:p=>1+Math.floor(p.crafts/5),

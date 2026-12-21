@@ -1,0 +1,117 @@
+const caravanLabels={
+ staging:'Concentração na Vila do Cedro',
+ travel:'Em marcha · acompanhe a carroça',
+ ambush:'Emboscada · derrote as vespas',
+ repair:'Roda quebrada · ajude no reparo',
+ success:'Caravana chegou aos Campos de Âmbar',
+ failed:'A caravana não conseguiu chegar'
+}
+let caravanHeaderKey='',wagonMotion=null
+function updateWagon(next,room,t){
+ if(!next||wagonMotion?.room!==room||!wagonMotion){
+  wagonMotion=next?{room,a:next,b:next,t}:null
+ }else if(next.x!==wagonMotion.b.x||next.y!==wagonMotion.b.y){
+  wagonMotion={room,a:smoothWagon(t),b:next,t}
+ }
+}
+function smoothWagon(t){
+ if(!wagonMotion)return null
+ const {a,b,t:start}=wagonMotion,s=Math.max(0,Math.min(1,(t-start)/85))
+ return {x:a.x+(b.x-a.x)*s,y:a.y+(b.y-a.y)*s,dir:b.dir}
+}
+function caravanPanel(){
+ const v=state.caravan
+ if(!v)return
+ current=16;popup.hidden=false;popup.dataset.view='16'
+ const pos=popup.scrollTop
+ popup.innerHTML='<button onclick="closePanel()" aria-label="Fechar">✕</button><b>Caravanas de Âmbar</b><hr>'
+ node(popup,'p',caravanLabels[v.phase])
+ const seconds=v.ends?Math.max(0,Math.ceil((v.ends-state.now)/1000)):0
+ if(seconds&&v.phase==='staging')node(popup,'p','Partida em '+seconds+' s. Cruze o portão oeste para encontrar a carroça no Bosque.')
+ if(seconds&&['failed','success'].includes(v.phase))node(popup,'p','Nova escolta em '+seconds+' s.')
+ if(v.repairs)node(popup,'p','Roda sendo reparada. O responsável precisa ficar parado.')
+ if(v.wagon&&v.phase!=='staging'){
+  node(popup,'p','Integridade da carroça: '+v.integrity+' / '+v.maxIntegrity)
+  const bar=node(popup,'progress');bar.value=v.integrity;bar.max=v.maxIntegrity;bar.setAttribute('aria-label','Integridade da carroça')
+ }
+ if(v.joined)node(popup,'p',v.rewarded?'Carga entregue: +3 Resinas · +65 ouro · +95 XP.':'Sua escolta: '+Math.min(9,v.travel)+'/9 s em marcha · '+(v.contributed?'incidente ajudado':'ajude no próximo incidente')+'.')
+ if(v.phase==='staging'&&!v.wagon)node(popup,'p','Procure a carroça perto do portão oeste da Vila do Cedro.')
+ if(!v.eligible)node(popup,'p','Escolta liberada no nível 3.')
+ if(v.wagon&&v.eligible&&!v.joined){
+  const b=node(popup,'button','Entrar na escolta');b.disabled=!v.near;b.onclick=()=>{send('joinCaravan');b.disabled=true}
+ }
+ if(v.phase==='repair'&&v.joined&&!v.repairs){
+  const b=node(popup,'button','Reparar a roda');b.disabled=!v.canRepair;b.onclick=()=>{send('repairCaravan');b.disabled=true;closePanel()}
+ }
+ node(popup,'p','Acompanhe a carroça, contribua e esteja por perto na entrega. A Resina é negociável e serve para o Estandarte e para receitas alternativas de tomos.')
+ popup.scrollTop=pos
+}
+function syncCaravan(action){
+ const v=state.caravan
+ if(!v)return
+ updateWagon(v.wagon,p.room,performance.now())
+ const key=JSON.stringify([v.phase,v.near,v.canRepair,v.joined,v.eligible,v.integrity,v.travel,v.rewarded,v.contributed,!!v.wagon,!!v.repairs,v.ends?Math.floor((v.ends-state.now)/1000):0])
+ if(v.rewarded&&p.amberCaravan?.id!==lastCaravanReward){
+  lastCaravanReward=p.amberCaravan?.id
+  tell('Caravana entregue · +3 Resinas · +65 ouro · +95 XP')
+ }
+ if(current===16&&(key!==caravanHeaderKey||['joinCaravan','repairCaravan'].includes(action?.op)))caravanPanel()
+ caravanHeaderKey=key
+}
+let lastCaravanReward=null
+function caravanMap(ctx,w,h,x,y,z){
+ const mark=state.caravan?.wagon||state.caravan?.entrance
+ if(!mark)return
+ ctx.strokeStyle='#131019';ctx.lineWidth=3;ctx.fillStyle='#ffe8aa';ctx.font='bold 14px Arial'
+ const u=w/2+(mark.x-x)/z-5,v=h/2+(mark.y-y)/z+5
+ ctx.strokeText('◆',u,v);ctx.fillText('◆',u,v)
+}
+function pickCaravan(u,v){
+ const wagon=smoothWagon(performance.now())
+ if(!wagon)return false
+ const [x,y]=project(wagon.x,wagon.y)
+ if(Math.hypot(x-u,y-v-12)>30)return false
+ const stateV=state.caravan
+ if(stateV.phase==='ambush'&&state.mobs.some(m=>{
+  if(!m.caravan||!(m.h>0))return false
+  const [mx,my]=project(m.x,m.y)
+  return Math.hypot(mx-u,my-v-13)<25
+ }))return false
+ if(stateV.canRepair){send('repairCaravan');return true}
+ panel(16);return true
+}
+function caravanObjects(t){
+ const wagon=smoothWagon(t)
+ return wagon?[{...wagon,paint:(x,y)=>paintWagon(x,y,wagon.dir),service:true}]:[]
+}
+function paintWagon(x,y,dir){
+ c.save();c.translate(x,y);c.scale(dir,1)
+ oval(0,1,23,7,'#102a20aa')
+ // Wood silhouette, sideboards, cargo sacks and a cedar banner.
+ box(-24,-9,42,6,'#201d21');box(-26,-14,37,9,'#4d2d24')
+ box(-25,-13,34,3,'#b07041');box(-24,-7,32,2,'#694032')
+ for(let j=0;j<3;j++){
+  oval(-19+j*10,-14,6,5,'#261920');oval(-19+j*10,-15,5,4,j===1?'#d7a764':'#a88052')
+  box(-21+j*10,-19,4,2,'#e9c17b')
+ }
+ for(const wheel of [-16,5]){
+  oval(wheel,0,7,7,'#221c22');oval(wheel,0,5,5,'#75472d');box(wheel-1,-5,2,10,'#ad7750');box(wheel-5,-1,10,2,'#ad7750');box(wheel-1,-1,3,3,'#d1a268')
+ }
+ box(9,-17,2,10,'#654335');box(10,-17,10,2,'#d8a36b')
+ // Ochre mule with dark mane and ivory harness.
+ box(16,-19,17,10,'#603d2d');box(19,-20,12,9,'#a06e49');box(27,-26,8,12,'#4d3127')
+ box(31,-23,7,6,'#c69460');box(37,-20,4,3,'#413028');box(32,-22,2,2,'#211c25')
+ box(30,-28,2,4,'#523528');box(35,-27,2,4,'#523528');box(16,-17,2,6,'#382829')
+ box(22,-19,3,8,'#dd994b');box(29,-21,2,7,'#f4c266')
+ const step=state.caravan?.phase==='travel'?Math.round(Math.sin(state.now/80)*2):0
+ box(19+step,-11,3,10,'#4a322b');box(30-step,-10,3,9,'#4a322b')
+ box(-19,-35,2,21,'#2c2425');box(-18,-34,12,11,'#712c27');box(-18,-32,11,2,'#e3a050');box(-15,-31,4,4,'#ffd471')
+ c.restore()
+ title(x,y-42,state.caravan?.phase==='repair'?'⚒ Roda quebrada':'◆ Caravana de Âmbar','#ffdd87')
+}
+function paintAmberBanner(a,x,y){
+ const side=Math.cos(a.facing||0)<0?-1:1
+ c.save();c.translate(x-side*14,y-8);c.scale(side,1)
+ box(0,-17,2,17,'#221921');box(2,-17,11,9,'#753026');box(2,-16,10,2,'#e9a438');box(4,-13,3,3,'#ffdc71')
+ c.restore()
+}

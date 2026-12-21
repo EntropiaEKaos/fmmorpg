@@ -37,3 +37,5 @@
 #popup[data-view] button:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:1150px){#chatDock{width:min(335px,42vw)}}
 @media(max-width:540px){#chatDock{width:min(295px,68vw);scale:.75;bottom:106px}#chatDock #log{height:54px}#popup[data-view="5"],#popup[data-view="12"]{padding:12px}}
+.marketTabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.marketTabs [aria-pressed="true"]{background:#514031;color:#ffe0a1}

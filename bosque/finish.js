@@ -50,7 +50,7 @@ function journal(j=journalTab){
  }
 }
 function cycleTarget(){
- const choices=[...state.mobs.filter(a=>a.h>0),...state.players.filter(a=>a!==p&&!a.out&&!a.down&&rules.hostile(p,a))]
+ const choices=[...state.mobs.filter(a=>a.h>0&&(!a.caravan||state.caravan?.joined)),...state.players.filter(a=>a!==p&&!a.out&&!a.down&&rules.hostile(p,a))]
  .map(a=>({a,d:Math.hypot(a.x-p.x,a.y-p.y)})).filter(v=>v.d<235).sort((a,b)=>a.d-b.d)
  if(!choices.length)return tell('Nenhum alvo próximo.')
  cmd.focus=choices[(choices.findIndex(v=>v.a.id===p.target)+1)%choices.length].a.id
@@ -93,7 +93,7 @@ function huntUpdate(old,request,second){
  info.style.color=rules.elementColors[mark.type]
  info.textContent=rules.elementNames[mark.type]+' · '+((mark.until-state.now)/1000).toFixed(1)+' s · '+(mark.job===p.job?'Outra classe': 'Use')+' → '+next.join(' ou ')
  }
- targetName.textContent=(m.elite?'♛ ':'')+(m.farolGuardian?m.label:m.tier?rules.species(m):m.name)
+ targetName.textContent=(m.elite?'♛ ':'')+((m.farolGuardian||m.caravan)?m.label:m.tier?rules.species(m):m.name)
  targetLife.textContent=hp+' / '+max+' PV'
  targetFill.style.width=Math.max(0,Math.min(100,100*hp/max))+'%'
  const distance=Math.hypot(m.x-p.x,m.y-p.y)

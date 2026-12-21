@@ -33,8 +33,9 @@ export function campaign({players,mobs,world,messages,earn,home,stop,act,same}){
  else if(g.lead===p.id)g.lead=rest[0].id
  }
  function init(p){
- if(!groups.has(p.squad)){p.squad=null;p.invite=null}
- if(p.room>=15&&!runs.get(p.room)?.ids.includes(p.id))home(p)
+ if(!groups.has(p.squad))p.squad=null
+ if(p.invite&&(!groups.has(p.invite.id)||p.invite.until<=Date.now()))p.invite=null
+ if(p.room>=15&&p.room<1000&&!runs.get(p.room)?.ids.includes(p.id))home(p)
  prepareGrimoire(p)
  p.lore??={}
  p.shotCD??={}

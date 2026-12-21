@@ -1,10 +1,12 @@
 import {auction} from './auction.mjs'
-export function realm(db,players,mobs,messages,earn,stop,save){
+import {workOrders} from './work-orders.mjs'
+export function realm(db,players,mobs,messages,earn,stop,save,craft){
  db.exec('CREATE TABLE IF NOT EXISTS realm(id INTEGER PRIMARY KEY,data TEXT)')
  const write=db.prepare('INSERT OR REPLACE INTO realm VALUES (1,?)')
  const data=JSON.parse(db.prepare('SELECT data FROM realm WHERE id=1').get()?.data||'null')||
  {orders:[],guilds:[],credit:{},owner:'',conquests:0}
  const market=auction(data,rules.items,clamp)
+ const orders=workOrders(data,rules,craft)
  const fort={x:445,y:0,side:'',progress:0}
  const bosses=[]
  function spawn(name,x,y,room,max,relic){
@@ -31,9 +33,9 @@ export function realm(db,players,mobs,messages,earn,stop,save){
  function prepare(p){
  p.room??=0;p.guild??=''
  while(p.bag.length<rules.items.length)p.bag.push(0)
- const delivery=market.collect(p)
+ const delivery=[market.collect(p),orders.collect(p)].filter(Boolean).join(' · ')
  if(delivery)persist()
- return delivery
+ return delivery||null
  }
  function clamp(p){
  const s=rules.stats(p);p.hp=Math.min(p.hp,s.hp);p.mp=Math.min(p.mp,s.mp)
@@ -91,7 +93,7 @@ export function realm(db,players,mobs,messages,earn,stop,save){
  a.contributors={}
  }
  function view(p,t,withMarket){
- return {...(withMarket?{orders:market.view(p,t)}:{}),guilds:data.guilds.map(g=>({name:g.name,size:g.members.length})),owner:data.owner,fort,bosses:bosses.map(({x,y,name,h,max,respawn,room,disabled,cooldown})=>({x,y,name,h,max,respawn,room,disabled,cooldown}))}
+ return {...(withMarket?{orders:market.view(p,t),workOrders:orders.view(p,t)}:{}),guilds:data.guilds.map(g=>({name:g.name,size:g.members.length})),owner:data.owner,fort,bosses:bosses.map(({x,y,name,h,max,respawn,room,disabled,cooldown})=>({x,y,name,h,max,respawn,room,disabled,cooldown}))}
  }
- return {persist,prepare,handle,tick,loot,view,data,market}
+ return {persist,prepare,handle,tick,loot,view,data,market,orders}
 }

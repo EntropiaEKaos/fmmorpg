@@ -6,8 +6,9 @@ import {jadeKinds,jadeScripts} from './jade-boss.mjs'
 import {terraKinds,terraScripts} from './terra-boss.mjs'
 import {umbraKinds,umbraScripts} from './umbra-boss.mjs'
 import {riftKinds,riftScripts} from './rift-boss.mjs'
+import {towerKinds,towerScripts} from './tower-boss.mjs'
 import {hire,stepAllies} from './allies.mjs'
-const scripts={...riftScripts,...jadeScripts,...terraScripts,...umbraScripts}
+const scripts={...towerScripts,...riftScripts,...jadeScripts,...terraScripts,...umbraScripts}
 const LIMIT=15*60000
 const live=p=>p&&!p.down&&!p.out&&p.hp>0
 const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
@@ -17,7 +18,8 @@ export const kinds={
  ...jadeKinds,
  ...terraKinds,
  ...umbraKinds,
- ...riftKinds
+ ...riftKinds,
+ ...towerKinds
 }
 export function inHazard(h,p){
  // Tempestade: acerta a sala toda, menos os olhos marcados.
@@ -28,7 +30,7 @@ export function inHazard(h,p){
  const dx=h.u-h.x,dy=h.v-h.y,k=Math.max(0,Math.min(1,((p.x-h.x)*dx+(p.y-h.y)*dy)/(dx*dx+dy*dy||1)))
  return Math.hypot(p.x-h.x-dx*k,p.y-h.y-dy*k)<=h.radius
 }
-export function expeditions({players,mobs,stop,save,earn,damage,messages,leader=null,random=Math.random,onWin=null}){
+export function expeditions({players,mobs,stop,save,earn,damage,messages,leader=null,random=Math.random,onWin=null,onFloor=null}){
  const runs=new Map(),realmOf=r=>rules.realms[kinds[r.kind].realm],EXP=rules.realmTools.EXPEDITION
  const A=rules.allies,G=rules.rifts;let nextRun=0,serial=0
  const get=p=>runs.get(p.room)
@@ -74,19 +76,19 @@ export function expeditions({players,mobs,stop,save,earn,damage,messages,leader=
  function start(p,kind,t,grade){
   const cfg=Object.hasOwn(kinds,kind)?kinds[kind]:null
   if(!cfg)return 'Expedição desconhecida.'
-  if(p.squad&&leader&&leader(p)!==p.id)return 'O líder do grupo deve iniciar a expedição.'
+  if(!cfg.solo&&p.squad&&leader&&leader(p)!==p.id)return 'O líder do grupo deve iniciar a expedição.'
   const S=rules.realms[cfg.realm],gate=S.gates[kind]
-  const group=p.squad?[...players.values()].filter(a=>a.squad===p.squad):[p]
-  const ready=a=>live(a)&&a.level>=S.level&&a.room===S.room&&!a.rowing&&!a.match&&d(a,gate)<=95&&t-a.last<=5000
+  const group=p.squad&&!cfg.solo?[...players.values()].filter(a=>a.squad===p.squad):[p]
+  const ready=a=>live(a)&&a.level>=S.level&&a.room===S.room&&!a.rowing&&!a.aloft&&!a.match&&d(a,gate)<=95&&t-a.last<=5000
   if(!group.every(ready))return 'Reúna o grupo vivo, no nível '+S.level+', junto à entrada.'
-  const rift=kind==='fenda',helpers=A.hired(p).slice(0,Math.max(0,A.team-group.length)),wage=helpers.length*A.wage(p)
+  const rift=kind==='fenda',helpers=cfg.solo?[]:A.hired(p).slice(0,Math.max(0,A.team-group.length)),wage=helpers.length*A.wage(p)
   if(rift&&(!Number.isInteger(grade)||grade<1||grade>G.top))return 'Escolha um grau de 1 a '+G.top+'.'
   if(rift&&!group.some(a=>G.open(a)>=grade))return 'Vença o grau '+(grade-1)+' antes.'
   if(group.length+helpers.length<cfg.min||group.length>cfg.max)return cfg.name+' pede de '+cfg.min+' a '+cfg.max+' heróis. Aliados contam.'
   if(cfg.need&&!group.some(a=>a.sea?.[cfg.need]))return cfg.needText
   if(p.gold<wage)return 'Os aliados pedem '+wage+' moedas.'
   p.gold-=wage
-  const theme=rift&&G.theme(grade,t),r={kind,room:rules.realmTools.runRoom(nextRun++,cfg.realm),allies:[],leader:p.id,...(rift?{grade,theme,element:rules.deep.islands[theme.isle].element,twists:G.twist(grade,t),cfg:{...cfg,...G.prize(grade)}}:{}),ids:new Set(group.map(a=>a.id)),heroes:group.length,count:group.length+helpers.length*.2,end:t+(cfg.limit||LIMIT),start:t,hazards:[],won:false}
+  const theme=rift&&G.theme(grade,t),r={kind,room:rules.realmTools.runRoom(nextRun++,cfg.realm),allies:[],leader:p.id,...(kind==='torreceu'?{base:rules.tower.from(p)}:{}),...(rift?{grade,theme,element:rules.deep.islands[theme.isle].element,twists:G.twist(grade,t),cfg:{...cfg,...G.prize(grade)}}:{}),ids:new Set(group.map(a=>a.id)),heroes:group.length,count:group.length+helpers.length*.2,end:t+(cfg.limit||LIMIT),start:t,hazards:[],won:false}
   runs.set(r.room,r);r.allies=helpers.map((_,i)=>hire({...p,hired:helpers},r,i,helpers.length))
   for(const a of group){a.room=r.room;a.queue=0;a.target=null;a.hot=null;a.summon=null;a.seaLast=null;a.guard=t+2500}
   stage(r,0,t)
@@ -177,7 +179,7 @@ export function expeditions({players,mobs,stop,save,earn,damage,messages,leader=
  }
  // Fôlego entre andares.
  const revive=(group,t)=>{for(const p of group){const s=rules.stats(p);p.hp=Math.min(s.hp,p.hp+Math.ceil(s.hp*.35));p.mp=s.mp;p.blessed=t}}
- const api={damage,spawn,place,party,crew,hazard,pick,chase,random,gather,open:(r,x,y)=>realmOf(r).halls[r.hall].open(x,y)}
+ const api={damage,floor:(r,t)=>{const b=r.boss;for(const p of party(r).filter(p=>online(p,t))){onFloor?.(p,r.floor,t);if(b&&!p.down)onWin?.(p,b,t)}},spawn,place,party,crew,hazard,pick,chase,random,gather,open:(r,x,y)=>realmOf(r).halls[r.hall].open(x,y)}
  let last=0
  function tick(t){
   if(t-last<50)return
@@ -185,7 +187,7 @@ export function expeditions({players,mobs,stop,save,earn,damage,messages,leader=
   for(const [room,r] of runs){
    const all=party(r),group=all.filter(p=>online(p,t));r.now=t
    if(!all.length||t>=r.end||!r.won&&!group.length){
-    for(const p of all)leave(p,r.won?'Expedição concluída.':t>=r.end?'O tempo da expedição acabou.':'O grupo caiu. Descansem e tentem de novo.')
+    for(const p of all)leave(p,r.won?'Expedição concluída.':r.floor?'Torre Sem Topo: você parou no andar '+r.floor+'. Volte e recomece da última varanda.':t>=r.end?'O tempo da expedição acabou.':'O grupo caiu. Descansem e tentem de novo.')
     clear(r);runs.delete(room);continue
    }
    stepAllies(r,t,group,{crew,open:api.open,inHazard})
@@ -196,6 +198,8 @@ export function expeditions({players,mobs,stop,save,earn,damage,messages,leader=
     if(!h.hit){h.hit=true;for(const p of group)if(inHazard(h,p))damage(p,h.damage,t,h.element);if(!h.hurt){h.hurt=true;for(const a of r.allies)if(!a.down&&inHazard(h,a)){a.hp-=Math.ceil(h.damage*(a.role==='escudo'?.6:.9));a.flash=t}}}
     if(t>h.at+700)r.hazards.splice(i,1)
    }
+   // A ventania pode derrubar o herói no mesmo ciclo em que o sino toca.
+   if(r.kind==='torreceu'&&!group.some(live))continue
    for(const m of crew(r))if(m!==r.boss&&!m.still)chase(r,m,group,m.strike?.range>100?.8:1.3)
    const script=scripts[r.kind]
    if(script){

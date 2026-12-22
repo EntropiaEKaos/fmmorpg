@@ -4,7 +4,7 @@ import {spawn} from 'node:child_process'
 import {mkdtempSync,rmSync,readFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
-for(const f of ['rules','awakening','rites','attributes','evolution','journal','lands','isles','jade','terra','umbra','mountains','deep','wild','taming','nature','hunt','primer'])await import('./'+f+'.js')
+for(const f of ['rules','awakening','rites','attributes','evolution','journal','lands','isles','jade','terra','umbra','mountains','deep','sky','wings','wild','taming','nature','hunt','primer'])await import('./'+f+'.js')
 const {primer}=await import('./primer.mjs'),G=rules.primer
 const make=(o={})=>({id:'a',name:'Nova',job:0,race:0,level:1,room:0,x:0,y:0,gold:0,xp:0,kills:0,gathers:0,crafts:0,bag:Array(22).fill(0),pack:[],worn:[],practice:Array(9).fill(0),completed:0,...o})
 let saves=0;const w=primer({save(){saves++},earn:(p,n)=>p.xp+=n})

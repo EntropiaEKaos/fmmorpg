@@ -4,6 +4,26 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
+## 22/12/2026 · Revisão do Céu de Éldor
+
+- A cura e proteção entre aliados respeitam a camada (ar ou chão). A caravana e o pulso do Farol não atingem heróis em voo; voar não vale como contribuição terrestre.
+- Interações com ilhas, baleias-nuvem e entradas de expedições exigem pouso. O voo termina ao mudar de sala; aproximar-se de um alvo terrestre sobre o vazio não força uma queda.
+- Na Torre Sem Topo, cair no mesmo ciclo em que o sino toca não concede o andar ou recompensa. O guia inicial lembra o atalho de montaria também no celular, sem exigir montaria para avançar.
+
+## 22/12/2026 · Céu de Éldor
+
+**Agora se voa.**
+
+![Voo sobre a serra, ilhas e Torre Sem Topo](imagens/ceu.jpg)
+
+- **Voar:** no nível 20, suba pela coluna de vento ao norte de Espiga Alta. Alísia dá um planador. **Shift + Espaço** decola e pousa, e o botão **Voar** aparece na tela. O fôlego acaba no ar e volta no chão.
+- **No mundo aberto,** quem voa passa por cima de rios e serras, não é atacado e não luta: pouse para brigar. Não se voa em área PvP.
+- **Oito asas:** uma de cada reino, uma do próprio céu e uma para quem achar os dez ninhos no alto das serras.
+- **Céu de Éldor:** 12 ilhas soltas, 28 criaturas novas e 22 espécies de fauna. Seis criaturas e a Roca só existem no ar e só lutam com quem voa. Golpes certeiros devolvem fôlego.
+- **Torre Sem Topo:** desafio para um herói, no Porto das Nuvens. Andares sem fim, guardião a cada cinco, ranking da semana.
+
+Detalhes em [Céu de Éldor](CEU-DE-ELDOR.md) e [Voo e Torre Sem Topo](VOO-E-TORRE.md).
+
 ## 22/12/2026 · Revisão de Ofícios e Enigmas
 
 - A fama de vendas offline é reconciliada antes de qualquer nova produção; revender uma peça de outro herói com o mesmo nome não concede fama ao revendedor. A autoria usa a identidade do artesão, e o aviso de entrega ao colega é salvo.

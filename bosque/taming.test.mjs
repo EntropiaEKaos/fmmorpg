@@ -5,7 +5,7 @@ import {DatabaseSync} from 'node:sqlite'
 import {mkdtempSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
-for(const f of ['rules','awakening','rites','attributes','evolution','journal','grimoire','lands','isles','jade','terra','umbra','mountains','deep','wild','taming'])await import('./'+f+'.js')
+for(const f of ['rules','awakening','rites','attributes','evolution','journal','grimoire','lands','isles','jade','terra','umbra','mountains','deep','sky','wings','wild','taming'])await import('./'+f+'.js')
 const {taming}=await import('./taming.mjs'),{wildlife}=await import('./wild.mjs'),{shelter}=await import('./evolution.mjs')
 const T=rules.tame,W=rules.wild,make=(o={})=>({id:'p',name:'Eu',job:0,race:1,level:80,room:0,x:0,y:0,hp:900,xp:0,hits:0,gold:0,talents:[0,0,0],bag:Array(22).fill(0).map((_,i)=>i===1?60:0),pack:[],worn:[],path:-1,depth:0,practice:Array(9).fill(0),mount:-1,...o})
 // Regras.

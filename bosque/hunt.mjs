@@ -63,7 +63,7 @@ export function hunting({players,mobs,herds,fauna,earn,save,messages,open=()=>tr
   for(const p of players.values()){
    if(p.quarry&&p.quarry.day!==H.day(t)||p.weekly&&p.weekly.week!==H.week(t))refresh(p,t)
    const q=H.prey(p,t);if(!q?.hard||q.alpha)continue
-   const k=H.region(rules.wild.get(H.preyKey(p,t))),here=!p.down&&!p.out&&!p.rowing&&!pvp(p)&&rules.nature.at(p)?.key===k,a=alphas.get(p.id)
+   const k=H.region(rules.wild.get(H.preyKey(p,t))),here=!p.down&&!p.out&&!p.rowing&&!p.aloft&&!pvp(p)&&rules.nature.at(p)?.key===k,a=alphas.get(p.id)
    if(a){
     const m=a.m
     if(t>a.end||p.down||p.out||pvp(p)||!rules.sameSpace(p,m)||d(p,m)>620){gone(p);next.set(p,t+H.alpha.every);note(p,'O alfa perdeu seu rastro. Ele volta.',t);continue}

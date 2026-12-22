@@ -18,6 +18,7 @@ export function shelter(p,damage,t){
  const s=state(p),max=()=>rules.stats(p).hp;let k=1-E.bonus(p,3)/100
  if(E.has(p,'couro'))k-=.08
  k-=(globalThis.rules?.tame?.bonus(p,'b')||0)/100
+ if(p.aloft)k-=(rules.wings.active(p)?.shell||0)/100
  if(s.veil>t)k*=.4
  damage=Math.max(1,Math.round(damage*k))
  if(s.shell>0&&s.shellUntil>t){const taken=Math.min(s.shell,damage);s.shell-=taken;damage-=taken}

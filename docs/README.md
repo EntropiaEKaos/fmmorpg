@@ -12,12 +12,14 @@
 | [Terra Partida](TERRA-PARTIDA.md) | Pedaços sobre o abismo, dinossauros e raid de Gaia | 45 |
 | [Submundo](SUBMUNDO.md) | Escuridão, braseiros e raid de Nihil | 60 |
 | [Montanhas e Profundezas](PROFUNDEZAS.md) | 10 serras, 11 bocas de caverna e 24 biomas subterrâneos | 8 |
-| [Fauna viva](BESTIARIO.md) | 304 espécies e seus hábitos | 1 |
+| [Céu de Éldor](CEU-DE-ELDOR.md) | 12 ilhas soltas, bandos do ar e a Roca | 20 |
+| [Voo e Torre Sem Topo](VOO-E-TORRE.md) | 8 asas, 10 ninhos e o desafio solo com ranking | 20 |
+| [Fauna viva](BESTIARIO.md) | 326 espécies e seus hábitos | 1 |
 | [Companheiros](COMPANHEIROS.md) | Domar, criar e montar os animais | 1 |
 | [Mundo que reage](MUNDO-QUE-REAGE.md) | População por região, ataque às vilas e raros | 1 |
 | [Caderno do Caçador](CADERNO-DO-CACADOR.md) | Estudo das espécies, marcas, presa do dia e baú da semana | 1 |
 | [Fendas e aliados](FENDAS-E-ALIADOS.md) | Cavernas curtas com 12 graus e aliados para completar o grupo | 8 |
-| [Golpes de chefe e Caminhar Junto](GOLPES-DE-CHEFE.md) | Golpes capturados de 78 chefes e nível ajustado para jogar com novatos | 1 |
+| [Golpes de chefe e Caminhar Junto](GOLPES-DE-CHEFE.md) | Golpes capturados de 82 chefes e nível ajustado para jogar com novatos | 1 |
 | [Casa, bairro e guarda-roupa](CASA-E-VISUAL.md) | Móveis, vizinhos, mutirão, aparências e tintas | 1 |
 | [Mundo vivo](MUNDO-VIVO.md) | Estações, General Cinzento e obras do reino | 1 |
 | [Ofícios e mistérios](OFICIOS-E-MISTERIOS.md) | Seis ofícios que dependem uns dos outros, Praça e enigmas | 1 |
@@ -39,7 +41,8 @@ Estes arquivos saem do próprio código do jogo. Não edite à mão: mude os dad
 | Gerador | Arquivos |
 | --- | --- |
 | `node terras-codice.mjs` | TERRAS-DO-SUL.md |
-| `node isles-codice.mjs` | ARQUIPELAGO.md, IMPERIO-DE-JADE.md, TERRA-PARTIDA.md, SUBMUNDO.md e PROFUNDEZAS.md |
+| `node isles-codice.mjs` | ARQUIPELAGO.md, IMPERIO-DE-JADE.md, TERRA-PARTIDA.md, SUBMUNDO.md, PROFUNDEZAS.md e CEU-DE-ELDOR.md |
+| `node sky-codice.mjs` | VOO-E-TORRE.md |
 | `node wild-codice.mjs` | BESTIARIO.md |
 | `node atlas-codice.mjs` e `node supplies-codice.mjs` | Partes marcadas do CODICE.md |
 | `node evolution-codice.mjs` | EVOLUCAO.md |

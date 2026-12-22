@@ -5,7 +5,7 @@ import {spawn} from 'node:child_process'
 import {DatabaseSync} from 'node:sqlite'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
-for(const f of ['rules','awakening','rites','attributes','journal','lands','mountains','isles','jade','terra','umbra','deep','wild'])await import('./'+f+'.js')
+for(const f of ['rules','awakening','rites','attributes','journal','lands','mountains','isles','jade','terra','umbra','deep','sky','wings','wild'])await import('./'+f+'.js')
 const {realmsWorld,eventAt}=await import('./isles.mjs'),{expeditions}=await import('./expeditions.mjs'),{populate}=await import('./atlas.mjs'),{wildlife}=await import('./wild.mjs')
 const S=rules.deep,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
 // ---- Montanhas: não cobrem nada do que já existia, e sempre dá para passar entre elas.

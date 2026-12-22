@@ -1,5 +1,5 @@
 // Gera docs/MUNDO-VIVO.md. Rode depois de mudar realmlife.js.
-for(const f of ['rules','awakening','rites','attributes','evolution','lands','isles','jade','terra','umbra','mountains','deep','wild','taming','nature','realmlife'])await import('./'+f+'.js')
+for(const f of ['rules','awakening','rites','attributes','evolution','lands','isles','jade','terra','umbra','mountains','deep','sky','wings','wild','taming','nature','realmlife'])await import('./'+f+'.js')
 import {writeFileSync} from 'node:fs'
 const S=rules.seasons,L=rules.legion,W=rules.works,M=60000,line=(...c)=>'| '+c.join(' | ')+' |',head=(...n)=>[line(...n),line(...n.map(()=>'---'))]
 const list=f=>Object.entries(f).map(([k,n])=>n+' '+W.goods[k].name.toLowerCase()).join(', ')

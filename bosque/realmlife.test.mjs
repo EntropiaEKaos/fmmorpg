@@ -5,7 +5,7 @@ import {DatabaseSync} from 'node:sqlite'
 import {mkdtempSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
-for(const f of ['rules','awakening','rites','attributes','evolution','journal','grimoire','lands','isles','jade','terra','umbra','mountains','deep','wild','taming','nature','realmlife','hunt','rifts','captures','wardrobe','home'])await import('./'+f+'.js')
+for(const f of ['rules','awakening','rites','attributes','evolution','journal','grimoire','lands','isles','jade','terra','umbra','mountains','deep','sky','wings','wild','taming','nature','realmlife','hunt','rifts','captures','wardrobe','home'])await import('./'+f+'.js')
 const {seasons}=await import('./seasons.mjs'),{legion}=await import('./legion.mjs'),{works}=await import('./works.mjs'),{wildlife}=await import('./wild.mjs')
 const S=rules.seasons,L=rules.legion,W=rules.works,WEEK=604800000,d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
 let id=0;const make=(o={})=>({id:'h'+ ++id,name:'H'+id,job:0,race:0,level:30,room:0,x:0,y:0,hp:400,gold:0,xp:0,kills:0,gathers:0,crafts:0,bag:Array(22).fill(0),stock:Array(9).fill(0),pack:[],worn:[],talents:[0,0,0],practice:Array(9).fill(0),discipline:[],path:-1,depth:0,...o})
@@ -21,7 +21,7 @@ for(const q of S.shop){if(q.tint){const i=rules.wardrobe.tints.findIndex(v=>v.k=
 }
 // Espécies visitantes só vivem na própria estação.
 {
- const own=rules.wild.all.filter(q=>q.season!=null);assert.equal(own.length,8);assert.deepEqual([0,1,2,3].map(s=>own.filter(q=>q.season===s).length),[2,2,2,2]);assert(own.every((q,i)=>rules.wild.index(q.key)===rules.wild.all.length-8+i),'visitantes no fim')
+ const own=rules.wild.all.filter(q=>q.season!=null);assert.equal(own.length,8);assert.deepEqual([0,1,2,3].map(s=>own.filter(q=>q.season===s).length),[2,2,2,2]);assert(own.every((q,i)=>rules.wild.index(q.key)===296+i),'visitantes mudaram de posição')
  for(const q of own){const p=make({x:0,y:0}),players=new Map([[p.id,p]]),mobs=[],w=wildlife({players,mobs,random:()=>.4}),mine=()=>mobs.filter(m=>m.sea===q.key&&m.h>0).length,g=w.groups.find(g=>g.own.some(m=>m.sea===q.key));p.x=g.x;p.y=g.y;const run=t=>{for(let k=0;k<400;k++){t+=100;w.tick(t);for(const m of mobs)if(m.h<=0&&t>m.respawn)m.h=m.max}};let t=(2900*4+q.season)*WEEK+1000;run(t);assert(mine()>0,q.name+' não veio');run(t+WEEK);assert.equal(mine(),0,q.name+' ficou');run(t+4*WEEK);assert(mine()>0,q.name+' não voltou')}
  for(let s=0;s<4;s++)for(let i=0;i<60;i++)for(const o of rules.hunt.offer(make({level:40}),(2900*4+s)*WEEK+i*86400000%WEEK)){const q=rules.wild.get(o.key);assert(q.season==null||q.season===s)}
 }

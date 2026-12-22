@@ -33,7 +33,7 @@ export function captures({players,act,save}){
    if(text)return text
    p.strikeFx={key:q.key,at:t,x:at.x,y:at.y}
   }else p.strikeFx={key:q.key,at:t,x:p.x,y:p.y}
-  const team=q.group?[...players.values()].filter(a=>!a.down&&!a.out&&(a===p||p.squad&&a.squad===p.squad)&&rules.sameSpace(p,a)&&d(a,p)<=q.radius):[p]
+  const team=q.group?[...players.values()].filter(a=>!a.down&&!a.out&&(a===p||p.squad&&a.squad===p.squad)&&rules.sameSpace(p,a)&&(!rules.wings||rules.wings.reach(p,a))&&d(a,p)<=q.radius):[p]
   for(const a of team){
    const m=rules.stats(a),z=state(a)
    if(q.heal){a.hp=Math.min(m.hp,a.hp+Math.ceil(m.hp*q.heal/100*force));a.blessed=t}

@@ -272,6 +272,7 @@ function seaBeast(a,x,y,t){
  const lift=hit?.act===1?0:hit?.act===2&&big?Math.sin(hit.k*Math.PI)*6:walking?Math.abs(Math.sin(t/95+a.x))*3:0
  const squash=hit?.act===1?1-.05*hit.k:hit?.act===2?1+.05*Math.sin(hit.k*Math.PI):1+.012*Math.sin(t/480+a.x)
  if(a.sea==='tianlong'&&run?.fly){oval(x,y,70,18,'#08101f55');y-=50+10*Math.sin(t/700);x+=70*Math.sin(t/1600)}
+ else if(a.air){c.globalAlpha=.3;oval(x,y,big?51:13,big?13:4,'#08101f');c.globalAlpha=1;y-=wingHeight(a,t)}
  // As cópias da raposa não têm sombra: é assim que se acha a verdadeira.
  else if(!a.decoy)oval(x,y,big?58:15,big?15:5,a.sea==='raposa'?'#050810dd':'#08101f77')
  if(big)glow(x,y-55,82+6*Math.sin(t/500),hue+(a.h<a.max*.35?'66':'2c'))
@@ -497,12 +498,12 @@ function seaPanel(){
  const S=seaRealm(),T=seaText[S.key]
  if(q.type==='gate'){
   const g=seaGates[q.id];node(popup,'b',g.name);node(popup,'p',g.kind);node(popup,'hr');node(popup,'p',g.text)
-  node(popup,'p','Cada grupo recebe a própria sala. O primeiro prêmio do dia vale integral; os seguintes, 35%. Vitórias: '+(v.done[q.id]||0)+'.')
+  if(q.id!=='torreceu')node(popup,'p','Cada grupo recebe a própria sala. O primeiro prêmio do dia vale integral; os seguintes, 35%. Vitórias: '+(v.done[q.id]||0)+'.')
   if(g.need&&!v.done[g.need[0]])node(popup,'p',g.need[1])
   if(q.id==='fenda')riftBlock()
-  seaRow('Entrar com o grupo','O líder inicia; todos vivos, no nível '+S.level+' e junto à entrada','Entrar',()=>{send('expStart',{id:q.id,n:q.id==='fenda'?riftGrade:undefined});closePanel()})
-  allyBlock()
-  const b=node(popup,'button','Montar grupo','story-action');b.onclick=()=>panel(11)
+  if(q.id==='torreceu')towerBlock()
+  seaRow(q.id==='torreceu'?'Subir a torre':'Entrar com o grupo',q.id==='torreceu'?'Vivo, no nível '+S.level+' e junto à porta':'O líder inicia; todos vivos, no nível '+S.level+' e junto à entrada',q.id==='torreceu'?'Subir':'Entrar',()=>{send('expStart',{id:q.id,n:q.id==='fenda'?riftGrade:undefined});closePanel()})
+  if(q.id!=='torreceu'){allyBlock();const b=node(popup,'button','Montar grupo','story-action');b.onclick=()=>panel(11)}
   if(v.last)node(popup,'p',v.last)
   return
  }

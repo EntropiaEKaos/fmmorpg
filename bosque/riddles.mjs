@@ -29,7 +29,7 @@ export function riddles({data,players,messages,earn,save,persist}){
  function deer(t){const into=((t+shift)%CYCLE+CYCLE)%CYCLE;if(into>=WALK)return null;const k=into/WALK*(trail.length-1),i=Math.min(trail.length-2,Math.floor(k)),f=k-i;return {id:'cervo',art:'cervo',q:'cervo',into,x:Math.round((trail[i][0]+(trail[i+1][0]-trail[i][0])*f)*10)/10,y:Math.round((trail[i][1]+(trail[i+1][1]-trail[i][1])*f)*10)/10}}
  // ---- Progresso: fica na memória. Só o resultado vai para o herói.
  const mind=new WeakMap(),state=p=>{let m=mind.get(p);if(!m)mind.set(p,m={song:[],still:0,given:new Set(),deer:0});return m}
- const free=p=>!p.room&&!p.match&&!p.down&&!p.out&&!rules.inWar(p),note=(p,text,t)=>{p.riddleNote={text,at:t}}
+ const free=p=>!p.room&&!p.aloft&&!p.match&&!p.down&&!p.out&&!rules.inWar(p),note=(p,text,t)=>{p.riddleNote={text,at:t}}
  function solve(p,key,t){
   if(R.done(p).includes(key))return false
   p.riddles=[...R.done(p),key];p.gold+=R.gold;earn(p,R.xp);const q=R.list.find(q=>q.key===key),fresh=!S.first[key];S.count[key]++;if(fresh)S.first[key]={name:p.name};note(p,'“'+q.title+'” · mistério resolvido. +'+R.gold+' ouro e +'+R.xp+' XP',t)

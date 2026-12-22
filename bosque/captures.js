@@ -22,7 +22,8 @@ const giants={
  anciao:'seiva',general:'brado',carpa:'mare',reioni:'pisada',sombra:'ferroada',leao:'pisada',yin:'dreno',yang:'fenix',raposa:'fenix',
  montanha:'pisada',prisma:'prisma',vulkar:'sopro',bocarra:'seiva',arauto:'dreno',rex:'pisada',coracao:'prisma',rainha:'ferroada',
  velhono:'seiva',ferrao:'ferroada',morana:'mare',serpentario:'sopro',cobrador:'dreno',cerbero:'sopro',ceifador:'dreno',minos:'brado',
- micelia:'seiva',leviata:'mare',teceloa:'ferroada',quitina:'ferroada',drusa:'prisma',martelo:'pisada',minhocamae:'pisada',tita:'pisada',barao:'brado',breu:'carapaca'
+ micelia:'seiva',leviata:'mare',teceloa:'ferroada',quitina:'ferroada',drusa:'prisma',martelo:'pisada',minhocamae:'pisada',tita:'pisada',barao:'brado',breu:'carapaca',
+ furacao:'prisma',roca:'fenix',almirante:'brado',vigia_sol:'sopro'
 }
 const C=rules.captures={list,bodies,giants,cooldown:40000,window:45000,cost:4,top:3,
  get:key=>list.find(q=>q.key===key),

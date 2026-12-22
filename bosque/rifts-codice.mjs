@@ -1,5 +1,5 @@
 // Gera docs/FENDAS-E-ALIADOS.md. Rode depois de mudar rifts.js.
-for(const f of ['rules','awakening','rites','attributes','lands','mountains','isles','jade','terra','umbra','deep','rifts'])await import('./'+f+'.js')
+for(const f of ['rules','awakening','rites','attributes','lands','mountains','isles','jade','terra','umbra','deep','sky','wings','rifts'])await import('./'+f+'.js')
 import {writeFileSync} from 'node:fs'
 const G=rules.rifts,A=rules.allies,S=rules.deep,line=(...c)=>'| '+c.join(' | ')+' |',head=(...n)=>[line(...n),line(...n.map(()=>'---'))]
 const names={chuva:'chuva de golpes',aneis:'anéis',ondas:'ondas com brecha',cruz:'cruz que gira',investida:'investida',chamado:'chama reforço'}

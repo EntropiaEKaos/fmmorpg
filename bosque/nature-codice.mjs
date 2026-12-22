@@ -1,5 +1,5 @@
 // Gera docs/MUNDO-QUE-REAGE.md. Rode depois de mudar nature.js.
-for(const f of ['rules','awakening','rites','attributes','lands','isles','jade','terra','umbra','mountains','deep','wild','nature'])await import('./'+f+'.js')
+for(const f of ['rules','awakening','rites','attributes','lands','isles','jade','terra','umbra','mountains','deep','sky','wings','wild','nature'])await import('./'+f+'.js')
 import {writeFileSync} from 'node:fs'
 const N=rules.nature,R=N.raid,line=(...c)=>'| '+c.join(' | ')+' |',head=(...n)=>[line(...n),line(...n.map(()=>'---'))],villages=rules.lands.filter(z=>z.village)
 const range=['0 a '+(N.gone-1),N.gone+' a '+(N.low-1),N.low+' a '+(N.rich-1),N.rich+' a '+N.full]

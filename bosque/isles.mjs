@@ -42,6 +42,9 @@ export function islesWorld({players,mobs,nodes,messages,stop,save,earn,expeditio
   if(z.colossus){const [u,v]=R.lairs[z.colossus]||[0,20];herd.push(creature(z.colossus,z.x+u,z.y+v,z))}
   if(z.i)for(let n=0;n<4;n++){const a=n*1.571+z.seed*2;let k=0,x,y;do{const q=a+k*.17,r=.68-k%4*.08;x=Math.round(z.x+z.rx*r*Math.cos(q));y=Math.round(z.y+z.ry*r*Math.sin(q))}while((!solid(x,y)||R.strict&&R.near(x,y)!==z)&&++k<90);nodes.push({id:R.tag+'-no-'+z.i+'-'+n,isle:z.i,room,x,y,type:[0,1,2,3][(n+z.i)%4],ready:0})}
  }
+ // Bandos do ar: vivem no vão entre as ilhas.
+ for(const f of R.flocks||[])for(let n=0;n<f.n;n++){const a=n*6.283/f.n+f.i,m=creature(f.key,Math.round(f.x+64*Math.cos(a)),Math.round(f.y+52*Math.sin(a)),islands[f.isle],{n,tag:'ar'+f.i});m.air=true;m.roam=120;herd.push(m)}
+ if(R.perch){const q=R.perch,m=creature(q.key,q.x,q.y,{...islands[q.isle],tier:q.tier},{tag:'ar'});m.air=true;m.roam=170;m.speed=3.4;herd.push(m)}
  mobs.push(...herd)
  // ---- Comportamento. Só pensa quem tem jogador por perto.
  let thought=0
@@ -52,6 +55,7 @@ export function islesWorld({players,mobs,nodes,messages,stop,save,earn,expeditio
   thought=t
   const around=mobs.filter(m=>m.room===room&&m.isle!=null&&!m.way)
   for(const m of around){
+   const firm=m.air?R.air:solid,reach=p=>!!m.air===!!p.aloft
    if(m.h<=0){
     if(m.respawn===Infinity&&m.event==null){m.respawn=t+m.back;[m.x,m.y]=m.home;m.goal=null;m.prey=null}
     continue
@@ -60,10 +64,10 @@ export function islesWorld({players,mobs,nodes,messages,stop,save,earn,expeditio
    const close=people.filter(p=>d(p,m)<700)
    if(!close.length){if(m.h<m.max&&m.x===m.home[0])m.h=m.max;continue}
    const fromHome=Math.hypot(m.x-m.home[0],m.y-m.home[1]),leash=m.event!=null?900:m.giant?240:280
-   let prey=m.prey&&close.find(p=>p.id===m.prey&&!p.rowing&&d(p,m)<260)
+   let prey=m.prey&&close.find(p=>p.id===m.prey&&!p.rowing&&reach(p)&&d(p,m)<260)
    if(!prey||fromHome>leash){prey=null;m.prey=null}
    if(!prey&&fromHome<leash*.8&&!m.tired){
-    prey=close.filter(p=>!p.rowing&&d(p,m)<(m.event!=null?200:m.giant?190:150)).sort((a,b)=>d(a,m)-d(b,m))[0]
+    prey=close.filter(p=>!p.rowing&&reach(p)&&d(p,m)<(m.event!=null?200:m.giant?190:150)).sort((a,b)=>d(a,m)-d(b,m))[0]
     if(prey){m.prey=prey.id;m.alert=t}
    }
    m.tired=fromHome>=leash||m.tired&&fromHome>30
@@ -77,7 +81,7 @@ export function islesWorld({players,mobs,nodes,messages,stop,save,earn,expeditio
    if(m.tired&&m.h<m.max)m.h=Math.min(m.max,m.h+Math.ceil(m.max*.02))
    if(n<=keep)continue
    const x=m.x+dx/n*Math.min(pace,n),y=m.y+dy/n*Math.min(pace,n)
-   if(solid(x,y)&&!around.some(o=>o!==m&&o.h>0&&o.isle===m.isle&&Math.hypot(o.x-x,o.y-y)<30&&Math.hypot(o.x-x,o.y-y)<d(o,m))){m.x=Math.round(x*10)/10;m.y=Math.round(y*10)/10}
+   if(firm(x,y)&&!around.some(o=>o!==m&&o.h>0&&o.isle===m.isle&&!!o.air===!!m.air&&Math.hypot(o.x-x,o.y-y)<30&&Math.hypot(o.x-x,o.y-y)<d(o,m))){m.x=Math.round(x*10)/10;m.y=Math.round(y*10)/10}
    else if(m.tired&&n<60)[m.x,m.y]=m.home
    else m.think=0
   }
@@ -106,7 +110,7 @@ export function islesWorld({players,mobs,nodes,messages,stop,save,earn,expeditio
   if(event.done||!cfg.spawn)return
   const crew=mobs.filter(m=>m.event===e.slot&&m.room===room)
   for(const m of crew)if(m.contributors)for(const id of Object.keys(m.contributors))event.helpers.add(id)
-  for(const p of players.values())if(p.room===room&&crew.some(m=>m.h<=0&&d(p,m)<260||m.id===p.target))event.helpers.add(p.id)
+  for(const p of players.values())if(p.room===room&&crew.some(m=>!!m.air===!!p.aloft&&(m.h<=0&&d(p,m)<260||m.id===p.target)))event.helpers.add(p.id)
   if(crew.length&&crew.every(m=>m.h<=0)){
    event.done=true;const {gold,xp,rank}=cfg.prize
    for(const p of players.values())if(event.helpers.has(p.id)&&p.room===room){
@@ -186,6 +190,7 @@ export function islesWorld({players,mobs,nodes,messages,stop,save,earn,expeditio
  function action(p,a,t){
   if(p.down||p.out||p.match)return 'Agora não dá.'
   if(p.rowing)return 'Aguarde o fim da travessia.'
+  if(p.aloft)return 'Pouse antes de interagir com o chão.'
   if(a.op==='passage')return pass(p,t)
   if(a.op==='sail')return sail(p,a.i,t)
   if(a.op==='sailSkip'){if(!p.voyage)return;land(p);return 'Você cochilou no porão e acordou no cais.'}
@@ -241,7 +246,7 @@ export function islesWorld({players,mobs,nodes,messages,stop,save,earn,expeditio
    event:e&&{kind:e.kind,isle:e.isle,end:e.end,done:event.slot===e.slot&&event.done},slot:e?.slot,bought:!!e&&p[F.buy]===e.slot,run:expeditions.view(p,t)}
  }
  return {tick(t){minds(t);drive(t);if(!R.index)expeditions.tick(t)},step,action,view,land,herd,
-  open(p,x,y){return p.room===room?S().open(x,y):p.room<S().expedition?S().deckOpen(x,y):expeditions.open(p,x,y)},
+  open(p,x,y){return p.room===room?p.aloft?!!R.air?.(x,y):S().open(x,y):p.room<S().expedition?S().deckOpen(x,y):expeditions.open(p,x,y)},
   // Quem cai acorda no porto do reino.
   wake(p){delete p.rowing;delete p.voyage;p.room=room;p.x=port.x;p.y=port.y}}
 }

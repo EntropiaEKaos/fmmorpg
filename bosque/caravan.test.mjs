@@ -57,6 +57,7 @@ function setup(){
  assert.equal(event.enemies(novice,s.now).length,0)
  assert.equal(event.sheltered(novice,s.now),false)
  assert.equal(event.sheltered(leader,s.now),true)
+ leader.aloft={k:'pano',room:0};assert.equal(event.sheltered(leader,s.now),false);assert.equal(event.view(leader,s.now).near,false);delete leader.aloft
  leader.x+=60
  assert.equal(event.sheltered(leader,s.now),false)
  leader.x-=60

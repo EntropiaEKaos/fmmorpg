@@ -5,7 +5,7 @@ const palTracks=new Map()
 function palObjects(t){
  const list=[];if(palTracks.size>120)palTracks.clear()
  for(const a of state.players){
-  const b=a.pal;if(!b||a.out||a.down||rules.tame.riding(a)||a.rowing||a.match)continue
+  const b=a.pal;if(!b||a.out||a.down||rules.tame.riding(a)||a.rowing||a.aloft||a.match)continue
   let s=palTracks.get(a.id);if(!s||s.room!==a.room||Math.hypot(s.x-a.x,s.y-a.y)>260)palTracks.set(a.id,s={room:a.room,x:a.x-26,y:a.y+18,face:1,at:t,step:0})
   const hit=a.palHit&&t-a.palHit.at<620&&t>=a.palHit.at?a.palHit:null,dt=Math.min(100,Math.max(0,t-s.at));s.at=t
   const back=Math.cos(a.facing||0)<0?-1:1,goal=hit&&t-hit.at<330?[hit.x,hit.y,16]:[a.x-24*back,a.y+20,s.moving?6:20],dx=goal[0]-s.x,dy=goal[1]-s.y,n=Math.hypot(dx,dy)

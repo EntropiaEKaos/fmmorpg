@@ -5,13 +5,13 @@ import {DatabaseSync} from 'node:sqlite'
 import {mkdtempSync,rmSync,readFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
-for(const f of ['rules','awakening','rites','attributes','evolution','journal','grimoire','lands','isles','jade','terra','umbra','mountains','deep','wild','taming','nature','hunt','rifts','captures','wardrobe','home'])await import('./'+f+'.js')
+for(const f of ['rules','awakening','rites','attributes','evolution','journal','grimoire','lands','isles','jade','terra','umbra','mountains','deep','wild','taming','nature','realmlife','hunt','rifts','captures','wardrobe','home'])await import('./'+f+'.js')
 const {wardrobe}=await import('./wardrobe.mjs'),{homes}=await import('./home.mjs'),W=rules.wardrobe,H=rules.home,WEEK=604800000
 const file=n=>readFileSync(new URL(n,import.meta.url),'utf8')
 // ---- Dados e desenho.
-assert.equal(new Set(W.tints.map(q=>q.hex)).size,W.tints.length);assert.equal(W.all.length,162);for(const q of [...W.tints,...H.list])if(q.need&&q.need!=='bairro')assert(rules.unlock.measure[q.need].text(q.n,q.k)&&!/undefined/.test(rules.unlock.text(q)),q.name)
-{const art=file('home-ui.js'),scene=file('lands-scene.js')+['isles','jade','terra','umbra','deep'].map(n=>file(n+'-art.js')).join('');assert.equal(new Set(H.list.map(q=>q.key)).size,H.list.length)
- for(const q of H.list){if(q.art[0]==='=')assert(new RegExp('^ '+q.art.slice(1)+'\\(u,v','m').test(art),'sem desenho: '+q.name);else{assert.equal(q.colors.length,3,q.name);assert(new RegExp('^\\s+'+q.art+'\\(d,','m').test(scene),'sem desenho: '+q.name)}assert(q.price>0||q.need==='bairro')}}
+assert.equal(new Set(W.tints.map(q=>q.hex)).size,W.tints.length);assert.equal(W.all.length,162);for(const q of [...W.tints,...H.list])if(q.need&&!['bairro','festival'].includes(q.need))assert(rules.unlock.measure[q.need].text(q.n,q.k)&&!/undefined/.test(rules.unlock.text(q)),q.name)
+{const art=file('home-ui.js')+file('realmlife-ui.js'),scene=file('lands-scene.js')+['isles','jade','terra','umbra','deep'].map(n=>file(n+'-art.js')).join('');assert.equal(new Set(H.list.map(q=>q.key)).size,H.list.length)
+ for(const q of H.list){if(q.art[0]==='=')assert(new RegExp('^ '+q.art.slice(1)+'\\(u,v','m').test(art),'sem desenho: '+q.name);else{assert.equal(q.colors.length,3,q.name);assert(new RegExp('^\\s+'+q.art+'\\(d,','m').test(scene),'sem desenho: '+q.name)}assert(q.price>0||['bairro','festival'].includes(q.need))}}
 let id=0;const make=(o={})=>({id:'h'+ ++id,name:'H'+id,job:0,race:0,level:10,room:0,x:0,y:0,gold:5000,house:3,publicHome:true,gallery:Array(6).fill(null),bag:Array(22).fill(0),pack:[],worn:[],talents:[0,0,0],practice:Array(9).fill(0),discipline:[],path:-1,depth:0,book:{},kills:0,gathers:0,crafts:0,...o}),piece=(slot,rank,set,kind=0)=>({id:'p'+ ++id,slot,rank,set,kind,plus:0,sockets:[]})
 // ---- Guarda-roupa.
 {

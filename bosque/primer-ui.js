@@ -1,7 +1,7 @@
 // Primeira hora na tela: a fala de quem guia, a trilha de luz até o próximo passo e os botões que aparecem aos poucos.
 let primerBox=null,primerSig='',primerMin=false
 const primerLooks={Maia:{job:2,race:1,skin:1,hair:0,color:2},'Capitã Lia':{job:4,race:0,skin:0,hair:1,color:4},'Dona Firmina':{job:8,race:0,skin:2,hair:2,color:3}}
-const primerParts={oficina:['#menus>button:nth-of-type(2)'],personagem:['#menus>button:nth-of-type(3)'],mapa:['#menus>button:nth-of-type(4)'],diario:['#diary'],jornada:['#awaken'],cronicas:['#chronicle'],mercado:['#realmMenu>button:nth-child(1)'],guildas:['#realmMenu>button:nth-child(2)'],expedicoes:['#realmMenu>button:nth-child(3)'],cidades:['#realmMenu>button:nth-child(4)'],social:['#chatDock']}
+const primerParts={oficina:['#menus>button:nth-of-type(2)'],personagem:['#menus>button:nth-of-type(3)'],mapa:['#menus>button:nth-of-type(4)'],diario:['#diary'],jornada:['#awaken'],cronicas:['#chronicle'],mercado:['#realmMenu>button:nth-child(1)'],guildas:['#realmMenu>button:nth-child(2)'],expedicoes:['#realmMenu>button:nth-child(3)'],cidades:['#realmMenu>button:nth-child(4)'],social:['#chatDock'],reino:['#realmButton']}
 // Para onde a luz leva. Devolve um ponto do chão na sala atual, ou nada.
 function primerGoal(){
  const s=rules.primer.step(p);if(!s||p.match||p.down)return null

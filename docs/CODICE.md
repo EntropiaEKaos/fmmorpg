@@ -4,6 +4,19 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
+## 22/12/2026 · Mundo vivo
+
+**O mapa agora muda sozinho, e alguém o disputa com você.**
+
+![Neve, torres de vigia, cerco do General e festival](imagens/mundo-vivo.jpg)
+
+- **Estações:** uma por semana real, com chão, céu, coleta e duas espécies próprias. São 8 visitantes novos, 304 espécies ao todo.
+- **Festival:** lembranças viram tintas, móveis e provisões na Vila do Cedro. A árvore da praça dá XP extra ao reino quando floresce.
+- **General Cinzento:** ele cerca as vilas do sul. Se vence, a feira fecha até alguém queimar o estandarte. Se perde, volta lembrando quem o derrotou e resistindo ao golpe que mais doeu.
+- **Obras do reino:** uma estalagem, torres de vigia, arcos de viagem e um jardim. Todos juntam material, o canteiro cresce por fases e quem ajudou fica na placa.
+
+Tudo no botão **✸ Reino**. Números em [Mundo vivo](MUNDO-VIVO.md).
+
 ## 22/12/2026 · Primeira hora
 
 **Quem chega agora é recebido por alguém.**

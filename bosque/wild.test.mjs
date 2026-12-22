@@ -12,11 +12,11 @@ const {wildlife}=await import('./wild.mjs'),{populate}=await import('./atlas.mjs
 const W=rules.wild,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
 
 // ---- Dados: nomes e chaves únicos, duas espécies por região selvagem.
-assert.equal(W.all.length,296);assert.equal(new Set(W.all.map(q=>q.name)).size,296);assert.equal(new Set(W.all.map(q=>q.key)).size,296);const old=new Set(before);assert.deepEqual(W.all.filter(q=>old.has(q.name)).map(q=>q.name),[])
+assert.equal(W.all.length,304);assert.equal(new Set(W.all.map(q=>q.name)).size,304);assert.equal(new Set(W.all.map(q=>q.key)).size,304);const old=new Set(before);assert.deepEqual(W.all.filter(q=>old.has(q.name)).map(q=>q.name),[])
 for(const z of rules.lands)assert([2,3].includes(z.wildlife.length),z.name)
 for(const R of rules.realms)for(const z of R.islands)assert.equal(z.wildlife?.length||0,z.i?2:0,z.name)
 for(const q of W.all){assert(W.ways[q.way],q.name);assert([null,'n','d'].includes(q.hour),q.name);for(const c of q.colors)assert.match(c,/^#[0-9a-f]{6}$/i,q.name)}
-{const p={};for(const i of [0,3,4,77,227]){assert(!W.seen(p,i));p.fauna=W.mark(p,i);assert(W.seen(p,i))}assert.equal(p.fauna.length,74);const old={fauna:'f'.repeat(57)};assert(W.seen(old,227)&&!W.seen(old,228));old.fauna=W.mark(old,295);assert(W.seen(old,0)&&W.seen(old,227)&&W.seen(old,295)&&!W.seen(old,294));assert.equal(W.all.filter((q,i)=>W.seen(p,i)).length,5)}
+{const p={};for(const i of [0,3,4,77,227]){assert(!W.seen(p,i));p.fauna=W.mark(p,i);assert(W.seen(p,i))}assert.equal(p.fauna.length,76);const old={fauna:'f'.repeat(57)};assert(W.seen(old,227)&&!W.seen(old,228));old.fauna=W.mark(old,295);assert(W.seen(old,0)&&W.seen(old,227)&&W.seen(old,295)&&!W.seen(old,294));assert.equal(W.all.filter((q,i)=>W.seen(p,i)).length,5)}
 
 // ---- Mundo com relógio controlado.
 const mobs=[],nodes=[],players=new Map(),gained=[];populate(mobs,nodes);realmsWorld({players,mobs,nodes,messages:[],stop(){},save(){},earn(){},expeditions:{tick(){},view(){},runs:new Map()}})
@@ -70,7 +70,7 @@ const fresh=g=>{for(const m of g.own){const s=life.minds.get(m);[m.x,m.y]=s.home
 for(const g of life.groups){Object.assign(p,{room:g.room||0,x:g.x,y:g.y});run(6000);for(const m of g.own)if(m.h>0)assert(g.ok(m.x,m.y),m.label+' em '+g.zone.name)}
 // Quem visita todo mundo completa o bestiário, e cada espécie só rende uma vez.
 for(const g of life.groups)for(const key of g.zone.wildlife){fresh(g);const m=g.own.find(o=>o.sea===key&&o.h>0);if(m){visit(g,m,40);run(1500,()=>visit(g,m,40))}}
-assert.deepEqual(W.all.filter((q,i)=>!W.seen(p,i)).map(q=>q.name),[]);assert.equal(gained.length,296);assert(gained.every(n=>n>0))
+assert.deepEqual(W.all.filter((q,i)=>!W.seen(p,i)).map(q=>q.name),[]);assert.equal(gained.length,304);assert(gained.every(n=>n>0))
 // ---- Arte: todo corpo e toda peça citados existem na oficina.
 {
  const art=readFileSync(new URL('wild-art.js',import.meta.url),'utf8'),plans=new Set([...art.matchAll(/^  (\w+)\(d,q\)\{/gm)].map(a=>a[1])),flags=new Set([...art.matchAll(/has\('(\w+)'\)|q\.has\('(\w+)'\)|k===?'(\w+)'/g)].flatMap(a=>a.slice(1).filter(Boolean)))
@@ -88,4 +88,4 @@ try{
  let r;for(let i=0;i<12;i++){r=await post({token});await wait(100)}assert(r.mobs.some(a=>a.sea===m.sea));assert(W.seen(me(r),W.index(m.sea)),'não registrou');const kept=me(r).fauna;assert(me(r).sighting);await down();await boot();r=await post({token});assert(W.seen(me(r),W.index(m.sea)));assert(kept)
  for(const a of r.mobs)assert(!('home' in a&&a.way),'estado interno no ar')
 }finally{child?.kill();await wait(200);rmSync(dir,{recursive:true,force:true})}
-console.log('Fauna viva: 296 espécies, 138 regiões, fuga, caça, tocaia, aviso, sono, filhotes, bestiário e reinício OK')
+console.log('Fauna viva: 304 espécies, 138 regiões, fuga, caça, tocaia, aviso, sono, filhotes, bestiário e reinício OK')

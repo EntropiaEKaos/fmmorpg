@@ -36,7 +36,7 @@ Cerca de 1 em cada 60 animais nasce raro: outra cor, brilho e 60% mais vida. Dom
 
 ## Montar
 
-As 37 espécies grandes carregam gente a partir do nível 10 delas, só ao ar livre e longe do PvP.
+As 40 espécies grandes carregam gente a partir do nível 10 delas, só ao ar livre e longe do PvP.
 
 | Espécie | Onde vive | Nível do herói |
 | --- | --- | --- |
@@ -44,14 +44,17 @@ As 37 espécies grandes carregam gente a partir do nível 10 delas, só ao ar li
 | Urso-meleiro | Colmeia Real | 10 |
 | Bisão-menir | Planície dos Menires | 10 |
 | Íbex-cinza | Savana das Acácias | 10 |
+| Cervo-em-flor | Jardim das Cerejeiras | 10 |
 | Crocodilo do oásis | Oásis de Safira | 15 |
 | Mastim da Coroa | Arquipélago Corsário | 15 |
 | Condor-rubro | Praia das Conchas | 15 |
+| Leão-do-estio | Deserto Rubro | 15 |
 | Boi-almiscarado | Campos de Geada | 20 |
 | Alce-prateado | Taiga Silenciosa | 20 |
 | Morsa-azul | Geleira Azul | 20 |
 | Urso-glacial | Geleira Azul | 20 |
 | Iaque-do-vento | Picos do Vento | 20 |
+| Lobo-de-gelo-velho | Lago Congelado | 20 |
 | Búfalo-do-piche | Pântano de Piche | 25 |
 | Elefante de pelúcia | Cidade de Brinquedo | 25 |
 | Crocodilo-alcaçuz | Terra dos Doces | 25 |

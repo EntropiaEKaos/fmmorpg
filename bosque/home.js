@@ -38,6 +38,10 @@ fonte|Fonte do bairro|0|=fonte|||bairro|1
 coreto|Banco da praça|0|=banco|||bairro|2
 varal|Varal de bandeirinhas|0|=varal|||bairro|3
 pocodesejos|Poço dos desejos|0|=poco|||bairro|4
+arcoflores|Arco de flores|0|=arcoflores|||festival|0
+potevagalume|Pote de vagalumes|0|=potevagalume|||festival|1
+mesacolheita|Mesa da colheita|0|=mesacolheita|||festival|2
+boneconeve|Boneco de neve|0|=boneconeve|||festival|3
 `.trim().split('\n').map(l=>{const [key,name,price,art,colors,flat,need,n,k]=l.split('|');return {key,name,price:+price,art,colors:colors?.includes('#')?colors.split(','):null,flat:colors==='1'||flat==='1',need:need||undefined,n:+n||0,k}})
 const floors=[['tabua','Tábuas',0],['pedra','Pedra clara',120],['xadrez','Xadrez',180],['tatame','Tatame',200],['musgo','Musgo',160],['marmore','Mármore',360],['noite','Céu noturno',500]].map(([key,name,price])=>({key,name,price}))
 const rugs=[['rubro','Rubro',0],['nenhum','Sem tapete',0],['azul','Azul real',90],['verde','Verde folha',90],['ouro','Dourado',150],['roxo','Violeta',150]].map(([key,name,price])=>({key,name,price}))
@@ -50,8 +54,8 @@ const H=rules.home={list,floors,rugs,most:40,spare:20,sell:.5,W:206,H:112,
  stock:(p,key)=>Math.max(0,Math.floor(H.at(p).own?.[key])||0),
  placed:p=>Array.isArray(H.at(p).set)?H.at(p).set:[],
  // Móvel de bairro não se compra: vem do mutirão.
- open:(p,q)=>q.need!=='bairro'&&rules.unlock.ok(p,q),
- why:q=>q.need==='bairro'?'Prêmio do mutirão do bairro':rules.unlock.text(q),
+ open:(p,q)=>!['bairro','festival'].includes(q.need)&&rules.unlock.ok(p,q),
+ why:q=>q.need==='bairro'?'Prêmio do mutirão do bairro':q.need==='festival'?'Barraca do festival da '+rules.seasons.list[q.n].name:rules.unlock.text(q),
  // Onde um móvel cabe. O próprio móvel não conta quando é movido.
  fits(set,q,x,y,skip=-1){
   if(!Number.isFinite(x)||!Number.isFinite(y)||Math.abs(x)>H.W||Math.abs(y)>H.H)return 'Coloque dentro da sala.'

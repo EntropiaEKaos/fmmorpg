@@ -103,3 +103,7 @@
 #primerBox p{margin:5px 0;font:italic 14px/1.45 Georgia;color:#f0e6d0}#primerBox strong{display:block;font:bold 13px Arial;letter-spacing:0;color:#ffd86a;margin:3px 0 7px}#primerBox small{display:block;font-size:12px;color:#c6d2ce;line-height:1.4}#primerBox progress{width:100%;height:7px;accent-color:#ffd86a}#primerBox .palActions button{padding:7px 11px;font-size:13px}#primerBox button.gift{border-color:#ffd86a;color:#ffe9b0}#primerBox button.quiet{opacity:.7}
 @media(max-width:1010px){#primerBox{width:min(400px,calc(100vw - 20px));min-width:0;top:150px}}
 @media(max-width:535px){#primerBox{top:auto;bottom:128px;left:8px;right:8px;transform:none;width:auto;font-size:13px;padding:9px 10px;z-index:5}#primerBox p{font-size:13px;margin:3px 0}}
+/* Mundo vivo. */
+#realmButton.alert{border-color:#ff7a6a;color:#ffd0c8;box-shadow:0 0 10px #ff5a4a66}
+#legionBar{position:fixed;left:22px;top:186px;z-index:6;width:min(290px,calc(100vw - 24px));padding:9px 14px 11px;display:flex;flex-direction:column;gap:5px;text-align:center;background:#12121cf0;border:1px solid #a8acbc;border-radius:8px;color:#fff6dc;font:13px Arial}#legionBar[hidden]{display:none}#legionBar b{font:bold 15px Georgia;color:#ffb8a8}#legionBar progress{width:100%;height:8px;accent-color:#9ad08a}#legionBar progress.boss{accent-color:#e0483a}
+@media(max-width:900px){#legionBar{left:8px;top:118px;width:min(246px,calc(100vw - 170px));padding:7px 10px 8px;font-size:12px}}

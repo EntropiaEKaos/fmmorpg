@@ -3,7 +3,7 @@
 import './wild.js'
 const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
 export function wildlife({players,mobs,earn=()=>{},random=Math.random}){
- const groups=[],minds=new Map()
+ const groups=[],minds=new Map(),inSeason=(q,t)=>q.season==null||!rules.seasons||rules.seasons.at(t)===q.season
  // ---- Nascimento.
  function place(g,taken,free,prey){
   // Procura um canto livre em espiral, sempre o mesmo para a mesma região.
@@ -22,6 +22,7 @@ export function wildlife({players,mobs,earn=()=>{},random=Math.random}){
   else if(w.power)m.strike={range:def[4]||50,radius:def[4]?28:32,wind:1000,every:3200+n*170}
   m.h=m.max=Math.ceil(tier*(south?62:125)*w.hp*(cub?.4:1))
   minds.set(m,{home:[x,y],q,w,seen:0,angry:0,panic:0,out:0,warn:0,full:20000*n,think:0,goal:null})
+  if(!inSeason(q,Date.now())){m.h=0;m.respawn=Infinity}
   g.own.push(m);mobs.push(m)
  }
  function settle(g,free){
@@ -82,6 +83,8 @@ export function wildlife({players,mobs,earn=()=>{},random=Math.random}){
  function kill(m,s,t,g){m.h=0;delete m.held;m.blast=null;s.dead=true;m.respawn=t+wait(g,m,45000);[m.x,m.y]=s.home;mood(m)}
  function live(g,m,t,people){
   const s=minds.get(m)
+  if(!inSeason(s.q,t)){if(m.h>0){m.h=0;delete m.held;delete m.prey;m.blast=null;mood(m);[m.x,m.y]=s.home}m.respawn=Infinity;s.dead=true;s.away=true;return}
+  if(s.away){s.away=false;m.respawn=t+2000+random()*15000}
   if(m.h<=0){if(!s.dead){s.dead=true;m.respawn=t+wait(g,m,g.atlas!=null?20000:26000);[m.x,m.y]=s.home;Object.assign(s,{goal:null,angry:0,panic:0,warn:0,out:0,hunt:null,eat:0});delete m.prey;mood(m);calm(m,true)}return}
   if(s.dead){
    // De vez em quando nasce um raro: mais forte, de outra cor e bom de domar.

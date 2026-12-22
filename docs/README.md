@@ -12,13 +12,14 @@
 | [Terra Partida](TERRA-PARTIDA.md) | Pedaços sobre o abismo, dinossauros e raid de Gaia | 45 |
 | [Submundo](SUBMUNDO.md) | Escuridão, braseiros e raid de Nihil | 60 |
 | [Montanhas e Profundezas](PROFUNDEZAS.md) | 10 serras, 11 bocas de caverna e 24 biomas subterrâneos | 8 |
-| [Fauna viva](BESTIARIO.md) | 296 espécies e seus hábitos | 1 |
+| [Fauna viva](BESTIARIO.md) | 304 espécies e seus hábitos | 1 |
 | [Companheiros](COMPANHEIROS.md) | Domar, criar e montar os animais | 1 |
 | [Mundo que reage](MUNDO-QUE-REAGE.md) | População por região, ataque às vilas e raros | 1 |
 | [Caderno do Caçador](CADERNO-DO-CACADOR.md) | Estudo das espécies, marcas, presa do dia e baú da semana | 1 |
 | [Fendas e aliados](FENDAS-E-ALIADOS.md) | Cavernas curtas com 12 graus e aliados para completar o grupo | 8 |
 | [Golpes de chefe e Caminhar Junto](GOLPES-DE-CHEFE.md) | Golpes capturados de 78 chefes e nível ajustado para jogar com novatos | 1 |
 | [Casa, bairro e guarda-roupa](CASA-E-VISUAL.md) | Móveis, vizinhos, mutirão, aparências e tintas | 1 |
+| [Mundo vivo](MUNDO-VIVO.md) | Estações, General Cinzento e obras do reino | 1 |
 | [Evolução do herói](EVOLUCAO.md) | Marcos do 20 ao 60, poderes dos reinos e ascensão | 20 |
 
 ## Para desenvolver
@@ -48,3 +49,4 @@ Estes arquivos saem do próprio código do jogo. Não edite à mão: mude os dad
 | `node captures-codice.mjs` | GOLPES-DE-CHEFE.md |
 | `node home-codice.mjs` | CASA-E-VISUAL.md |
 | `node primer-codice.mjs` | PRIMEIRA-HORA.md |
+| `node realmlife-codice.mjs` | MUNDO-VIVO.md |

@@ -38,8 +38,8 @@ const H=rules.hunt={marks,boons,tracks,stages:[10,30,60],points:[1,2,3],goal:8,s
  region:q=>q.home==='sul'?'sul:'+q.place:rules.realms.find(r=>r.key===q.home).room+':'+q.place,
  // Três espécies que o herói alcança, em regiões que não estão escassas. A mesma lista o dia todo.
  offer(p,t,ok=()=>true){
-  let list=rules.wild.all.filter(q=>H.level(q)<=p.level&&ok(H.region(q)));const near=list.filter(q=>H.level(q)>=p.level-25);if(near.length>=12)list=near
-  if(list.length<3)list=[...rules.wild.all].sort((a,b)=>H.level(a)-H.level(b)).slice(0,12)
+  const here=q=>q.season==null||!rules.seasons||rules.seasons.at(t)===q.season;let list=rules.wild.all.filter(q=>here(q)&&H.level(q)<=p.level&&ok(H.region(q)));const near=list.filter(q=>H.level(q)>=p.level-25);if(near.length>=12)list=near
+  if(list.length<3)list=rules.wild.all.filter(here).sort((a,b)=>H.level(a)-H.level(b)).slice(0,12)
   let s=2166136261;for(const c of p.id+':'+H.day(t))s=Math.imul(s^c.charCodeAt(0),16777619)>>>0
   const roll=n=>{s=Math.imul(s^s>>>15,2246822519)>>>0;s=(s^s>>>13)>>>0;return s%n},out=[],kinds=boons.map(b=>b.key)
   while(out.length<3){const q=list.splice(roll(list.length),1)[0];out.push({key:q.key,boon:kinds.splice(roll(kinds.length),1)[0]})}

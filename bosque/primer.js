@@ -19,7 +19,7 @@ const steps=[
  {key:'caderno',title:'Caderno em branco',say:'Meu marido caçava. Este caderno era dele. Escreva a sua primeira página.',who:'Dona Firmina',hint:'Abra o Diário (L), aba Caderno, e escolha a presa do dia.',done:p=>Number.isInteger(p.quarry?.pick)||!!p.quarry?.paid}
 ]
 // O que aparece na tela a partir de cada passo. Os comandos nunca são bloqueados, só ficam fora da vista.
-const reveals={oficina:4,personagem:5,diario:3,mapa:1,cidades:7,jornada:8,cronicas:9,mercado:9,guildas:10,expedicoes:10,social:2,abas:11}
+const reveals={oficina:4,personagem:5,diario:3,mapa:1,cidades:7,jornada:8,cronicas:9,mercado:9,guildas:10,expedicoes:10,social:2,abas:11,reino:10}
 const paths=[
  {key:'cacador',name:'Caçar',text:'Estude espécies, aprenda marcas e dome um companheiro. Tudo no Diário (L).',bag:{1:12},gold:80},
  {key:'artesao',name:'Criar',text:'Escolha um ofício na cidade, venda no leilão e arrume a sua casa.',bag:{0:10,1:6,2:6},gold:80},

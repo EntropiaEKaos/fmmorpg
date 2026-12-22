@@ -54,6 +54,10 @@ const setup=(random,...heroes)=>{const players=new Map(heroes.map(p=>[p.id,p])),
  Object.assign(p,{x:m.x+60,y:m.y});w.run(400);assert.equal(m.prey,'f');delete p.aloft;w.run(400);assert(!m.prey);Object.assign(p,{x:g.x+50,y:g.y});w.run(400);assert.equal(g.prey,'f');p.aloft={k:'pano',room:80};w.run(400);assert(!g.prey)
  const b=encounters({players:w.players,mobs:w.mobs,stop,home(){},same:rules.sameSpace,enemies:()=>[],act(){},messages:[]});g.nextBlast=0;b.tickMobs(now);assert(!g.blast,'mirou em quem voa');delete p.aloft;b.tickMobs(now);assert(g.blast);p.aloft={k:'pano',room:80};const hp=p.hp;b.tickMobs(g.blast.at+1);assert.equal(p.hp,hp,'acertou quem decolou')
 }
+// Aliados em camadas distintas não podem curar nem proteger um ao outro.
+{const a=make('healer'),b=make('ally',{x:S.port.x+10,y:S.port.y});assert(rules.friend(a,b));a.aloft={k:'pano',room:80};assert(!rules.friend(a,b));b.aloft={k:'pano',room:80};assert(rules.friend(a,b))}
+ // Interações no chão exigem pouso; não transfira fôlego para uma travessia.
+{const p=make('flyer',{aloft:{k:'pano',room:80}}),w=setup(()=>.4,p);assert.match(w.world.action(p,{op:'row',i:0},now),/Pouse/);assert(!p.rowing);assert.match(w.world.action(p,{op:'expStart',id:'torreceu'},now),/Pouse/)}
 // Passagem e eventos.
 {const p=make('g',{room:0,x:S.passage.x,y:S.passage.y,level:19}),w=setup(()=>.4,p),go=()=>w.world.action(p,{op:'passage',r:5},now);assert.match(go(),/nível 20/);p.level=20;assert.match(go(),/Porto/.test(go())?/./:/Céu de Éldor/)}
 {assert.deepEqual([0,1,2,3].map(i=>eventAt(480000*(8000+i),S).kind),['estrelas','esquadra','bazar','temporal']);for(const n of [8001,8003]){now=480000*n+1000;const p=make('h'),z=S.islands[eventAt(now,S).isle];Object.assign(p,{x:z.x,y:z.y});const w=setup(()=>.4,p);w.run(300);const crew=w.mobs.filter(m=>m.event===n&&m.room===80);assert(crew.length>=6);for(const m of crew)m.h=0;const gold=p.gold;w.run(300);assert(p.gold>gold)}}
@@ -71,6 +75,15 @@ const setup=(random,...heroes)=>{const players=new Map(heroes.map(p=>[p.id,p])),
  // Ranking salvo volta igual; lixo é descartado.
  const again=tower({data:JSON.parse(JSON.stringify(w.data)),now:()=>now});assert.deepEqual(again.view(p),v);const bad=tower({data:{tower:{rows:[null,{id:1},{id:'z',name:'Z',floor:'x'}],last:7,record:5}},now:()=>now,persist(){},messages:[]});assert.equal(bad.view(p).record,null)
  assert.deepEqual(T.plan(3,now),T.plan(3,now+1000));for(let f=1;f<=60;f++){const q=T.plan(f,now);assert(S.halls[q.hall]);for(const k of q.crew||[])assert(S.creatures[k]);if(q.guard)assert(S.giants[q.guard.key]&&rules.captures.giants[q.guard.key])}
+}
+// Cair para uma ameaça no mesmo ciclo do sino não paga nem registra o andar.
+{
+ now=604800000*3000+5000
+ const p=make('fallen',{x:0,y:-76}),players=new Map([[p.id,p]]),mobs=[],messages=[],data={},climb=tower({data,earn:(p,n)=>p.xp+=n,save(){},persist(){},messages,now:()=>now})
+ const exp=expeditions({players,mobs,stop,save(){},earn(){},messages,damage(p){p.hp=0;p.down=now+30000},onFloor:(p,n,t)=>climb.floor(p,n,t)})
+ p.tower={best:0};assert.match(exp.start(p,'torreceu',now),/1 herói/);const r=[...exp.runs.values()][0]
+ r.plan={kind:'corrida'};r.bell=now+100;r.hazards=[{at:now+100,x:p.x,y:p.y,radius:100,damage:999}];p.last=now+100;exp.tick(now+100)
+ assert.equal(T.best(p),0);assert.equal(p.gold,0);assert.equal(r.floor,1)
 }
 // ---- Arte: tudo tem desenho.
 const file=n=>readFileSync(new URL(n,import.meta.url),'utf8'),art=file('sky-art.js'),scene=['lands-scene','umbra-art','terra-art','jade-art','isles-art','deep-art'].map(n=>file(n+'.js')).join('')+art,lands=file('lands-draw.js'),workshop=file('wild-art.js')

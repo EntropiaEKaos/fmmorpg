@@ -30,6 +30,9 @@ const W=rules.wings={list,nests,get,found,told,NEED,LOW,full:100,rest:9,wait:500
  may:p=>!!p.wings&&!p.match&&!p.down&&!p.out&&!p.rowing&&!rules.inWar(p)&&(p.room===rules.sky.room||!p.room&&W.free(p.x,p.y)),
  // Duas camadas: ar e chão. Cada uma só alcança a si mesma.
  reach:(p,a)=>(a.tier?!!a.air:!!a.aloft)===!!p.aloft}
+// As curas, proteção de aliado e efeitos de grupo respeitam a mesma camada.
+const friend=rules.friend
+if(friend)rules.friend=(p,a)=>W.reach(p,a)&&friend(p,a)
 const riding=rules.riding
 rules.riding=p=>!p.aloft&&riding(p)
 }

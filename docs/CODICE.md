@@ -4,6 +4,12 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
+## 22/12/2026 · Revisão do Céu de Éldor
+
+- A cura e proteção entre aliados respeitam a camada (ar ou chão). A caravana e o pulso do Farol não atingem heróis em voo; voar não vale como contribuição terrestre.
+- Interações com ilhas, baleias-nuvem e entradas de expedições exigem pouso. O voo termina ao mudar de sala; aproximar-se de um alvo terrestre sobre o vazio não força uma queda.
+- Na Torre Sem Topo, cair no mesmo ciclo em que o sino toca não concede o andar ou recompensa. O guia inicial lembra o atalho de montaria também no celular, sem exigir montaria para avançar.
+
 ## 22/12/2026 · Céu de Éldor
 
 **Agora se voa.**

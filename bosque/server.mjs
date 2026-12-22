@@ -180,7 +180,7 @@ const guildhall=mastersOf({data:world.data,players,messages,earn,save:saveHero,p
 const enigmas=riddlesOf({data:world.data,players,messages,earn,save:saveHero,persist:()=>world.persist()})
 const guide=primer({save:saveHero,earn})
 const climb=towerOf({data:world.data,earn,save:saveHero,messages,persist:()=>world.persist()})
-const air=wings({save:saveHero,earn,messages,stop:p=>stop(p),ground:(p,x,y)=>footed(p,x,y)&&(!!p.room||!rules.peakAt(x,y))})
+const air=wings({save:saveHero,earn,messages,stop:p=>stop(p),ground:(p,x,y)=>firmGround(p,x,y)})
 const walks=together({players,earn,save:saveHero})
 const strikes=captures({players,act:(...a)=>act(...a),save:saveHero})
 strikes.target(p=>{const a=enemies(p).filter(a=>a.tier&&!a.shield&&dist(a,p)<195);return a.find(a=>a.id===p.target)||a.sort((x,y)=>dist(p,x)-dist(p,y))[0]})
@@ -191,6 +191,7 @@ const community=social(world.data,players,same,limit)
 let marketTick=0
 const open=(p,x,y)=>p.aloft?rules.wings.sky(p,x,y):footed(p,x,y)
 const footed=(p,x,y)=>rules.atSea(p.room)?isles.open(p,x,y):rules.isCapital(p.room)?rules.capital(p.room).open(x,y):p.room?Math.abs(x)<225&&Math.abs(y)<127:rules.inWar(p)?lands.passable(p,x,y,now()):rules.inSouth(x,y)?!rules.peakAt(x,y)||!!rules.peakAt(p.x,p.y):x< -1060||y< -405?x> -7060&&x<160&&y>(x< -1060?-4490:-2690)&&y<910:walk(x,y)
+const firmGround=(p,x,y)=>p.room===rules.sky.room?rules.sky.solid(x,y):footed(p,x,y)&&(!!p.room||!rules.peakAt(x,y))
 const adventures=campaign({players,mobs,world,messages,earn,home,stop,act,same,limit})
 const team=staff(world,mobs,players,messages,adventures)
 const battle=encounters({players,mobs,stop,home,same,enemies,act,messages,onHeal:caravan.heal})
@@ -207,7 +208,7 @@ const crypt=cryptRuns({players,stop,hub:home,save:saveHero,damage(p,amount,t){
 }})
 const now=()=>Date.now()
 function stop(p){cancelStreet(p);p.auto=null;p.gx=p.x;p.gy=p.y}
-function home(p){if(p.ecos)delete p.ecos.race;rideStep(p,now(),0);delete p.grimWard;clearMark(p);breakCast(p,'Conjuração interrompida.');clearSpecialty(p);p.down=0;p.hot=null;p.summon=null;if(rules.atSea(p.room))isles.wake(p);else{p.room=0;p.x=0;p.y=0}stop(p);p.hp=rules.stats(p).hp;p.root=0}
+function home(p){delete p.aloft;if(p.ecos)delete p.ecos.race;rideStep(p,now(),0);delete p.grimWard;clearMark(p);breakCast(p,'Conjuração interrompida.');clearSpecialty(p);p.down=0;p.hot=null;p.summon=null;if(rules.atSea(p.room))isles.wake(p);else{p.room=0;p.x=0;p.y=0}stop(p);p.hp=rules.stats(p).hp;p.root=0}
 function earn(p,xp){
  p.xp+=fest.xp(xp,now())
  while(p.xp>=100*p.level){p.xp-=100*p.level++;p.hp=rules.stats(p).hp}
@@ -367,7 +368,7 @@ function stepHero(token,p,t){
  else if(dist(p,a)<(a.type!=null?42:rules.stats(p).range-2)){
  p.gx=p.x;p.gy=p.y
  // Clicou em algo do chão enquanto voava: chega e pousa.
- if(p.aloft&&!a.air){if(footed(p,p.x,p.y))air.land(p,t);else stop(p)}
+ if(p.aloft&&!a.air){if(firmGround(p,p.x,p.y))air.land(p,t);else{p.gx=a.x;p.gy=a.y}}
  else if(!p.aloft&&a.air){stop(p);p.wingNote={text:'Está no ar. Voe para alcançar: Shift + Espaço.',at:t}}
  else if(a.type!=null){let j=[5,8,6,7][a.type];if(a.type!==1)p.practice[j]++
  if(a.type>=2)p.stock[a.type-2]+=1+rules.mastery(p,j)
@@ -588,6 +589,7 @@ async function syncHero(req,res,body){
   action=null
  }
  if(action){note=action.op==='learn'?(casting(p)?'Aguarde a conjuração.':rules.learnPath(p,action.i)):action.op==='cross'?(casting(p)?'Aguarde a conjuração.':cross(p,action.id,mobs,p.last,stop)):action.op==='attribute'?(casting(p)?'Aguarde o fim da conjuração.':rules.investAttribute(p,action.i)):action.op==='finishSurvey'?finishSurvey(p,p.last,earn):action.op==='finishStory'?finishStory(p,p.last,earn):['craftTome','equipTome','seal','squad','invite','accept','leaveGroup','launch','exitRaid','mystery','report'].includes(action.op)?adventures.action(p,action,p.last):action.op==='daily'?rules.claim(p,action.i,p.last,earn):['queue','war','road','branch','tech','depth','forge','equip','recycle','refine','enchant','socket'].includes(action.op)?expansion.act(p,action):['sell','buy','cancel','bid','join','leave','found','travel','guildKick','guildLead','guildLock'].includes(action.op)?world.handle(p,action,p.last):['shop','supplyBuy'].includes(action.op)&&(wilds.closed(p,p.last)||legion.shut(p))||life(p,action,earn,stop,players.values());world.persist();if(['sell','buy','cancel','bid'].includes(action.op))await checkpoint();if(['display','house','publicHome','animal'].includes(action.op))save.run(token,JSON.stringify(p));if(action.op==='attribute'&&note?.endsWith(' +1'))save.run(token,JSON.stringify(p))}
+ if(p.aloft&&p.aloft.room!==(p.room||0))delete p.aloft
  looks.collect(p);if(action&&['publicHome','house','display','animal'].includes(action.op))homes.sync(p);walks.refresh(p)
  const hosts=[...players.values()].filter(a=>a.house&&a.publicHome&&a!==p)
  if(p.room!==5)p.visiting=null

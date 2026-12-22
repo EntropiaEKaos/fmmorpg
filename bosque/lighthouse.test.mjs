@@ -17,8 +17,12 @@ const guardian=lighthouseGuardian(hero)
 assert.equal(lighthousePulse(hero,1000),0)
 assert.equal(lighthousePulse(hero,2500),0)
 assert.equal(guardian.blast.at,3950)
+hero.aloft={k:'pano',room:0}
+assert.equal(lighthousePulse(hero,3950),0,'O pulso não alcança o herói em voo')
+assert(!guardian.blast);delete hero.aloft
+assert.equal(lighthousePulse(hero,5000),0);assert.equal(guardian.blast.at,6450)
 hero.y+=60
-assert.equal(lighthousePulse(hero,3950),0,'O círculo acerta a posição marcada, não segue o herói')
+assert.equal(lighthousePulse(hero,6450),0,'O círculo acerta a posição marcada, não segue o herói')
 assert.equal(strikeGuardian(guardian,13,{type:3,damage:50},4000),29)
 assert.equal(strikeGuardian(guardian,6,{type:2,damage:50},10600),29,'Marca antiga não ativa a reação')
 const reflex={type:3,damage:50}

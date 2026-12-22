@@ -66,7 +66,7 @@ export function campaign({players,mobs,world,messages,earn,home,stop,act,same,li
  if(run&&!run.won){
  run.won=true
  for(const a of all().filter(a=>a.room===m.room&&run.ids.includes(a.id))){
- a.gold+=run.cfg.gold;earn(a,run.cfg.xp);prize(a,catalog.item.find(i=>i.id===run.cfg.item))
+ a.runs=(a.runs||0)+1;a.gold+=run.cfg.gold;earn(a,run.cfg.xp);prize(a,catalog.item.find(i=>i.id===run.cfg.item))
  }
  messages.push('Vitória na raid · '+m.name+'!')
  }

@@ -39,7 +39,7 @@ export function farolChallenge({players,stop,hub,save,damage}){
  function complete(r,t){
   r.won=true;r.end=t+45000;r.boss.blast=null;r.ritual=null
   for(const p of members(r)){
-   const record=p.farolRecord??={}
+   const record=p.farolRecord??={};p.runs=(p.runs||0)+1
    const elapsed=t-r.started
    record.title=title
    if(r.veteran){

@@ -15,6 +15,7 @@ Use Node.js 24 ou mais recente. As instruções para entrar no mundo estão no [
 - Evolução: `bosque/evolution.js` (regras e textos), `evolution.mjs` (efeitos) e `evolution-ui.js`. A posição da escolha é o que fica salvo: não reordene `marks`. Depois rode `node evolution-codice.mjs`.
 - Companheiros: `bosque/taming.js`, `taming.mjs` e `taming-ui.js`. Espécie nova já nasce domável. Depois rode `node taming-codice.mjs`.
 - Mundo que reage: `bosque/nature.js` (números), `nature.mjs` (população, ataque e raros) e `nature-ui.js`. Depois rode `node nature-codice.mjs`.
+- Caderno do Caçador: `bosque/hunt.js` (números e textos), `hunt.mjs` (bônus, alfa e baú) e `hunt-ui.js`. Todo golpe marcado no chão por bicho passa por `huntGuard`. Vitória em conteúdo novo deve somar 1 em `p.runs`. Depois rode `node hunt-codice.mjs`.
 - Antes de mexer no que roda a cada passo ou em cada resposta do `/sync`, leia [Desempenho](docs/DESEMPENHO.md).
 - `bosque/rules.js`: regras compartilhadas entre servidor e cliente.
 - `bosque/story.mjs` e `bosque/story.js`: Capítulo I e painel de missões.

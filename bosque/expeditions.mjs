@@ -151,7 +151,7 @@ export function expeditions({players,mobs,stop,save,earn,damage,messages,leader=
   const cfg=kinds[r.kind],day=Math.floor(t/86400000)
   for(const p of party(r)){
    const sea=p.sea??={},key=r.kind+'Day',first=sea[key]!==day,rate=first?1:.35
-   sea[key]=day;sea[r.kind]=(sea[r.kind]||0)+1
+   sea[key]=day;p.runs=(p.runs||0)+1;sea[r.kind]=(sea[r.kind]||0)+1
    p.gold+=Math.round(cfg.gold*rate);earn(p,Math.round(cfg.xp*rate));if(first)drop(p,cfg.rank)
    p.seaPrize={gold:Math.round(cfg.gold*rate),xp:Math.round(cfg.xp*rate),first};save(p)
   }

@@ -4,6 +4,18 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
+## 22/12/2026 · Caderno do Caçador
+
+**Caçar agora ensina.** Uma aba nova no Diário (L) junta três coisas.
+
+![Caderno, baú e caçada difícil](imagens/caderno.jpg)
+
+- **Estudo e marcas:** cada espécie tem três etapas de abates que rendem pontos. Com eles você aprende cinco marcas e prende cada uma a uma espécie já estudada. Abates antigos contam.
+- **Presa do dia:** escolha uma de três espécies e ganhe um bônus contra ela até 00h UTC. Na caçada difícil, um alfa vai atrás de você e o prêmio dobra.
+- **Baú da semana:** caça, expedições e ofício enchem três caminhos ao mesmo tempo. Escolha um prêmio por semana.
+
+Nada disso vale em área PvP. Tabelas em [Caderno do Caçador](CADERNO-DO-CACADOR.md).
+
 ## 22/12/2026 · Montanhas e Profundezas
 
 **As Terras do Sul ganharam dez serras, e embaixo delas há um continente inteiro no escuro.**

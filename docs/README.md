@@ -14,6 +14,7 @@
 | [Fauna viva](BESTIARIO.md) | 296 espécies e seus hábitos | 1 |
 | [Companheiros](COMPANHEIROS.md) | Domar, criar e montar os animais | 1 |
 | [Mundo que reage](MUNDO-QUE-REAGE.md) | População por região, ataque às vilas e raros | 1 |
+| [Caderno do Caçador](CADERNO-DO-CACADOR.md) | Estudo das espécies, marcas, presa do dia e baú da semana | 1 |
 | [Evolução do herói](EVOLUCAO.md) | Marcos do 20 ao 60, poderes dos reinos e ascensão | 20 |
 
 ## Para desenvolver
@@ -38,3 +39,4 @@ Estes arquivos saem do próprio código do jogo. Não edite à mão: mude os dad
 | `node evolution-codice.mjs` | EVOLUCAO.md |
 | `node taming-codice.mjs` | COMPANHEIROS.md |
 | `node nature-codice.mjs` | MUNDO-QUE-REAGE.md |
+| `node hunt-codice.mjs` | CADERNO-DO-CACADOR.md |

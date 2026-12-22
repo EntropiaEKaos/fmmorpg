@@ -1,0 +1,35 @@
+// Guarda-roupa: aparências descobertas, tintas e conjuntos salvos. Só aparência, nenhum atributo.
+// Compartilhado entre servidor e navegador. Carregue depois de captures.js. Efeitos em wardrobe.mjs, tela em wardrobe-ui.js.
+{
+const kinds=[0,1,2,4],seen=p=>[...(typeof p.fauna==='string'?p.fauna:'')].reduce((n,c)=>n+[0,1,1,2,1,2,2,3,1,2,2,3,2,3,3,4][parseInt(c,16)||0],0)
+// Medidas usadas para liberar tintas e móveis. Todas saem de registros que o jogo já guarda.
+const measure={
+ especies:{text:n=>'Aviste '+n+' espécies',of:seen},
+ estudo:{text:n=>'Complete '+n+' estudos no Caderno',of:p=>rules.wild.all.filter(q=>rules.hunt.stage(p,q)===3).length},
+ fenda:{text:n=>'Vença o grau '+n+' da Fenda',of:p=>rules.rifts.best(p)},
+ golpes:{text:n=>'Capture '+n+' essências de chefe',of:p=>rules.captures.taken(p).length},
+ visuais:{text:n=>'Descubra '+n+' aparências',of:p=>rules.wardrobe.owned(p).length},
+ raid:{text:(_,k)=>'Vença '+({trono:'o Rei dos Mares',tianlong:'Tianlong',gaia:'Gaia',nihil:'Nihil'})[k],of:(p,k)=>Number(p.sea?.[k])||0},
+ nivel:{text:n=>'Chegue ao nível '+n,of:p=>p.level}
+}
+const tints=[
+ ['Rubi','#da5340'],['Ametista','#9871ff'],['Jade','#36c591'],['Safira','#4694ec'],['Ouro velho','#efa93f'],['Rosa','#e855a1'],['Linho','#d8ccb0'],['Carvão','#3a3a48'],
+ ['Musgo','#6a8a3c','especies',25],['Terracota','#b8603a','especies',60],['Ferrugem','#8a4020','especies',120],['Aurora','#7af0d0','especies',200],
+ ['Couro','#7a5030','estudo',1],['Pelagem de lobo','#a8b0bc','estudo',10],['Lume','#c8ff6a','fenda',3],['Magma','#ff5a1e','fenda',7],['Cristal','#e0b8ff','fenda',12],
+ ['Bruma','#b8c8d8','golpes',3],['Sangue de dragão','#8a1020','golpes',15],['Tecelã','#5a2a6a','visuais',30],['Seda real','#fff0c8','visuais',80],
+ ['Fundo do mar','#0a5a7a','raid',1,'trono'],['Céu de jade','#9af0a0','raid',1,'tianlong'],['Coração de Gaia','#ffc85a','raid',1,'gaia'],['Vazio','#1a1030','raid',1,'nihil'],['Ascendente','#fffaf0','nivel',61]
+].map(([name,hex,need,n,k])=>({name,hex,need,n,k}))
+const parts=[{key:'a',name:'Manto'},{key:'g',name:'Detalhes'},{key:'h',name:'Cabelo'}]
+const code=o=>[o.slot,o.rank,o.set,o.slot?0:o.kind].join('.')
+const all=[];for(let s=0;s<6;s++)for(let r=0;r<6;r++)for(let t=0;t<3;t++)for(const k of s?[0]:kinds)all.push([s,r,t,k].join('.'))
+const valid=new Set(all)
+rules.unlock={measure,ok:(p,q)=>!q.need||measure[q.need].of(p,q.k)>=q.n,text:q=>q.need?measure[q.need].text(q.n,q.k):''}
+const W=rules.wardrobe={tints,parts,code,all,outfits:4,
+ valid:key=>valid.has(key),
+ owned:p=>Array.isArray(p.looks)?p.looks:[],
+ parse(key){const [slot,rank,set,kind]=key.split('.').map(Number);return {slot,rank,set,kind}},
+ name(key){const o=W.parse(key);return rules.rarity[o.rank]+' · '+rules.sets[o.set]+(o.slot?'':' · '+rules.skills[o.kind])},
+ open:(p,i)=>!!tints[i]&&rules.unlock.ok(p,tints[i]),
+ hue:(a,part)=>tints[a.tint?.[part]]?.hex||null
+}
+}

@@ -166,6 +166,7 @@ function city(i){
  })
  }else if(i===6){
  if(!p.visiting)html+=row(p.house?'Residência em '+rooms[p.house]:'Casa particular','Baú, banco e descanso completo.',home?btn('Descansar','rest',0):p.house?btn('Entrar','visit',5):btn('Comprar · 120','house',0))
+ html+='<button onclick="homeTab='+(home&&!p.visiting?0:2)+';panel(27)">'+(home&&!p.visiting?'Decorar e bairro':'Bairro')+'</button>'
  if(home){
  const items=state.estate.gallery
  html+='<hr><em>Galeria de '+state.estate.name+'</em>'
@@ -219,7 +220,7 @@ function village(i){
 }
 const people=[[-112,-20,'Yara',1],[-29,-26,'Ivo',2],[65,-42,'Banco',3],[119,13,'Estábulo',4],[22,84,'Lia',5],[-92,74,'Imóveis',6]]
 function townObjects(){
- if(p.room===5)return [...exhibits(),{x:0,y:80,paint(x,y){
+ if(p.room===5)return [...exhibits(),...homeObjects(),{x:0,y:80,paint(x,y){
  if(state.estate.garden){
   box(x-26,y-8,52,16,'#804425')
   for(let j=-20;j<=20;j+=10){box(x+j,y-6,3,9,'#62bf69');if(state.estate.garden<=state.now)box(x+j-1,y-8,5,5,gold)}

@@ -4,6 +4,18 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
+## 22/12/2026 · Casa, bairro e guarda-roupa
+
+**A casa agora é sua de verdade, e tem vizinhos.**
+
+![Casa decorada, loja de móveis e provador](imagens/casa.jpg)
+
+- **Decorar:** 35 móveis, 7 pisos e 6 opções de tapete. Coloque onde quiser, vire, mova e guarde.
+- **Bairro:** até 8 casas. Os vizinhos visitam mesmo com o dono fora do jogo e fazem um mutirão por semana que dá ouro e móveis próprios.
+- **Guarda-roupa:** em Jornada (I) → Visual. Toda peça que você encontra entra na coleção. São 162 aparências, 26 tintas para manto, detalhes e cabelo, e 4 conjuntos salvos.
+
+Tudo é só aparência. Tabelas em [Casa, bairro e guarda-roupa](CASA-E-VISUAL.md).
+
 ## 22/12/2026 · Golpes de chefe e Caminhar Junto
 
 **Chefe vencido agora deixa uma lição.**

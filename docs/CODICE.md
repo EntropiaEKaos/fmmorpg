@@ -4,6 +4,22 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
+## 22/12/2026 · Laços
+
+**Mais motivos para jogar com quem você gosta.**
+
+![Casamento, valsa e corrida](imagens/lacos.jpg)
+
+- **Botão ♥ Laços**, ao lado de Reino. Ele avisa quando chega carta.
+- **Casamento** no Altar das Cerejeiras, com cerimônia, convidados e sete tarefas a dois, uma por dia da semana. O tempo juntos rende só aparência.
+- **Irmandade**: juramento de 2 a 6 amigos, com nome e uma marca que cresce com as vitórias juntas.
+- **Carona**: leve um amigo na garupa.
+- **Corrida**: uma pista por estação, com duas voltas. Passar pelo meio do arco dá um galope. Os três melhores da semana ganham medalhas para trocar por tintas.
+- **Gestos** na tecla **]** e foto do grupo.
+- **Correio**: carta e presente para um amigo, mesmo desconectado.
+
+Números em [Laços](LACOS.md).
+
 ## 22/12/2026 · Força interior e espírito guardião
 
 **A luta ganhou ritmo, e você ganhou companhia.**

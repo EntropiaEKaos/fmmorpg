@@ -208,7 +208,7 @@ function approach(r){
  tell('Ao chegar, pressione P ou clique novamente.')
 }
 function useCrossing(){
- if(seaUse()||realmUse())return
+ if(seaUse()||realmUse()||tieUse())return
  const nearest=rules.routes.find(r=>r.from===p.room&&Math.hypot(p.x-r.x,p.y-r.y)<=32)
  if(nearest)approach(nearest)
  else panel(2)

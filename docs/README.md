@@ -23,6 +23,7 @@
 | [Casa, bairro e guarda-roupa](CASA-E-VISUAL.md) | Móveis, vizinhos, mutirão, aparências e tintas | 1 |
 | [Mundo vivo](MUNDO-VIVO.md) | Estações, General Cinzento e obras do reino | 1 |
 | [Ofícios e mistérios](OFICIOS-E-MISTERIOS.md) | Seis ofícios que dependem uns dos outros, Praça e enigmas | 1 |
+| [Laços](LACOS.md) | Casamento, irmandade, carona, corrida, gestos e correio | 1 |
 | [Força interior e espírito guardião](FORCA-INTERIOR.md) | Centelhas, 12 explosões de classe e 6 espíritos que crescem | 6 |
 | [Evolução do herói](EVOLUCAO.md) | Marcos do 20 ao 60, poderes dos reinos e ascensão | 20 |
 
@@ -43,6 +44,7 @@ Estes arquivos saem do próprio código do jogo. Não edite à mão: mude os dad
 | --- | --- |
 | `node terras-codice.mjs` | TERRAS-DO-SUL.md |
 | `node isles-codice.mjs` | ARQUIPELAGO.md, IMPERIO-DE-JADE.md, TERRA-PARTIDA.md, SUBMUNDO.md, PROFUNDEZAS.md e CEU-DE-ELDOR.md |
+| `node ties-codice.mjs` | LACOS.md |
 | `node inner-codice.mjs` | FORCA-INTERIOR.md |
 | `node sky-codice.mjs` | VOO-E-TORRE.md |
 | `node wild-codice.mjs` | BESTIARIO.md |

@@ -10,7 +10,7 @@ const reach=(p,m)=>globalThis.rules?.wings?rules.wings.reach(p,m):true
 export function defend(p,t){
  return p.guard>t?.35:1
 }
-export function encounters({players,mobs,stop,home,same,enemies,act,messages,onHeal=()=>{}}){
+export function encounters({players,mobs,stop,home,same,enemies,act,messages,onHeal=()=>{},calm=()=>false}){
  function restore(a,n,t,p){const before=a.hp;a.hp=Math.min(rules.stats(a).hp,a.hp+n);if(p&&a.hp>before)onHeal(p,a,t,a.hp-before)}
  function down(p,t){
  clearMark(p)
@@ -82,7 +82,7 @@ export function encounters({players,mobs,stop,home,same,enemies,act,messages,onH
  }
  function tickMobs(t){
  // Heróis separados por sala: bicho em sala vazia não custa nada.
- const halls=Map.groupBy([...players.values()].filter(p=>!p.down&&!p.out&&!p.rowing),p=>p.room??0)
+ const halls=Map.groupBy([...players.values()].filter(p=>!p.down&&!p.out&&!p.rowing&&!calm(p,t)),p=>p.room??0)
  for(const m of mobs){
  if(m.scripted||m.meek&&!m.blast||!(m.strike||m.name||m.elite||m.variant===2||m.raid||m.x0!=null&&m.tier>=3))continue
  if(m.h<=0||m.shield||m.disabled||m.root>t){m.blast=null;continue}
@@ -90,7 +90,7 @@ export function encounters({players,mobs,stop,home,same,enemies,act,messages,onH
  if(t<m.blast.at)continue
  const b=m.blast
  for(const a of players.values()){
- if(a.down||a.out||!same(a,m)||!reach(a,m)||dist(a,b)>b.radius)continue
+ if(a.down||a.out||!same(a,m)||!reach(a,m)||dist(a,b)>b.radius||calm(a,t))continue
  a.hp-=wardDamage(a,receivedDamage(a,rules.resisted(huntGuard(a,m,Math.ceil(b.damage*defend(a,t)),t),rules.battleStats(a),rules.affinity(m)),t,players.values()),t);a.flash=t
  if(a.hp<=0){if(a.room===10)a.bag[2]-=Math.ceil(a.bag[2]/4);down(a,t)}
  }

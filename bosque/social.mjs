@@ -108,5 +108,5 @@ export function social(data,players,same,limit){
   nextClean=t+60000
   for(const id of Object.keys(links.requests))set('requests',id,incoming(id,t))
  }
- return {action,send,view,tick}
+ return {action,send,view,tick,blocked,friends:id=>get('friends',id),friend:(a,b)=>has('friends',a,b)}
 }

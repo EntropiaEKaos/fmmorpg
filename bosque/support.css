@@ -64,3 +64,12 @@
 @media (pointer:coarse) and (max-height:540px){
  #touchActions:not([hidden]){bottom:calc(112px + env(safe-area-inset-bottom))}
 }
+/* Evolução do herói. */
+#powerButton{position:absolute;left:calc(50% + 342px);bottom:112px;width:48px;height:41px;border:1px solid;border-radius:8px;background:radial-gradient(#2a2450,#0c1627);font-size:22px;z-index:3}
+@media(max-width:900px){#powerButton{left:auto;right:12px;bottom:150px}}
+@media(max-width:535px){#powerButton{right:8px;bottom:172px;width:44px;height:44px}}
+#awaken.ready{border-color:#ffd86a;box-shadow:0 0 12px #ffd86a77}
+.evoTier{margin:10px 0}.evoTier.locked{opacity:.6}.evoTier>b{display:block;margin-bottom:5px;color:#ffe0a0}
+.evoPair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#popup .evoPair button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;margin:0;padding:9px 11px;text-align:left;white-space:normal}
+#popup .evoPair button small{color:#c8d4dc;line-height:1.35}#popup .evoPair button.chosen{border-color:#8aebc0;background:#1d4a44;opacity:1}

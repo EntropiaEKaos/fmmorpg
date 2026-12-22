@@ -85,7 +85,8 @@ const verdict=(w,r,a,b,mode)=>{
 {
  let dice=.1;const [a,b]=team(['a','b'],S.gates.nihil),w=setup(()=>(dice=(dice+.37)%1),a,b);assert.match(w.exp.start(a,'nihil',T),/Tribunal/);a.sea={tribunal:1};w.exp.start(a,'nihil',T);const r=w.exp.runs.get(a.room);let min=1e9
  const watch=ms=>w.run(ms,100,()=>min=Math.min(min,escape(r,4)));watch(22000);assert.equal(r.phase,1)
- r.boss.h=r.boss.max*.69;w.run(200);assert(r.phase===2&&r.boss.shield);w.run(3000);const sons=w.mobs.filter(m=>m.room===a.room&&m.sea==='filho'&&m.h>0);assert.equal(sons.length,4);w.run(8000);assert(r.phase===2);for(const m of sons)m.h=0;w.run(200);assert(r.phase===3&&!r.boss.shield)
+ r.verdict={mode:'corra',start:T,watch:T+1700,at:T+3000,mark:null};r.extra={verdict:{...r.verdict}};
+ r.boss.h=r.boss.max*.69;w.run(200);assert(r.phase===2&&r.boss.shield);assert(!r.verdict&&!r.extra.verdict,'sentença cancelada na troca de fase');w.run(3000);const sons=w.mobs.filter(m=>m.room===a.room&&m.sea==='filho'&&m.h>0);assert.equal(sons.length,4);w.run(8000);assert(r.phase===2);for(const m of sons)m.h=0;w.run(200);assert(r.phase===3&&!r.boss.shield)
  let halves=0;watch(20000);w.run(12000,100,()=>{halves=Math.max(halves,new Set(r.hazards.filter(h=>h.shape==='box').map(h=>Math.sign(h.x))).size)});assert.equal(halves,2)
  r.boss.h=r.boss.max*.2;w.run(200);assert.equal(r.phase,4);watch(60000);assert(r.edge>=112);assert(min>50,'Nihil sem saída: '+min);r.boss.h=0;w.run(200);assert(r.won);assert.equal(b.sea.nihil,1)
  const lost=make('z',{room:rules.realmTools.EXPEDITION+4*700+3});w.exp.recover(lost);assert.equal(lost.room,60)

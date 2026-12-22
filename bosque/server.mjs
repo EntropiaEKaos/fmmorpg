@@ -123,7 +123,7 @@ for(const m of mobs)if(m.id==='m2'||/^wild(6|7|8|9|10|11|12|13)-3$/.test(m.id)){
 const ecos=createEcos(world.data,players)
 const lands=atlas(world.data,players,stop)
 const patrol=populate(mobs,nodes)
-const quest=expeditions({players,mobs,stop,save:saveHero,earn,messages,damage(p,amount,t,element){
+const quest=expeditions({players,mobs,stop,save:saveHero,earn,messages,leader:p=>adventures.groupLeader(p),damage(p,amount,t,element){
  p.hp-=wardDamage(p,receivedDamage(p,rules.resisted(Math.ceil(amount*(p.guard>t?.35:1)),rules.battleStats(p),element??0),t,players.values()),t)
  p.flash=t
  if(p.hp<=0)battle.down(p,t)
@@ -418,6 +418,7 @@ async function syncHero(req,res,body){
  if(release===true&&p.down&&!p.match){if(rules.atSea(p.room))home(p);else if(p.room>=CRYPT_START)crypt.action(p,'cryptLeave',p.last);else if(p.room>=1000)farol.action(p,'farolLeave',p.last);else home(p)}
  x=y=action=focus=recipe=rite=k=talent=null;recall=false
  }
+ if((action||recipe!=null||talent!=null||recall)&&!limit('act'+token,15,1000)){action=null;recipe=talent=null;recall=false;note='Aguarde um instante.'}
  if(action&&isIsle(action.op)){
   note=casting(p)&&action.op!=='expLeave'?'Aguarde a conjuração.':isles.action(p,action,p.last)
   action=null;sight.touch();roamers=null
@@ -433,7 +434,6 @@ async function syncHero(req,res,body){
  }
  if(p.room>=15&&!rules.isCapital(p.room)&&!rules.atSea(p.room)&&action&&['queue','road','travel','visit'].includes(action.op)){action=null;note='Saia da raid pelo painel N.'}
  if(p.match){recall=false;action=null;recipe=null;talent=null}
- if((action||recipe!=null||talent!=null||recall)&&!limit('act'+token,15,1000)){action=null;recipe=talent=null;recall=false;note='Aguarde um instante.'}
  if(action&&['joinCaravan','repairCaravan','recoverCaravan','cedarRecipe','amberBanner'].includes(action.op)){
   note=casting(p)?'Aguarde o fim da conjuração.':caravan.action(p,action,p.last)
   if((action.op==='repairCaravan'&&note.startsWith('Consertando'))||(action.op==='recoverCaravan'&&note.startsWith('Recuperando')))stop(p)

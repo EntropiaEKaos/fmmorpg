@@ -25,7 +25,7 @@ export function inHazard(h,p){
  const dx=h.u-h.x,dy=h.v-h.y,k=Math.max(0,Math.min(1,((p.x-h.x)*dx+(p.y-h.y)*dy)/(dx*dx+dy*dy||1)))
  return Math.hypot(p.x-h.x-dx*k,p.y-h.y-dy*k)<=h.radius
 }
-export function expeditions({players,mobs,stop,save,earn,damage,messages,random=Math.random}){
+export function expeditions({players,mobs,stop,save,earn,damage,messages,leader=null,random=Math.random}){
  const runs=new Map(),realmOf=r=>rules.realms[kinds[r.kind].realm],EXP=rules.realmTools.EXPEDITION
  let nextRun=0,serial=0
  const get=p=>runs.get(p.room)
@@ -64,6 +64,7 @@ export function expeditions({players,mobs,stop,save,earn,damage,messages,random=
  function start(p,kind,t){
   const cfg=Object.hasOwn(kinds,kind)?kinds[kind]:null
   if(!cfg)return 'Expedição desconhecida.'
+  if(p.squad&&leader&&leader(p)!==p.id)return 'O líder do grupo deve iniciar a expedição.'
   const S=rules.realms[cfg.realm],gate=S.gates[kind]
   const group=p.squad?[...players.values()].filter(a=>a.squad===p.squad):[p]
   const ready=a=>live(a)&&a.level>=S.level&&a.room===S.room&&!a.rowing&&!a.match&&d(a,gate)<=95&&t-a.last<=5000

@@ -270,7 +270,7 @@ export function campaign({players,mobs,world,messages,earn,home,stop,act,same,li
  function staffView(actor,rank){
  return {catalog:rank==='admin'?catalog:null,tickets:desk.tickets,bans:desk.bans.filter(b=>b.until>Date.now()).map(({account,...rest})=>rest),heroes:[...players].filter(([k])=>owner(k)===actor).map(([,a])=>a.id)}
  }
- return {tick,view,init,leave,fire,action,manage,staffView,banned,distribute}
+ return {tick,view,init,leave,fire,action,manage,staffView,banned,distribute,groupLeader}
 }
 
 export const inside=(s,a)=>rules.inside(s,a)

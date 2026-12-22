@@ -2,6 +2,10 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
+## 21/12/2026 · Revisão dos quatro reinos
+
+Em grupos, o líder inicia as expedições. A recompensa de um evento não se repete para o mesmo herói se o servidor reiniciar durante aquele evento. O caminho automático respeita as pontes estreitas. Yin e Yang ressuscitam dentro da arena; a Raposa de Jade não acumula ilusões e Nihil cancela sentenças pendentes nas transições para a fase do vazio.
+
 ## 21/12/2026 · Submundo
 
 **Doze círculos no escuro em volta do fim, 25 criaturas, 9 chefes, uma masmorra e uma raid**, a partir do nível 60. O portal está à vista de todos desde o primeiro dia.

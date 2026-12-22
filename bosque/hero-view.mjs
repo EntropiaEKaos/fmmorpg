@@ -4,7 +4,7 @@ const visible=['id','name','job','race','skin','hair','color','level',
  'x','y','gx','gy','facing','room','match','team','out','down','hp','root',
  'guild','squad','banner','bounty','mount','pet','transitUntil','cartographerCape','amberBanner',
  'farolAppearance','cryptLantern','dye','familiar','look','aurora','visual','tint',
- 'seaTitle','jadeTitle','terraTitle','umbraTitle','skyTitle','aloft','gustAt','powerFx','strikeFx','walking','pal','palHit','rowing','fx','at','tx','ty','flash','guard','blessed','sigil']
+ 'seaTitle','jadeTitle','terraTitle','umbraTitle','skyTitle','aloft','gustAt','lume','lift','emote','omen','astral','fateFx','opening','knot','vow','innerFx','spiritFx','powerFx','strikeFx','walking','pal','palHit','rowing','fx','at','tx','ty','flash','guard','blessed','sigil']
 // Melhorias que mudam o desenho do herói. Só interessa se existem.
 const shownGear=[11,12,13,17,18,19]
 

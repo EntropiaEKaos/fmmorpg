@@ -4,6 +4,70 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
+## 22/12/2026 · Revisão dos PRs 34–37
+
+- A primeira centelha também nasce de dano recebido, e explosões em ondas não atravessam mudanças de camada. Curas e proteções da Força interior e de Alvorada respeitam tanto a camada quanto a fronteira PvP do destinatário.
+- Durante corridas, habilidades de mira, ritos, golpes capturados, força interior e espíritos não permitem lutar com imunidade de corrida; entrar em área PvP encerra a prova. Atacar ou conjurar cancela a abertura do baú.
+- O cerco não aceita heróis em voo; combatentes caídos não contribuem para capturar a oficina. A feira usa o preço com desconto também para habilitar o botão de compra. No celular, avisos de região e doma não cobrem a nova barra de combate.
+
+## 22/12/2026 · Destino
+
+**O que você fez acende o céu. O que você escolhe muda quem você é.**
+
+![Espelho do Crepúsculo, mapa das estrelas e os dois caminhos](imagens/destino.jpg)
+
+- **Mapa das estrelas** em Jornada → Estrelas: 47 estrelas em oito constelações. Elas acendem sozinhas com espécies vistas, mistérios, essências, viagens, torre, fenda, raids e ninhos. O que você já fez conta.
+- **Luz ou Sombra**, a partir do nível 40, no Espelho do Crepúsculo. A Luz protege e cura; a Sombra fere e drena.
+- **O mundo reage**: bichos mansos não fogem da Luz, predadores demoram a notar a Sombra, e a feira dá desconto na hora de cada lado.
+- **Uma habilidade nova** na tecla **'**: Alvorada ou Crepúsculo.
+- Dá para trocar de lado, com espera, prova maior e ouro.
+- Nada disso vale contra outros heróis.
+
+Números em [Destino](DESTINO.md).
+
+## 22/12/2026 · Disputas
+
+**As vilas do sul agora têm dono, e o dono muda.**
+
+![Cerco, mapa dos domínios e baú da arena](imagens/disputas.jpg)
+
+- **Guerra pelo mapa**: 14 domínios, um por vila. A guilda declara ataque na vila e luta com até 5 heróis de cada lado. Recrutas completam as vagas, então dá para jogar com pouca gente.
+- **Cerco**: torre, portão e cristal. Quem segura a oficina do meio ganha catapultas.
+- **Vale a pena**: tributo diário para cada membro, estandartes na vila, marcas de guerra e a coroa ♛ para a guilda da semana.
+- **Baú na arena**: abrir leva 3 segundos e deixa você exposto. Pode ser poção, elixir ou um mímico.
+- **Bonecos de treino** na Vila do Cedro: teste de 30 segundos e quadro do golpe mais forte.
+
+Números em [Disputas](DISPUTAS.md).
+
+## 22/12/2026 · Laços
+
+**Mais motivos para jogar com quem você gosta.**
+
+![Casamento, valsa e corrida](imagens/lacos.jpg)
+
+- **Botão ♥ Laços**, ao lado de Reino. Ele avisa quando chega carta.
+- **Casamento** no Altar das Cerejeiras, com cerimônia, convidados e sete tarefas a dois, uma por dia da semana. O tempo juntos rende só aparência.
+- **Irmandade**: juramento de 2 a 6 amigos, com nome e uma marca que cresce com as vitórias juntas.
+- **Carona**: leve um amigo na garupa.
+- **Corrida**: uma pista por estação, com duas voltas. Passar pelo meio do arco dá um galope. Os três melhores da semana ganham medalhas para trocar por tintas.
+- **Gestos** na tecla **]** e foto do grupo.
+- **Correio**: carta e presente para um amigo, mesmo desconectado.
+
+Números em [Laços](LACOS.md).
+
+## 22/12/2026 · Força interior e espírito guardião
+
+**A luta ganhou ritmo, e você ganhou companhia.**
+
+![Explosão de classe, espírito em combate e aba Espírito](imagens/forca.jpg)
+
+- **Força interior** (nível 6): golpes certeiros e dano sofrido enchem três centelhas. Tecla **=**: com uma ou duas, o próximo golpe causa +90%; com três, sai a explosão da sua classe. São 12, uma por classe.
+- **Espírito guardião** (nível 10): voa ao seu lado e empresta uma habilidade de fora da sua classe, na tecla **[**. Três já vêm abertos; os outros pedem um feito na Fenda, nos mistérios ou na Torre.
+- **Ele cresce** com as suas vitórias: ganha asas, coroa e força.
+- Nada disso vale contra outros heróis. Cura e proteção de grupo só alcançam quem está na mesma camada, ar ou chão.
+
+Números em [Força interior e espírito guardião](FORCA-INTERIOR.md).
+
 ## 22/12/2026 · Revisão do Céu de Éldor
 
 - A cura e proteção entre aliados respeitam a camada (ar ou chão). A caravana e o pulso do Farol não atingem heróis em voo; voar não vale como contribuição terrestre.

@@ -63,7 +63,7 @@ function control(label,op,i,id,n){
 function journey(j=0){
  journeyTab=j;current=9;popup.hidden=false
  popup.innerHTML='<button onclick="closePanel()">✕</button><b>Jornada</b>　<em>'+p.gold+' moedas</em><hr>'
- ;['Arsenal','Treino','Atlas','Arena','Guerras','HUD','Evolução','Golpes','Visual','Asas'].forEach((v,i)=>{
+ ;['Arsenal','Treino','Atlas','Arena','Guerras','HUD','Evolução','Golpes','Visual','Asas','Espírito','Estrelas','Destino'].forEach((v,i)=>{
  if([3,4,6,7].includes(i)&&i!==j&&!rules.primer.shows(p,'abas'))return
  let b=document.createElement('button');b.textContent=v;b.onclick=()=>journey(i);if(i===j)b.className='on';popup.append(b)
  })
@@ -74,6 +74,9 @@ function journey(j=0){
  else if(j===7)strikesPanel(area)
  else if(j===8)wardrobePanel(area)
  else if(j===9)wingsPanel(area)
+ else if(j===10)spiritPanel(area)
+ else if(j===11)starsPanel(area)
+ else if(j===12)fatePanel(area)
  else if(j===0){
  renderEquipped(area,{workshop:true})
  add('<hr><strong>FORJA DE CONJUNTOS</strong><p>Madeira '+p.stock[1]+'/2 · Peixe '+p.stock[0]+'/1 · Minério '+p.bag[0]+'/2</p><select id=slotPick>'+rules.slots.map(s=>'<option>'+s+'</option>').join('')+'</select>')

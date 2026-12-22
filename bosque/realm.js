@@ -25,6 +25,7 @@ function expedition(i){
  if(i===6){
  guildShown=guildFacts()
  popup.innerHTML+='<em>⚑ Forte do Sol · '+(owner||'Neutro')+'</em><p>Cruze a ponte e siga até a bandeira no leste. Mantenha o círculo por 12 s sem rivais. A guilda dominante recebe +5 ouro por monstro. Aliados não se atacam.</p><hr>'
+ popup.innerHTML+='<div class=palActions><button type=button onclick="realmTab=5;panel(28)">⚔ Guerra pelo mapa</button></div>'
  if(p.guild){
  popup.innerHTML+='Sua guilda · '+p.guild+' <button onclick="send(\'leave\')">Sair</button>'
  const own=state.realm.guild

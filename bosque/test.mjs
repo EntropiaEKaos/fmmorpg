@@ -10,7 +10,9 @@ const DB=mkdtempSync(tmpdir()+'/valdora-')+'/test.sqlite',PORT=3397
 let server
 async function boot(){
  server=spawn(process.execPath,['server.mjs'],{env:{...process.env,DB,PORT},stdio:'inherit'})
- await wait(450)
+ // Espera a porta abrir: o tempo de subida cresce com o mundo.
+ for(let i=0;i<100;i++){try{await fetch('http://127.0.0.1:'+PORT);return}catch{await wait(50)}}
+ throw Error('servidor não abriu')
  assert.equal(server.exitCode,null)
 }
 const sync=async(token,args={})=>(await fetch('http://127.0.0.1:'+PORT+'/sync',{method:'POST',body:JSON.stringify({token,...args})})).json()

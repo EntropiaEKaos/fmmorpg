@@ -227,7 +227,7 @@ function villagePanel(){
   node(popup,'em','Suprimentos')
   for(const [j,cost] of rules.shop)action(items[j]+' · você tem '+(p.bag[j]||0),cost+' moedas','Comprar',()=>lifeAction('shop',j,1),shut||p.gold<cost)
   node(popup,'em','Produtos de '+z.short)
-  for(const r of rules.sundries.filter(r=>r.region===v.i)){const has=p.supplies?.[r.id]||0;action(r.name.split(' · ')[0]+(has?' × '+has:''),r.type+' · '+r.text,r.price+' moedas',()=>lifeAction('supplyBuy',r.id),shut||p.gold<r.price||r.atk&&has)}
+  for(const r of rules.sundries.filter(r=>r.region===v.i)){const has=p.supplies?.[r.id]||0;action(r.name.split(' · ')[0]+(has?' × '+has:''),r.type+' · '+r.text,rules.fate.price(p,r.price,state.now)+' moedas',()=>lifeAction('supplyBuy',r.id),shut||p.gold<rules.fate.price(p,r.price,state.now)||r.atk&&has)}
  }else{
   node(popup,'p','“'+v.rumor+'”')
   node(popup,'em','Colosso da região');node(popup,'p',n.name+' · afinidade '+rules.elementNames[z.affinity]+' · fraqueza '+rules.elementNames[rules.defenses({atlas:z.i,tier:1}).weak]+' · '+(p.book?.[n.name]||0)+' abates')

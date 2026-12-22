@@ -152,5 +152,5 @@ export function frontier(players,mobs,nodes,world,messages,stop,home,earn){
  function view(p,t){
  return {south:south.view(t,p),castles:data.castles,flags,wars:data.wars,season:data.month,ranking:Object.values(data.ladder).sort((a,b)=>b.points-a.points).slice(0,20),raid:invasion,remaining:Math.ceil(((invasion?600000:480000)-t%600000)/1000),queues:[1,2,5].map(i=>active().filter(p=>p.queue===i).length),end:matches.get(p.match)?.end}
  }
- return {tick,act,view}
+ return {tick,act,view,matches}
 }

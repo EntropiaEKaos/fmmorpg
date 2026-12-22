@@ -227,6 +227,8 @@ function panel(i,details=false,npc){
  if(i===17)return vigiliaPanel()
  if(i===18)return companhiasPanel()
  if(i===29)return oddPanel()
+ if(i===31)return yardPanel()
+ if(i===30)return tiesPanel()
  if(i===28)return realmPanel()
  if(i===27)return homePanel()
  if(i===22)return ecosPanel()
@@ -336,6 +338,10 @@ onkeydown=e=>{
  if(k==='o'&&!e.repeat){beginAim(-1);return}
  if(k==='p'&&!e.repeat){useCrossing();return}
  if(k==='.'&&!e.repeat){send('power');return}
+ if(k==='='&&!e.repeat){send('innerUse');return}
+ if(k===']'&&!e.repeat){if(current===30)closePanel();else{tieTab=4;panel(30)}return}
+ if((k==="'"||e.code==='Backquote')&&!e.repeat){send('fateUse');return}
+ if(k==='['&&!e.repeat){send('spiritUse');return}
  if(k==='/'&&!e.repeat){e.preventDefault();send(essenceOpen()?'strikeTake':'strikeUse');return}
  if(k===','&&!e.repeat){tame();return}
  if((k==='y'||k==='u')&&!e.repeat){beginAim(k==='y'?0:1);return}
@@ -435,7 +441,7 @@ async function sync(){
  document.querySelector('header div').textContent=p.match?(p.out?'ELIMINADO':p.team?'EQUIPE RUBRA':'EQUIPE AZUL'):state.front.raid?'⚔ INVASÃO NAS CIDADES':Math.sin(state.now/90000)<0?'☾ NOITE':'☀ DIA'
  syncCrypt()
  document.querySelector('header h2').textContent=state.crypt?.active?'Cripta das Raízes':state.farol?.active?'Farol · '+state.farol.active.name:p.room===5?'Casa de '+state.estate.name:p.room?rooms[p.room>=100&&p.room<1000?15+p.room%2:p.room]:state.war?'⚔ Guerra dos Três Reinos':rules.province(p.x,p.y)?.name??(p.y>405?(p.x>310?'⚔ Torre da Vigília':p.x>160?'Atenção • PvP a leste':'Campos de Âmbar'):rules.zone(p)?'⚔ Fronteira PvP':p.x>175?'Atenção • PvP a leste':p.x< -855?'Ruínas do Farol':p.x< -580?'Vale dos Raios':'Bosque de Éldor')
- syncIsles(old,request);syncEvolution(old,request);syncTaming(old,request);syncNature(old);syncHunt(old);syncStrikes(old,request);homeSync(old,request);syncRealm(old,request);syncMasters(old,request);syncWings(old);syncPrimer(old,request)
+ syncIsles(old,request);syncEvolution(old,request);syncTaming(old,request);syncNature(old);syncHunt(old);syncStrikes(old,request);homeSync(old,request);syncRealm(old,request);syncMasters(old,request);syncWings(old);syncInner(old,request);syncTies(old,request);syncFeud(old,request);syncDestiny(old,request);syncPrimer(old,request)
  hero.textContent=p.name;lvl.textContent='Nv. '+p.level
  for(let [el,v,max,f] of [[life,p.hp,s.hp,'#de4044'],[mana,p.mp,s.mp,'#287dde']]){
  el.textContent=v+' / '+max;el.style.background='linear-gradient(90deg,'+f+' '+v/max*100+'%,#283037 0%)'}
@@ -452,7 +458,8 @@ async function sync(){
 function mini(a,x,y,z){
  let ctx=a.getContext('2d'),w=a.width,h=a.height
  ctx.fillStyle="#0d2429";ctx.fillRect(0,0,w,h)
- if(seaRoom())seaMini(ctx,w,h,x,y,z)
+ if(state.siege)siegeMini(ctx,w,h,x,y,z)
+ else if(seaRoom())seaMini(ctx,w,h,x,y,z)
  else if(rules.isCapital(p.room))cityMini(ctx,w,h,x,y,z)
  else ctx.drawImage(floors[state.crypt?.active?1:state.farol?.active?15:p.room>=100?15+p.room%2:p.room],(p.room?750:1460)+x-w*z/2,550+y-h*z/2,w*z,h*z,0,0,w,h)
  if(!p.room){atlasMini(ctx,w,h,x,y,z);if(!state.war)mountainMini(ctx,w,h,x,y,z)}
@@ -481,7 +488,7 @@ function mini(a,x,y,z){
  drawSurveyMap(ctx,w,h,x,y,z,a===map)
  markWalker(ctx,w,h,x,y,z,a===map)
  lighthouseMap(ctx,w,h,x,y,z,a===map)
- caravanMap(ctx,w,h,x,y,z);realmMini(ctx,w,h,x,y,z)
+ caravanMap(ctx,w,h,x,y,z);realmMini(ctx,w,h,x,y,z);tieMini(ctx,w,h,x,y,z);fateMini(ctx,w,h,x,y,z)
 }
 function title(x,y,s,color='#fff'){
  c.font='bold 12px Arial';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#0b181c';c.strokeText(s,x,y);c.fillStyle=color;c.fillText(s,x,y)
@@ -510,7 +517,7 @@ world.onpointerdown=e=>{
  if(aim){shoot(x,y);return}
  if(pickHome(u,v,x,y))return
  if(pickSea(u,v))return
- if(pickRealm(u,v))return
+ if(pickRealm(u,v)||pickTie(u,v)||pickYard(u,v))return
  if(pickCrossing(u,v))return
  if(state.adventure.lore.some(m=>m.x!=null&&Math.hypot(x-m.x,y-m.y)<20)){adventure(2);return}
  const guide=state.story.guide
@@ -531,7 +538,7 @@ world.onpointerdown=e=>{
  if(npc.service&&Math.hypot(u-sx,v-sy+15)<29){current=8;popup.hidden=false;if(npc.slot!=null)stand=npc.slot;city(npc.service);return}
  }
  const a=cameraView.targetAt([...state.players.filter(a=>a!==p&&!a.down&&!a.out&&rules.hostile(p,a)),
- ...state.mobs.filter(a=>a.h>0&&(!a.caravan||state.caravan?.joined)),...state.nodes.filter(a=>a.ready<=state.now)],u,v,wingProjection)
+ ...state.mobs.filter(a=>a.h>0&&a.fort?.team!==(p.team??-1)&&(!a.caravan||state.caravan?.joined)),...state.nodes.filter(a=>a.ready<=state.now)],u,v,wingProjection)
  pointerMark=a?null:{x,y,time:state.now};Object.assign(cmd,{x,y,auto:a?.id||null})
 }
 c=ground.getContext('2d')
@@ -569,14 +576,15 @@ function draw(frameMs){
  const {w,h,fixedRoom}=cameraView.dimensions(world.clientWidth,world.clientHeight,hud.cameraZoom)
  if(world.width!==w||world.height!==h){world.width=w;world.height=h}
  c=world.getContext('2d');c.imageSmoothingEnabled=false
- let [px,py]=riderProjection(p.x,p.y,p)
+ let [px,py]=riderProjection(tieLead(p).x,tieLead(p).y,tieLead(p))
  if(p.aloft)py-=wingHeight(p,state.now)*.6
- if(p.room&&fixedRoom&&!rules.isCapital(p.room)&&!inIsles()){px*=.28;py*=.32}
+ if(p.room&&!state.siege&&fixedRoom&&!rules.isCapital(p.room)&&!inIsles()){px*=.28;py*=.32}
  if(state.isle?.run&&tallBosses.has(state.mobs.find(m=>m.id===state.isle.run.boss?.id)?.sea))py-=62
  const [qx,qy]=landQuake(state.now)
  ox=Math.round(w/2-px)+qx;oy=Math.round(h/2-py+13)+qy
  box(0,0,w,h,'#132f2b');c.save();c.translate(ox,oy)
- if(seaRoom())seaFloor(state.now)
+ if(state.siege)siegeFloor()
+ else if(seaRoom())seaFloor(state.now)
  else{c.save();c.transform(.84,.42,-.54,.65,0,0);if(rules.isCapital(p.room))c.drawImage(cityFloor(p.room),-800,-600);else c.drawImage(floors[state.crypt?.active?1:state.farol?.active?15:p.room>=100?15+p.room%2:p.room],p.room?-750:-1460,-550);c.restore()}
  homeFloor();if(p.room)seasonFloor(state.now)
  let now=state.now
@@ -590,7 +598,7 @@ function draw(frameMs){
  areaEffects(now);drawCrypt(now);drawFarolFocus(now);drawAdventure(now);drawSurveyBeacons(now)
  if(pointerMark&&now-pointerMark.time<750)marker(...project(pointerMark.x,pointerMark.y),now,gold)
  let list=[]
- for(let a of [...(seaRoom()?seaObjects(now):rules.isCapital(p.room)?capitalObjects():p.room>=15?pillars:p.room>=6?wildObjects():p.room>=3?townObjects():p.room?pillars:scenery),...atlasObjects(),...mountainObjects(now),...villageObjects(),...crossingObjects(),...seaPorts(now),...supplyPosts(),...walkingNPCs(),...caravanObjects(frameTime),...palObjects(now),...primerObjects(now),...nestObjects(now),...festObjects(),...legionObjects(now),...workObjects(now),...oddObjects(now),...state.nodes,...state.mobs,...state.players,...(state.story.guide?[{...state.story.guide,paint:drawStoryGuide,service:true}]:[])]){
+ for(let a of [...(state.siege?[]:seaRoom()?seaObjects(now):rules.isCapital(p.room)?capitalObjects():p.room>=15?pillars:p.room>=6?wildObjects():p.room>=3?townObjects():p.room?pillars:scenery),...atlasObjects(),...mountainObjects(now),...villageObjects(),...crossingObjects(),...seaPorts(now),...supplyPosts(),...walkingNPCs(),...caravanObjects(frameTime),...palObjects(now),...primerObjects(now),...nestObjects(now),...festObjects(),...legionObjects(now),...workObjects(now),...oddObjects(now),...tieObjects(now),...feudObjects(now),...fateObjects(now),...state.nodes,...state.mobs,...state.players,...(state.story.guide?[{...state.story.guide,paint:drawStoryGuide,service:true}]:[])]){
  let [x,y]=riderProjection(a.x,a.y,a)
  const m=a.wide||0
  if(x+ox<-80-m||x+ox>w+80+m||y+oy<-30-(a.low||0)||y+oy>h+115+m)continue
@@ -607,6 +615,7 @@ function draw(frameMs){
  if(a.tier&&a.h<a.max*.35&&(a.elite||a.name||a.x0!=null&&a.tier>=3))glow(x,y-11,29,'#ff374394')
  if(a.id===p.target)marker(x,y,now,'#ffe076')
  if(a.elite&&!a.colossus&&!a.sea)crown(x,y-(p.room?10:0))
+ if(a.fort||a.dummy||a.mimic){drawFeud(a,x,y,now);continue}
  if(a.legion){drawLegion(a,x,y,now);continue}
  if(a.way){wildBeast(a,x,y,now);continue}
  // No próprio herói, sea é o registro de expedições vencidas. Só bicho tem tier.
@@ -624,23 +633,25 @@ function draw(frameMs){
  if(a.west){westSpirit(a,x,y,now);continue}
  if(a.tier){slime(a,x,y,now);continue}
  if(a.out||drawAlly(a,x,y,now))continue
+ if(a.lift&&tieHero(a.lift))continue
  if(a.rowing?.fly){y-=flightLift(a,x,y,now);if(p.room===rules.sky.room)skyWhale(x,y+17,now,1,a.rowing.u<a.rowing.x)}
  const aloft=flightWings(a,x,y,now);y-=aloft
- companions(a,x,y,now)
+ companions(a,x,y,now);drawOmen(a,x,y,now)
  const walking=Math.hypot(a.x-a.gx,a.y-a.gy)>2
  const pose=mountedHeight(a)&&ridePoses.get(a.id)?.phase!=null?ridePoses.get(a.id):undefined
  if(mountedHeight(a)&&mountSheet.naturalWidth){
   y-=paintMount(a,x,y,frameTime,pose?pose.gait>0:riderMoving(a),false,pose)
-  if(a.amberBanner)paintAmberBanner(a,x,y)
+  drawPillion(a,x,y,now);if(a.amberBanner)paintAmberBanner(a,x,y)
  }
- else if(rules.tame.riding(a)){y-=paintRide(a,x,y,now,walking);sprite(a,x,y,1.6,true)}
+ else if(rules.tame.riding(a)){y-=paintRide(a,x,y,now,walking);drawPillion(a,x,y,now);sprite(a,x,y,1.6,true)}
+ else if(!aloft&&drawGesture(a,x,y,now)){}
  else{
  if(!aloft)oval(x+Math.round(Math.cos(now/90000)*9),y,17,6,'#101b2999')
  sprite(a,x,y+(walking&&!aloft?Math.round(Math.sin(now/65)*2):0),1.6)
  }
  const champion=a.guild&&state.realm.guilds.some(g=>g.name===a.guild&&g.vigiliaWins>0)
- drawPower(a,x,y,now);drawStrike(a,x,y,now)
- title(x,y-48,(a.level>60?'✹ ':'')+(a.banner!=null?['☀ ','❧ ','♨ '][a.banner]:'')+(a.skyTitle?'☁ ':a.umbraTitle?'☽ ':a.terraTitle?'◈ ':a.jadeTitle?'❖ ':a.seaTitle?'⚓ ':'')+(champion?'⚑ ':'')+(a.bounty?'☠ '+a.bounty+' ':'')+(a.farolAppearance==='aurora'?'✷ ':a.farolAppearance?'✦ ':'')+(a.guild?'['+a.guild+'] ':'')+a.name,a===p?'#fff5c7':rules.zone(a)?'#ff7564':'#75eaff')
+ drawPower(a,x,y,now);drawStrike(a,x,y,now);drawInner(a,x,y,now);drawKnot(a,x,y,now);drawOpening(a,x,y,now);drawFate(a,x,y,now)
+ title(x,y-48,(a.level>60?'✹ ':'')+(a.banner!=null?['☀ ','❧ ','♨ '][a.banner]:'')+(a.skyTitle?'☁ ':a.umbraTitle?'☽ ':a.terraTitle?'◈ ':a.jadeTitle?'❖ ':a.seaTitle?'⚓ ':'')+(a.astral?'✧ ':'')+tieMark(a)+(a.guild&&a.guild===state.feud?.crown?'♛ ':'')+(champion?'⚑ ':'')+(a.bounty?'☠ '+a.bounty+' ':'')+(a.farolAppearance==='aurora'?'✷ ':a.farolAppearance?'✦ ':'')+(a.guild?'['+a.guild+'] ':'')+a.name,a===p?'#fff5c7':rules.zone(a)?'#ff7564':'#75eaff')
  if(a.rowing&&!a.rowing.fly){const {image,foot}=(realmArt()?.boat||isleArt.boat)();landScene.paint(image,x,y+7,foot,1.25);if(!realmArt()?.rail)for(const q of [-1,1])box(x+q*22-(q<0?9:0),y-4+Math.round(Math.sin(now/260)*4)*q,10,2,'#c89a5c')}
  if(a.cryptLantern)drawRootLantern(x+19,y-9,now)
  if(a.match)title(x,y-61,a.team?'Rubro':'Azul',a.team?'#ff6855':'#81d3ff')
@@ -659,7 +670,7 @@ function draw(frameMs){
  glow(u,v-10,24,f);c.beginPath();c.ellipse(u,v-10,Math.max(2,t*([2,5,10].includes(a.fx)?105:20)),Math.max(2,t*([2,5,10].includes(a.fx)?78:15)),0,0,7);c.strokeStyle=f;c.lineWidth=2;c.stroke()
  }}
  drawLighthouseBeacon(now)
- landImpacts(now)
+ landImpacts(now);drawShots(now)
  drawFeedback(now)
  if(aimLabel)title(...aimLabel)
  c.restore()

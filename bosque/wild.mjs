@@ -114,7 +114,7 @@ export function wildlife({players,mobs,earn=()=>{},random=Math.random}){
    calm(m,true);delete m.prey
    let threat=null
    if(way!=='b'||m.cub&&angry){
-    if(near<(way==='c'?58:95)&&hero)threat=hero
+    if(near<(way==='c'?58:95)*(rules.fate?.tread(hero,true)??1)&&hero)threat=hero
     else for(const o of g.hunters)if(o.h>0&&o.mood!=='dorme'&&o.mood!=='oculto'&&o.mood!=='come'&&d(o,m)<(minds.get(o)?.hunt===m?150:64)){threat=o;break}
     if(threat){s.from=threat;s.panic=Math.max(s.panic,t+1600);herd(g,m,130,q=>{if(q.panic<t){q.panic=t+1500;q.from=threat}})}
     if(s.panic>t&&(s.from||hero))return flee(g,m,s,s.from||hero,t)
@@ -142,7 +142,7 @@ export function wildlife({players,mobs,earn=()=>{},random=Math.random}){
    calm(m,true);return graze(g,m,s,t)
   }
   // Caçadores.
-  if(hero&&(near<(g.scarce?215:150)||angry&&near<330)){s.hunt=null;s.eat=0;if(m.prey!==hero.id)herd(g,m,220,q=>q.angry=Math.max(q.angry,t+5000));return attack()}
+  if(hero&&(near<(g.scarce?215:150)*(rules.fate?.tread(hero,false)??1)||angry&&near<330)){s.hunt=null;s.eat=0;if(m.prey!==hero.id)herd(g,m,220,q=>q.angry=Math.max(q.angry,t+5000));return attack()}
   delete m.prey;calm(m,true)
   if(s.eat>t)return mood(m,'come')
   if(s.hunt){

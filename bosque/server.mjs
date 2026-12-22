@@ -237,7 +237,8 @@ function act(p,k,extra,finished=false){
  const echo=shot&&skill.classMastery?.echoRange?masteryEchoTarget(skill.classMastery,direct.find(a=>a.tier&&!a.farolGuardian&&!protectedBoss(a)),targets,enemies(p).filter(a=>!a.farolGuardian&&!protectedBoss(a))):null
  const hitTargets=echo?[...direct,echo]:direct
  for(let a of hitTargets){
- if(protectedBoss(a))continue
+ // A população pode colapsar no meio do golpe em área: a presa que sumiu não é outro abate.
+ if(a.tier&&a.h<=0||protectedBoss(a))continue
  const echoHit=a===echo
  const strike=echoHit?{...skill,element:3,masteryEcho:true}:skill
  const result=elementalHit(p,a,k,strike,outgoingDamage(p,a,k,echoHit?skill.classMastery.echoDamage:skill.damage,t),t)

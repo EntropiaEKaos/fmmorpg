@@ -17,9 +17,9 @@ globalThis.cameraView=Object.freeze({
  let best=null,score=Infinity,depth=-Infinity
  for(const a of candidates){
  const [x,y]=project(a.x,a.y,a)
- const base=Math.hypot(x-u,y-v-(a.colossus?-48:a.name?20:a.hp?17:8))
+ const base=Math.hypot(x-u,y-v-((a.colossus||a.giant)?-48:a.name?20:a.hp?17:8))
  const d=a.hp&&typeof mountedHeight==='function'&&mountedHeight(a)?Math.min(base,Math.hypot(x-u,y-v-17-mountedHeight(a))):base
- if(d<(a.colossus?62:a.name?27:17)&&(d<score||d===score&&y>depth)){
+ if(d<((a.colossus||a.giant)?62:a.name?27:17)&&(d<score||d===score&&y>depth)){
  best=a;score=d;depth=y
  }
  }

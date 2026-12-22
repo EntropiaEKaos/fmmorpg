@@ -2,6 +2,170 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
+## 21/12/2026 · Revisão dos quatro reinos
+
+Em grupos, o líder inicia as expedições. A recompensa de um evento não se repete para o mesmo herói se o servidor reiniciar durante aquele evento. O caminho automático respeita as pontes estreitas. Yin e Yang ressuscitam dentro da arena; a Raposa de Jade não acumula ilusões e Nihil cancela sentenças pendentes nas transições para a fase do vazio.
+
+## 21/12/2026 · Submundo
+
+**Doze círculos no escuro em volta do fim, 25 criaturas, 9 chefes, uma masmorra e uma raid**, a partir do nível 60. O portal está à vista de todos desde o primeiro dia.
+
+![Última Vela e a travessia do rio dos mortos](imagens/umbra-vila.jpg)
+
+**Como chegar.** O portal fica no **Bosque de Éldor** (−345, −95), perto da Vila do Cedro. Pressione **P** junto dele. Lá dentro, mapa e viagem rápida não funcionam; a saída é o mesmo portal, a oeste da Última Vela.
+
+**Rio e abismo.** O rio dos mortos separa o anel de fora do de dentro. Três barqueiros (≈) atravessam de graça. Do anel de dentro, três pontes de corrente levam ao centro.
+
+**Luz.** É sempre escuro. Há doze **braseiros** para acender: cada um abre um clarão fixo e aumenta o alcance da sua visão, para sempre. A luz é de quem acendeu.
+
+![Flegetonte, Geleira do Lamento, Beira do Fim e Jardim de Ossos](imagens/umbra-regioes.jpg)
+
+**Um mundo que se mexe.** Procissões com velas dão a volta no anel, almas descem o rio, mãos saem do pântano, corvos levantam voo, livros voam em roda e esqueletos dançam com a banda. Recém-chegados saem do portal e procuram a praça.
+
+**Eventos.** Um a cada 8 minutos:
+
+- **Almas Perdidas**: guie as oito. Vale 320 ouro, 2300 XP e uma peça.
+- **A Cobrança**: o Cobrador e seus ceifeiros vêm buscar o que lhe devem.
+- **Feira das Memórias**: Mema vende raridades, uma compra por visita.
+- **Marcha dos Ocos**: cavaleiros vazios marcham contra a Última Vela.
+
+Quem ajuda contra o Cobrador ou os ocos recebe 360 ouro, 2700 XP e uma peça.
+
+**Tribunal dos Mortos.** Masmorra para 1 a 5 heróis, na Biblioteca dos Nomes. São quatro andares:
+
+1. **Cérbero**: fogo, gelo e sombra. A cada terço de vida cai uma cabeça, e as outras aceleram.
+2. **Balança**: derrube as almas vermelhas e deixe as azuis chegarem. Quatorze acertos abrem a porta; quatro erros recomeçam a pesagem.
+3. **Ceifador**: quando a escuridão fecha, só a lanterna que anda protege.
+4. **Minos**: ouça a sentença. **PARADO**, não se mexa; **CORRA**, não pare.
+
+**Nihil, o Senhor do Fim.** Raid para 2 a 12 heróis, na Beira do Fim. Pede uma vitória no Tribunal. São quatro fases: anéis e sentenças; céu apagado, com círculos de luz e quatro Filhos do vazio que seguram o escudo; chão que some pela metade; e a borda que se fecha.
+
+![Cérbero e Nihil](imagens/umbra-expedicoes.jpg)
+
+**Missões.** Dona Vela entrega seis e, no fim, o título **Aquele que Voltou** (☽ no nome).
+
+As tabelas estão em [Submundo](SUBMUNDO.md).
+
+## 21/12/2026 · Terra Partida
+
+**Doze pedaços de terra soltos sobre o abismo, 25 criaturas, 10 chefes, uma masmorra e uma raid**, a partir do nível 45. Chega-se a pé.
+
+![Última Fogueira e Savana Rachada](imagens/terra-vila.jpg)
+
+**Como chegar.** A passagem fica no extremo sul, em **Fenda Arcana** (−4180, 9790). Pressione **P** perto dela. Lá dentro, mapa e viagem rápida não funcionam; a saída é a mesma passagem, ao sul do acampamento.
+
+**Pontes e vento.**
+
+- **Pontes de pedra** nunca caem e ligam tudo.
+- **Pontes vivas** são atalhos: ficam firmes por 62 s e caem por 28 s. Nos últimos 8 s elas tremem e as tochas ficam vermelhas. Quem cair perde 18% da vida e volta ao pedaço mais próximo.
+- **Correntes de vento** (≋) lançam você de um pedaço a outro.
+
+![Coração de Magma, Campo de Gêiseres, Cristais Cantantes e a borda da savana](imagens/terra-regioes.jpg)
+
+**Um mundo que se mexe.** Manadas correm quando você se aproxima, pterossauros circulam, gêiseres estouram, o vulcão entra em erupção e os cristais cantam. No acampamento há tambores, dança em volta do fogo e filhotes brincando com as crianças.
+
+**Eventos.** Um a cada 8 minutos:
+
+- **Chuva de Meteoros**: recolha os oito núcleos. Vale 220 ouro, 1400 XP e uma peça.
+- **Estouro da Manada**: raptores alfa cercam os tricórnios.
+- **Caravana Nômade**: Tek vende raridades, uma compra por visita.
+- **Ritual da Fenda**: os Fendidos e o Arauto abrem um ritual.
+
+Quem ajuda contra os raptores ou no ritual recebe 260 ouro, 1700 XP e uma peça.
+
+**Espinha do Mundo.** Masmorra para 1 a 5 heróis, na Selva Carnívora. São quatro andares:
+
+1. **Teto do Abismo**: o chão marcado desaba em placas alternadas enquanto você luta.
+2. **Covil do Tirano**: a couraça dele segura quase todo o dano. Fique atrás de um pilar para ele bater e se atordoar.
+3. **Câmara Cantante**: feixes giram; quebre os quatro cristais para abrir o Coração.
+4. **Ninho da Rainha**: ovo que não quebra vira larva. Quando ela cava, não pare de andar; ao subir, fica sem fôlego.
+
+**Gaia, a Titã Partida.** Raid para 2 a 12 heróis, na Fenda do Mundo. Derrube os dois punhos para abrir o núcleo por 32 s; depois eles se refazem. No fim, ela puxa todos para o centro.
+
+![Covil do Tirano e Palma de Gaia](imagens/terra-expedicoes.jpg)
+
+**Missões e totens.** Oriá entrega seis missões e, no fim, o título **Filho da Fogueira** (◈ no nome). Há dez totens para despertar.
+
+As tabelas estão em [Terra Partida](TERRA-PARTIDA.md).
+
+## 21/12/2026 · Império de Jade
+
+**Um continente de 12 regiões, 25 criaturas, 10 chefes, uma torre e uma raid**, a partir do nível 30. Só se chega de navio.
+
+![Porto de Lótus, de dia e à noite](imagens/jade-porto.jpg)
+
+**Embarcar.** Mestre Han espera na Baía dos Corsários (90 moedas) e a Capitã Hana, em Ondália (110). A travessia dura 30 s, no convés de um junco, entre montanhas de pedra que saem da névoa.
+
+**A terra.** Um rio com quatro pontes corta o império, e a **Grande Muralha** separa o norte. Só se passa pelos três portões. No mapa (**M**), o botão **Caminhar** leva você pelas pontes e pelos portões até a região escolhida.
+
+![Quatro regiões](imagens/jade-regioes.jpg)
+
+**Um mundo que se mexe.** De dia há pipas, treino no dojo, barcas no rio, búfalos, pandas e cervos que se afastam de você. À noite as lanternas acendem, o porto faz a dança do dragão e há fogos no céu. De vez em quando, um dragão atravessa o mapa.
+
+**Eventos.** Um a cada 8 minutos:
+
+- **Festival das Lanternas**: solte as oito lanternas espalhadas pelo porto. Vale 140 ouro, 700 XP e uma peça.
+- **Clã das Sombras**: ninjas e o Mestre das Sombras cercam uma região.
+- **Caravana da Seda**: Lian vende raridades, uma compra por visita.
+- **Noite dos Jiangshi**: mortos saltadores atacam o porto.
+
+Quem ajuda contra as Sombras ou os Jiangshi recebe 180 ouro, 900 XP e uma peça.
+
+**Torre de Jade.** Masmorra para 1 a 5 heróis, na Cidade Proibida. São quatro andares:
+
+1. **Salão dos Guerreiros**: o Leão de Jade investe em linha reta e para onde a linha termina.
+2. **Jardim dos Espelhos**: as lanternas acendem em uma ordem; repita pisando nelas. São três rodadas, cada vez mais longas.
+3. **Dojo do Equilíbrio**: Yin e Yang se levantam um ao outro. Derrube os dois em até 10 s.
+4. **Trono da Raposa**: ela se divide em quatro. Só a verdadeira tem sombra, e as falsas explodem.
+
+**Tianlong, o Dragão Celeste.** Raid para 2 a 12 heróis, nos Picos do Dragão. Alguém do grupo precisa ter vencido a Torre. São quatro fases: sopro em leque, tempestade com olhos seguros, raios que giram e fúria.
+
+![Trono da Raposa e Céu do Dragão](imagens/jade-expedicoes.jpg)
+
+O primeiro prêmio do dia de cada expedição vale integral e inclui uma peça; os seguintes valem 35%.
+
+**Missões e sinos.** Senhora Mei entrega seis missões e, no fim, o título **Amigo do Dragão** (❖ no nome). Há doze sinos de oração para tocar.
+
+As tabelas estão em [Império de Jade](IMPERIO-DE-JADE.md).
+
+## 21/12/2026 · Arquipélago Corsário
+
+**12 ilhas, 25 criaturas, 9 chefes, uma masmorra e uma raid**, a partir do nível 15. Só se chega de navio.
+
+![O porto da Baía e o convés do Dama da Maré](imagens/ilhas-porto.jpg)
+
+**Embarcar.** Fale com a Capitã Maré em Porto da Lua (40 moedas) ou com o Capitão Coral em Ondália (30 moedas). Chegue perto e pressione **P**, ou clique. A travessia dura 24 s e você anda pelo convés; quem tiver pressa pode **cochilar até chegar**. O mapa, a viagem entre cidades e o retorno ao bosque não funcionam no Arquipélago: a volta também é de navio. Sem moedas, a Capitã Maré aceita ajuda a bordo.
+
+**Entre as ilhas.** Botes (⛵) ligam as praias. Algumas ilhas se alcançam a pé, pela areia. **M** abre a carta náutica.
+
+![Quatro ilhas](imagens/ilhas-regioes.jpg)
+
+**Um mundo que se mexe.** Os moradores trabalham de dia e vão para a taverna à noite. Navios corsários e da Coroa patrulham o mar e trocam tiros. Há gaivotas, golfinhos, baleias e caranguejos que fogem de você. O farol acende à noite e temporais passam de tempos em tempos.
+
+**Criaturas.** Agora elas passeiam, percebem você, perseguem e desistem quando se afastam de casa. Cada uma tem pose de preparo e de golpe. Saia do círculo antes de ele fechar.
+
+**Eventos.** A cada 8 minutos algo acontece e dura até 4:
+
+- **Abordagem**: Barba de Cobre desembarca em uma ilha.
+- **Mercante**: um navio atraca na Baía e vende por Zuca, uma compra por visita.
+- **Maré viva**: caranguejos invadem a Baía.
+
+Quem ajuda a vencer a Abordagem ou a Maré viva recebe 90 ouro, 220 XP e uma peça.
+
+**Galeão Fantasma.** Masmorra para 1 a 5 heróis, no Cemitério de Galeões. O Contramestre atira em linhas; a Carpideira só perde o escudo quando os dois sinos tocam; o Capitão Vazio gira golpes em oito direções.
+
+**Rei dos Mares.** Raid para 2 a 12 heróis, no Olho da Tormenta. Alguém do grupo precisa ter vencido o Galeão. São três fases: ondas com uma brecha, tentáculos com redemoinho e a tormenta.
+
+![Rei dos Mares, fase dos tentáculos](imagens/ilhas-rei.jpg)
+
+O primeiro prêmio do dia de cada expedição vale integral e inclui uma peça; os seguintes valem 35%. A vida dos inimigos acompanha o tamanho do grupo.
+
+**Missões e tesouros.** Dona Moreia entrega cinco missões e, no fim, o título **Lobo do Mar** (⚓ no nome). Há dez tesouros marcados com X no chão.
+
+**Raids antigas.** Vários grupos podem fazer a mesma raid ao mesmo tempo, cada um na própria sala. Antes, só um grupo por tamanho entrava.
+
+As tabelas estão em [Arquipélago Corsário](ARQUIPELAGO.md).
+
 ## 21/12/2026 · Terras do Sul
 
 Um continente novo com **70 biomas, 105 criaturas, 14 vilas e 4 capitais**. Dá para chegar a pé: siga para o sul a partir do Bosque ou de qualquer região da borda do Atlas. Também dá para viajar pelo mapa (**M → Terras do Sul**), depois de 8 s sem combate. O grau vai de 2, junto ao Bosque, a 6, no extremo sul.

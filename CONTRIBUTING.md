@@ -8,6 +8,7 @@ Use Node.js 24 ou mais recente. As instruções para entrar no mundo estão no [
 - `bosque/game.js`, `bosque/index.html` e folhas CSS: simulação visual e HUD.
 - `bosque/delta.js`: atualização incremental do `/sync`. `bosque/hero-view.mjs`: o que um jogador vê sobre outro. Leia [Rede e operação](docs/REDE-E-OPERACAO.md) antes de mudar.
 - `bosque/lands.js`: dados das Terras do Sul. A arte fica em `lands-art.js` (criaturas), `lands-scene.js` (chãos, objetos, casas, povos) e `lands-draw.js` (jogo). Depois de mudar os dados, rode `node terras-codice.mjs`.
+- Continentes à parte são **reinos** (`rules.realms`), todos com a mesma estrutura de dados: `bosque/isles.js` (Arquipélago), `jade.js` (Império de Jade), `terra.js` (Terra Partida) e `umbra.js` (Submundo). `isles.mjs` cuida de viagens, criaturas, eventos e missões de todos. `expeditions.mjs` cuida das salas privadas; os roteiros dos chefes ficam em `*-boss.mjs`. A arte fica em `*-art.js` e `*-draw.js`, e cada reino registra o próprio desenho em `realmDraw`. Depois de mudar os dados, rode `node isles-codice.mjs` e o `*.test.mjs` do reino.
 - `bosque/rules.js`: regras compartilhadas entre servidor e cliente.
 - `bosque/story.mjs` e `bosque/story.js`: Capítulo I e painel de missões.
 - `bosque/campaign.mjs` e `bosque/content.mjs`: grupos, raids, mistérios e catálogo.

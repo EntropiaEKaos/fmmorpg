@@ -82,7 +82,7 @@ function areaEffects(t){
  if(m.blast&&m.h>0){
  const {x,y,radius,at}=m.blast
  castZone(x,y,radius,'#ff343b',.22+.08*Math.sin(t/60))
- castZone(x,y,radius*Math.min(1,Math.max(.01,1-(at-t)/1900)),'#ffb149',.12)
+ castZone(x,y,radius*Math.min(1,Math.max(.01,1-(at-t)/(m.strike?.wind||1900))),'#ffb149',.12)
  const [u,v]=project(x,y);title(u,v+6,'⚠ '+Math.max(0,(at-t)/1000).toFixed(1),'#fff1ac')
  }
  if(m.impact&&t-m.impact.at<400)castZone(m.impact.x,m.impact.y,m.impact.radius,'#ff8344',.48)

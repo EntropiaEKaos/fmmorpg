@@ -43,7 +43,7 @@ export function campaign({players,mobs,world,messages,earn,home,stop,act,same,li
  function init(p){
  if(!groups.has(p.squad))p.squad=null
  if(p.invite&&(!groups.has(p.invite.id)||p.invite.until<=Date.now()))p.invite=null
- if(p.room>=15&&!rules.isCapital(p.room)&&p.room<1000&&!runs.get(p.room)?.ids.includes(p.id))home(p)
+ if(p.room>=15&&!rules.isCapital(p.room)&&!rules.atSea?.(p.room)&&p.room<1000&&!runs.get(p.room)?.ids.includes(p.id))home(p)
  prepareGrimoire(p)
  p.lore??={}
  p.shotCD??={}
@@ -75,8 +75,11 @@ export function campaign({players,mobs,world,messages,earn,home,stop,act,same,li
  function launch(p,id){
  const g=groups.get(p.squad),cfg=catalog.raid.find(m=>m.id===id)
  if(!cfg||g?.lead!==p.id)return 'Somente o líder pode iniciar.'
- const members=group(p),cap=cfg.size?20:10,room=15+cfg.size
- if(runs.has(room))return 'Sala ocupada por outro grupo.'
+ const members=group(p),cap=cfg.size?20:10
+ // Cada grupo tem a própria sala. As extras vão de 100 a 999, e a paridade guarda o tamanho.
+ let room=15+cfg.size
+ if(runs.has(room)){room=100+cfg.size;while(runs.has(room)&&room<1000)room+=2}
+ if(room>=1000)return 'Todas as salas de raid estão ocupadas.'
  if(members.length<cfg.min||members.length>cap)return 'Reúna de '+cfg.min+' a '+cap+' participantes.'
  if(members.some(a=>a.room!==p.room||a.down||a.match||a.queue||a.room>=15&&!rules.isCapital(a.room)||rules.zone(a)||Date.now()-a.last>4000))return 'Reúnam o grupo vivo na mesma área segura e fora das filas.'
  const boss={name:cfg.name,id:randomUUID(),room,tier:4,h:cfg.hp,max:cfg.hp,power:cfg.power,x:84,y:0,runBoss:true,phase:1,respawn:Infinity}
@@ -187,9 +190,9 @@ export function campaign({players,mobs,world,messages,earn,home,stop,act,same,li
  }
  p.squad=inv.id;p.invite=null;board.prune(t);return 'Você entrou no grupo.'
  }
- if(a.op==='leaveGroup'){if(p.room>=15&&!rules.isCapital(p.room))home(p);leave(p);return 'Você saiu do grupo.'}
+ if(a.op==='leaveGroup'){if(p.room>=15&&!rules.isCapital(p.room)&&!rules.atSea?.(p.room))home(p);leave(p);return 'Você saiu do grupo.'}
  if(a.op==='launch')return launch(p,a.id)
- if(a.op==='exitRaid'&&p.room>=15&&!rules.isCapital(p.room)){home(p);return 'Você voltou ao bosque.'}
+ if(a.op==='exitRaid'&&p.room>=15&&!rules.isCapital(p.room)&&!rules.atSea?.(p.room)){home(p);return 'Você voltou ao bosque.'}
  if(a.op==='mystery'){
  const m=catalog.mystery.find(o=>o.id===a.id)
  if(!m)return
@@ -267,7 +270,7 @@ export function campaign({players,mobs,world,messages,earn,home,stop,act,same,li
  function staffView(actor,rank){
  return {catalog:rank==='admin'?catalog:null,tickets:desk.tickets,bans:desk.bans.filter(b=>b.until>Date.now()).map(({account,...rest})=>rest),heroes:[...players].filter(([k])=>owner(k)===actor).map(([,a])=>a.id)}
  }
- return {tick,view,init,leave,fire,action,manage,staffView,banned,distribute}
+ return {tick,view,init,leave,fire,action,manage,staffView,banned,distribute,groupLeader}
 }
 
 export const inside=(s,a)=>rules.inside(s,a)

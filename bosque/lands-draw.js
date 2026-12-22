@@ -131,7 +131,7 @@ function landImpacts(t){
   // O aviso dos colossos é um círculo de runas que gira e fecha.
   if(m.colossus&&m.blast&&m.h>0){
    const {x,y,radius,at}=m.blast,k=Math.max(0,(at-t)/1900),hue=rules.elementColors[rules.affinity(m)]
-   c.save();c.translate(...project(x,y));c.transform(.84,.42,-.54,.65,0,0);c.rotate(t/900)
+   c.save();c.translate(...project(x,y));c.transform(.84,.42,-.54,.65,0,0);c.rotate(t/900%6.2832)
    c.strokeStyle=hue;c.lineWidth=2;for(const r of [radius,radius*.82,radius*k]){c.beginPath();c.arc(0,0,Math.max(1,r),0,7);c.stroke()}
    for(let i=0;i<8;i++){c.rotate(Math.PI/4);c.strokeRect(radius*.86,-4,8,8);c.beginPath();c.moveTo(radius*.2,0);c.lineTo(radius*.78,0);c.stroke()}
    c.restore()

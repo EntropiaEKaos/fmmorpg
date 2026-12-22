@@ -142,5 +142,5 @@ export function cryptRuns({players,stop,hub,save,damage}){
    save(a)
   }
  }
- return {action,view,tick,hit,boss:p=>get(p)?.boss,recover(p){if(p.room>=CRYPT_START&&!get(p)?.ids.has(p.id))leave(p,'A sessão anterior da Cripta terminou.')}}
+ return {action,view,tick,hit,boss:p=>get(p)?.boss,recover(p){if(p.room>=CRYPT_START&&!rules.atSea?.(p.room)&&!get(p)?.ids.has(p.id))leave(p,'A sessão anterior da Cripta terminou.')}}
 }

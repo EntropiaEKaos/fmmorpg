@@ -120,3 +120,8 @@ button:disabled{opacity:.48;cursor:default}#hero{display:inline-block;max-width:
 .member button:first-of-type{margin-left:auto}
 #popup .villageTabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 #popup .villageTabs button{float:none}
+#seaHud{position:fixed;left:22px;top:186px;z-index:6;width:min(300px,calc(100vw - 24px));padding:9px 14px 11px;display:flex;flex-direction:column;gap:5px;text-align:center;background:#0b151ce6;border:1px solid #a78a52;border-radius:8px;color:#fff6dc;font:13px Arial}
+#seaHud[hidden]{display:none}#seaHud b{font:bold 15px Georgia;color:#ffe9b0}#seaHud progress{width:100%;height:8px;accent-color:#5cc5d8}#seaHud progress.boss{accent-color:#e0483a}#seaHud button{align-self:center;min-height:32px}
+.seaChart{display:block;width:100%;height:auto;border:2px solid #a78a52;border-radius:4px;margin:8px 0}
+@media(max-width:900px){#seaHud{left:8px;top:118px;width:min(256px,calc(100vw - 160px));padding:7px 10px 8px;font-size:12px}}
+#popup .row.isleRow{display:block}

@@ -213,5 +213,5 @@ const landScene=(()=>{
   const w=image.width*scale,h=image.height*scale
   c.drawImage(image,Math.round(x-w/2),Math.round(y-h+foot*scale),w,h)
  }
- return {tile,prop,props,home,homes,person,folk,paint,random}
+ return {tile,prop,props,home,homes,person,folk,paint,random,wear:{robe,face,eyes},door,pane}
 })()

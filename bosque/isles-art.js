@@ -138,13 +138,15 @@ const isleArt=(()=>{
  }
  const cache=new Map()
  const pose=[[0,0,0],[1,1,0],[2,0,0],[3,-1,0],[0,0,1],[0,0,2]]
- function frames(key){
-  if(!cache.has(key)){
-   const S=rules.realms.find(r=>r.giants[key]||r.creatures[key]),g=S.giants[key],def=g||S.creatures[key],[,body,colors,v]=def
+ // Um asterisco no fim pede as cores do animal raro.
+ function frames(id){
+  if(!cache.has(id)){
+   const rare=id.endsWith('*'),key=rare?id.slice(0,-1):id
+   const S=rules.wild?.book(key)||rules.realms.find(r=>r.giants[key]||r.creatures[key]),g=S.giants[key],def=g||S.creatures[key],[,body,hues,v]=def,colors=rare?[landArt.mix(hues[1],'#ffd86a',.35),hues[0],'#fff6b0']:hues
    const make=g?(giants[body]||landArt.giants[body]):bodies[body]
-   cache.set(key,pose.map(([f,s,act])=>{const d=g?brush(232,184,10):brush(88,72,8);make(d,colors,g&&body!=='captain'&&body!=='twin'?0:v,f,s,act);return {image:finish(d,g?3:2),foot:g?10:8}}))
+   cache.set(id,pose.map(([f,s,act])=>{const d=g?brush(232,184,10):body==='bicho'?brush(116,92,8):brush(88,72,8);make(d,colors,g&&body!=='captain'&&body!=='twin'?0:v,f,s,act);return {image:finish(d,g?3:2),foot:g?10:8}}))
   }
-  return cache.get(key)
+  return cache.get(id)
  }
  // ---- Gente da Baía.
  const {robe,face,eyes}=landScene.wear

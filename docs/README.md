@@ -1,0 +1,39 @@
+# Documentação do Valdora
+
+## Para jogar
+
+| Guia | Assunto | Nível |
+| --- | --- | --- |
+| [Códice de Éldor](CODICE.md) | Tudo o que mudou, do mais novo ao mais antigo | |
+| [Terras do Sul](TERRAS-DO-SUL.md) | 70 biomas, 14 vilas, 4 capitais e 35 colossos | 1 |
+| [Arquipélago Corsário](ARQUIPELAGO.md) | Navios, 12 ilhas, masmorra e raid | 15 |
+| [Império de Jade](IMPERIO-DE-JADE.md) | Grande Muralha, torre e raid de Tianlong | 30 |
+| [Terra Partida](TERRA-PARTIDA.md) | Pedaços sobre o abismo, dinossauros e raid de Gaia | 45 |
+| [Submundo](SUBMUNDO.md) | Escuridão, braseiros e raid de Nihil | 60 |
+| [Fauna viva](BESTIARIO.md) | 228 espécies e seus hábitos | 1 |
+| [Companheiros](COMPANHEIROS.md) | Domar, criar e montar os animais | 1 |
+| [Mundo que reage](MUNDO-QUE-REAGE.md) | População por região, ataque às vilas e raros | 1 |
+| [Evolução do herói](EVOLUCAO.md) | Marcos do 20 ao 60, poderes dos reinos e ascensão | 20 |
+
+## Para desenvolver
+
+| Guia | Assunto |
+| --- | --- |
+| [Como trabalhar no repositório](../CONTRIBUTING.md) | Onde fica cada sistema e o que fazer antes de um PR |
+| [Rede e operação](REDE-E-OPERACAO.md) | `/sync`, privacidade, proxy e desligamento |
+| [Desempenho](DESEMPENHO.md) | Medidas de carga e cuidados ao mexer no caminho quente |
+| [Servidor dedicado](../bosque/README.md#servidor-dedicado) | Docker e PostgreSQL |
+
+## Guias gerados
+
+Estes arquivos saem do próprio código do jogo. Não edite à mão: mude os dados e rode o gerador em `bosque/`.
+
+| Gerador | Arquivos |
+| --- | --- |
+| `node terras-codice.mjs` | TERRAS-DO-SUL.md |
+| `node isles-codice.mjs` | ARQUIPELAGO.md, IMPERIO-DE-JADE.md, TERRA-PARTIDA.md e SUBMUNDO.md |
+| `node wild-codice.mjs` | BESTIARIO.md |
+| `node atlas-codice.mjs` e `node supplies-codice.mjs` | Partes marcadas do CODICE.md |
+| `node evolution-codice.mjs` | EVOLUCAO.md |
+| `node taming-codice.mjs` | COMPANHEIROS.md |
+| `node nature-codice.mjs` | MUNDO-QUE-REAGE.md |

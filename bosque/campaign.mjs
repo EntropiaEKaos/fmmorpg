@@ -55,7 +55,7 @@ export function campaign({players,mobs,world,messages,earn,home,stop,act,same,li
  const members=eligible(p),n=Math.max(members.length,1)
  const xp=Math.max(0,Math.ceil((m.xp??25*m.tier)*(1+.15*(n-1))*(active.length?Math.max(...active.map(e=>e.xp)):100)/100/n))
  const gold=Math.ceil((m.gold??5*m.tier)*(active.length?Math.max(...active.map(e=>e.gold)):100)/100/n)
- for(const a of members){earn(a,xp);a.gold+=gold}
+ for(const a of members){earn(a,Math.round(xp*(1+(rules.evolution?.bonus(a,1)||0)/100)));a.gold+=Math.round(gold*(1+((rules.evolution?.bonus(a,0)||0)+(rules.tame?.bonus(a,'c')||0))/100))}
  const g=groups.get(p.squad)
  const receiver=g&&n>1?members[g.turn++%n]:p
  receiver.bag[2]+=m.tier;receiver.bag[p.kills%2]++

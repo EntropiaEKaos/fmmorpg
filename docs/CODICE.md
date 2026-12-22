@@ -1,6 +1,78 @@
 # Códice de Éldor · Atualizações do jogador
 
+[Índice de todos os guias](README.md)
+
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
+
+## 22/12/2026 · Revisão da fauna e evolução
+
+As presas desaparecem de imediato no colapso da região, sem depender de reiniciar o servidor. A Ascensão não dá bônus de recursos, ouro ou experiência em zonas PvP. A recarga do poder de reino é registrada no momento do uso.
+
+## 22/12/2026 · Mundo que reage
+
+**O que os jogadores caçam agora muda o mapa.** Cada uma das 114 regiões da fauna viva tem uma população dividida por todos.
+
+![Ataque à vila, fartura, colapso e feira fechada](imagens/mundo-reage.jpg)
+
+- **Caçou demais:** as presas demoram o dobro para voltar e os caçadores atacam de mais longe. No colapso, as presas somem da região.
+- **Ataque à vila:** se a região em colapso tem vila, um bando faminto avança sobre ela. Defender rende ouro, XP e ervas. Sem defesa, a feira fecha por 10 minutos.
+- **Protegeu:** abater predadores devolve população. Em 100, aparece um animal raro para domar ou abater.
+- Raros abatidos agora rendem 4 vezes o XP e 6 vezes o ouro de um comum.
+- O estado aparece no topo da tela, no mapa e em **Diário (L) → Fauna viva**.
+
+Números em [Mundo que reage](MUNDO-QUE-REAGE.md).
+
+## 22/12/2026 · Companheiros
+
+**Dá para domar qualquer animal adulto da fauna viva.** São 228 espécies. Chegue perto e use o botão **Domar** ou a tecla vírgula (**,**).
+
+![Companheiro ao lado, montaria, domar e abrigo](imagens/companheiros.jpg)
+
+- **Mansos e curiosos** aceitam ervas de quem fica parado. **Os outros** só cedem fracos, a quem aguenta 5 segundos por perto.
+- O companheiro segue o herói, ganha níveis e tem uma habilidade conforme o comportamento da espécie. Bravos, caçadores, de tocaia e territoriais também lutam. Nada vale contra outros heróis.
+- As 28 espécies grandes viram **montaria** a partir do nível 10 delas.
+- De vez em quando nasce um animal **raro**, de outra cor e com brilho.
+- Os seus ficam em **Diário (L) → Companheiros**: até 12, um por vez ao seu lado.
+
+Regras e lista de montarias em [Companheiros](COMPANHEIROS.md).
+
+## 22/12/2026 · Evolução do herói
+
+**O herói continua crescendo depois do nível 10.** Tudo fica em **Jornada (I) → Evolução** e nada vale contra outros heróis.
+
+![Painel de evolução e a Maré Cheia](imagens/evolucao.jpg)
+
+- **Marcos** nos níveis 20, 30, 40, 50 e 60: uma escolha entre duas, com nomes próprios de cada uma das 12 classes.
+- **Poderes dos reinos:** vencer a raid de um reino desperta Maré Cheia, Sopro de Tianlong, Casca de Gaia ou Véu do Fim. Um por vez, na tecla ponto (**.**).
+- **Ascensão:** cada nível acima do 60 dá um ponto para cinco estrelas pequenas: ouro, XP, dano, defesa e coleta.
+- Dá para refazer as escolhas por 200 moedas cada.
+
+Tabelas em [Evolução do herói](EVOLUCAO.md).
+
+## 22/12/2026 · Servidor mais leve
+
+O jogo responde mais rápido com muita gente junta e gasta cerca de metade da internet. Nenhuma regra mudou. Medidas e detalhes em [Desempenho](DESEMPENHO.md).
+
+## 22/12/2026 · Fauna viva
+
+**228 espécies novas**, duas em cada região selvagem das Terras do Sul, do Arquipélago, de Jade, da Terra Partida e do Submundo.
+
+![Siris e maçaricos, capivaras e naja, zebras-tambor e o bestiário](imagens/fauna-jogo.jpg)
+
+**Cada bicho tem um jeito de viver.**
+
+- **Mansos** pastam em bando e fogem de gente e de caçadores.
+- **Curiosos** seguem heróis de longe e correm se alguém chega perto demais.
+- **Bravos** ficam em paz, mas o bando inteiro ataca se ferem um.
+- **Caçadores** perseguem os mansos da região, comem a presa e também atacam heróis, em bando.
+- **De tocaia**: um montinho com dois olhos. Só aparece quando você pisa perto.
+- **Territoriais** avisam antes. Quem se afasta sai ileso.
+
+Há filhotes, bichos noturnos e diurnos que dormem fora do horário, e rebanhos que mudam de pasto. Os nativos antigos do sul agora também andam um pouco.
+
+**Bestiário.** No Diário (**L**), aba **Fauna viva**. Basta chegar perto de um bicho para registrar a espécie e ganhar XP, sem lutar. Dá para filtrar por lugar e por hábito.
+
+As tabelas estão em [Fauna viva](BESTIARIO.md).
 
 ## 21/12/2026 · Revisão dos quatro reinos
 

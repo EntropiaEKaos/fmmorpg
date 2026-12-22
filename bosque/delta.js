@@ -6,12 +6,20 @@ globalThis.stateDelta=(()=>{
  const transient=['note','community','ecos']
  const plain=v=>v!==null&&typeof v==='object'&&!Array.isArray(v)
 
- // Campos que mudaram entre dois objetos já serializados.
+ // Um objeto em pedaços: o texto de cada campo. Comparar pedaços dispensa ler o JSON de volta.
+ function keys(value){
+  const out=new Map()
+  for(const key of Object.keys(value)){const json=JSON.stringify(value[key]);if(json!==undefined)out.set(key,json)}
+  return out
+ }
+ const pieces=row=>typeof row==='string'?keys(JSON.parse(row)):row
+ const whole=row=>typeof row==='string'?row:'{'+[...row].map(([key,json])=>JSON.stringify(key)+':'+json).join()+'}'
+ // Campos que mudaram, já escritos em JSON.
  function fields(before,after){
-  const a=JSON.parse(before),b=JSON.parse(after),set={},drop=[]
-  for(const key of Object.keys(b))if(!Object.hasOwn(a,key)||JSON.stringify(a[key])!==JSON.stringify(b[key]))set[key]=b[key]
-  for(const key of Object.keys(a))if(!Object.hasOwn(b,key))drop.push(key)
-  return {set,...(drop.length?{drop}:{})}
+  const a=pieces(before),b=pieces(after),set=[],drop=[]
+  for(const [key,json] of b)if(a.get(key)!==json)set.push(JSON.stringify(key)+':'+json)
+  for(const key of a.keys())if(!b.has(key))drop.push(key)
+  return '{"set":{'+set.join()+'}'+(drop.length?',"drop":'+JSON.stringify(drop):'')+'}'
  }
  // Quem observa a mesma cena costuma estar no mesmo passo. Guardar as últimas
  // comparações de cada linha evita refazer a conta para cada observador.
@@ -24,7 +32,7 @@ globalThis.stateDelta=(()=>{
   }
   const hit=ring.find(r=>r.after===after&&r.before===before)
   if(hit)return hit.change
-  const change=fields(before,after)
+  const change='['+JSON.stringify(id)+','+fields(before,after)+']'
   ring.unshift({before,after,change})
   if(ring.length>6)ring.pop()
   return change
@@ -36,10 +44,14 @@ globalThis.stateDelta=(()=>{
  }
 
  // text(entidade) permite reaproveitar a serialização entre jogadores.
- function snapshot(data,text=JSON.stringify){
+ // Pode devolver o JSON inteiro ou os pedaços de keys().
+ // keep no lugar de uma parte quer dizer: vale a que já foi enviada em old.
+ const keep=Symbol('keep')
+ function snapshot(data,text=JSON.stringify,old=null){
   const base={lists:{},parts:new Map(),unique:true}
   for(const [key,value] of Object.entries(data)){
    if(value===undefined||transient.includes(key))continue
+   if(value===keep){if(old?.parts.has(key))base.parts.set(key,old.parts.get(key));continue}
    if(lists.includes(key)){
     const rows=new Map()
     for(const row of value)rows.set(row.id,text(row))
@@ -50,32 +62,40 @@ globalThis.stateDelta=(()=>{
   }
   return base
  }
- function diff(old,next,data){
-  const patch={set:{},part:{},drop:[],lists:{},once:{}}
-  for(const key of transient)if(data[key]!==undefined)patch.once[key]=data[key]
+ const same=(a,b)=>{
+  if(a===b)return true
+  if(typeof a==='string'||typeof b==='string'||a.size!==b.size)return false
+  for(const [key,json] of a)if(b.get(key)!==json)return false
+  return true
+ }
+ // O patch sai pronto em texto: os pedaços iguais para todos são escritos uma vez só.
+ function encode(old,next,data){
+  const set=[],part=[],drop=[],changed=[],once=[]
+  for(const key of transient)if(data[key]!==undefined)once.push('"'+key+'":'+JSON.stringify(data[key]))
   for(const [key,now] of next.parts){
    const was=old.parts.get(key)
    if(was?.json===now.json)continue
-   if(was?.plain&&now.plain)patch.part[key]=fields(was.json,now.json)
-   else patch.set[key]=data[key]
+   if(was?.plain&&now.plain)part.push('"'+key+'":'+fields(was.json,now.json))
+   else set.push('"'+key+'":'+now.json)
   }
-  for(const key of old.parts.keys())if(!next.parts.has(key))patch.drop.push(key)
+  for(const key of old.parts.keys())if(!next.parts.has(key))drop.push(key)
   for(const key of lists){
-   const was=old.lists[key]||new Map(),now=next.lists[key]||new Map(),add=[],change=[],gone=[]
-   for(const [id,json] of now){
+   const was=old.lists[key]||new Map(),now=next.lists[key]||new Map(),add=[],change=[],gone=[],added=[]
+   for(const [id,row] of now){
     const before=was.get(id)
-    if(before===undefined)add.push(JSON.parse(json))
-    else if(before!==json)change.push([id,shared(id,before,json)])
+    if(before===undefined){add.push(whole(row));added.push(id)}
+    else if(!same(before,row))change.push(typeof row==='string'?shared(id,before,row):'['+JSON.stringify(id)+','+fields(before,row)+']')
    }
    for(const id of was.keys())if(!now.has(id))gone.push(id)
    // O cliente mantém as linhas que já tem e põe as novas no fim. A ordem decide
    // empates na escolha de alvo, então vai junto quando ele não chegaria à mesma.
-   const kept=[...was.keys()].filter(id=>now.has(id)).concat(add.map(row=>row.id)),ids=[...now.keys()]
-   const order=ids.some((id,i)=>id!==kept[i])?ids:undefined
-   if(add.length||change.length||gone.length||order)patch.lists[key]={add,change,gone,...(order?{order}:{})}
+   let order=false,i=0;const kept=[];for(const id of was.keys())if(now.has(id))kept.push(id)
+   kept.push(...added);for(const id of now.keys())if(id!==kept[i++]){order=true;break}
+   if(add.length||change.length||gone.length||order)changed.push('"'+key+'":{"add":['+add.join()+'],"change":['+change.join()+'],"gone":'+JSON.stringify(gone)+(order?',"order":'+JSON.stringify([...now.keys()]):'')+'}')
   }
-  return patch
+  return '{"set":{'+set.join()+'},"part":{'+part.join()+'},"drop":'+JSON.stringify(drop)+',"lists":{'+changed.join()+'},"once":{'+once.join()+'}}'
  }
+ const diff=(old,next,data)=>JSON.parse(encode(old,next,data))
  function apply(base,patch){
   const next={...base,...patch.set}
   for(const key of patch.drop)delete next[key]
@@ -107,5 +127,5 @@ globalThis.stateDelta=(()=>{
    }
   }
  }
- return Object.freeze({snapshot,diff,apply,client,transient})
+ return Object.freeze({snapshot,keep,keys,encode,diff,apply,client,transient})
 })()

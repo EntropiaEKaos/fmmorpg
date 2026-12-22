@@ -4,13 +4,18 @@ const visible=['id','name','job','race','skin','hair','color','level',
  'x','y','gx','gy','facing','room','match','team','out','down','hp','root',
  'guild','squad','banner','bounty','mount','pet','transitUntil','cartographerCape','amberBanner',
  'farolAppearance','cryptLantern','dye','familiar','look','aurora','visual',
- 'seaTitle','jadeTitle','terraTitle','umbraTitle','rowing','fx','at','tx','ty','flash','guard','blessed','sigil']
+ 'seaTitle','jadeTitle','terraTitle','umbraTitle','powerFx','pal','palHit','rowing','fx','at','tx','ty','flash','guard','blessed','sigil']
 // Melhorias que mudam o desenho do herói. Só interessa se existem.
 const shownGear=[11,12,13,17,18,19]
+
+const near=(n,k)=>Math.round(n*k)/k
 
 export function publicHero(p,t=Date.now()){
  const out={}
  for(const key of visible)if(p[key]!==undefined)out[key]=p[key]
+ // Um décimo de passo basta para desenhar os outros. Casas a mais só gastam rede.
+ out.x=near(p.x,10);out.y=near(p.y,10);out.gx=near(p.gx,1);out.gy=near(p.gy,1)
+ if(p.facing!=null)out.facing=near(p.facing,100)
  const {hp,range}=rules.stats(p),{armor,ward}=rules.battleStats(p)
  out.maxHp=hp;out.reach=range;out.defense={armor,ward}
  out.bag=rules.items.map((_,i)=>shownGear.includes(i)&&p.bag[i]>0?1:0)

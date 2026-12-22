@@ -1,3 +1,4 @@
+import {shelter} from './evolution.mjs'
 import './rules.js'
 const recipes=p=>rules.grimoire?.[p.job]??[]
 export function prepareGrimoire(p){
@@ -54,6 +55,7 @@ export function tomeAid(caster,shot,people,t){
  return true
 }
 export function wardDamage(p,damage,t){
+ damage=shelter(p,damage,t)
  const shield=p.grimWard
  if(!shield||shield.until<=t||shield.room!==p.room||!usableTome(p)||damage<=0)return damage
  delete p.grimWard

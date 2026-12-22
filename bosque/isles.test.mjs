@@ -158,3 +158,5 @@ try{
  await down();await boot();r=await post({token});assert.equal(me(r).room,30);assert(S.open(me(r).x,me(r).y))
 }finally{child?.kill();await wait(200);rmSync(dir,{recursive:true,force:true})}
 console.log('Arquipélago: 12 ilhas, 25 criaturas, 9 chefes, navios, botes, eventos, missões, masmorra, raid e reinício OK')
+// O herói também tem um campo sea (expedições vencidas): o desenho não pode tratá-lo como bicho.
+assert(readFileSync(new URL('game.js',import.meta.url),'utf8').includes('if(a.sea&&a.tier){seaBeast('),'herói com expedição vencida quebraria a tela')

@@ -182,7 +182,7 @@ function villageObjects(){
   }})
   for(const [i,[a,b]] of v.people.entries())list.push({x:v.x+a,y:v.y+b,service:true,paint:(x,y)=>{
    oval(x,y,11,4,'#08101f77');landScene.paint(landScene.person(v.folk,i),x,y-(Math.sin(state.now/520+i*2)>.6?1:0),6,1.25)
-   title(x,y-49,[v.host,'Feira',v.teller][i],i===1?'#9af0d8':gold)
+   title(x,y-49,[v.host,i===1&&state.nature?.shut&&state.nature.key==='sul:'+v.i?'Feira fechada':'Feira',v.teller][i],i===1?'#9af0d8':gold)
   }})
   // Dois moradores passeiam em volta da fogueira.
   for(let i=0;i<2;i++){
@@ -223,10 +223,11 @@ function villagePanel(){
   action('Boas-vindas',met?'Você já é de casa.':'Primeira visita · 25 moedas e 40 XP',met?'✓ Recebido':'Apresentar-se',()=>send('vilaGreet'),met)
   action('Voltar a Cedro','Viagem após 8 s sem combate','Viajar',()=>{send('atlas',{i:-1});closePanel()})
  }else if(villageTab===1){
+  const shut=state.nature?.shut>state.now;if(shut)node(popup,'p','Sem estoque: o bando faminto comeu tudo. Reabre em '+Math.ceil((state.nature.shut-state.now)/60000)+' min.')
   node(popup,'em','Suprimentos')
-  for(const [j,cost] of rules.shop)action(items[j]+' · você tem '+(p.bag[j]||0),cost+' moedas','Comprar',()=>lifeAction('shop',j,1),p.gold<cost)
+  for(const [j,cost] of rules.shop)action(items[j]+' · você tem '+(p.bag[j]||0),cost+' moedas','Comprar',()=>lifeAction('shop',j,1),shut||p.gold<cost)
   node(popup,'em','Produtos de '+z.short)
-  for(const r of rules.sundries.filter(r=>r.region===v.i)){const has=p.supplies?.[r.id]||0;action(r.name.split(' · ')[0]+(has?' × '+has:''),r.type+' · '+r.text,r.price+' moedas',()=>lifeAction('supplyBuy',r.id),p.gold<r.price||r.atk&&has)}
+  for(const r of rules.sundries.filter(r=>r.region===v.i)){const has=p.supplies?.[r.id]||0;action(r.name.split(' · ')[0]+(has?' × '+has:''),r.type+' · '+r.text,r.price+' moedas',()=>lifeAction('supplyBuy',r.id),shut||p.gold<r.price||r.atk&&has)}
  }else{
   node(popup,'p','“'+v.rumor+'”')
   node(popup,'em','Colosso da região');node(popup,'p',n.name+' · afinidade '+rules.elementNames[z.affinity]+' · fraqueza '+rules.elementNames[rules.defenses({atlas:z.i,tier:1}).weak]+' · '+(p.book?.[n.name]||0)+' abates')

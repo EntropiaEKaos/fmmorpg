@@ -1,5 +1,5 @@
 # Valdora: O Despertar
-[Atualizações do Códice de Éldor](docs/CODICE.md) · mudanças de jogo e controles.
+[Atualizações do Códice de Éldor](docs/CODICE.md) · mudanças de jogo e controles. [Índice de todos os guias](docs/README.md).
 
 MMORPG isométrico em pixel art para navegador. Crie um herói, explore o Bosque de Éldor e avance por uma aventura de combate, coleta e fabricação. **Alpha 0.8 · Sinais na Trilha.**
 
@@ -27,6 +27,7 @@ Abra [localhost:3000](http://localhost:3000), crie seu herói e pressione **K** 
 | L / I / N | Diário / Jornada / Crônicas |
 | N → Forja | Forjar e ativar selos para os disparos de Y e U |
 | Y / U | Mirar magias |
+| Vírgula (,) / Ponto (.) | Domar o animal próximo / usar o poder do reino |
 
 ## Capturas do jogo
 
@@ -41,6 +42,10 @@ Abra [localhost:3000](http://localhost:3000), crie seu herói e pressione **K** 
 - **Império de Jade** (nível 30, só de navio): 12 regiões, 25 criaturas, Grande Muralha, eventos, uma torre de quatro andares e a raid de Tianlong. Veja o [guia](docs/IMPERIO-DE-JADE.md).
 - **Terra Partida** (nível 45, a pé pelo sul): 12 pedaços sobre o abismo, pontes que caem, correntes de vento, dinossauros, uma masmorra de quatro andares e a raid de Gaia. Veja o [guia](docs/TERRA-PARTIDA.md).
 - **Submundo** (nível 60, por um portal no Bosque de Éldor): 12 círculos no escuro, rio dos mortos com barqueiro, braseiros que ampliam a sua visão, uma masmorra de quatro andares e a raid de Nihil. Veja o [guia](docs/SUBMUNDO.md).
+- **Fauna viva**: 228 espécies nas Terras do Sul e nos quatro reinos, com presas, caçadores, tocaias, filhotes e um bestiário ilustrado. Veja o [guia](docs/BESTIARIO.md).
+- **Companheiros**: dome qualquer animal adulto, faça-o crescer e monte as espécies grandes. Veja o [guia](docs/COMPANHEIROS.md).
+- **Mundo que reage**: caçar demais esvazia a região e atrai um ataque à vila; protegê-la traz um animal raro. Veja o [guia](docs/MUNDO-QUE-REAGE.md).
+- **Evolução do herói**: escolhas do nível 20 ao 60, poderes dos reinos e ascensão. Veja o [guia](docs/EVOLUCAO.md).
 - **Doze classes**, incluindo Druida, Berserker, Artífice e Oráculo, com subclasses, habilidades de suporte e magias de mira.
 - **Exploração e progressão** com biomas, coleta, runas, fabricação, equipamento e bestiário.
 - **Multijogador** com grupos, raids, chefes mundiais, guildas, canais de chat, amigos, leilões e arenas.
@@ -57,6 +62,7 @@ A aplicação está em [`bosque/`](bosque). O servidor Node.js comanda a simula�
 - [Guia de jogo e controles](bosque/README.md)
 - [Servidor dedicado, Docker e PostgreSQL](bosque/README.md#servidor-dedicado)
 - [Rede, privacidade e operação do servidor](docs/REDE-E-OPERACAO.md)
+- [Desempenho e medidas de carga](docs/DESEMPENHO.md)
 - [Como trabalhar neste repositório](CONTRIBUTING.md)
 
 Da pasta `bosque/`, execute `npm test` em um ambiente local sem conexão ao banco de jogadores. Esta alpha é para testes; a publicação deste repositório não coloca um servidor de jogo no ar.

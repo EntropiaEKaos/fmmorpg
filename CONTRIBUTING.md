@@ -9,6 +9,11 @@ Use Node.js 24 ou mais recente. As instruções para entrar no mundo estão no [
 - `bosque/delta.js`: atualização incremental do `/sync`. `bosque/hero-view.mjs`: o que um jogador vê sobre outro. Leia [Rede e operação](docs/REDE-E-OPERACAO.md) antes de mudar.
 - `bosque/lands.js`: dados das Terras do Sul. A arte fica em `lands-art.js` (criaturas), `lands-scene.js` (chãos, objetos, casas, povos) e `lands-draw.js` (jogo). Depois de mudar os dados, rode `node terras-codice.mjs`.
 - Continentes à parte são **reinos** (`rules.realms`), todos com a mesma estrutura de dados: `bosque/isles.js` (Arquipélago), `jade.js` (Império de Jade), `terra.js` (Terra Partida) e `umbra.js` (Submundo). `isles.mjs` cuida de viagens, criaturas, eventos e missões de todos. `expeditions.mjs` cuida das salas privadas; os roteiros dos chefes ficam em `*-boss.mjs`. A arte fica em `*-art.js` e `*-draw.js`, e cada reino registra o próprio desenho em `realmDraw`. Depois de mudar os dados, rode `node isles-codice.mjs` e o `*.test.mjs` do reino.
+- Fauna viva: `bosque/wild.js` (espécies e hábitos), `wild.mjs` (comportamento, só nas regiões com herói por perto), `wild-art.js` (corpos e peças) e `wild-draw.js` (humor e bestiário). A ordem das espécies é o que fica salvo no herói: espécie nova entra no fim da lista `later`. Depois rode `node wild-codice.mjs` e `node wild.test.mjs`.
+- Evolução: `bosque/evolution.js` (regras e textos), `evolution.mjs` (efeitos) e `evolution-ui.js`. A posição da escolha é o que fica salvo: não reordene `marks`. Depois rode `node evolution-codice.mjs`.
+- Companheiros: `bosque/taming.js`, `taming.mjs` e `taming-ui.js`. Espécie nova já nasce domável. Depois rode `node taming-codice.mjs`.
+- Mundo que reage: `bosque/nature.js` (números), `nature.mjs` (população, ataque e raros) e `nature-ui.js`. Depois rode `node nature-codice.mjs`.
+- Antes de mexer no que roda a cada passo ou em cada resposta do `/sync`, leia [Desempenho](docs/DESEMPENHO.md).
 - `bosque/rules.js`: regras compartilhadas entre servidor e cliente.
 - `bosque/story.mjs` e `bosque/story.js`: Capítulo I e painel de missões.
 - `bosque/campaign.mjs` e `bosque/content.mjs`: grupos, raids, mistérios e catálogo.
@@ -18,6 +23,6 @@ Use Node.js 24 ou mais recente. As instruções para entrar no mundo estão no [
 1. Sincronize com `origin/recurso/montarias-e-galerias` antes de editar. Se usar uma branch de trabalho, crie-a a partir dessa versão e direcione a integração para ela, não para `main`. Não inclua dados reais nem credenciais.
 2. Execute `npm test` de `bosque/` com Node.js 24, fora do banco usado por jogadores.
 3. Se mudou a interface, teste pelo menos em desktop e em janela estreita. Anexe capturas reais usando heróis de teste.
-4. Descreva como reproduzir a mudança e, se ela alterar dados salvos, como atualizar sem perder progresso. Mudanças que o jogador vê também devem atualizar o [Códice](docs/CODICE.md). Não promova para `main` nem publique na AWS sem combinar o lançamento.
+4. Descreva como reproduzir a mudança e, se ela alterar dados salvos, como atualizar sem perder progresso. Mudanças que o jogador vê também devem atualizar o [Códice](docs/CODICE.md). Guia novo entra no [índice](docs/README.md). Não promova para `main` nem publique na AWS sem combinar o lançamento.
 
 O servidor local grava dados no diretório de execução. Bancos SQLite, arquivos `.env` e chaves de administração não entram no Git.

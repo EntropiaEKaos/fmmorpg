@@ -135,8 +135,15 @@ export function user(req){
  const s=sessions.get(sid(req))
  return s?.end>Date.now()?s.name:null
 }
-export const owner=token=>typeof token==='string'?db.prepare('SELECT name FROM owners WHERE token=?').get(token)?.name:null
-export function bind(token,name){if(name)db.prepare('INSERT INTO owners VALUES(?,?)').run(token,name)}
+// Consultado a cada /sync. Só bind() muda o dono, e ele limpa o que estava guardado.
+const owned=new Map(),ownerOf=db.prepare('SELECT name FROM owners WHERE token=?')
+export function owner(token){
+ if(typeof token!=='string')return null
+ let name=owned.get(token)
+ if(name===undefined){name=ownerOf.get(token)?.name??null;if(owned.size>5000)owned.clear();owned.set(token,name)}
+ return name??undefined
+}
+export function bind(token,name){owned.delete(token);if(name)db.prepare('INSERT INTO owners VALUES(?,?)').run(token,name)}
 export async function account(req,res,body){
  res.setHeader('Content-Type','application/json')
  res.setHeader('Cache-Control','no-store')

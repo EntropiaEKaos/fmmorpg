@@ -34,6 +34,14 @@ import './walk-motion.js'
   old=now
  }
 }
+// O texto pronto e o patch comparado dizem o mesmo, com linhas em JSON ou em pedaços, e keep mantém o que já foi.
+{
+ const one={id:'a',v:{a:1,b:[1],c:'ç"'},w:3,adventure:{x:1},players:[{id:'a',hp:1,bag:[1,2]},{id:'b',hp:2}],mobs:[],nodes:[]},two={id:'a',v:{a:1,b:[2]},w:4,adventure:{x:9},players:[{id:'b',hp:3,novo:null},{id:'a',hp:1,bag:[1,3]}],mobs:[{id:'m',x:1.5}],nodes:[]}
+ const own=row=>row.id==='a'?stateDelta.keys(row):JSON.stringify(row),A=stateDelta.snapshot(one,own),B=stateDelta.snapshot({...two,adventure:stateDelta.keep},own,A)
+ const next=stateDelta.apply(structuredClone(one),JSON.parse(stateDelta.encode(A,B,two)))
+ assert.deepEqual(next,{...two,adventure:one.adventure});assert.deepEqual(stateDelta.apply(structuredClone(one),stateDelta.diff(stateDelta.snapshot(one),stateDelta.snapshot(two),two)),two)
+ assert.equal(stateDelta.encode(B,stateDelta.snapshot({...two,adventure:stateDelta.keep},own,B),two),'{"set":{},"part":{},"drop":[],"lists":{},"once":{}}')
+}
 // Quem anda a pé desliza entre amostras. Viagem salta e nada passa do último ponto.
 {
  const walk=walkMotion.create()

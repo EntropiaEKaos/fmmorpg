@@ -23,7 +23,7 @@ function journal(j=journalTab){
  journalTab=j;current=10;popup.hidden=false
  const elapsed=Math.floor((state.now-huntStart.time)/1000)
  popup.innerHTML='<button onclick="closePanel()">✕</button><b>Diário de aventura</b><hr>'
- ;['Hoje','Bestiário','Sessão'].forEach((title,i)=>{
+ ;['Hoje','Bestiário','Sessão','Fauna viva','Companheiros'].forEach((title,i)=>{
  const b=document.createElement('button');b.textContent=title;b.className=j===i?'on':'';b.onclick=()=>journal(i);popup.append(b)
  })
  const collection=node(popup,'button','Coleções');collection.type='button';collection.onclick=()=>panel(21)
@@ -37,7 +37,9 @@ function journal(j=journalTab){
  const b=control(claimed?'Recebido':n===goal?'Resgatar':'Em curso','daily',i)
  b.disabled=claimed||n<goal;box.prepend(b);lines.append(box)
  })
- }else if(j===1){
+ }else if(j===3)wildPages(lines)
+ else if(j===4)stablePages(lines)
+ else if(j===1){
  lines.innerHTML='<p>Abates registrados desde a atualização. Uma coroa identifica uma elite. Abra uma província para ver seus quatro registros.</p>'
  const atlasBook=node(lines,'details')
  node(atlasBook,'summary','Atlas · '+[...new Set(rules.provinces.flatMap(z=>z.species))].filter(n=>p.book[n]).length+' / '+new Set(rules.provinces.flatMap(z=>z.species)).size)
@@ -69,6 +71,7 @@ function huntUpdate(old,request,second){
  extras.hidden=false;newSession();enableAudio()
  }else{
  if(old.room!==p.room){feedback=[];pointerMark=null}
+ wildNews(old)
  if(p.at!==old.at&&p.room===old.room){
  for(const [x,y,damage,kill,hit] of p.strikes||[]){
  const label=[hit?.mastery,hit?.combo].filter(Boolean).map(v=>v+'! ').join('')

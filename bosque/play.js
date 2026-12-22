@@ -62,13 +62,14 @@ function control(label,op,i,id,n){
 function journey(j=0){
  journeyTab=j;current=9;popup.hidden=false
  popup.innerHTML='<button onclick="closePanel()">✕</button><b>Jornada</b>　<em>'+p.gold+' moedas</em><hr>'
- ;['Arsenal','Treino','Atlas','Arena','Guerras','HUD','Evolução'].forEach((v,i)=>{
+ ;['Arsenal','Treino','Atlas','Arena','Guerras','HUD','Evolução','Golpes'].forEach((v,i)=>{
  let b=document.createElement('button');b.textContent=v;b.onclick=()=>journey(i);if(i===j)b.className='on';popup.append(b)
  })
  const area=document.createElement('div');area.innerHTML='<hr>';popup.append(area)
  const add=html=>area.insertAdjacentHTML('beforeend',html)
  const f=state.front
  if(j===6)evolutionPanel(area)
+ else if(j===7)strikesPanel(area)
  else if(j===0){
  renderEquipped(area,{workshop:true})
  add('<hr><strong>FORJA DE CONJUNTOS</strong><p>Madeira '+p.stock[1]+'/2 · Peixe '+p.stock[0]+'/1 · Minério '+p.bag[0]+'/2</p><select id=slotPick>'+rules.slots.map(s=>'<option>'+s+'</option>').join('')+'</select>')

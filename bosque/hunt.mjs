@@ -1,4 +1,5 @@
 // Caderno do Caçador no servidor: bônus contra espécies, presa do dia, alfa e baú da semana.
+import './rules.js'
 import './hunt.js'
 import {drop} from './frontier.mjs'
 const H=rules.hunt,d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),pvp=p=>rules.evolution.pvp(p)

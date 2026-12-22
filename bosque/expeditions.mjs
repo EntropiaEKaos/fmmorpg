@@ -28,7 +28,7 @@ export function inHazard(h,p){
  const dx=h.u-h.x,dy=h.v-h.y,k=Math.max(0,Math.min(1,((p.x-h.x)*dx+(p.y-h.y)*dy)/(dx*dx+dy*dy||1)))
  return Math.hypot(p.x-h.x-dx*k,p.y-h.y-dy*k)<=h.radius
 }
-export function expeditions({players,mobs,stop,save,earn,damage,messages,leader=null,random=Math.random}){
+export function expeditions({players,mobs,stop,save,earn,damage,messages,leader=null,random=Math.random,onWin=null}){
  const runs=new Map(),realmOf=r=>rules.realms[kinds[r.kind].realm],EXP=rules.realmTools.EXPEDITION
  const A=rules.allies,G=rules.rifts;let nextRun=0,serial=0
  const get=p=>runs.get(p.room)
@@ -163,7 +163,7 @@ export function expeditions({players,mobs,stop,save,earn,damage,messages,leader=
   }
  }
  function win(r,t){
-  r.won=true;r.end=t+40000;clear(r);r.text='Vitória! Recolha o prêmio e saia quando quiser.'
+  const fallen=r.boss;r.won=true;r.end=t+40000;clear(r);r.text='Vitória! Recolha o prêmio e saia quando quiser.'
   const cfg=r.cfg||kinds[r.kind],day=Math.floor(t/86400000)
   for(const p of party(r)){
    const sea=p.sea??={},key=r.kind+'Day',record=r.grade>G.best(p),first=sea[key]!==day||record,rate=first?1:.35
@@ -171,7 +171,7 @@ export function expeditions({players,mobs,stop,save,earn,damage,messages,leader=
    p.gold+=Math.round(cfg.gold*rate);earn(p,Math.round(cfg.xp*rate));if(first)drop(p,cfg.rank)
    if(record)p.riftBest=r.grade
    if(p.id===r.leader)for(const a of r.allies)(p.bonds??={})[a.ally]=A.wins(p,a.ally)+1
-   p.seaPrize={gold:Math.round(cfg.gold*rate),xp:Math.round(cfg.xp*rate),first};save(p)
+   p.seaPrize={gold:Math.round(cfg.gold*rate),xp:Math.round(cfg.xp*rate),first};save(p);if(fallen)onWin?.(p,fallen,t)
   }
   if(!r.grade||r.grade>=5)messages.push(realmOf(r).mark+' '+cfg.name+(r.grade?' (grau '+r.grade+')':'')+' foi vencido por '+party(r).map(p=>p.name).join(', ')+'!')
  }

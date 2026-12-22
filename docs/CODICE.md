@@ -4,6 +4,17 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
+## 22/12/2026 · Golpes de chefe e Caminhar Junto
+
+**Chefe vencido agora deixa uma lição.**
+
+![Aba Golpes, essência no ar e efeito](imagens/golpes.jpg)
+
+- **Golpes de chefe:** ao vencer um colosso ou chefe de reino, capture a essência no ar com a tecla barra (/). São 10 golpes ensinados por 78 chefes. Um por vez, em Jornada (I) → Golpes.
+- **Caminhar Junto:** ligue em Crônicas (N) → Grupo para lutar com a força de um amigo de nível mais baixo. Os dois ganham XP a mais.
+
+Nada disso vale em área PvP. Tabelas em [Golpes de chefe e Caminhar Junto](GOLPES-DE-CHEFE.md).
+
 ## 22/12/2026 · Fendas e aliados
 
 **Uma caverna curta que fica mais difícil a cada vitória, e companhia para quem joga sozinho.**

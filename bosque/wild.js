@@ -196,7 +196,7 @@ const later=[
 later.push(
  'sul:40;Cervo-em-flor,quad grande galhada barba brilho,#e8b8c8,#fff0f6,md;0','sul:44;Fada-mariposa,inseto voa asa brilho mini,#ffb0e0,#fff6ff,cd;0',
  'sul:57;Leão-do-estio,quad grande juba dente chama,#e8a030,#fff0a0,hd;1','sul:42;Besouro-lanterna,inseto casco lanterna brilho,#3a5a2c,#d8ff6a,cn;1',
- 'sul:37;Porco-abóbora,quad redonda presa folha,#d8702c,#6a8a3a,b;2','sul:45;Raposa-de-folhas,quad orelha rabao folha,#c84a24,#f0b04a,h;2',
+ 'sul:37;Porco-abóbora,quad redonda presa musgo,#d8702c,#6a8a3a,b;2','sul:45;Raposa-de-folhas,quad orelha rabao musgo,#c84a24,#f0b04a,h;2',
  'sul:67;Lobo-de-gelo-velho,quad grande cristal juba dente,#a8d0e8,#ffffff,h;3','sul:64;Coelho-das-neves,quad mini orelhao pompom,#f4faff,#a8d8f0,m;3')
 later.forEach((line,n)=>{const [where,one,season]=line.split(';'),[home,i]=where.split(':'),R=rules.realms.find(r=>r.key===home),z=R?R.islands[i]:rules.provinces[i],[q]=read(one,'novo'+n,z.accent);q.key='novo'+n;Object.assign(q,{home,place:z.i,...(season?{season:+season}:{})});z.wildlife.push(q.key);all.push(q);(R||rules.southWild).creatures[q.key]=row(q)})
 const order=new Map(all.map((q,i)=>[q.key,i]))

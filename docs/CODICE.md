@@ -2,6 +2,48 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
+## 21/12/2026 · Terra Partida
+
+**Doze pedaços de terra soltos sobre o abismo, 25 criaturas, 10 chefes, uma masmorra e uma raid**, a partir do nível 45. Chega-se a pé.
+
+![Última Fogueira e Savana Rachada](imagens/terra-vila.jpg)
+
+**Como chegar.** A passagem fica no extremo sul, em **Fenda Arcana** (−4180, 9790). Pressione **P** perto dela. Lá dentro, mapa e viagem rápida não funcionam; a saída é a mesma passagem, ao sul do acampamento.
+
+**Pontes e vento.**
+
+- **Pontes de pedra** nunca caem e ligam tudo.
+- **Pontes vivas** são atalhos: ficam firmes por 62 s e caem por 28 s. Nos últimos 8 s elas tremem e as tochas ficam vermelhas. Quem cair perde 18% da vida e volta ao pedaço mais próximo.
+- **Correntes de vento** (≋) lançam você de um pedaço a outro.
+
+![Coração de Magma, Campo de Gêiseres, Cristais Cantantes e a borda da savana](imagens/terra-regioes.jpg)
+
+**Um mundo que se mexe.** Manadas correm quando você se aproxima, pterossauros circulam, gêiseres estouram, o vulcão entra em erupção e os cristais cantam. No acampamento há tambores, dança em volta do fogo e filhotes brincando com as crianças.
+
+**Eventos.** Um a cada 8 minutos:
+
+- **Chuva de Meteoros**: recolha os oito núcleos. Vale 220 ouro, 1400 XP e uma peça.
+- **Estouro da Manada**: raptores alfa cercam os tricórnios.
+- **Caravana Nômade**: Tek vende raridades, uma compra por visita.
+- **Ritual da Fenda**: os Fendidos e o Arauto abrem um ritual.
+
+Quem ajuda contra os raptores ou no ritual recebe 260 ouro, 1700 XP e uma peça.
+
+**Espinha do Mundo.** Masmorra para 1 a 5 heróis, na Selva Carnívora. São quatro andares:
+
+1. **Teto do Abismo**: o chão marcado desaba em placas alternadas enquanto você luta.
+2. **Covil do Tirano**: a couraça dele segura quase todo o dano. Fique atrás de um pilar para ele bater e se atordoar.
+3. **Câmara Cantante**: feixes giram; quebre os quatro cristais para abrir o Coração.
+4. **Ninho da Rainha**: ovo que não quebra vira larva. Quando ela cava, não pare de andar; ao subir, fica sem fôlego.
+
+**Gaia, a Titã Partida.** Raid para 2 a 12 heróis, na Fenda do Mundo. Derrube os dois punhos para abrir o núcleo por 32 s; depois eles se refazem. No fim, ela puxa todos para o centro.
+
+![Covil do Tirano e Palma de Gaia](imagens/terra-expedicoes.jpg)
+
+**Missões e totens.** Oriá entrega seis missões e, no fim, o título **Filho da Fogueira** (◈ no nome). Há dez totens para despertar.
+
+As tabelas estão em [Terra Partida](TERRA-PARTIDA.md).
+
 ## 21/12/2026 · Império de Jade
 
 **Um continente de 12 regiões, 25 criaturas, 10 chefes, uma torre e uma raid**, a partir do nível 30. Só se chega de navio.

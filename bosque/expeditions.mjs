@@ -3,17 +3,22 @@
 import './rules.js'
 import {drop} from './frontier.mjs'
 import {jadeKinds,jadeScripts} from './jade-boss.mjs'
+import {terraKinds,terraScripts} from './terra-boss.mjs'
+const scripts={...jadeScripts,...terraScripts}
 const LIMIT=15*60000
 const live=p=>p&&!p.down&&!p.out&&p.hp>0
 const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
 export const kinds={
  galeao:{name:'Galeão Fantasma',min:1,max:5,gold:140,xp:420,rank:4,realm:0},
  trono:{name:'Rei dos Mares',min:2,max:12,gold:320,xp:950,rank:6,realm:0,need:'galeao',needText:'Alguém do grupo precisa ter vencido o Galeão Fantasma.'},
- ...jadeKinds
+ ...jadeKinds,
+ ...terraKinds
 }
 export function inHazard(h,p){
  // Tempestade: acerta a sala toda, menos os olhos marcados.
  if(h.shape==='storm')return !h.safe.some(s=>d(s,p)<=s.radius)
+ if(h.shape==='box')return Math.abs(p.x-h.x)<=h.w&&Math.abs(p.y-h.y)<=h.h
+ if(h.shape==='ring'){const n=d(h,p);return n>h.inner&&n<=h.radius}
  if(h.shape!=='line')return d(h,p)<=h.radius
  const dx=h.u-h.x,dy=h.v-h.y,k=Math.max(0,Math.min(1,((p.x-h.x)*dx+(p.y-h.y)*dy)/(dx*dx+dy*dy||1)))
  return Math.hypot(p.x-h.x-dx*k,p.y-h.y-dy*k)<=h.radius
@@ -43,7 +48,7 @@ export function expeditions({players,mobs,stop,save,earn,damage,messages,random=
  }
  const gather=r=>party(r).forEach((p,i)=>{if(!p.down)place(p,-150+Math.floor(i/5)*20,(i%5-2)*24)})
  function stage(r,n,t){
-  if(jadeScripts[r.kind]){clear(r);Object.assign(r,{stage:n,hall:n,begin:t,phase:1,next:t+3500,turn:0,bells:[],lamps:null,pair:null,boss:null,dash:null});jadeScripts[r.kind].stage(r,n,t,api);return}
+  if(scripts[r.kind]){clear(r);Object.assign(r,{stage:n,hall:n,begin:t,phase:1,next:t+3500,turn:0,bells:[],lamps:null,pair:null,boss:null,dash:null,props:null,extra:null});scripts[r.kind].stage(r,n,t,api);return}
   clear(r);r.stage=n;r.hall=r.kind==='trono'?3:n;r.begin=t;r.phase=1;r.next=t+3500;r.bells=[];r.boss=null
   if(r.kind==='trono'){
    r.boss=spawn(r,'rei',0,-118,{hp:36000,element:2,power:46,reach:36});r.text='Desvie das ondas e ataque o Rei dos Mares.'
@@ -151,7 +156,7 @@ export function expeditions({players,mobs,stop,save,earn,damage,messages,random=
  }
  // Fôlego entre andares.
  const revive=(group,t)=>{for(const p of group){const s=rules.stats(p);p.hp=Math.min(s.hp,p.hp+Math.ceil(s.hp*.35));p.mp=s.mp;p.blessed=t}}
- const api={spawn,place,party,crew,hazard,pick,chase,random,gather,open:(r,x,y)=>realmOf(r).halls[r.hall].open(x,y)}
+ const api={damage,spawn,place,party,crew,hazard,pick,chase,random,gather,open:(r,x,y)=>realmOf(r).halls[r.hall].open(x,y)}
  let last=0
  function tick(t){
   if(t-last<50)return
@@ -170,7 +175,7 @@ export function expeditions({players,mobs,stop,save,earn,damage,messages,random=
     if(t>h.at+700)r.hazards.splice(i,1)
    }
    for(const m of crew(r))if(m!==r.boss&&!m.still)chase(r,m,group,m.strike?.range>100?.8:1.3)
-   const script=jadeScripts[r.kind]
+   const script=scripts[r.kind]
    if(script){
     const end=script.tick(r,t,group,api)
     if(end==='next'){revive(group,t);stage(r,r.stage+1,t)}else if(end==='win')win(r,t)
@@ -194,8 +199,8 @@ export function expeditions({players,mobs,stop,save,earn,damage,messages,random=
   const b=r.boss
   return {kind:r.kind,name:kinds[r.kind].name,hall:r.hall,stage:r.stage,phase:r.phase,text:r.text,end:r.end,won:r.won,prize:r.won?p.seaPrize:null,
    boss:b&&{id:b.id,label:b.label,h:Math.max(0,b.h),max:b.max,shield:!!b.shield},bells:r.bells.map(({x,y,rung})=>({x,y,on:rung>t})),
-   lamps:r.lamps&&r.lamps.map(({x,y,hue,on})=>({x,y,hue,on})),show:r.show||null,pair:r.pair&&r.pair.map(m=>({id:m.id,label:m.label,h:Math.max(0,m.h),max:m.max})),fly:!!r.fly,
-   whirl:r.kind==='trono'&&r.phase===2,hazards:r.hazards.map(({id,shape,x,y,u,v,radius,start,at,element,safe,of})=>({id,of,shape,x,y,u,v,radius,start,at,element,safe}))}
+   lamps:r.lamps&&r.lamps.map(({x,y,hue,on})=>({x,y,hue,on})),show:r.show||null,pair:r.pair&&r.pair.map(m=>({id:m.id,label:m.label,h:Math.max(0,m.h),max:m.max})),fly:!!r.fly,props:r.props||null,extra:r.extra||null,
+   whirl:r.kind==='trono'&&r.phase===2,hazards:r.hazards.map(({id,shape,x,y,u,v,radius,start,at,element,safe,of,inner,w,h})=>({inner,w,h,id,of,shape,x,y,u,v,radius,start,at,element,safe}))}
  }
  return {start,tick,view,leave,runs,kinds,
   open:(p,x,y)=>{const r=get(p);return !!r&&realmOf(r).halls[r.hall].open(x,y)},

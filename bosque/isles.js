@@ -135,8 +135,9 @@ const halls=[
 ]
 rules.isles={index:0,key:'ilhas',tag:'mar',name:'Arquipélago Corsário',mark:'⚓',room:ROOM,events,trades,
  dock:{x:40,y:262,reach:75,land:[40,300],captain:'Capitã Maré',guard:270},lairs:{onda:[-90,70]},
+ row:{ms:11,lost:'Procure um bote.',far:'Aproxime-se do bote.',go:z=>'Remando para '+z.name+'.'},leave:'Daqui só se sai de barco. Fale com a capitania no cais.',
  refuse:'O Arquipélago mastiga novatos.',work:'Sem moedas? Então segure o esfregão.',
- giver:'moreia',giverHint:'Dona Moreia entrega as recompensas, na taverna.',merchant:'zuca',merchantHint:'Fale com Zuca no mercado.',
+ keeper:'inês',giver:'moreia',giverHint:'Dona Moreia entrega as recompensas, na taverna.',merchant:'zuca',merchantHint:'Fale com Zuca no mercado.',
  dig:{near:'Chegue mais perto do X.',again:'Só sobrou o buraco.',found:'Tesouro!',verb:'Cavar'},
  // Nomes dos campos gravados no herói.
  save:{tale:'isleTale',digs:'digs',buy:'isleBuy',title:'seaTitle'},title:'Lobo do Mar',haven:{i:'corsaria',name:'Baía dos Corsários',x:0,y:0,radius:330},deck:DECK,expedition:EXPEDITION,level:LEVEL,crossing:CROSSING,islands,creatures,giants,ferries,bars,pier,buildings,folk,folkAt,quests,treasures,ships,gates,halls,day:DAY,

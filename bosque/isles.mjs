@@ -6,7 +6,7 @@ import {drop} from './frontier.mjs'
 const pick=(list,i)=>Number.isInteger(i)?list[i]:undefined
 const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
 const SLOT=480000,OPEN=240000
-const ops=['sail','sailSkip','row','isleTalk','isleQuest','isleDig','isleTrade','isleLight','expStart','expLeave']
+const ops=['passage','sail','sailSkip','row','isleTalk','isleQuest','isleDig','isleTrade','isleLight','expStart','expLeave']
 export const isIsle=op=>ops.includes(op)
 export function eventAt(t,R=rules.isles){
  const slot=Math.floor(t/SLOT),into=t-slot*SLOT,n=R.events.length
@@ -16,6 +16,8 @@ export function eventAt(t,R=rules.isles){
 }
 export function islesWorld({players,mobs,nodes,messages,stop,save,earn,expeditions,random=Math.random},R=rules.isles){
  const S=()=>R,F=R.save
+ // Chão firme: sem as pontes que somem. Bichos e objetos só usam este.
+ const solid=R.solid||R.open
  const {room,islands,creatures,giants,ferries,ships,folk,folkAt,quests,treasures,port,trades,dock}=R
  const herd=[],event={slot:-1,ids:[]}
  function creature(key,x,y,z,extra={}){
@@ -32,13 +34,13 @@ export function islesWorld({players,mobs,nodes,messages,stop,save,earn,expeditio
    for(let n=0;n<4;n++){
     for(let j=0;j<60;j++){
      const a=(n*2+k)*.785+z.seed+j*.31,r=.5+(n+j)%3*.13,x=Math.round(z.x+z.rx*r*Math.cos(a)),y=Math.round(z.y+z.ry*r*Math.sin(a))
-     if(!S().open(x,y)||ferries.some(f=>[f.from,f.to].some(q=>Math.hypot(q[0]-x,q[1]-y)<120))||Object.values(S().gates).some(g=>Math.hypot(g.x-x,g.y-y)<130)||herd.some(m=>Math.hypot(m.x-x,m.y-y)<60))continue
+     if(!solid(x,y)||ferries.some(f=>[f.from,f.to].some(q=>Math.hypot(q[0]-x,q[1]-y)<120))||Object.values(S().gates).some(g=>Math.hypot(g.x-x,g.y-y)<130)||herd.some(m=>Math.hypot(m.x-x,m.y-y)<60))continue
      herd.push(creature(key,x,y,z,{n}));break
     }
    }
   })
   if(z.colossus){const [u,v]=R.lairs[z.colossus]||[0,20];herd.push(creature(z.colossus,z.x+u,z.y+v,z))}
-  if(z.i)for(let n=0;n<4;n++){const a=n*1.571+z.seed*2;let k=0,x,y;do{const q=a+k*.17,r=.68-k%4*.08;x=Math.round(z.x+z.rx*r*Math.cos(q));y=Math.round(z.y+z.ry*r*Math.sin(q))}while(!R.open(x,y)&&++k<40);nodes.push({id:R.tag+'-no-'+z.i+'-'+n,isle:z.i,room,x,y,type:[0,1,2,3][(n+z.i)%4],ready:0})}
+  if(z.i)for(let n=0;n<4;n++){const a=n*1.571+z.seed*2;let k=0,x,y;do{const q=a+k*.17,r=.68-k%4*.08;x=Math.round(z.x+z.rx*r*Math.cos(q));y=Math.round(z.y+z.ry*r*Math.sin(q))}while(!solid(x,y)&&++k<40);nodes.push({id:R.tag+'-no-'+z.i+'-'+n,isle:z.i,room,x,y,type:[0,1,2,3][(n+z.i)%4],ready:0})}
  }
  mobs.push(...herd)
  // ---- Comportamento. Só pensa quem tem jogador por perto.
@@ -75,7 +77,7 @@ export function islesWorld({players,mobs,nodes,messages,stop,save,earn,expeditio
    if(m.tired&&m.h<m.max)m.h=Math.min(m.max,m.h+Math.ceil(m.max*.02))
    if(n<=keep)continue
    const x=m.x+dx/n*Math.min(pace,n),y=m.y+dy/n*Math.min(pace,n)
-   if(S().open(x,y)&&!around.some(o=>o!==m&&o.h>0&&o.isle===m.isle&&Math.hypot(o.x-x,o.y-y)<30&&Math.hypot(o.x-x,o.y-y)<d(o,m))){m.x=Math.round(x*10)/10;m.y=Math.round(y*10)/10}
+   if(solid(x,y)&&!around.some(o=>o!==m&&o.h>0&&o.isle===m.isle&&Math.hypot(o.x-x,o.y-y)<30&&Math.hypot(o.x-x,o.y-y)<d(o,m))){m.x=Math.round(x*10)/10;m.y=Math.round(y*10)/10}
    else if(m.tired&&n<60)[m.x,m.y]=m.home
    else m.think=0
   }
@@ -95,8 +97,8 @@ export function islesWorld({players,mobs,nodes,messages,stop,save,earn,expeditio
    const z=islands[e.isle],mark={tag:'evento'+e.slot,event:e.slot},place={...z,tier:cfg.tier,element:cfg.element}
    for(let n=0;n<(cfg.many||0);n++){
     const a=n*6.283/cfg.many+.3;let k=.78,x,y
-    do{x=Math.round(z.x+z.rx*k*Math.cos(a));y=Math.round(z.y+z.ry*k*Math.sin(a));k-=.08}while(!R.open(x,y)&&k>.2)
-    if(R.open(x,y)&&Math.hypot(x-dock.x,y-dock.guard)>150)mobs.push(creature(cfg.spawn,x,y,place,{...mark,n}))
+    do{x=Math.round(z.x+z.rx*k*Math.cos(a));y=Math.round(z.y+z.ry*k*Math.sin(a));k-=.08}while(!solid(x,y)&&k>.2)
+    if(solid(x,y)&&Math.hypot(x-dock.x,y-dock.guard)>150)mobs.push(creature(cfg.spawn,x,y,place,{...mark,n}))
    }
    if(cfg.boss)mobs.push(creature(cfg.boss,z.x,z.y+40,place,{...mark,n:99}))
    messages.push(cfg.call(z))
@@ -119,12 +121,17 @@ export function islesWorld({players,mobs,nodes,messages,stop,save,earn,expeditio
   else{const s=ships[v.ship]||ships[0];p.room=s.room;p.x=p.gx=s.x-4;p.y=p.gy=s.y+18}
   stop(p);save(p)
  }
+ // Onde o herói volta a pisar depois de cair.
+ function footing(x,y){for(let r=20;r<700;r+=20)for(let i=0;i<16;i++){const u=x+r*Math.cos(i*.393),v=y+r*Math.sin(i*.393);if(solid(u,v)&&solid(u+12,v)&&solid(u-12,v))return [Math.round(u),Math.round(v)]}return [port.x,port.y]}
  function step(p,t){
   if(p.rowing){
    const r=p.rowing,k=Math.min(1,(t-r.start)/(r.end-r.start))
    p.x=p.gx=r.x+(r.u-r.x)*k;p.y=p.gy=r.y+(r.v-r.y)*k;p.facing=Math.atan2(.42*(r.u-r.x)+.65*(r.v-r.y),.84*(r.u-r.x)-.54*(r.v-r.y))
    if(k>=1){delete p.rowing;stop(p);save(p)}
    return true
+  }
+  if(R.living&&p.room===room&&!p.down&&!R.open(p.x,p.y,t)){
+   ;[p.x,p.y]=footing(p.x,p.y);stop(p);p.hp=Math.max(1,p.hp-Math.ceil(rules.stats(p).hp*.18));p.flash=t;p.guard=Math.max(p.guard||0,t+1200);p.fallAt=t;save(p);return true
   }
   if(p.room>=S().deck&&p.room<S().deck+ships.length*2&&(!p.voyage||t>=p.voyage.end))land(p)
   return false
@@ -144,12 +151,23 @@ export function islesWorld({players,mobs,nodes,messages,stop,save,earn,expeditio
  }
  function row(p,i,t){
   const f=pick(ferries,i)
-  if(!f||p.room!==room||p.rowing)return 'Procure um bote.'
+  if(!f||p.room!==room||p.rowing)return R.row?.lost||'Destino desconhecido.'
   const back=Math.hypot(p.x-f.to[0],p.y-f.to[1])<=42
-  if(!back&&Math.hypot(p.x-f.from[0],p.y-f.from[1])>42)return 'Aproxime-se do bote.'
+  if(!back&&Math.hypot(p.x-f.from[0],p.y-f.from[1])>42)return R.row.far
   const [x,y]=back?f.to:f.from,[u,v]=back?f.from:f.to
-  p.rowing={x,y,u,v,start:t,end:t+Math.round(Math.hypot(u-x,v-y)*11)};p.target=null;stop(p)
-  return 'Remando para '+islands[back?f.a:f.b].name+'.'
+  p.rowing={x,y,u,v,start:t,end:t+Math.round(Math.hypot(u-x,v-y)*R.row.ms),fly:!!R.row.fly};p.target=null;stop(p)
+  return R.row.go(islands[back?f.a:f.b])
+ }
+ // Reinos a pé: uma passagem liga este lugar ao mundo aberto.
+ function pass(p,t){
+  const g=R.passage
+  if(!g)return 'Destino desconhecido.'
+  const inside=p.room===room
+  if(inside?d(p,{x:g.exit[0],y:g.exit[1]})>70:p.room!==g.room||d(p,g)>70)return 'Aproxime-se da passagem.'
+  if(!inside&&p.level<R.level)return R.refuse+' Volte no nível '+R.level+'.'
+  if(p.target&&t-Math.max(p.at||0,p.flash||0)<6000)return 'Não dá para atravessar no meio de uma briga.'
+  p.queue=0;p.target=null;if(inside){p.room=g.room;[p.x,p.y]=g.back}else{p.room=room;[p.x,p.y]=dock.land}
+  stop(p);save(p);return inside?'De volta a '+g.outside+'.':'Você entrou em: '+R.name+'.'
  }
  // ---- Missões.
  const tale=p=>p[F.tale]??={n:0,start:0,talk:[]}
@@ -164,6 +182,7 @@ export function islesWorld({players,mobs,nodes,messages,stop,save,earn,expeditio
  const nearFolk=(p,id,t)=>{const n=folk.find(a=>a.id===id);if(!n||p.room!==room)return null;const at=folkAt(n,t);return d(p,at)<=70?n:null}
  function action(p,a,t){
   if(p.down||p.out||p.match)return 'Agora não dá.'
+  if(a.op==='passage')return pass(p,t)
   if(a.op==='sail')return sail(p,a.i,t)
   if(a.op==='sailSkip'){if(!p.voyage)return;land(p);return 'Você cochilou no porão e acordou no cais.'}
   if(a.op==='row')return row(p,a.i,t)
@@ -203,17 +222,17 @@ export function islesWorld({players,mobs,nodes,messages,stop,save,earn,expeditio
   }
   if(a.op==='isleLight'){
    const e=eventAt(t,R),list=e?.cfg.lights?R.lightsAt(e.slot):[],light=pick(list,a.i)
-   if(!light||p.room!==room||d(p,light)>40)return 'Chegue mais perto da lanterna.'
+   if(!light||p.room!==room||d(p,light)>40)return R.lightText?.near||'Chegue mais perto da lanterna.'
    const mine=p[F.lights]?.slot===e.slot?p[F.lights]:p[F.lights]={slot:e.slot,got:[]}
-   if(mine.got.includes(a.i))return 'Esta você já soltou.'
+   if(mine.got.includes(a.i))return R.lightText?.again||'Esta você já soltou.'
    mine.got.push(a.i);const all=mine.got.length===list.length,{gold,xp,rank}=e.cfg.prize
    if(all){p.gold+=gold;earn(p,xp);drop(p,rank)}
-   save(p);return all?'Todas no céu! +'+gold+' ouro · +'+xp+' XP · 1 peça':'Lanterna solta · '+mine.got.length+'/'+list.length
+   save(p);return all?(R.lightText?.all||'Todas no céu!')+' +'+gold+' ouro · +'+xp+' XP · 1 peça':(R.lightText?.one||'Lanterna solta')+' · '+mine.got.length+'/'+list.length
   }
  }
  function view(p,t){
   const s=p[F.tale]||{n:0,talk:[]},q=quests[s.n],e=eventAt(t,R)
-  return {realm:R.index,voyage:p.voyage||null,rowing:!!p.rowing,tale:{n:s.n,talk:s.talk,count:q?Math.min(q.goal,Math.max(0,count(p))):0},digs:p[F.digs]||[],done:p.sea||{},lights:e&&p[F.lights]?.slot===e.slot?p[F.lights].got:[],last:p.seaLast||null,
+  return {realm:R.index,voyage:p.voyage||null,rowing:!!p.rowing,tale:{n:s.n,talk:s.talk,count:q?Math.min(q.goal,Math.max(0,count(p))):0},digs:p[F.digs]||[],done:p.sea||{},fell:p.fallAt||0,lights:e&&p[F.lights]?.slot===e.slot?p[F.lights].got:[],last:p.seaLast||null,
    event:e&&{kind:e.kind,isle:e.isle,end:e.end,done:event.slot===e.slot&&event.done},slot:e?.slot,bought:!!e&&p[F.buy]===e.slot,run:expeditions.view(p,t)}
  }
  return {tick(t){minds(t);drive(t);if(!R.index)expeditions.tick(t)},step,action,view,land,herd,
@@ -228,6 +247,6 @@ export function realmsWorld(options){
   tick(t){for(const w of worlds)w.tick(t)},
   step:(p,t)=>at(p.room)?.step(p,t)||false,
   // O embarque diz para qual reino; o resto acontece onde o herói já está.
-  action(p,a,t){const w=a.op==='sail'?worlds[Number.isInteger(a.r)?a.r:0]:at(p.room)||worlds[0];return w?w.action(p,a,t):'Destino desconhecido.'},
+  action(p,a,t){const w=['sail','passage'].includes(a.op)?worlds[Number.isInteger(a.r)?a.r:0]:at(p.room)||worlds[0];return w?w.action(p,a,t):'Destino desconhecido.'},
   view:(p,t)=>(at(p.room)||worlds[0]).view(p,t),open:(p,x,y)=>!!at(p.room)?.open(p,x,y),wake(p){(at(p.room)||worlds[0]).wake(p)}}
 }

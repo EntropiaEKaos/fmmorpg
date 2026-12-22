@@ -39,6 +39,7 @@ Abra [localhost:3000](http://localhost:3000), crie seu herói e pressione **K** 
 - **Terras do Sul**: 70 biomas, 105 criaturas (35 colossos), 14 vilas e 4 capitais. Veja o [guia](docs/TERRAS-DO-SUL.md).
 - **Arquipélago Corsário** (nível 15, só de navio): 12 ilhas, 25 criaturas, eventos, uma masmorra e uma raid em salas por grupo. Veja o [guia](docs/ARQUIPELAGO.md).
 - **Império de Jade** (nível 30, só de navio): 12 regiões, 25 criaturas, Grande Muralha, eventos, uma torre de quatro andares e a raid de Tianlong. Veja o [guia](docs/IMPERIO-DE-JADE.md).
+- **Terra Partida** (nível 45, a pé pelo sul): 12 pedaços sobre o abismo, pontes que caem, correntes de vento, dinossauros, uma masmorra de quatro andares e a raid de Gaia. Veja o [guia](docs/TERRA-PARTIDA.md).
 - **Doze classes**, incluindo Druida, Berserker, Artífice e Oráculo, com subclasses, habilidades de suporte e magias de mira.
 - **Exploração e progressão** com biomas, coleta, runas, fabricação, equipamento e bestiário.
 - **Multijogador** com grupos, raids, chefes mundiais, guildas, canais de chat, amigos, leilões e arenas.

@@ -5,7 +5,7 @@ import {spawn} from 'node:child_process'
 import {DatabaseSync} from 'node:sqlite'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
-for(const f of ['rules','awakening','rites','attributes','journal','lands','isles','jade'])await import('./'+f+'.js')
+for(const f of ['rules','awakening','rites','attributes','journal','lands','isles','jade','terra'])await import('./'+f+'.js')
 const {realmsWorld,eventAt}=await import('./isles.mjs')
 const {expeditions,inHazard,kinds}=await import('./expeditions.mjs')
 const S=rules.jade,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)

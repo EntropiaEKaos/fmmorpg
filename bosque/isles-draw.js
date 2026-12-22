@@ -3,11 +3,14 @@
 const seaRoom=()=>!!p&&rules.atSea(p.room),inIsles=()=>!!p&&rules.inRealm(p.room)
 const onDeck=()=>seaRoom()&&!inIsles()&&p.room<rules.realmTools.EXPEDITION
 const seaOutdoors=()=>seaRoom()&&p.room<rules.realmTools.EXPEDITION
-// Reino onde o herói está. Jade tem o próprio desenho em jade-draw.js.
-const seaRealm=()=>p&&rules.realm(p.room)||rules.isles,inJade=()=>seaRealm()===rules.jade
-const seaNight=t=>Math.max(0,-Math.sin(t/90000))
+// Reino onde o herói está. Fora do mar, vale o Arquipélago.
+const seaRealm=()=>p&&rules.realm(p.room)||rules.isles
+// Cada continente registra aqui as próprias funções de desenho. O Arquipélago é o padrão deste arquivo.
+const realmDraw={},realmArt=()=>realmDraw[seaRealm().key],tallBosses=new Set(['rei','tianlong'])
+const seaLights=()=>{const e=state.isle?.event,S=seaRealm();return e&&!e.done&&S.lightsAt&&S.events.find(a=>a.kind===e.kind)?.lights?S.lightsAt(e.slot).filter(q=>!state.isle.lights.includes(q.i)):[]}
+const seaNight=t=>seaRealm().eternal??Math.max(0,-Math.sin(t/90000))
 // Chuva passa pelo arquipélago por dois minutos a cada nove.
-const seaStorm=t=>{const k=t%540000;return k>120000?0:Math.min(1,k/9000,(120000-k)/9000)}
+const seaStorm=t=>{if(seaRealm().dry)return 0;const k=t%540000;return k>120000?0:Math.min(1,k/9000,(120000-k)/9000)}
 const seaPatterns=new Map()
 function seaPattern(z,i){
  const key=z.ground+i
@@ -40,7 +43,7 @@ function seaWaves(t,color,n=70,speed=0){
 function seaFloor(t){
  const S=rules.isles
  c.save();isoWorld()
- if(inJade()){inIsles()?jadeFloor(t):onDeck()?jadeDeckFloor(t):jadeHallFloor(t);c.restore();return}
+ const D=realmArt();if(D){(inIsles()?D.floor:onDeck()?D.deckFloor:D.hallFloor)(t);c.restore();return}
  if(!inIsles())return void(onDeck()?deckFloor(t):hallFloor(t),c.restore())
  c.fillStyle=seaPattern(seaWater,1200);c.fillRect(p.x-760,p.y-700,1520,1400)
  seaWaves(t,'#c8fbff')
@@ -179,7 +182,7 @@ function islesFolk(t){
 }
 function seaObjects(t){
  const S=rules.isles
- if(inJade())return onDeck()?jadeDeckObjects(t):inIsles()?jadeObjects(t):jadeHallObjects(t)
+ const D=realmArt();if(D)return [...(onDeck()?D.deckObjects:inIsles()?D.objects:D.hallObjects)(t),...realmExit(t)]
  if(onDeck())return deckObjects(t)
  if(!inIsles())return hallObjects(t)
  const list=[...seaLife(t)],e=state.isle?.event,far=(x,y,n=760)=>Math.abs(x-p.x)>n||Math.abs(y-p.y)>n
@@ -229,7 +232,18 @@ function seaPorts(t){
   const jade=R.index===1,[dx,dy,du]=jade?(i?[-52,-30,-62]:[-96,34,-50]):i?[60,-26,40]:[34,-34,52]
   return [{x:s.x+dx,y:s.y+dy,wide:140,service:true,paint:(u,v)=>jade?paintJunk(i?'garca':'dourado',u+du,v,t,{k:.8,left:true}):paintShip(i?'concha':'dama',u+du,v,t,{k:.8})},
    {x:s.x,y:s.y,service:true,paint:(u,v)=>{const near=Math.hypot(p.x-s.x,p.y-s.y)<=62;oval(u,v,11,4,'#08101f77');landScene.paint(landScene.person(jade?'barqueiro':'capitao',i),u,v-(Math.sin(t/520)>.6?1:0),6,1.25);title(u,v-50,(near?'[P] ':R.mark+' ')+s.captain,near?'#89ffbf':gold)}}]
- }))
+ })).concat(rules.realms.flatMap(R=>R.passage&&p.room===R.passage.room&&Math.hypot(p.x-R.passage.x,p.y-R.passage.y)<900?[{x:R.passage.x,y:R.passage.y,wide:90,service:true,paint:(u,v)=>{const near=Math.hypot(p.x-R.passage.x,p.y-R.passage.y)<=70;realmDraw[R.key].gate(u,v,t);title(u,v+18,(near?'[P] ':'')+R.name+' · nível '+R.level,near?'#89ffbf':gold)}}]:[]))
+}
+// A mesma passagem, vista de dentro.
+function realmExit(t){
+ const S=seaRealm(),g=S.passage;if(!g||!inIsles())return []
+ const [x,y]=g.exit,near=Math.hypot(p.x-x,p.y-y)<=70
+ return [{x,y,wide:90,service:true,paint:(u,v)=>{realmDraw[S.key].gate(u,v,t);title(u,v+18,(near?'[P] ':'')+g.outside,near?'#89ffbf':gold)}}]
+}
+// Voo entre pedaços de terra: sobe, gira vento em volta e desce.
+function flightLift(a,x,y,t){
+ const r=a.rowing,k=Math.max(0,Math.min(1,(t-r.start)/(r.end-r.start))),h=Math.sin(k*Math.PI)*105
+ c.globalAlpha=.3;oval(x,y,16-h*.06,5,'#04101c');for(let i=0;i<9;i++){const q=i*.7+t/130;c.globalAlpha=.55;box(x+Math.cos(q)*21,y-h-6+Math.sin(q)*7+i%3*7,7,1,'#e8f8ff')}c.globalAlpha=1;return h
 }
 
 // ---- Bichos.
@@ -247,6 +261,7 @@ function seaAttack(a,t){
 }
 function seaBeast(a,x,y,t){
  const S=rules.realms.find(r=>r.giants[a.sea]||r.creatures[a.sea]),run=state.isle?.run,def=(a.giant?S.giants:S.creatures)[a.sea],hue=def[2][2],hurt=t-a.flash<130,target=a.id===p.target,hit=seaAttack(a,t)
+ if(a.crystal){oval(x,y,17,6,'#08101f77');const k=1+.04*Math.sin(t/260+a.x);c.save();if(hurt)c.filter='brightness(1.8)';landScene.paint(landScene.prop(rules.terra.islands[6].art,'cristal',Math.abs(a.y)%3),x,y,8,k);c.restore();glow(x,y-26,40+6*Math.sin(t/300),'#ffb8f066');title(x,y-66,a.label,'#ffb8f0');box(x-22,y-62,44,4,ink);box(x-21,y-61,42*a.h/a.max,2,'#ffb8f0');return}
  let m=seaPose.get(a.id);if(!m)seaPose.set(a.id,m={x:a.x,y:a.y,at:t,face:1,step:0});if(seaPose.size>260)seaPose.clear()
  const dx=.84*(a.x-m.x)-.54*(a.y-m.y),moved=Math.hypot(a.x-m.x,a.y-m.y)
  if(moved>.4){m.step=t;if(!hit&&Math.abs(dx)>.3)m.face=dx>0?-1:1;m.x=a.x;m.y=a.y}
@@ -272,7 +287,7 @@ function seaBeast(a,x,y,t){
  }
  if(a.prey&&t-(a.alert||0)<900)title(x,y-(big?165:54)-6*Math.sin((t-a.alert)/900*Math.PI),'!','#ff6a4a')
  if(a.shield){c.save();c.globalAlpha=.5+.2*Math.sin(t/200);c.strokeStyle='#c8f4ff';c.lineWidth=3;c.beginPath();c.ellipse(x,y-56,72,78,0,0,7);c.stroke();c.restore()}
- if(big){title(x,y-(['rei','tianlong'].includes(a.sea)?178:152),(a.event!=null?'☠ ':'♛ ')+a.label,hue);const part=a.decoy&&run?.boss?run.boss.h/run.boss.max:a.h/a.max,up=['rei','tianlong'].includes(a.sea)?173:147;box(x-46,y-up,92,6,ink);box(x-45,y-up+1,90*part,4,a.h<a.max*.35?'#ff5a4a':hue)}
+ if(big){title(x,y-(tallBosses.has(a.sea)?178:152),(a.event!=null?'☠ ':'♛ ')+a.label,hue);const part=a.decoy&&run?.boss?run.boss.h/run.boss.max:a.h/a.max,up=tallBosses.has(a.sea)?173:147;box(x-46,y-up,92,6,ink);box(x-45,y-up+1,90*part,4,a.h<a.max*.35?'#ff5a4a':hue)}
  else if(a.h<a.max||target){title(x,y-52,a.label,hue);box(x-18,y-49,36,4,ink);box(x-17,y-48,34*a.h/a.max,2,hue)}
 }
 
@@ -339,7 +354,9 @@ function seaHazards(r,t,room){
   const k=Math.max(0,Math.min(1,(t-q.start)/(q.at-q.start))),gone=t>=q.at?Math.max(0,1-(t-q.at)/450):1,hue=rules.elementColors[q.element]
   if(t<q.start)continue
   c.globalAlpha=(t>=q.at?.75:.2+.25*k)*gone;c.lineCap='butt'
-  if(q.shape==='storm'){
+  if(q.shape==='box'){c.fillStyle='#ff3a3a';c.fillRect(q.x-q.w,q.y-q.h,q.w*2,q.h*2);c.fillStyle=t>=q.at?'#fff':hue;c.fillRect(q.x-q.w*k,q.y-q.h*k,q.w*2*k,q.h*2*k);c.globalAlpha=gone;c.strokeStyle=hue;c.lineWidth=2;c.strokeRect(q.x-q.w,q.y-q.h,q.w*2,q.h*2)}
+  else if(q.shape==='ring'){const w=q.radius-q.inner;c.strokeStyle='#ff3a3a';c.lineWidth=w;c.beginPath();c.arc(q.x,q.y,q.inner+w/2,0,7);c.stroke();c.strokeStyle=t>=q.at?'#fff':hue;c.lineWidth=Math.max(1,w*k);c.beginPath();c.arc(q.x,q.y,q.inner+w/2,0,7);c.stroke()}
+  else if(q.shape==='storm'){
    // Tudo escurece, menos os olhos da tempestade.
    const all=new Path2D(room);for(const e of q.safe){all.moveTo(e.x+e.radius,e.y);all.arc(e.x,e.y,e.radius,0,6.2832)}
    c.globalAlpha=(t>=q.at?.8:.16+.4*k)*gone;c.fillStyle=t>=q.at?'#fff8c0':'#c02a3a';c.fill(all,'evenodd')
@@ -363,7 +380,7 @@ function hallObjects(t){
 // ---- Céu, luzes e clima.
 function seaSky(w,h,t){
  if(!seaRoom())return
- if(inJade())return jadeSky(w,h,t)
+ if(realmArt())return realmArt().sky(w,h,t)
  const S=rules.isles,storm=seaOutdoors()?seaStorm(t):0,z=inIsles()?S.near(p.x,p.y):null
  if(z&&S.on(z,p.x,p.y,1.15)&&!(storm&&z.weather!=='raio'))landSky(w,h,t,z)
  if(storm){c.save();c.globalAlpha=storm;box(0,0,w,h,'#0a1c3038');landSky(w,h,t,{accent:'#dfe8ff',weather:'raio'});c.restore()}
@@ -376,14 +393,15 @@ function seaSky(w,h,t){
  }
 }
 function seaMini(ctx,w,h,x,y,z){
- const S=rules.isles;ctx.fillStyle='#176a84';ctx.fillRect(0,0,w,h);ctx.save();ctx.translate(w/2,h/2);ctx.scale(1/z,1/z);ctx.translate(-x,-y)
- if(inJade()){
-  const S=rules.jade,room=onDeck()?roomPath('junco',(x,y)=>Math.abs(x)<195&&Math.abs(y)<62-Math.max(0,Math.abs(x)-110)*.35-4):!inIsles()&&roomPath('torre'+(state.isle?.run?.hall??0),S.halls[state.isle?.run?.hall??0].open)
-  if(room){ctx.fillStyle='#a87c50';ctx.fill(room)}else jadeMini(ctx)
+ const S=rules.isles;ctx.fillStyle=realmArt()?.back||'#176a84';ctx.fillRect(0,0,w,h);ctx.save();ctx.translate(w/2,h/2);ctx.scale(1/z,1/z);ctx.translate(-x,-y)
+ const D=realmArt()
+ if(D){
+  const S=seaRealm(),room=D.shape()
+  if(room){ctx.fillStyle='#a87c50';ctx.fill(room)}else D.mini(ctx)
   ctx.restore();if(room)return
   ctx.font='bold 11px Arial';ctx.textAlign='center';const mark=(X,Y,s,f)=>{ctx.fillStyle=f;ctx.fillText(s,w/2+(X-x)/z,h/2+(Y-y)/z+4)}
-  mark(S.dock.x,S.dock.y,'⚓','#ffdc72');for(const g of Object.values(S.gates))mark(g.x,g.y,'☠','#c82a2a');for(const q of S.treasures)if(!state.isle?.digs.includes(q.i))mark(q.x,q.y,'♪','#fff6dc')
-  if(state.isle?.event?.kind==='festival')for(const q of S.lightsAt(state.isle.event.slot))if(!state.isle.lights.includes(q.i))mark(q.x,q.y,'●','#ffb84a')
+  if(S.ships.length)mark(S.dock.x,S.dock.y,'⚓','#ffdc72');if(S.passage)mark(...S.passage.exit,'♜','#ffdc72');for(const g of Object.values(S.gates))mark(g.x,g.y,'☠','#e04a3a');for(const q of S.treasures)if(!state.isle?.digs.includes(q.i))mark(q.x,q.y,D.marks,'#fff6dc')
+  for(const f of S.ferries){mark(...f.from,D.hop||'⛵','#dff6ff');mark(...f.to,D.hop||'⛵','#dff6ff')}for(const q of seaLights())mark(q.x,q.y,'●','#ffb84a')
   return
  }
  if(!inIsles()){ctx.fillStyle=onDeck()?'#a87c50':'#58707a';ctx.fill(onDeck()?roomPath('deck',(x,y)=>Math.abs(x)<205&&Math.abs(y)<(x>120?58-(x-120)*.55:58)-4):roomPath('hall'+(state.isle?.run?.hall??0),S.halls[state.isle?.run?.hall??0].open));ctx.restore();return}
@@ -401,12 +419,14 @@ function seaNearest(){
  if(!p)return null
  const S=seaRealm(),near=(x,y,r)=>Math.hypot(p.x-x,p.y-y)<=r
  for(const R of rules.realms)for(const [i,s] of R.ships.entries())if(p.room===s.room&&near(s.x,s.y,62))return {type:'ship',r:R.index,i}
+ for(const R of rules.realms)if(R.passage&&p.room===R.passage.room&&near(R.passage.x,R.passage.y,70))return {type:'passage',r:R.index}
  if(!inIsles()||state.isle?.rowing)return null
  for(const f of S.ferries)if(near(...f.from,42)||near(...f.to,42))return {type:'ferry',i:f.i}
- if(state.isle?.event?.kind==='festival')for(const q of S.lightsAt(state.isle.event.slot))if(near(q.x,q.y,40)&&!state.isle.lights.includes(q.i))return {type:'light',i:q.i}
+ if(S.passage&&near(...S.passage.exit,70))return {type:'passage',r:S.index}
+ for(const q of seaLights())if(near(q.x,q.y,40))return {type:'light',i:q.i}
  for(const s of S.treasures)if(near(s.x,s.y,34)&&!state.isle?.digs.includes(s.i))return {type:'dig',i:s.i}
  const n=S.folk.map(n=>({n,d:Math.hypot(S.folkAt(n,state.now).x-p.x,S.folkAt(n,state.now).y-p.y)})).sort((a,b)=>a.d-b.d)[0]
- if(n.d<=62)return n.n===S.folk[0]?{type:'ship',r:S.index,i:null}:{type:'folk',id:n.n.id}
+ if(n.d<=62)return S.ships.length&&n.n===S.folk[0]?{type:'ship',r:S.index,i:null}:{type:'folk',id:n.n.id}
  for(const [id,g] of Object.entries(S.gates))if(near(g.x,g.y,95))return {type:'gate',id}
  return null
 }
@@ -424,10 +444,12 @@ function seaUse(){const q=seaNearest();
 function pickSea(u,v){
  const S=seaRealm(),spots=[]
  for(const R of rules.realms)R.ships.forEach((s,i)=>p.room===s.room&&spots.push([s.x,s.y,62,{type:'ship',r:R.index,i},24,22]))
+ for(const R of rules.realms)if(R.passage&&p.room===R.passage.room)spots.push([R.passage.x,R.passage.y,70,{type:'passage',r:R.index},44,40])
  if(inIsles()){
-  S.folk.forEach((n,k)=>{const a=S.folkAt(n,state.now);spots.push([a.x,a.y,62,k?{type:'folk',id:n.id}:{type:'ship',r:S.index,i:null},22,20])})
+  S.folk.forEach((n,k)=>{const a=S.folkAt(n,state.now);spots.push([a.x,a.y,62,k||!S.ships.length?{type:'folk',id:n.id}:{type:'ship',r:S.index,i:null},22,20])})
   for(const f of S.ferries)for(const q of [f.from,f.to])spots.push([...q,42,{type:'ferry',i:f.i},28,14])
-  if(state.isle?.event?.kind==='festival')for(const q of S.lightsAt(state.isle.event.slot))if(!state.isle.lights.includes(q.i))spots.push([q.x,q.y,40,{type:'light',i:q.i},18,13])
+  if(S.passage)spots.push([...S.passage.exit,70,{type:'passage',r:S.index},44,40])
+  for(const q of seaLights())spots.push([q.x,q.y,40,{type:'light',i:q.i},18,13])
   for(const s of S.treasures)if(!state.isle?.digs.includes(s.i))spots.push([s.x,s.y,34,{type:'dig',i:s.i},S.index?24:18,S.index?24:3])
   for(const [id,g] of Object.entries(S.gates))spots.push([g.x,g.y,95,{type:'gate',id},58,46])
  }
@@ -467,6 +489,12 @@ function seaPanel(){
   if(p.level<S.level)node(popup,'p',S.name+' pede nível '+S.level+'.')
   return
  }
+ if(q.type==='passage'){
+  const S=rules.realms[q.r],inside=p.room===S.room;node(popup,'b',inside?S.passage.outside:S.name);node(popup,'p',inside?'Caminho de volta':'Passagem · nível '+S.level);node(popup,'hr');node(popup,'p',inside?seaText[S.key].home:seaText[S.key].out[0])
+  seaRow(inside?'Voltar':'Atravessar',inside?S.passage.outside:'Lá dentro, mapa e viagem rápida não funcionam','Atravessar',()=>{send('passage',{r:S.index});closePanel()},!inside&&p.level<S.level)
+  if(!inside&&p.level<S.level)node(popup,'p',S.refuse+' Você está no nível '+p.level+'.')
+  return
+ }
  const S=seaRealm(),T=seaText[S.key]
  if(q.type==='gate'){
   const g=seaGates[q.id];node(popup,'b',g.name);node(popup,'p',g.kind);node(popup,'hr');node(popup,'p',g.text)
@@ -486,43 +514,43 @@ function seaPanel(){
   for(const [j,cost] of rules.shop)seaRow(items[j]+' · você tem '+(p.bag[j]||0),cost+' moedas','Comprar',()=>lifeAction('shop',j,1),p.gold<cost)
   node(popup,'em',T.trader);const open=S.events.find(e=>e.kind===v.event?.kind)?.trade;if(!open)node(popup,'p',T.away)
   else S.trades.forEach((a,i)=>seaRow(a.name,a.price+' moedas · uma compra por visita','Comprar',()=>send('isleTrade',{i}),v.bought||p.gold<a.price))
- }else if(['inês','bao'].includes(n.id)){node(popup,'p',T.digs+v.digs.length+'/'+S.treasures.length+'.');const b=node(popup,'button','Abrir mapa','story-action');b.onclick=()=>panel(2)}
+ }else if(n.id===S.keeper){node(popup,'p',T.digs+v.digs.length+'/'+S.treasures.length+'.');const b=node(popup,'button','Abrir mapa','story-action');b.onclick=()=>panel(2)}
  else seaQuestBlock()
 }
 function seaMap(remote=!inIsles(),S=seaRealm()){
- const jade=S===rules.jade;popup.replaceChildren();const close=node(popup,'button','✕');close.onclick=closePanel;close.setAttribute('aria-label','Fechar mapa')
- node(popup,'b',S.name);node(popup,'p',S.islands.length+(jade?' regiões':' ilhas')+' · nível '+S.level+' · só se chega de navio, em '+S.ships.map(s=>s.port).join(' ou '))
+ const D=realmDraw[S.key],land=!!D,M=D?.map;popup.replaceChildren();const close=node(popup,'button','✕');close.onclick=closePanel;close.setAttribute('aria-label','Fechar mapa')
+ node(popup,'b',S.name);node(popup,'p',S.islands.length+(land?' regiões':' ilhas')+' · nível '+S.level+' · só se chega '+(S.passage?'pela passagem em '+S.passage.outside:'de navio, em '+S.ships.map(s=>s.port).join(' ou ')))
  const a=node(popup,'canvas');a.width=640;a.height=460;a.className='seaChart';a.setAttribute('aria-label','Mapa de '+S.name)
- const g=a.getContext('2d'),k=jade?.19:.186,cy=jade?196:219,X=x=>330+x*k,Y=y=>cy+y*k
- g.fillStyle=jade?'#dfe4d4':'#e8d4a4';g.fillRect(0,0,640,460);for(let i=0;i<900;i++){g.fillStyle=i%2?'#c8a87422':'#fff0c833';g.fillRect(i*197%640,i*131%460,i%9+2,2)}
- if(jade){g.strokeStyle='#5a7a8a44';g.lineWidth=1;for(let j=0;j<15;j++)for(let i=0;i<17;i++){const x=i*42+(j%2)*21,y=j*33+8;for(const r of [15,10,5]){g.beginPath();g.arc(x,y,r,Math.PI,0);g.stroke()}}}
+ const g=a.getContext('2d'),k=M?.k||.186,cy=M?.cy||219,X=x=>330+x*k,Y=y=>cy+y*k
+ g.fillStyle=M?.paper||'#e8d4a4';g.fillRect(0,0,640,460);for(let i=0;i<900;i++){g.fillStyle=i%2?'#c8a87422':'#fff0c833';g.fillRect(i*197%640,i*131%460,i%9+2,2)}
+ if(M?.lore)M.lore(g)
  else{g.strokeStyle='#a8804c55';for(let i=0;i<16;i++){g.beginPath();g.moveTo(70,390);g.lineTo(70+900*Math.cos(i*Math.PI/8),390+900*Math.sin(i*Math.PI/8));g.stroke()}}
  g.save();g.translate(330,cy);g.scale(k,k)
- if(jade){g.strokeStyle='#4a5a50';g.lineWidth=14;g.stroke(islePath(S.coast,.995));jadeMini(g)}
+ if(land)D.mini(g,true)
  else{
   for(const [x,y,u,v] of S.bars){g.strokeStyle='#b08a50';g.lineWidth=40;g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.stroke()}
   g.setLineDash([34,26]);g.lineWidth=8;g.strokeStyle='#a03a2c';for(const f of S.ferries){g.beginPath();g.moveTo(...f.from);g.lineTo(...f.to);g.stroke()}g.setLineDash([])
   for(const z of S.islands){g.fillStyle='#9a7444';g.fill(islePath(z,1.07));g.fillStyle='#f4e0b0';g.fill(islePath(z,.99));g.fillStyle=z.light+'cc';g.fill(islePath(z,.86))}
  }
  g.restore();g.imageSmoothingEnabled=false;for(const z of S.islands){const q=landScene.prop(z.art||z,z.props[1]||z.props[0],1);g.drawImage(q,X(z.x)-22,Y(z.y)-46,46,46*q.height/q.width)}
- g.textAlign='center';for(const z of S.islands){const y=jade?Y(z.y)+16:Y(z.y+z.ry)+14;g.font='bold 12px Georgia';g.lineWidth=3;g.strokeStyle='#f8ecd0';g.strokeText(z.name,X(z.x),y);g.fillStyle='#4a2c1c';g.fillText(z.name,X(z.x),y)}
- if(jade)for(const q of S.portals){g.font='bold 10px Georgia';g.strokeText(q.name,X(q.x),Y(q.y)-9);g.fillStyle='#8a2a1c';g.fillText(q.name,X(q.x),Y(q.y)-9)}
- g.font='17px Arial';for(const q of Object.values(S.gates)){g.fillStyle='#8a1c1c';g.fillText('☠',X(q.x)+24,Y(q.y))}for(const s of S.treasures){const done=state.isle?.realm===S.index&&state.isle.digs.includes(s.i);if(done||jade){g.fillStyle=done?'#8a5c1c':'#4a4a5a';g.fillText(done?'✓':'♪',X(s.x),Y(s.y))}}
+ g.textAlign='center';for(const z of S.islands){const y=land?Y(z.y)+16:Y(z.y+z.ry)+14;g.font='bold 12px Georgia';g.lineWidth=3;g.strokeStyle='#f8ecd0';g.strokeText(z.name,X(z.x),y);g.fillStyle='#4a2c1c';g.fillText(z.name,X(z.x),y)}
+ for(const q of S.portals||[]){g.font='bold 10px Georgia';g.strokeText(q.name,X(q.x),Y(q.y)-9);g.fillStyle='#8a2a1c';g.fillText(q.name,X(q.x),Y(q.y)-9)}
+ g.font='17px Arial';for(const q of Object.values(S.gates)){g.fillStyle='#8a1c1c';g.fillText('☠',X(q.x)+24,Y(q.y))}for(const s of S.treasures){const done=state.isle?.realm===S.index&&state.isle.digs.includes(s.i);if(done||land){g.fillStyle=done?'#8a5c1c':'#4a4a5a';g.fillText(done?'✓':D.marks,X(s.x),Y(s.y))}}
  if(!remote){g.fillStyle='#0a4a8a';g.fillText('▼',X(p.x),Y(p.y));g.font='bold 11px Arial';g.fillText('você',X(p.x),Y(p.y)-15)}
  const e=state.isle?.event;if(e&&!remote)node(popup,'p',e.done?'Evento resolvido.':S.mark+' '+S.events.find(q=>q.kind===e.kind).note+S.islands[e.isle].name+' · '+Math.max(0,Math.ceil((e.end-state.now)/1000))+' s')
- node(popup,'em',jade?'Regiões':'Ilhas');for(const z of S.islands){
-  const f=z.fauna.map(q=>S.creatures[q][0]).concat(z.colossus?'♛ '+S.giants[z.colossus][0]:[]).join(', ')||'Cidade portuária',r=node(popup,'div',null,'row isleRow'),d=node(r,'div',z.name+(z.i?' · Grau '+z.tier:''))
-  const ways=jade?'':' · '+S.ferries.filter(q=>q.a===z.i||q.b===z.i).map(q=>'⛵ '+S.islands[q.a===z.i?q.b:q.a].name).concat([[1,2],[2,3],[4,5],[5,9],[6,7]].filter(q=>q.includes(z.i)).map(q=>'a pé: '+S.islands[q[0]===z.i?q[1]:q[0]].name)).join(', ')
+ node(popup,'em',land?'Regiões':'Ilhas');for(const z of S.islands){
+  const f=z.fauna.map(q=>S.creatures[q][0]).concat(z.colossus?'♛ '+S.giants[z.colossus][0]:[]).join(', ')||(S.passage?'Lugar seguro':'Cidade portuária'),r=node(popup,'div',null,'row isleRow'),d=node(r,'div',z.name+(z.i?' · Grau '+z.tier:''))
+  const ways=land?'':' · '+S.ferries.filter(q=>q.a===z.i||q.b===z.i).map(q=>'⛵ '+S.islands[q.a===z.i?q.b:q.a].name).concat([[1,2],[2,3],[4,5],[5,9],[6,7]].filter(q=>q.includes(z.i)).map(q=>'a pé: '+S.islands[q[0]===z.i?q[1]:q[0]].name)).join(', ')
   node(d,'small',f+ways)
-  if(jade&&!remote){const b=node(d,'button','Caminhar');b.onclick=()=>{closePanel();walkRealm(z)}}
+  if(land&&!remote){const b=node(d,'button','Caminhar');b.onclick=()=>{closePanel();walkRealm(z)}}
  }
 }
 // Caminha pelas estradas: passa por portões e pontes em vez de bater na Muralha.
 let realmRoute=null
 function walkRealm(z){
- const S=seaRealm(),G=40,key=(x,y)=>Math.round(x/G)+','+Math.round(y/G),goal=[z.x,z.y];if(!S.open(...goal))goal[1]-=S.lake?S.lake.ry+40:0
+ const S=seaRealm(),G=40,key=(x,y)=>Math.round(x/G)+','+Math.round(y/G),ok=S.solid||S.open,goal=[z.x,z.y];for(let r=20;r<400&&!ok(...goal);r+=20)for(let i=0;i<12;i++){const u=z.x+r*Math.cos(i*.524),v=z.y+r*Math.sin(i*.524);if(ok(u,v)){goal[0]=u;goal[1]=v;break}}
  const start=[Math.round(p.x/G)*G,Math.round(p.y/G)*G],from=new Map([[key(...start),null]]),q=[start];let end=null
- for(let h=0;h<q.length&&h<9000;h++){const [x,y]=q[h];if(Math.hypot(x-goal[0],y-goal[1])<G){end=[x,y];break}for(const [u,v] of [[G,0],[-G,0],[0,G],[0,-G],[G,G],[-G,-G],[G,-G],[-G,G]]){const X=x+u,Y=y+v,k=key(X,Y);if(from.has(k)||!S.open(X,Y)||!S.open(x+u/2,y+v/2))continue;from.set(k,[x,y]);q.push([X,Y])}}
+ for(let h=0;h<q.length&&h<9000;h++){const [x,y]=q[h];if(Math.hypot(x-goal[0],y-goal[1])<G){end=[x,y];break}for(const [u,v] of [[G,0],[-G,0],[0,G],[0,-G],[G,G],[-G,-G],[G,-G],[-G,G]]){const X=x+u,Y=y+v,k=key(X,Y);if(from.has(k)||!ok(X,Y)||!ok(x+u/2,y+v/2))continue;from.set(k,[x,y]);q.push([X,Y])}}
  if(!end)return tell('Não achei caminho daqui. Chegue mais perto da estrada.')
  const path=[];for(let a=end;a;a=from.get(key(...a)))path.unshift(a)
  realmRoute={room:p.room,path,sent:null};tell('A caminho de '+z.name)
@@ -553,11 +581,11 @@ function syncIsles(old,request){
  }
  if(seaRoom()){
   const q=S.quests[v.tale.n],z=inIsles()&&S.at(p.x,p.y),e=v.event&&!v.event.done&&S.events.find(a=>a.kind===v.event.kind)
-  document.querySelector('header h2').textContent=run?S.halls[run.hall].name:onDeck()?S.ships[(p.room-S.deck)>>1].name:v.rowing?'Mar aberto':z?z.name:S.name
-  if(seaOutdoors())document.querySelector('header div').textContent=(seaStorm(state.now)?'⛈ TEMPORAL':seaNight(state.now)?'☾ NOITE':'☀ DIA')+(e?' · '+S.mark+' '+e.label+(e.lights?' '+v.lights.length+'/'+e.lights:''):'')
+  document.querySelector('header h2').textContent=run?S.halls[run.hall].name:onDeck()?S.ships[(p.room-S.deck)>>1].name:v.rowing?S.row?.air||'Mar aberto':z?z.name:S.name
+  if(seaOutdoors())document.querySelector('header div').textContent=(S.eternal!=null?S.sky:seaStorm(state.now)?'⛈ TEMPORAL':seaNight(state.now)?'☾ NOITE':'☀ DIA')+(e?' · '+S.mark+' '+e.label+(e.lights?' '+v.lights.length+'/'+e.lights:''):'')
   storyName.textContent=q?q.title:S.title;storyHint.textContent=q?q.text:'Todas as missões daqui foram concluídas';storyCount.textContent=q?v.tale.count+'/'+q.goal:''
   const here=z?S.key+z.i:null
-  if(z&&here!==seaHere&&!state.note)tell('◇ '+z.name+(z.i?' · Grau '+z.tier:' · Porto seguro'))
+  if(z&&here!==seaHere&&!state.note)tell('◇ '+z.name+(z.i?' · Grau '+z.tier:S.passage?' · Lugar seguro':' · Porto seguro'))
   if(z)seaHere=here
  }else seaHere=null
  if(old&&old.room!==p.room&&current===25)closePanel()

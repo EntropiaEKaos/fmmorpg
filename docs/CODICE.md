@@ -4,6 +4,21 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
+## 22/12/2026 · Destino
+
+**O que você fez acende o céu. O que você escolhe muda quem você é.**
+
+![Espelho do Crepúsculo, mapa das estrelas e os dois caminhos](imagens/destino.jpg)
+
+- **Mapa das estrelas** em Jornada → Estrelas: 47 estrelas em oito constelações. Elas acendem sozinhas com espécies vistas, mistérios, essências, viagens, torre, fenda, raids e ninhos. O que você já fez conta.
+- **Luz ou Sombra**, a partir do nível 40, no Espelho do Crepúsculo. A Luz protege e cura; a Sombra fere e drena.
+- **O mundo reage**: bichos mansos não fogem da Luz, predadores demoram a notar a Sombra, e a feira dá desconto na hora de cada lado.
+- **Uma habilidade nova** na tecla **'**: Alvorada ou Crepúsculo.
+- Dá para trocar de lado, com espera, prova maior e ouro.
+- Nada disso vale contra outros heróis.
+
+Números em [Destino](DESTINO.md).
+
 ## 22/12/2026 · Disputas
 
 **As vilas do sul agora têm dono, e o dono muda.**

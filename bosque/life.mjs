@@ -155,8 +155,9 @@ function supplies(p,i,buy,town){
  if(buy){
   if(!town)return 'Visite a Feira.'
   if(r.atk&&n)return 'Você já possui esta relíquia.'
-  if(p.gold<r.price)return 'Ouro insuficiente.'
-  p.gold-=r.price
+  const price=rules.fate?.price(p,r.price,Date.now())??r.price
+  if(p.gold<price)return 'Ouro insuficiente.'
+  p.gold-=price
   rules.awardSupply(p,i)
   return 'Compra concluída · '+r.name
  }

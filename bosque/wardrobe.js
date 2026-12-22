@@ -13,6 +13,7 @@ const measure={
  estacao:{text:(_,k)=>'Troque lembranças no festival da '+rules.seasons.list[rules.seasons.shop.find(q=>q.id===k).season].name,of:(p,k)=>rules.seasons.got(p).includes(k)?1:0},
  pista:{text:n=>'Troque '+n+' medalhas de corrida',of:(p,k)=>rules.turf.got(p).includes(k)?rules.turf.shop.find(q=>q.id===k).price:0},
  guerra:{text:n=>'Troque '+n+' marcas de guerra',of:(p,k)=>rules.feud.got(p).includes(k)?rules.feud.shop.find(q=>q.id===k).price:0},
+ ceu:{text:n=>'Acenda '+n+' estrelas',of:p=>rules.zodiac.sum(p)},
  enigmas:{text:n=>'Resolva '+n+' mistérios',of:p=>rules.riddles.done(p).length},
  nivel:{text:n=>'Chegue ao nível '+n,of:p=>p.level}
 }
@@ -22,7 +23,7 @@ const tints=[
  ['Couro','#7a5030','estudo',1],['Pelagem de lobo','#a8b0bc','estudo',10],['Lume','#c8ff6a','fenda',3],['Magma','#ff5a1e','fenda',7],['Cristal','#e0b8ff','fenda',12],
  ['Bruma','#b8c8d8','golpes',3],['Sangue de dragão','#8a1020','golpes',15],['Tecelã','#5a2a6a','visuais',30],['Seda real','#fff0c8','visuais',80],
  ['Fundo do mar','#0a5a7a','raid',1,'trono'],['Céu de jade','#9af0a0','raid',1,'tianlong'],['Coração de Gaia','#ffc85a','raid',1,'gaia'],['Vazio','#1a1030','raid',1,'nihil'],['Ascendente','#fffaf0','nivel',61],
- ['Pétala','#ff8ac0','estacao',1,'petala'],['Vagalume','#d0ff5a','estacao',1,'vagalume'],['Abóbora','#ff7a1a','estacao',1,'abobora'],['Primeira Neve','#e8f6ff','estacao',1,'primeiraneve'],['Segredo','#4a3a8a','enigmas',3],['Poeira de Pista','#c8a878','pista',3,'poeira'],['Faixa do Vencedor','#ff3a5a','pista',8,'faixa'],['Estandarte','#7a1a3a','guerra',12,'estandarte'],['Aço de Cerco','#9ab0c8','guerra',25,'cerco']
+ ['Pétala','#ff8ac0','estacao',1,'petala'],['Vagalume','#d0ff5a','estacao',1,'vagalume'],['Abóbora','#ff7a1a','estacao',1,'abobora'],['Primeira Neve','#e8f6ff','estacao',1,'primeiraneve'],['Segredo','#4a3a8a','enigmas',3],['Poeira de Pista','#c8a878','pista',3,'poeira'],['Faixa do Vencedor','#ff3a5a','pista',8,'faixa'],['Estandarte','#7a1a3a','guerra',12,'estandarte'],['Aço de Cerco','#9ab0c8','guerra',25,'cerco'],['Poeira de Estrela','#c8d4ff','ceu',20],['Meia-Noite Acesa','#2a3a9a','ceu',40]
 ].map(([name,hex,need,n,k])=>({name,hex,need,n,k}))
 const parts=[{key:'a',name:'Manto'},{key:'g',name:'Detalhes'},{key:'h',name:'Cabelo'}]
 const code=o=>[o.slot,o.rank,o.set,o.slot?0:o.kind].join('.')

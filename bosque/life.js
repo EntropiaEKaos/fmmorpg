@@ -365,7 +365,7 @@ function supplyList(town){
  for(const r of list.slice(supplyPage*10,supplyPage*10+10)){
   const n=p.supplies?.[r.id]||0
   let buttons=n?btn(r.atk?(p.relic===r.id?'Remover':'Equipar'):r.contents?'Abrir':'Consumir','supplyUse',r.id):''
-  if(town&&!(n&&r.atk))buttons+=btn('Comprar · '+r.price,'supplyBuy',r.id)
+  if(town&&!(n&&r.atk))buttons+=btn('Comprar · '+rules.fate.price(p,r.price,state.now),'supplyBuy',r.id)
   html+=row(r.name+' × '+n,r.type+' · '+r.text,buttons)
  }
  return html

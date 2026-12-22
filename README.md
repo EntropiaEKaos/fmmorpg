@@ -44,6 +44,7 @@ Abra [localhost:3000](http://localhost:3000), crie seu herói e pressione **K** 
 - **Submundo** (nível 60, por um portal no Bosque de Éldor): 12 círculos no escuro, rio dos mortos com barqueiro, braseiros que ampliam a sua visão, uma masmorra de quatro andares e a raid de Nihil. Veja o [guia](docs/SUBMUNDO.md).
 - **Montanhas e Profundezas** (nível 8, por onze bocas de caverna): 10 serras nas Terras do Sul e, embaixo delas, 24 biomas subterrâneos, 48 criaturas, 10 chefes e vagonetes. Veja o [guia](docs/PROFUNDEZAS.md).
 - **Céu de Éldor**: voe com oito asas sobre rios e serras, lute no ar entre 12 ilhas soltas e suba a Torre Sem Topo, com ranking semanal. Veja [as ilhas](docs/CEU-DE-ELDOR.md) e [o voo e a torre](docs/VOO-E-TORRE.md).
+- **Destino**: escolha Luz ou Sombra no nível 40 e acenda oito constelações com os seus feitos. Veja o [guia](docs/DESTINO.md).
 - **Disputas**: guerra semanal entre guildas por 14 domínios, com cerco de 5 contra 5, baú na arena e bonecos de treino com recorde. Veja o [guia](docs/DISPUTAS.md).
 - **Laços**: casamento com cerimônia, irmandade, carona na montaria, corrida por estação, gestos, foto e correio. Veja o [guia](docs/LACOS.md).
 - **Força interior**: golpes enchem centelhas, e três delas soltam a explosão da sua classe. Um espírito guardião empresta uma habilidade de fora dela. Veja o [guia](docs/FORCA-INTERIOR.md).

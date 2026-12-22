@@ -2,7 +2,7 @@
 
 Gerado por `bosque/wild-codice.mjs`. Não edite à mão: mude `bosque/wild.js` e rode `node wild-codice.mjs`.
 
-304 espécies, duas por região selvagem. Todas têm repouso, preparo e golpe desenhados.
+326 espécies, duas por região selvagem. Todas têm repouso, preparo e golpe desenhados.
 
 ![Espécies](imagens/fauna-1.jpg)
 
@@ -10,12 +10,12 @@ Gerado por `bosque/wild-codice.mjs`. Não edite à mão: mude `bosque/wild.js` e
 
 | Hábito | Como vive | Espécies |
 | --- | --- | --- |
-| Manso | Pasta em bando e foge de gente e de caçadores. | 98 |
-| Curioso | Segue heróis de longe e corre se alguém chega perto demais. | 28 |
-| Bravo | Pasta em paz. Se ferem um, o bando inteiro ataca. | 26 |
-| Caçador | Persegue os mansos da região e quem cruzar o caminho. O bando ataca junto. | 93 |
-| De tocaia | Fica escondido e só aparece quando a vítima está em cima. | 30 |
-| Territorial | Avisa antes de atacar. Quem se afasta a tempo sai ileso. | 29 |
+| Manso | Pasta em bando e foge de gente e de caçadores. | 106 |
+| Curioso | Segue heróis de longe e corre se alguém chega perto demais. | 32 |
+| Bravo | Pasta em paz. Se ferem um, o bando inteiro ataca. | 29 |
+| Caçador | Persegue os mansos da região e quem cruzar o caminho. O bando ataca junto. | 97 |
+| De tocaia | Fica escondido e só aparece quando a vítima está em cima. | 31 |
+| Territorial | Avisa antes de atacar. Quem se afasta a tempo sai ileso. | 31 |
 
 Noturnos dormem de dia e diurnos dormem à noite. Chegar perto demais (58) ou bater acorda. No Submundo não há dia, então ninguém segue horário.
 
@@ -358,6 +358,33 @@ Diário (**L**) → **Fauna viva**. Chegar perto (140) de um bicho visível regi
 | Basilisco-de-cristal | Jardim de Diamante | Caçador | Qualquer |
 | Cabra-de-basalto | Raiz da Montanha | Bravo | Qualquer |
 | Wyrm-de-brasa | Raiz da Montanha | Caçador | Qualquer |
+
+## Céu de Éldor
+
+| Espécie | Região | Hábito | Horário |
+| --- | --- | --- | --- |
+| Pombo-de-seda | Pomar de Vento | Manso | Qualquer |
+| Raposa-de-brisa | Pomar de Vento | Curioso | Qualquer |
+| Ovelha-de-nuvem | Ninhal dos Grifos | Manso | Qualquer |
+| Falcão-de-crista | Ninhal dos Grifos | Caçador | Diurno |
+| Libélula-de-papel | Campo das Pipas | Manso | Qualquer |
+| Texugo-planador | Campo das Pipas | Bravo | Qualquer |
+| Beija-flor-real | Jardim Suspenso | Manso | Diurno |
+| Louva-pétala | Jardim Suspenso | De tocaia | Qualquer |
+| Lontra-da-queda | Cachoeira sem Fundo | Curioso | Qualquer |
+| Carpa-alada | Cachoeira sem Fundo | Manso | Qualquer |
+| Gato-de-mármore | Ruínas Aladas | Curioso | Qualquer |
+| Esfinge-menor | Ruínas Aladas | Territorial | Qualquer |
+| Ouriço-faísca | Forja do Raio | Manso | Qualquer |
+| Lobo-de-bigorna | Forja do Raio | Caçador | Qualquer |
+| Mariposa-lunar | Ilha da Lua | Manso | Noturno |
+| Pantera-de-cratera | Ilha da Lua | Caçador | Noturno |
+| Rato-de-cordame | Cemitério de Balões | Curioso | Qualquer |
+| Urubu-de-lona | Cemitério de Balões | Territorial | Qualquer |
+| Girafa-do-meio-dia | Jardim do Sol | Manso | Qualquer |
+| Escaravelho-solar | Jardim do Sol | Bravo | Qualquer |
+| Cavalo-de-chuva | Olho do Furacão | Bravo | Qualquer |
+| Gavião-do-olho | Olho do Furacão | Caçador | Qualquer |
 
 ![Mais espécies](imagens/fauna-2.jpg)
 

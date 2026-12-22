@@ -1,5 +1,5 @@
 // Gera docs/COMPANHEIROS.md. Rode depois de mudar taming.js ou de acrescentar espécies.
-for(const f of ['rules','awakening','rites','attributes','lands','isles','jade','terra','umbra','mountains','deep','wild','evolution','taming'])await import('./'+f+'.js')
+for(const f of ['rules','awakening','rites','attributes','lands','isles','jade','terra','umbra','mountains','deep','sky','wings','wild','evolution','taming'])await import('./'+f+'.js')
 import {writeFileSync} from 'node:fs'
 const T=rules.tame,W=rules.wild,line=(...c)=>'| '+c.join(' | ')+' |',head=(...n)=>[line(...n),line(...n.map(()=>'---'))]
 const home=q=>q.home==='sul'?rules.provinces[q.place].name:rules.realms.find(r=>r.key===q.home).name,level=q=>T.level({sea:q.key})

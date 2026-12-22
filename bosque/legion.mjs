@@ -8,7 +8,7 @@ export function legion({data,players,mobs,herds,messages,earn,save,persist,works
  const S=data.legion={phase:kept.phase==='exilio'?'exilio':'marcha',wait:Math.max(0,num(kept.wait))||(kept.phase?3*60000:L.march),at:towns.has(kept.at)?kept.at:[...towns.keys()][0],target:null,called:false,
   held:Object.fromEntries(Object.entries(kept.held&&typeof kept.held==='object'?kept.held:{}).filter(([i,h])=>towns.has(+i)&&h).map(([i,h])=>[i,{since:num(h.since)}])),
   resist:Number.isInteger(kept.resist)&&kept.resist>=0&&kept.resist<elements?kept.resist:null,rival:kept.rival&&typeof kept.rival.id==='string'?{id:kept.rival.id,name:String(kept.rival.name),n:Math.max(1,Math.floor(num(kept.rival.n)))}:null,falls:Math.max(0,Math.floor(num(kept.falls)))}
- let siege=null,serial=0,last=0,clock=0;const camps=new Map(),live=p=>!p.room&&!p.match&&!p.down&&!p.out&&!p.rowing
+ let siege=null,serial=0,last=0,clock=0;const camps=new Map(),live=p=>!p.room&&!p.match&&!p.down&&!p.out&&!p.rowing&&!p.aloft
  const around=(o,r)=>[...players.values()].filter(p=>live(p)&&d(p,o)<=r),heldKeys=()=>Object.keys(S.held).map(Number)
  const note=(p,text,t)=>{p.legionNote={text,at:t}}
  function add(z,kind,x,y,extra){

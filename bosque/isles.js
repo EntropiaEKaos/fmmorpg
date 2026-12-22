@@ -1,7 +1,7 @@
 // Arquipélago Corsário: dados e geometria compartilhados entre servidor e navegador.
 // Carregue depois de lands.js. Servidor: isles.mjs e expeditions.mjs. Arte: isles-art.js e isles-draw.js.
 {
-const ROOM=30,DECK=31,EXPEDITION=2_000_000,FAR=3_000_000
+const ROOM=30,DECK=31,EXPEDITION=2_000_000,FAR=3_000_000,HIGH=4_000_000
 // nome | x | y | rx | ry | grau | elemento | escuro | claro | brilho | chão | objetos | clima | nativos | colosso
 const islands=`
 Baía dos Corsários|0|0|350|265|0|0|#7a6238|#b8965a|#ffd27a|duna|palma,barril,bandeira|pena||
@@ -154,11 +154,11 @@ rules.isles={index:0,key:'ilhas',tag:'mar',name:'Arquipélago Corsário',mark:'�
 // ---- Continentes alcançados de navio. Cada um é um "reino" com a mesma estrutura.
 rules.realms=[rules.isles]
 rules.realmTools={edge,on,shore,segment,folkAt,DAY,EXPEDITION,
- // Sala da expedição de número n. Os quatro primeiros reinos dividem a faixa antiga, para salas já salvas continuarem valendo.
- runRoom:(n,realm)=>realm<4?EXPEDITION+4*n+realm:FAR+n}
+ // Sala da expedição de número n. Os quatro primeiros reinos dividem a faixa antiga, para salas já salvas continuarem valendo; Profundezas e Céu têm faixa própria.
+ runRoom:(n,realm)=>realm<4?EXPEDITION+4*n+realm:(realm===4?FAR:HIGH)+n}
 const decks=r=>r.ships.length*2,holds=(r,room)=>room===r.room||room>=r.deck&&room<r.deck+decks(r)
 // Salas de expedição alternam entre os reinos: o resto por 4 diz de qual são.
-rules.realm=room=>room>=EXPEDITION?rules.realms[room>=FAR?4:room%4]||null:rules.realms.find(r=>holds(r,room))||null
+rules.realm=room=>room>=EXPEDITION?rules.realms[room>=HIGH?5:room>=FAR?4:room%4]||null:rules.realms.find(r=>holds(r,room))||null
 // Ligações a pé com o mundo aberto: uma passagem só, ou várias bocas.
 rules.doors=R=>R.mouths||(R.passage?[{...R.passage,i:0,name:R.name,level:R.level}]:[])
 rules.atSea=room=>room>=EXPEDITION||!!rules.realm(room)

@@ -5,14 +5,14 @@ import {spawn} from 'node:child_process'
 import {DatabaseSync} from 'node:sqlite'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
-for(const f of ['rules','awakening','rites','attributes','journal','lands','isles','jade','terra','umbra','mountains','deep'])await import('./'+f+'.js')
+for(const f of ['rules','awakening','rites','attributes','journal','lands','isles','jade','terra','umbra','mountains','deep','sky','wings'])await import('./'+f+'.js')
 const before=[...rules.provinces.flatMap(z=>z.species),...rules.realms.flatMap(r=>[...Object.values(r.creatures),...Object.values(r.giants)].map(a=>a[0]))]
 await import('./wild.js')
 const {wildlife}=await import('./wild.mjs'),{populate}=await import('./atlas.mjs'),{realmsWorld}=await import('./isles.mjs')
 const W=rules.wild,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
 
 // ---- Dados: nomes e chaves únicos, duas espécies por região selvagem.
-assert.equal(W.all.length,304);assert.equal(new Set(W.all.map(q=>q.name)).size,304);assert.equal(new Set(W.all.map(q=>q.key)).size,304);const old=new Set(before);assert.deepEqual(W.all.filter(q=>old.has(q.name)).map(q=>q.name),[])
+assert.equal(W.all.length,326);assert.equal(new Set(W.all.map(q=>q.name)).size,326);assert.equal(new Set(W.all.map(q=>q.key)).size,326);const old=new Set(before);assert.deepEqual(W.all.filter(q=>old.has(q.name)).map(q=>q.name),[])
 for(const z of rules.lands)assert([2,3].includes(z.wildlife.length),z.name)
 for(const R of rules.realms)for(const z of R.islands)assert.equal(z.wildlife?.length||0,z.i?2:0,z.name)
 for(const q of W.all){assert(W.ways[q.way],q.name);assert([null,'n','d'].includes(q.hour),q.name);for(const c of q.colors)assert.match(c,/^#[0-9a-f]{6}$/i,q.name)}
@@ -21,7 +21,7 @@ for(const q of W.all){assert(W.ways[q.way],q.name);assert([null,'n','d'].include
 // ---- Mundo com relógio controlado.
 const mobs=[],nodes=[],players=new Map(),gained=[];populate(mobs,nodes);realmsWorld({players,mobs,nodes,messages:[],stop(){},save(){},earn(){},expeditions:{tick(){},view(){},runs:new Map()}})
 let dice=.1;const life=wildlife({players,mobs,earn:(p,n)=>gained.push(n),random:()=>(dice=(dice*7.13+.317)%1)}),mine=mobs.filter(m=>m.way)
-assert.equal(new Set(mobs.map(m=>m.id)).size,mobs.length);assert.equal(life.groups.length,138);for(const q of W.all)assert(mine.some(m=>m.sea===q.key),'não nasceu: '+q.name)
+assert.equal(new Set(mobs.map(m=>m.id)).size,mobs.length);assert.equal(life.groups.length,149);for(const q of W.all)assert(mine.some(m=>m.sea===q.key),'não nasceu: '+q.name)
 for(const g of life.groups)for(const m of g.own){assert(g.ok(m.x,m.y),m.label);assert(m.meek&&m.reach===0);for(const o of g.others)assert(dist(o,m)>25,m.label)}
 for(const m of mine)for(const [x,y] of [...rules.realms.filter(r=>r.passage&&!r.passage.room).map(r=>[r.passage.x,r.passage.y])])if(m.atlas!=null)assert(Math.hypot(m.x-x,m.y-y)>120,m.label)
 for(const v of rules.villages)for(const m of mine)if(m.atlas===v.i)assert(dist(m,v)>v.radius+20,m.label+' na vila')
@@ -70,7 +70,7 @@ const fresh=g=>{for(const m of g.own){const s=life.minds.get(m);[m.x,m.y]=s.home
 for(const g of life.groups){Object.assign(p,{room:g.room||0,x:g.x,y:g.y});run(6000);for(const m of g.own)if(m.h>0)assert(g.ok(m.x,m.y),m.label+' em '+g.zone.name)}
 // Quem visita todo mundo completa o bestiário, e cada espécie só rende uma vez.
 for(const g of life.groups)for(const key of g.zone.wildlife){fresh(g);const m=g.own.find(o=>o.sea===key&&o.h>0);if(m){visit(g,m,40);run(1500,()=>visit(g,m,40))}}
-assert.deepEqual(W.all.filter((q,i)=>!W.seen(p,i)).map(q=>q.name),[]);assert.equal(gained.length,304);assert(gained.every(n=>n>0))
+assert.deepEqual(W.all.filter((q,i)=>!W.seen(p,i)).map(q=>q.name),[]);assert.equal(gained.length,326);assert(gained.every(n=>n>0))
 // ---- Arte: todo corpo e toda peça citados existem na oficina.
 {
  const art=readFileSync(new URL('wild-art.js',import.meta.url),'utf8'),plans=new Set([...art.matchAll(/^  (\w+)\(d,q\)\{/gm)].map(a=>a[1])),flags=new Set([...art.matchAll(/has\('(\w+)'\)|q\.has\('(\w+)'\)|k===?'(\w+)'/g)].flatMap(a=>a.slice(1).filter(Boolean)))
@@ -88,4 +88,4 @@ try{
  let r;for(let i=0;i<12;i++){r=await post({token});await wait(100)}assert(r.mobs.some(a=>a.sea===m.sea));assert(W.seen(me(r),W.index(m.sea)),'não registrou');const kept=me(r).fauna;assert(me(r).sighting);await down();await boot();r=await post({token});assert(W.seen(me(r),W.index(m.sea)));assert(kept)
  for(const a of r.mobs)assert(!('home' in a&&a.way),'estado interno no ar')
 }finally{child?.kill();await wait(200);rmSync(dir,{recursive:true,force:true})}
-console.log('Fauna viva: 304 espécies, 138 regiões, fuga, caça, tocaia, aviso, sono, filhotes, bestiário e reinício OK')
+console.log('Fauna viva: 326 espécies, 149 regiões, fuga, caça, tocaia, aviso, sono, filhotes, bestiário e reinício OK')

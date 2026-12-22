@@ -8,7 +8,7 @@ Fica em **Diário (L) → Caderno**. Nada daqui vale em área PvP.
 
 ## Estudo
 
-Cada uma das 304 espécies da [fauna viva](BESTIARIO.md) tem três etapas. Abates antigos contam.
+Cada uma das 326 espécies da [fauna viva](BESTIARIO.md) tem três etapas. Abates antigos contam.
 
 | Etapa | Abates | Pontos |
 | --- | --- | --- |

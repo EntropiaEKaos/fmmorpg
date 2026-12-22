@@ -6,7 +6,7 @@ import {DatabaseSync} from 'node:sqlite'
 import {mkdtempSync,rmSync,readFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
-for(const f of ['rules','awakening','rites','attributes','evolution','journal','grimoire','lands','isles','jade','terra','umbra','mountains','deep','realmlife','riddles'])await import('./'+f+'.js')
+for(const f of ['rules','awakening','rites','attributes','evolution','journal','grimoire','lands','isles','jade','terra','umbra','mountains','deep','sky','wings','realmlife','riddles'])await import('./'+f+'.js')
 const {riddles}=await import('./riddles.mjs'),R=rules.riddles;let id=0
 const make=(o={})=>({id:'h'+ ++id,name:'H'+id,room:0,x:0,y:0,gold:0,xp:0,bag:Array(22).fill(5),stock:Array(9).fill(5),mount:-1,at:0,...o}),setup=(seed,...list)=>{const data={riddles:{seed}},news=[],players=new Map(list.map(p=>[p.id,p]));return {data,news,players,r:riddles({data,players,messages:news,earn:(p,n)=>p.xp+=n,save(){},persist(){}})}}
 const night=()=>{let t=3e12;while(Math.sin(t/90000)>-.5)t+=1000;return t},go=(p,o)=>Object.assign(p,{x:o.x,y:o.y})

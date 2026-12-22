@@ -25,7 +25,7 @@ Um herói novo não vê mais todos os botões de uma vez. Maia, a Capitã Lia e 
 | 8 | O recado | Siga o portão a oeste e chegue à Vila do Cedro. | — | Cidades |
 | 9 | A capitã | Fale com Lia e aceite um contrato. | — | Jornada |
 | 10 | Quatro patas | Chegue ao nível 3. Depois monte com Shift + R. | Provisões para a estrada: 5 poções e 60 moedas. | Crônicas, Casa de Leilões |
-| 11 | Além do rio | Siga para o sul até a vila Espiga Alta e cumprimente os moradores. | — | Guildas, Expedições |
+| 11 | Além do rio | Siga para o sul até a vila Espiga Alta e cumprimente os moradores. | — | Guildas, Expedições,  |
 | 12 | O que os bichos sabem | Chegue perto de 3 espécies diferentes, sem lutar. | — | Abas avançadas do Diário e da Jornada |
 | 13 | Caderno em branco | Abra o Diário (L), aba Caderno, e escolha a presa do dia. | — | — |
 

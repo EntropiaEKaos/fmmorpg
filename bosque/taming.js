@@ -21,7 +21,7 @@ const RIDERS=['quad','dino','lagarto','ave','peixe','foca'],T=rules.tame={
  rideable(key){const [plan,...parts]=rules.wild.get(key).spec.split(' ');return RIDERS.includes(plan)&&parts.includes('grande')},
  canRide:b=>!!b&&b.lv>=T.rideLevel&&T.rideable(b.key),
  // Montar só ao ar livre e longe do PvP.
- rideArea:p=>!p.match&&!p.down&&!p.out&&!p.rowing&&(rules.inRealm(p.room)||!p.room&&!rules.zone(p)),
+ rideArea:p=>!p.match&&!p.down&&!p.out&&!p.rowing&&!p.aloft&&(rules.inRealm(p.room)||!p.room&&!rules.zone(p)),
  riding:p=>!!p.pal?.ride&&T.rideArea(p),
  speed:b=>6+Math.min(1.5,b.lv*.05)+(b.rare?.25:0),
  damage:b=>.18+b.lv*.008+(b.rare?.04:0),

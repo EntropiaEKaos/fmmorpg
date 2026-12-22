@@ -8,7 +8,7 @@ function wave(r,api,n,far=0){
  const f=R.foe(r.grade);for(let i=0;i<n;i++){const [x,y]=spots[(i+far)%spots.length],spot=[[x,y],[x*.7,y*.7],[x*.4,y*.4]].find(q=>api.open(r,...q))||[0,0];api.spawn(r,r.theme.crew[i%2],...spot,{hp:f.hp,power:f.power,element:r.element})}
 }
 // Golpes de chefe. Todos aparecem no chão antes.
-const moves={
+export const riftMoves={
  chuva(r,t,api,group,b,hit){for(const q of api.pick(group,3)){api.hazard(r,t,1500,{x:q.x,y:q.y,radius:38,element:r.element,damage:hit,of:b.id});api.hazard(r,t,2300,{x:q.x+api.random()*90-45,y:q.y+api.random()*90-45,radius:30,element:r.element,damage:hit})}},
  aneis(r,t,api,group,b,hit){for(let i=0;i<3;i++)api.hazard(r,t,1300+i*650,{shape:'ring',x:b.x,y:b.y,inner:i*62,radius:i*62+54,element:r.element,damage:hit,of:b.id})},
  ondas(r,t,api,group,b,hit){const gap=Math.floor(api.random()*4);for(let i=0;i<5;i++)if(i!==gap&&i!==gap+1)api.hazard(r,t,2000,{shape:'line',x:-260,y:-92+i*46,u:260,v:-92+i*46,radius:21,element:r.element,damage:hit,of:b.id})},
@@ -63,8 +63,8 @@ export const riftScripts={fenda:{
   if(r.echo&&t>=r.echo.at){for(const h of r.echo.list)api.hazard(r,t,1000,{...h,damage:Math.round(h.damage*.5)});r.echo=null}
   if(!r.dash)api.chase(r,b,group,1.3)
   if(t<r.next||!group.length)return
-  const from=r.hazards.length,low=b.h<b.max*.5,move=r.theme.moves[r.turn++%3];moves[move](r,t,api,group,b,f.hit)
-  if(low&&r.grade>=5&&move!=='chuva')moves.chuva(r,t,api,api.pick(group,1),b,Math.round(f.hit*.8))
+  const from=r.hazards.length,low=b.h<b.max*.5,move=r.theme.moves[r.turn++%3];riftMoves[move](r,t,api,group,b,f.hit)
+  if(low&&r.grade>=5&&move!=='chuva')riftMoves.chuva(r,t,api,api.pick(group,1),b,Math.round(f.hit*.8))
   if(has(r,'eco')&&move!=='chamado')r.echo={at:t+2100,list:r.hazards.slice(from).map(({shape,x,y,u,v,radius,inner,element,damage})=>({shape,x,y,u,v,radius,inner,element,damage}))}
   r.next=t+(low&&has(r,'furia')?2900:low?3700:4300)
  }

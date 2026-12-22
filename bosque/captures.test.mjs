@@ -5,7 +5,7 @@ import {DatabaseSync} from 'node:sqlite'
 import {mkdtempSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
-for(const f of ['rules','awakening','rites','attributes','evolution','journal','grimoire','lands','isles','jade','terra','umbra','mountains','deep','wild','taming','nature','hunt','rifts','captures'])await import('./'+f+'.js')
+for(const f of ['rules','awakening','rites','attributes','evolution','journal','grimoire','lands','isles','jade','terra','umbra','mountains','deep','sky','wings','wild','taming','nature','hunt','rifts','captures'])await import('./'+f+'.js')
 const {captures,strikeBoost,strikeGuard}=await import('./captures.mjs'),{together,walkOut,walkIn}=await import('./together.mjs'),{expeditions}=await import('./expeditions.mjs')
 const C=rules.captures,W=rules.together
 // Todo colosso e chefe ensina um golpe, menos os que já dão poder de reino.

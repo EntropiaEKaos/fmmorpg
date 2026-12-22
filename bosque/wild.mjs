@@ -170,7 +170,7 @@ export function wildlife({players,mobs,earn=()=>{},random=Math.random}){
   if(t-last<100)return
   last=t
   const now=new Map(),close=(g,p)=>g.atlas!=null?!p.room&&!p.match&&Math.abs(g.x-p.x)<980&&Math.abs(g.y-p.y)<920:p.room===g.room&&Math.abs(g.x-p.x)<g.rx+620&&Math.abs(g.y-p.y)<g.ry+620
-  for(const p of players.values())if(!p.down&&!p.out&&!p.rowing&&(rules.inRealm(p.room)||!p.room&&rules.inSouth(p.x,Math.max(p.y,911))))for(const g of groups)if(close(g,p)){if(!now.has(g))now.set(g,[]);now.get(g).push(p)}
+  for(const p of players.values())if(!p.down&&!p.out&&!p.rowing&&!p.aloft&&(rules.inRealm(p.room)||!p.room&&rules.inSouth(p.x,Math.max(p.y,911))))for(const g of groups)if(close(g,p)){if(!now.has(g))now.set(g,[]);now.get(g).push(p)}
   for(const g of active)if(!now.has(g))for(const m of g.own)if(!m.blast){calm(m,true);mood(m);delete m.prey}
   active=new Set(now.keys())
   for(const [g,people] of now){

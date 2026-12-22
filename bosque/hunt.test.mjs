@@ -5,7 +5,7 @@ import {DatabaseSync} from 'node:sqlite'
 import {mkdtempSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
-for(const f of ['rules','awakening','rites','attributes','evolution','journal','grimoire','lands','isles','jade','terra','umbra','mountains','deep','wild','taming','nature'])await import('./'+f+'.js')
+for(const f of ['rules','awakening','rites','attributes','evolution','journal','grimoire','lands','isles','jade','terra','umbra','mountains','deep','sky','wings','wild','taming','nature'])await import('./'+f+'.js')
 const {hunting,huntStrike,huntGuard}=await import('./hunt.mjs'),{wildlife}=await import('./wild.mjs')
 const H=rules.hunt,W=rules.wild,DAY=86400000,WEEK=7*DAY
 const make=(o={})=>({id:'p',name:'Eu',job:0,race:1,level:80,room:0,x:0,y:0,hp:900,xp:0,gold:0,talents:[0,0,0],bag:Array(22).fill(0),stock:Array(9).fill(0),pack:[],worn:[],path:-1,depth:0,practice:Array(9).fill(0),mount:-1,book:{},kills:0,gathers:0,crafts:0,...o})

@@ -5,6 +5,8 @@ const dist=(p,a)=>Math.hypot(p.x-a.x,p.y-a.y)
 import {wardDamage} from './grimoire.mjs'
 import {huntGuard} from './hunt.mjs'
 
+// Quem voa e quem está no chão não se alcançam. Sem wings.js, todos estão no chão.
+const reach=(p,m)=>globalThis.rules?.wings?rules.wings.reach(p,m):true
 export function defend(p,t){
  return p.guard>t?.35:1
 }
@@ -88,7 +90,7 @@ export function encounters({players,mobs,stop,home,same,enemies,act,messages,onH
  if(t<m.blast.at)continue
  const b=m.blast
  for(const a of players.values()){
- if(a.down||a.out||!same(a,m)||dist(a,b)>b.radius)continue
+ if(a.down||a.out||!same(a,m)||!reach(a,m)||dist(a,b)>b.radius)continue
  a.hp-=wardDamage(a,receivedDamage(a,rules.resisted(huntGuard(a,m,Math.ceil(b.damage*defend(a,t)),t),rules.battleStats(a),rules.affinity(m)),t,players.values()),t);a.flash=t
  if(a.hp<=0){if(a.room===10)a.bag[2]-=Math.ceil(a.bag[2]/4);down(a,t)}
  }
@@ -98,7 +100,7 @@ export function encounters({players,mobs,stop,home,same,enemies,act,messages,onH
  if(t<(m.nextBlast||0))continue
  const crowd=halls.get(m.room??0);if(!crowd)continue
  const range=m.strike?.range??(m.name?200:m.colossus?185:110);let target=null,near=range
- for(const p of crowd){const dx=p.x-m.x;if(dx>near||dx< -near)continue;const n=dist(p,m);if(n<near&&same(p,m)){near=n;target=p}}
+ for(const p of crowd){const dx=p.x-m.x;if(dx>near||dx< -near)continue;const n=dist(p,m);if(n<near&&same(p,m)&&reach(p,m)){near=n;target=p}}
  if(!target)continue
  const rage=m.h<m.max*.35, middle=m.name&&m.h<=m.max*.7
  const damage=Math.round((m.power??(m.elite?21:13))*(rage?1.5:1))

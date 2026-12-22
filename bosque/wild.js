@@ -179,7 +179,7 @@ for(const [key,text] of Object.entries(realms)){
  lines.forEach((line,j)=>{const z=R.islands[j+1],list=read(line,key+(j+1),z.accent);add(z,list,{home:R.key,place:z.i});for(const q of list)R.creatures[q.key]=row(q)})
 }
 // Espécies acrescentadas depois da primeira leva. Só cresce no fim: a posição é o que fica salvo no herói.
-// Formato: lugar:região;Nome,corpo e peças,cor,detalhe,hábito. Lugar é sul (com o número da província), ilhas, jade, terra, umbra ou fundo.
+// Formato: lugar:região;Nome,corpo e peças,cor,detalhe,hábito. Lugar é sul (com o número da província), ilhas, jade, terra, umbra, fundo ou ceu.
 const later=[
  'sul:38;Cabra-montês do chá,quad chifre barba musgo perna,#a89878,#7aa05a,m','sul:46;Gavião-da-serra,ave voa bicao listra garra,#8a6a4a,#e8d8b0,hd',
  'sul:47;Íbex-cinza,quad grande chifre barba,#8a9094,#d8dcdc,b','sul:41;Lince-da-pedra,quad orelha juba pinta dente,#9a968c,#5a5650,hn',
@@ -192,13 +192,26 @@ const later=[
  'sul:97;Carneiro-caveira,quad chifre caveira osso juba,#a89c88,#f4ecd8,b','sul:103;Abutre-coroado,ave perna bicao coroa juba,#5a4c4c,#e8d8c0,h',
  'sul:101;Alpaca-celeste,quad perna pescoco juba brilho,#b8b8e8,#fff4c8,m','sul:93;Serpe-das-nuvens,cobra asa crista dente brilho,#7a88d0,#fff0c0,h'
 ]
-// Visitantes de estação: a terceira parte é a estação (0 a 3) em que aparecem. Ficam sempre no fim da lista.
+// Visitantes de estação: a terceira parte é a estação (0 a 3) em que aparecem. A posição delas na lista não muda.
 later.push(
  'sul:40;Cervo-em-flor,quad grande galhada barba brilho,#e8b8c8,#fff0f6,md;0','sul:44;Fada-mariposa,inseto voa asa brilho mini,#ffb0e0,#fff6ff,cd;0',
  'sul:57;Leão-do-estio,quad grande juba dente chama,#e8a030,#fff0a0,hd;1','sul:42;Besouro-lanterna,inseto casco lanterna brilho,#3a5a2c,#d8ff6a,cn;1',
  'sul:37;Porco-abóbora,quad redonda presa musgo,#d8702c,#6a8a3a,b;2','sul:45;Raposa-de-folhas,quad orelha rabao musgo,#c84a24,#f0b04a,h;2',
  'sul:67;Lobo-de-gelo-velho,quad grande cristal juba dente,#a8d0e8,#ffffff,h;3','sul:64;Coelho-das-neves,quad mini orelhao pompom,#f4faff,#a8d8f0,m;3')
-later.forEach((line,n)=>{const [where,one,season]=line.split(';'),[home,i]=where.split(':'),R=rules.realms.find(r=>r.key===home),z=R?R.islands[i]:rules.provinces[i],[q]=read(one,'novo'+n,z.accent);q.key='novo'+n;Object.assign(q,{home,place:z.i,...(season?{season:+season}:{})});z.wildlife.push(q.key);all.push(q);(R||rules.southWild).creatures[q.key]=row(q)})
+// Fauna do Céu de Éldor. Espécie nova continua entrando daqui para baixo.
+later.push(
+ 'ceu:1;Pombo-de-seda,ave barriga pompom,#e8d8f0,#ffb0a0,m','ceu:1;Raposa-de-brisa,quad orelha rabao juba,#e0a878,#fff4e0,c',
+ 'ceu:2;Ovelha-de-nuvem,quad juba mini chifre,#ffffff,#c8d0e0,m','ceu:2;Falcão-de-crista,ave voa bicao crista listra,#8a6a3a,#fff0c0,hd',
+ 'ceu:3;Libélula-de-papel,voador libelula listra,#e8f0c0,#e8583a,m','ceu:3;Texugo-planador,quad baixo asinha focinho listra,#6a6a70,#f0f0e8,b',
+ 'ceu:4;Beija-flor-real,ave voa mini bicao leque,#2a9a7a,#ff80c0,md','ceu:4;Louva-pétala,inseto garra floreira antena,#e890b8,#d8f0a0,t',
+ 'ceu:5;Lontra-da-queda,quad baixo rabao barriga focinho,#6a5040,#e8d0b0,c','ceu:5;Carpa-alada,peixe asa barba brilho,#e87a4a,#fff0e0,m',
+ 'ceu:6;Gato-de-mármore,quad orelha rabofino placa,#d8d8e4,#8890b0,c','ceu:6;Esfinge-menor,quad asa coroa rabofino,#b8a888,#e8f0ff,r',
+ 'ceu:7;Ouriço-faísca,rolo espinho brilho focinho,#4a5080,#fff07a,m','ceu:7;Lobo-de-bigorna,quad grande placa dente orelha,#4a4c5c,#a8b0d0,h',
+ 'ceu:8;Mariposa-lunar,voador antena brilho juba,#c8d0ff,#ffffff,mn','ceu:8;Pantera-de-cratera,quad redonda rabofino pinta dente,#2c3060,#a0a8e8,hn',
+ 'ceu:9;Rato-de-cordame,quad mini redonda rabofino bolsa,#8a7058,#e8c8a0,c','ceu:9;Urubu-de-lona,ave perna bicao remendo,#5a4a44,#d8a880,r',
+ 'ceu:10;Girafa-do-meio-dia,quad perna pescoco pinta cornos,#f0c050,#a86a2c,m','ceu:10;Escaravelho-solar,inseto casco chama brilho,#e08a28,#fff0a0,b',
+ 'ceu:11;Cavalo-de-chuva,quad perna juba nevoa crista,#7a90b0,#e8f8ff,b','ceu:11;Gavião-do-olho,ave voa grande bicao olhao,#3c4c70,#a8f0ff,h')
+later.forEach((line,n)=>{const [where,one,season]=line.split(';'),[home,i]=where.split(':'),R=rules.realms.find(r=>r.key===home);if(!R&&home!=='sul')return;const z=R?R.islands[i]:rules.provinces[i],[q]=read(one,'novo'+n,z.accent);z.wildlife??=[];q.key='novo'+n;Object.assign(q,{home,place:z.i,...(season?{season:+season}:{})});z.wildlife.push(q.key);all.push(q);(R||rules.southWild).creatures[q.key]=row(q)})
 const order=new Map(all.map((q,i)=>[q.key,i]))
 const byKey=new Map(all.map(q=>[q.key,q]))
 rules.wild={ways,all,zone:q=>q.home==='sul'?rules.provinces[q.place]:rules.realms.find(r=>r.key===q.home).islands[q.place],

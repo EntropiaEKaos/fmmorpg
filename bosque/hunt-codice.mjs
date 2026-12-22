@@ -1,5 +1,5 @@
 // Gera docs/CADERNO-DO-CACADOR.md. Rode depois de mudar hunt.js.
-for(const f of ['rules','awakening','rites','attributes','evolution','lands','isles','jade','terra','umbra','mountains','deep','wild','taming','nature','hunt'])await import('./'+f+'.js')
+for(const f of ['rules','awakening','rites','attributes','evolution','lands','isles','jade','terra','umbra','mountains','deep','sky','wings','wild','taming','nature','hunt'])await import('./'+f+'.js')
 import {writeFileSync} from 'node:fs'
 const H=rules.hunt,line=(...c)=>'| '+c.join(' | ')+' |',head=(...n)=>[line(...n),line(...n.map(()=>'---'))]
 const out=['# Caderno do Caçador','','Gerado por `bosque/hunt-codice.mjs`. Não edite à mão: mude `bosque/hunt.js` e rode `node hunt-codice.mjs`.','',

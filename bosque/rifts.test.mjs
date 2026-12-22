@@ -5,7 +5,7 @@ import {DatabaseSync} from 'node:sqlite'
 import {mkdtempSync,rmSync,readFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
-for(const f of ['rules','awakening','rites','attributes','evolution','journal','grimoire','lands','isles','jade','terra','umbra','mountains','deep'])await import('./'+f+'.js')
+for(const f of ['rules','awakening','rites','attributes','evolution','journal','grimoire','lands','isles','jade','terra','umbra','mountains','deep','sky','wings'])await import('./'+f+'.js')
 const {expeditions}=await import('./expeditions.mjs'),S=rules.deep,G=rules.rifts,A=rules.allies,DAY=864e5,WEEK=7*DAY,d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
 // ---- Dados.
 for(const z of G.themes){assert(S.islands[z.isle]);assert(z.crew.every(k=>S.creatures[k]));assert(S.giants[z.boss]);assert.equal(z.moves.length,3)}

@@ -1,5 +1,5 @@
 // Gera docs/GOLPES-DE-CHEFE.md. Rode depois de mudar captures.js.
-for(const f of ['rules','awakening','rites','attributes','evolution','lands','mountains','isles','jade','terra','umbra','deep','captures'])await import('./'+f+'.js')
+for(const f of ['rules','awakening','rites','attributes','evolution','lands','mountains','isles','jade','terra','umbra','deep','sky','wings','captures'])await import('./'+f+'.js')
 import {writeFileSync} from 'node:fs'
 const C=rules.captures,W=rules.together,line=(...c)=>'| '+c.join(' | ')+' |',head=(...n)=>[line(...n),line(...n.map(()=>'---'))]
 const total=C.list.reduce((n,q)=>n+C.bosses(q.key).length,0)

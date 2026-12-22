@@ -37,13 +37,13 @@ export function wildlife({players,mobs,earn=()=>{},random=Math.random}){
   for(const m of g.others)if(g.atlas!=null&&m.variant!==1)minds.set(m,{home:[m.x,m.y],think:0,goal:null})
   groups.push(g)
  }
- const doors=[...rules.routes.filter(r=>r.to===0||r.from>=19).map(r=>[r.u,r.v]),...rules.realms.filter(r=>r.passage&&!r.passage.room).map(r=>[r.passage.x,r.passage.y])]
+ const doors=[...rules.routes.filter(r=>r.to===0||r.from>=19).map(r=>[r.u,r.v]),...rules.realms.flatMap(r=>rules.doors(r)).filter(g=>!g.room).map(g=>[g.x,g.y])]
  for(const z of rules.lands){
-  const ok=(x,y)=>rules.province(x,y)===z&&!(z.village&&Math.hypot(x-z.x,y-z.y)<172)&&Math.hypot(x-z.monument.x,y-z.monument.y)>70
+  const ok=(x,y)=>rules.province(x,y)===z&&!rules.peakAt?.(x,y,14)&&!(z.village&&Math.hypot(x-z.x,y-z.y)<172)&&Math.hypot(x-z.monument.x,y-z.monument.y)>70
   settle({zone:z,atlas:z.i,tier:z.tier,x:z.x,y:z.y,rx:470,ry:410,seed:z.i*1.3,ok,has:m=>m.atlas===z.i},(x,y)=>ok(x,y)&&ok(x+30,y)&&ok(x-30,y)&&ok(x,y+30)&&ok(x,y-30)&&!(z.village&&Math.hypot(x-z.x,y-z.y)<225)&&Math.hypot(x-z.monument.x,y-z.monument.y)>145&&doors.every(q=>Math.hypot(q[0]-x,q[1]-y)>190))
  }
  for(const R of rules.realms){
-  const solid=R.solid||R.open,spots=[...Object.values(R.gates).map(g=>[g.x,g.y,150]),...R.ferries.flatMap(f=>[f.from,f.to]).map(q=>[...q,120]),...(R.passage?[[...R.passage.exit,200]]:[]),[R.haven.x,R.haven.y,R.haven.radius+40],[R.port.x,R.port.y,260]]
+  const solid=R.solid||R.open,spots=[...Object.values(R.gates).map(g=>[g.x,g.y,150]),...R.ferries.flatMap(f=>[f.from,f.to]).map(q=>[...q,120]),...rules.doors(R).map(g=>[...g.exit,R.mouths?120:200]),[R.haven.x,R.haven.y,R.haven.radius+40],[R.port.x,R.port.y,260]]
   for(const z of R.islands)if(z.i){
    const ok=(x,y)=>solid(x,y)&&(!R.strict||R.near(x,y)===z)
    settle({zone:z,realm:R,room:R.room,isle:z.i,tier:z.tier,element:z.element,x:z.x,y:z.y,rx:z.rx,ry:z.ry,seed:z.seed+1,ok,has:m=>m.room===R.room&&m.isle===z.i},(x,y)=>ok(x,y)&&ok(x+24,y)&&ok(x-24,y)&&ok(x,y+24)&&ok(x,y-24)&&spots.every(([u,v,r])=>Math.hypot(u-x,v-y)>r))

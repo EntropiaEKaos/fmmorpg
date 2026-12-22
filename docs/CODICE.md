@@ -4,6 +4,20 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
+## 22/12/2026 · Montanhas e Profundezas
+
+**As Terras do Sul ganharam dez serras, e embaixo delas há um continente inteiro no escuro.**
+
+![Serras, bocas de caverna e biomas subterrâneos](imagens/cavernas.jpg)
+
+- **Montanhas:** 48 maciços sólidos em dez serras, com passos entre eles. Quem anda contra a pedra contorna pela base. Elas aparecem no mapa e no minimapa.
+- **Bocas de caverna:** onze entradas, a primeira no nível 8, ao sul do Bosque de Éldor. Todas se ligam por baixo, então dá para entrar por uma e sair por outra.
+- **Profundezas:** 24 biomas subterrâneos e a Vila Candeia, cada um com a própria luz. Vagonetes atravessam a rocha de graça. Aguarde o fim da travessia antes de usar outra passagem ou interagir.
+- **Criaturas:** 48 novas e 10 chefes, com missões, veios raros e quatro eventos.
+- **Fauna viva:** mais 68 espécies, 48 no subterrâneo e 20 nas montanhas. São 296 no total, e todas podem ser domadas.
+
+Mapa, níveis e tabelas em [Profundezas](PROFUNDEZAS.md).
+
 ## 22/12/2026 · Revisão da fauna e evolução
 
 As presas desaparecem de imediato no colapso da região, sem depender de reiniciar o servidor. A Ascensão não dá bônus de recursos, ouro ou experiência em zonas PvP. A recarga do poder de reino é registrada no momento do uso.

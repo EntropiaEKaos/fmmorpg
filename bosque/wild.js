@@ -136,6 +136,32 @@ Tinteiro-saltador,bolha pena perna,#28283c,#f0e0b0,c;Esfinge-catalogadora,quad a
 Coelho-de-ossos,quad mini orelhao caveira osso,#d8d0b8,#a8e070,m;Louva-fêmur,inseto garra osso perna,#e0d8c0,#90a860,t
 Pavão-enlutado,ave leque nevoa,#302840,#c0a0f0,m;Felino de armadura,quad placa orelha rabofino dente,#3c3450,#d8c0ff,r
 Baleia-do-nada,peixe grande baleia brilho,#1c1834,#a090ff,m;Devorador de estrelas,bolha bocao olhos brilho,#181028,#c0a0ff,h
+`,
+fundo:`
+Tatuzinho-de-pedra,rolo placa focinho mini,#a09c90,#d8d4c8,m;Salamandra-cega,lagarto guelra barriga,#e8c8c0,#ffe8e0,t
+Morcego-frugívoro,voador membrana orelha redonda focinho,#8a6448,#c8a078,c;Coruja-das-grutas,ave voa olhao orelha,#6a6274,#c8c0d0,h
+Rato-mineiro,quad mini redonda rabofino lanterna,#8a7864,#d8b8a0,c;Doninha-do-carvão,quad baixo rabao dente orelha,#3a3230,#c8a070,h
+Porco-trufeiro-anão,quad mini baixo focinho cogu,#d8a0a8,#8a5a78,m;Sapo-chapéu,sapo cogu pinta dente,#7a4a88,#ffa0d8,t
+Cabra-das-fendas,quad chifre barba perna,#b0b8c4,#6a7484,b;Harpia-do-assobio,ave voa bicao crista garra,#6a7a90,#d8f0ff,h
+Toupeirinha-estrela,quad mini baixo focinho antena,#5a4038,#ff9a8a,m;Serpente-das-raízes,cobra musgo dente,#4a3a24,#9ab84a,h
+Camarão-fantasma,centopeia antena brilho,#a8d8e0,#ffffff,m;Lúcio-sem-olhos,peixe dente vela,#c8c0c8,#8a7a94,h
+Besouro-de-cobre,inseto casco brilho antena,#b86a34,#5ae0b0,m;Lagarto-pátina,lagarto crista dente placa,#4a9a84,#c87a44,h
+Grilo-pálido,inseto mini antena perna,#e0d8d8,#a898a8,m;Aranha-lobo,aranha grande listra dente,#4a4254,#a894b8,h
+Amonite-errante,caracol listra antena,#b89a6c,#ffe8c0,m;Raptor-fóssil,dino osso crista dente,#8a7454,#f0e0c0,h
+Cervo-lume,quad perna galhada brilho cogu,#3a7a6a,#90ffd8,m;Pantera-de-musgo,quad redonda rabofino musgo dente,#1e3c34,#5ad0a0,h
+Pinguim-das-grutas,ave barriga bico mini,#3a5478,#f0f8ff,c;Lince-de-gelo,quad orelha juba cristal dente,#a8d0e8,#5a94c0,h
+Cabrito-do-sal,quad mini cornos barriga,#f0e0dc,#d89a98,m;Escorpião-de-sal,aranha ferrao garra cristal,#d8b8b0,#fff4f0,t
+Caramujo-de-lava,caracol vulcao antena,#5a2a24,#ff8a3a,m;Cão-de-brasa,quad orelha chama dente rabao,#3a2220,#ff9a4a,h
+Pulgão-de-mel,inseto mini barriga brilho,#e8c860,#fff0b0,m;Vespa-coveira,voador ferrao listra dente,#3a2c14,#ffb82a,h
+Pato-de-piche,ave bico barriga,#2c2830,#7a6a8a,m;Crocodilo-de-piche,lagarto grande placa dente,#1c181e,#8a6ab0,t
+Ouriço-de-ametista,rolo cristal focinho mini,#6a4a88,#e0a8ff,m;Felino-prisma,quad orelha rabofino cristal dente,#8a6ac0,#ffd8ff,h
+Tartaruga-anã,tartaruga placa engrenagem,#7a7468,#e0b050,m;Texugo-forjador,quad baixo focinho garra listra,#4a4440,#ff9a4a,r
+Peixe-prata voador,peixe asa brilho,#c0ccd8,#ffffff,m;Enguia-mercúrio,cobra brilho dente,#8a9aa8,#e8f4ff,h
+Tatu-perfurador,rolo grande placa garra focinho,#a07060,#e8b8a0,b;Louva-areia,inseto garra perna dente,#c88a70,#ffd0b0,h
+Urubu-pálido,ave perna pescoco bicao caveira,#a89c94,#e8e0d0,m;Hiena-cega,quad osso orelha crista dente,#8a7a70,#d8c8b8,h
+Dodô-dourado,ave grande bicao pompom,#e8c050,#fff0c0,c;Tigre-de-samambaia,quad grande listra musgo dente,#8aa040,#3a4a1c,h
+Libélula-diamante,voador libelula brilho,#a0e0f8,#ffffff,m;Basilisco-de-cristal,lagarto grande cristal crista dente,#6a9ab8,#f0ffff,h
+Cabra-de-basalto,quad grande cornos placa barba,#3e343c,#ff7a4a,b;Wyrm-de-brasa,cobra chama cornos dente capuz,#4a2024,#ff7a3a,h
 `}
 const read=(line,tag,accent)=>line.split(';').map((one,k)=>{
  const [name,spec,a,b,way]=one.split(',')
@@ -153,12 +179,24 @@ for(const [key,text] of Object.entries(realms)){
  lines.forEach((line,j)=>{const z=R.islands[j+1],list=read(line,key+(j+1),z.accent);add(z,list,{home:R.key,place:z.i});for(const q of list)R.creatures[q.key]=row(q)})
 }
 // Espécies acrescentadas depois da primeira leva. Só cresce no fim: a posição é o que fica salvo no herói.
-// Formato: lugar:região;Nome,corpo e peças,cor,detalhe,hábito. Lugar é sul, ilhas, jade, terra ou umbra.
-const later=[]
+// Formato: lugar:região;Nome,corpo e peças,cor,detalhe,hábito. Lugar é sul (com o número da província), ilhas, jade, terra, umbra ou fundo.
+const later=[
+ 'sul:38;Cabra-montês do chá,quad chifre barba musgo perna,#a89878,#7aa05a,m','sul:46;Gavião-da-serra,ave voa bicao listra garra,#8a6a4a,#e8d8b0,hd',
+ 'sul:47;Íbex-cinza,quad grande chifre barba,#8a9094,#d8dcdc,b','sul:41;Lince-da-pedra,quad orelha juba pinta dente,#9a968c,#5a5650,hn',
+ 'sul:52;Viscacha,quad mini orelhao rabao barriga,#b8a088,#f0e0c8,c','sul:51;Condor-rubro,ave voa grande bicao juba,#6a2c28,#f0a070,hd',
+ 'sul:70;Iaque-do-vento,quad grande cornos barba juba,#5a5058,#c8d0d8,b','sul:69;Leopardo-das-neves,quad redonda rabao pinta dente,#dce4ec,#6a7484,h',
+ 'sul:66;Pica-da-neve,quad mini redonda barriga pompom,#c8b8a8,#ffffff,c','sul:68;Yeti,bipede grande garra barba juba,#e8f0f8,#7aa8d0,r',
+ 'sul:71;Cabra-de-cinza,quad cornos barba perna,#5a4e4e,#ff9a5a,m','sul:78;Drake-basáltico,lagarto grande chama cornos dente,#3a2c30,#ff7a34,h',
+ 'sul:82;Gárgula-da-serra,bipede membrana cornos garra,#6a6078,#b0a0d0,r','sul:89;Morcego-lunar,voador membrana orelha crista,#4a4470,#e8e0ff,hn',
+ 'sul:80;Ouriço-da-escarpa,rolo cristal focinho,#7a5a98,#f0b8ff,m','sul:87;Golem-de-seixos,pedra olhao cristal,#8a7aa0,#d8b8f8,r',
+ 'sul:97;Carneiro-caveira,quad chifre caveira osso juba,#a89c88,#f4ecd8,b','sul:103;Abutre-coroado,ave perna bicao coroa juba,#5a4c4c,#e8d8c0,h',
+ 'sul:101;Alpaca-celeste,quad perna pescoco juba brilho,#b8b8e8,#fff4c8,m','sul:93;Serpe-das-nuvens,cobra asa crista dente brilho,#7a88d0,#fff0c0,h'
+]
 later.forEach((line,n)=>{const [where,one]=line.split(';'),[home,i]=where.split(':'),R=rules.realms.find(r=>r.key===home),z=R?R.islands[i]:rules.provinces[i],[q]=read(one,'novo'+n,z.accent);q.key='novo'+n;Object.assign(q,{home,place:z.i});z.wildlife.push(q.key);all.push(q);(R||rules.southWild).creatures[q.key]=row(q)})
 const order=new Map(all.map((q,i)=>[q.key,i]))
 const byKey=new Map(all.map(q=>[q.key,q]))
-rules.wild={ways,all,get:key=>byKey.get(key),
+rules.wild={ways,all,zone:q=>q.home==='sul'?rules.provinces[q.place]:rules.realms.find(r=>r.key===q.home).islands[q.place],
+ get:key=>byKey.get(key),
  // Quem guarda a ficha de uma criatura: um reino ou o sul.
  book:key=>rules.realms.find(r=>r.giants[key]||r.creatures[key])||rules.southWild,
  // Espécies avistadas ficam em um texto hexadecimal, um bit por espécie, na ordem das tabelas acima.

@@ -2,7 +2,7 @@
 
 Gerado por `bosque/nature-codice.mjs`. Não edite à mão: mude `bosque/nature.js` e rode `node nature-codice.mjs`.
 
-Cada uma das 114 regiões da [fauna viva](BESTIARIO.md) tem uma população de 0 a 100, dividida por todos os jogadores. O estado aparece no topo da tela, no mapa e em **Diário (L) → Fauna viva**.
+Cada uma das 138 regiões da [fauna viva](BESTIARIO.md) tem uma população de 0 a 100, dividida por todos os jogadores. O estado aparece no topo da tela, no mapa e em **Diário (L) → Fauna viva**.
 
 ![Ataque à vila, fartura, colapso e feira fechada](imagens/mundo-reage.jpg)
 

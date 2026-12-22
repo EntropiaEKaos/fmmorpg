@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import vm from 'node:vm'
-for(const f of ['rules','awakening','rites','attributes','journal','lands','isles','jade','terra','umbra'])await import('./'+f+'.js')
+for(const f of ['rules','awakening','rites','attributes','journal','lands','isles','jade','terra','umbra','mountains','deep'])await import('./'+f+'.js')
 const file=fs.readFileSync(new URL('./isles-draw.js',import.meta.url),'utf8')
 const source=file.slice(file.indexOf('let realmRoute=null'),file.indexOf('function syncIsles('))
-for(const S of [rules.jade,rules.terra,rules.umbra]){
+for(const S of [rules.jade,rules.terra,rules.umbra,rules.deep]){
  let count=0
  for(const z of S.islands){
   const [x,y]=S.dock.land,p={x,y,room:S.room},cmd={},ctx=vm.createContext({p,cmd,seaRealm:()=>S,tell:()=>{}})

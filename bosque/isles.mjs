@@ -34,7 +34,7 @@ export function islesWorld({players,mobs,nodes,messages,stop,save,earn,expeditio
    for(let n=0;n<4;n++){
     for(let j=0;j<60;j++){
      const a=(n*2+k)*.785+z.seed+j*.31,r=.5+(n+j)%3*.13,x=Math.round(z.x+z.rx*r*Math.cos(a)),y=Math.round(z.y+z.ry*r*Math.sin(a))
-     if(!solid(x,y)||R.strict&&R.near(x,y)!==z||ferries.some(f=>[f.from,f.to].some(q=>Math.hypot(q[0]-x,q[1]-y)<120))||Object.values(S().gates).some(g=>Math.hypot(g.x-x,g.y-y)<130)||herd.some(m=>Math.hypot(m.x-x,m.y-y)<60))continue
+     if(!solid(x,y)||R.strict&&R.near(x,y)!==z||ferries.some(f=>[f.from,f.to].some(q=>Math.hypot(q[0]-x,q[1]-y)<120))||Object.values(S().gates).some(g=>Math.hypot(g.x-x,g.y-y)<130)||R.mouths?.some(g=>Math.hypot(g.exit[0]-x,g.exit[1]-y)<130)||herd.some(m=>Math.hypot(m.x-x,m.y-y)<60))continue
      herd.push(creature(key,x,y,z,{n}));break
     }
    }
@@ -163,14 +163,14 @@ export function islesWorld({players,mobs,nodes,messages,stop,save,earn,expeditio
  }
  // Reinos a pé: uma passagem liga este lugar ao mundo aberto.
  function pass(p,t){
-  const g=R.passage
-  if(!g)return 'Destino desconhecido.'
-  const inside=p.room===room
-  if(inside?d(p,{x:g.exit[0],y:g.exit[1]})>70:p.room!==g.room||d(p,g)>70)return 'Aproxime-se da passagem.'
-  if(!inside&&p.level<R.level)return R.refuse+' Volte no nível '+R.level+'.'
+  const doors=rules.doors(R),inside=p.room===room
+  if(!doors.length)return 'Destino desconhecido.'
+  const g=doors.find(g=>inside?d(p,{x:g.exit[0],y:g.exit[1]})<=70:p.room===g.room&&d(p,g)<=70)
+  if(!g)return 'Aproxime-se da passagem.'
+  if(!inside&&p.level<g.level)return R.refuse+' Volte no nível '+g.level+'.'
   if(p.target&&t-Math.max(p.at||0,p.flash||0)<6000)return 'Não dá para atravessar no meio de uma briga.'
-  p.queue=0;p.target=null;if(inside){p.room=g.room;[p.x,p.y]=g.back}else{p.room=room;[p.x,p.y]=dock.land}
-  stop(p);save(p);return inside?'De volta a '+g.outside+'.':'Você entrou em: '+R.name+'.'
+  p.queue=0;p.target=null;if(inside){p.room=g.room;[p.x,p.y]=g.back}else{p.room=room;[p.x,p.y]=g.land||dock.land}
+  stop(p);save(p);return inside?'De volta: '+(g.outside||g.name)+'.':'Você entrou em: '+(g.isle!=null?islands[g.isle].name:R.name)+'.'
  }
  // ---- Missões.
  const tale=p=>p[F.tale]??={n:0,start:0,talk:[]}
@@ -185,6 +185,7 @@ export function islesWorld({players,mobs,nodes,messages,stop,save,earn,expeditio
  const nearFolk=(p,id,t)=>{const n=folk.find(a=>a.id===id);if(!n||p.room!==room)return null;const at=folkAt(n,t);return d(p,at)<=70?n:null}
  function action(p,a,t){
   if(p.down||p.out||p.match)return 'Agora não dá.'
+  if(p.rowing)return 'Aguarde o fim da travessia.'
   if(a.op==='passage')return pass(p,t)
   if(a.op==='sail')return sail(p,a.i,t)
   if(a.op==='sailSkip'){if(!p.voyage)return;land(p);return 'Você cochilou no porão e acordou no cais.'}

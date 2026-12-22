@@ -1,5 +1,5 @@
 // Gera docs/BESTIARIO.md. Rode depois de mudar wild.js.
-for(const f of ['rules','awakening','rites','attributes','lands','isles','jade','terra','umbra','wild'])await import('./'+f+'.js')
+for(const f of ['rules','awakening','rites','attributes','lands','isles','jade','terra','umbra','mountains','deep','wild'])await import('./'+f+'.js')
 import {writeFileSync} from 'node:fs'
 const line=(...cells)=>'| '+cells.join(' | ')+' |',head=(...names)=>[line(...names),line(...names.map(()=>'---'))],W=rules.wild
 const hour={n:'Noturno',d:'Diurno'},places=[['sul','Terras do Sul',i=>rules.provinces[i]],...rules.realms.map(R=>[R.key,R.name,i=>R.islands[i]])]

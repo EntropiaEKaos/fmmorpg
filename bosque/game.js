@@ -449,7 +449,7 @@ function mini(a,x,y,z){
  if(seaRoom())seaMini(ctx,w,h,x,y,z)
  else if(rules.isCapital(p.room))cityMini(ctx,w,h,x,y,z)
  else ctx.drawImage(floors[state.crypt?.active?1:state.farol?.active?15:p.room>=100?15+p.room%2:p.room],(p.room?750:1460)+x-w*z/2,550+y-h*z/2,w*z,h*z,0,0,w,h)
- if(!p.room)atlasMini(ctx,w,h,x,y,z)
+ if(!p.room){atlasMini(ctx,w,h,x,y,z);if(!state.war)mountainMini(ctx,w,h,x,y,z)}
  ctx.fillStyle='#071c2566';ctx.fillRect(0,0,w,h)
  if(!p.room){ctx.fillStyle=gold;ctx.font='14px Arial';ctx.fillText('⚑',w/2+(445-x)/z,h/2-y/z)}
  for(let m of [...state.nodes,...state.mobs,...state.players])if(m.h>0||m.hp||m.ready<=state.now){
@@ -571,7 +571,7 @@ function draw(frameMs){
  else{c.save();c.transform(.84,.42,-.54,.65,0,0);if(rules.isCapital(p.room))c.drawImage(cityFloor(p.room),-800,-600);else c.drawImage(floors[state.crypt?.active?1:state.farol?.active?15:p.room>=100?15+p.room%2:p.room],p.room?-750:-1460,-550);c.restore()}
  let now=state.now
  if(rules.capital(p.room)?.style)southAbyss(rules.capital(p.room))
- if(!p.room){if(p.x> -1350)water(now);atlasFloor()}
+ if(!p.room){if(p.x> -1350)water(now);atlasFloor();mountainFloor()}
  if(state.echoMap){
   const {site,gate}=state.echoMap
   if(site){const [x,y]=project(...site);glow(x,y,17,'#fed45666');title(x,y-12,'◇ Escavação',gold)}
@@ -580,10 +580,10 @@ function draw(frameMs){
  areaEffects(now);drawCrypt(now);drawFarolFocus(now);drawAdventure(now);drawSurveyBeacons(now)
  if(pointerMark&&now-pointerMark.time<750)marker(...project(pointerMark.x,pointerMark.y),now,gold)
  let list=[]
- for(let a of [...(seaRoom()?seaObjects(now):rules.isCapital(p.room)?capitalObjects():p.room>=15?pillars:p.room>=6?wildObjects():p.room>=3?townObjects():p.room?pillars:scenery),...atlasObjects(),...villageObjects(),...crossingObjects(),...seaPorts(now),...supplyPosts(),...walkingNPCs(),...caravanObjects(frameTime),...palObjects(now),...state.nodes,...state.mobs,...state.players,...(state.story.guide?[{...state.story.guide,paint:drawStoryGuide,service:true}]:[])]){
+ for(let a of [...(seaRoom()?seaObjects(now):rules.isCapital(p.room)?capitalObjects():p.room>=15?pillars:p.room>=6?wildObjects():p.room>=3?townObjects():p.room?pillars:scenery),...atlasObjects(),...mountainObjects(now),...villageObjects(),...crossingObjects(),...seaPorts(now),...supplyPosts(),...walkingNPCs(),...caravanObjects(frameTime),...palObjects(now),...state.nodes,...state.mobs,...state.players,...(state.story.guide?[{...state.story.guide,paint:drawStoryGuide,service:true}]:[])]){
  let [x,y]=riderProjection(a.x,a.y,a)
  const m=a.wide||0
- if(x+ox<-80-m||x+ox>w+80+m||y+oy<-30||y+oy>h+115+m)continue
+ if(x+ox<-80-m||x+ox>w+80+m||y+oy<-30-(a.low||0)||y+oy>h+115+m)continue
  list.push({a,x:Math.round(x),y:Math.round(y),z:a.floor?-1e6:0})
  }
  list.sort((a,b)=>a.y+a.z-b.y-b.z)
@@ -629,7 +629,7 @@ function draw(frameMs){
  const champion=a.guild&&state.realm.guilds.some(g=>g.name===a.guild&&g.vigiliaWins>0)
  drawPower(a,x,y,now)
  title(x,y-48,(a.level>60?'✹ ':'')+(a.banner!=null?['☀ ','❧ ','♨ '][a.banner]:'')+(a.umbraTitle?'☽ ':a.terraTitle?'◈ ':a.jadeTitle?'❖ ':a.seaTitle?'⚓ ':'')+(champion?'⚑ ':'')+(a.bounty?'☠ '+a.bounty+' ':'')+(a.farolAppearance==='aurora'?'✷ ':a.farolAppearance?'✦ ':'')+(a.guild?'['+a.guild+'] ':'')+a.name,a===p?'#fff5c7':rules.zone(a)?'#ff7564':'#75eaff')
- if(a.rowing&&!a.rowing.fly){const {image,foot}=(realmArt()?.boat||isleArt.boat)();landScene.paint(image,x,y+7,foot,1.25);for(const q of [-1,1])box(x+q*22-(q<0?9:0),y-4+Math.round(Math.sin(now/260)*4)*q,10,2,'#c89a5c')}
+ if(a.rowing&&!a.rowing.fly){const {image,foot}=(realmArt()?.boat||isleArt.boat)();landScene.paint(image,x,y+7,foot,1.25);if(!realmArt()?.rail)for(const q of [-1,1])box(x+q*22-(q<0?9:0),y-4+Math.round(Math.sin(now/260)*4)*q,10,2,'#c89a5c')}
  if(a.cryptLantern)drawRootLantern(x+19,y-9,now)
  if(a.match)title(x,y-61,a.team?'Rubro':'Azul',a.team?'#ff6855':'#81d3ff')
  if(a!==p){box(x-14,y-45,28,3,ink);box(x-14,y-45,Math.ceil(28*a.hp/a.maxHp),2,'#fd5851')}

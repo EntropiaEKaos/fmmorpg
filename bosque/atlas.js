@@ -174,7 +174,7 @@ function atlasObjects(){
  for(let i=Math.floor(p.x/135)-8;i<=Math.floor(p.x/135)+8;i++)for(let j=Math.floor(p.y/135)-7;j<=Math.floor(p.y/135)+7;j++){
   const k=Math.abs(i*83+j*157+i*j*13),x=i*135+k%91,y=j*135+(k*41)%103
   const z=rules.inWar(p)?valleyPalette:rules.province(x,y)
-  if(!z||Math.abs(x-z.x)<38||Math.abs(y-z.y)<38)continue
+  if(!z||Math.abs(x-z.x)<38||Math.abs(y-z.y)<38||rules.peakAt(x,y,34))continue
   if(state.war&&[...rules.camps,...rules.keeps].some(([u,v])=>Math.hypot(u-x,v-y)<155))continue
   out.push({x,y,paint:(u,v)=>{c.globalAlpha*=Math.max(.13,Math.min(1,(Math.hypot(p.x-x,p.y-y)-36)/60));atlasGrove(u,v,z,k,t)}})
  }
@@ -571,7 +571,7 @@ function drawWorldBook(block,travelButton,initial){
    g.setLineDash([]);g.strokeStyle=z.biome===7?'#ff7b44bb':'#72d5e6aa';g.lineWidth=38;g.stroke();g.restore()
   }
   for(const link of trailLinks)if(regions.includes(link.z)){g.strokeStyle='#ffe6af99';g.lineWidth=8;g.stroke(link.path)}
-  g.restore()
+  mountainChart(g,regions);g.restore()
   g.textAlign='center'
   for(const z of regions){
    const [x,y]=world(z.x,z.y),active=z===selected,b=z.biome
@@ -633,6 +633,7 @@ function drawWorldBook(block,travelButton,initial){
    return count?[count+' × '+name]:[]
   }).join(' · '))
   node(card,'h4','Bestiário · '+rules.elementNames[z.affinity])
+  for(const s of mountainNotes(z))node(card,'p',s)
   if(z.village)node(card,'p','⌂ Vila '+z.village.name+' · descanso e feira no centro da região')
   z.species.forEach((s,i)=>{
    const row=node(card,'div',null,'faunaRow')

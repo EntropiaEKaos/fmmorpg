@@ -85,7 +85,7 @@ export function feud({data,players,mobs,messages,earn,stop,save,persist,down}){
    if(d(u,a)>G.range)walk(w,u,a.x-(prey?0:Math.sign(a.x-u.x)*20),prey?a.y:u.lane,G.speed);else if(t>=(u.nextShot||0)){u.nextShot=t+G.every;u.hitAt=t;harm(w,a,a.hp!=null?G.hero:a.fort.k==='soldado'||a.fort.k==='catapulta'?G.hit:G.wall,t)}
   }
   // Oficina do meio: só heróis seguram, e ela passa a render catapultas.
-  const f=w.forge,on=[0,1].filter(s=>heroes[s].some(a=>Math.hypot(a.x,a.y)<=S.forge.r))
+  const f=w.forge,on=[0,1].filter(s=>heroes[s].some(a=>!a.out&&!a.down&&Math.hypot(a.x,a.y)<=S.forge.r))
   if(on.length===1&&on[0]!==f.side){if(f.by!==on[0]){f.by=on[0];f.ticks=0}f.ticks+=100;if(f.ticks>=S.forge.hold){f.side=on[0];f.by=-1;f.ticks=0;f.next=t+4000}}else if(on.length!==1||on[0]===f.side){f.by=-1;f.ticks=0}
   if(f.side>=0&&t>=f.next){f.next=t+S.forge.every;if(w.units.filter(u=>u.fort.k==='catapulta'&&u.fort.team===f.side).length<2)unit(w,'catapulta',f.side,(f.side?1:-1)*26,0,w.power*S.hp.catapulta)}
   for(const u of w.units.filter(u=>u.h<=0)){const {k,team}=u.fort;remove(w,u);if(k==='soldado')recruit(w,team,t,S.grunt.back)}

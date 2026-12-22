@@ -133,7 +133,7 @@ export function ties({data,players,messages,community,earn,stop,save,persist,lim
  }
  function race(p,t){
   const r=runs.get(p);if(!r)return
-  if(p.room||p.match||p.down||p.out||p.aloft||p.lift||!mounted(p)||d(p,r)>90)return quit(p,'Você deixou a corrida.')
+  if(p.room||p.match||p.down||p.out||p.aloft||p.lift||rules.zone(p)||!mounted(p)||d(p,r)>90)return quit(p,'Você deixou a corrida.')
   r.x=p.x;r.y=p.y
   if(t<r.at)return
   if(!r.go){r.go=true;r.rivals=r.heat.live.size;if(!R.near(p,r.i))return quit(p,'Você estava longe da largada.')}

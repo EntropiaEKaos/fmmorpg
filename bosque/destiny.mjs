@@ -56,7 +56,7 @@ export function destiny({players,messages,earn,save}){
   if((p.fateAt||0)>t)return s.active+' volta em '+Math.ceil((p.fateAt-t)/1000)+' s.'
   const r=F.rank(p)
   if(s.key==='sombra'){const z=state(p);z.boost=28+3*r;z.until=t+8000;p.blessed=t}
-  else for(const a of players.values())if(!a.down&&!a.out&&(a===p||p.squad&&a.squad===p.squad)&&rules.sameSpace(p,a)&&rules.wings.reach(p,a)&&d(a,p)<=F.radius){const m=rules.stats(a).hp;a.hp=Math.min(m,a.hp+Math.ceil(m*(20+3*r)/100));state(a).shell=t+6000;a.blessed=t}
+  else for(const a of players.values())if(!a.down&&!a.out&&!pvp(a)&&(a===p||p.squad&&a.squad===p.squad)&&rules.sameSpace(p,a)&&rules.wings.reach(p,a)&&d(a,p)<=F.radius){const m=rules.stats(a).hp;a.hp=Math.min(m,a.hp+Math.ceil(m*(20+3*r)/100));state(a).shell=t+6000;a.blessed=t}
   p.fateAt=t+F.cooldown;p.fateFx={k:s.key,at:t};save(p);return s.active+'!'
  }
  function killed(p,m,t){

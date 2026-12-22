@@ -8,7 +8,7 @@ import {join} from 'node:path'
 for(const f of ['rules','awakening','rites','attributes','evolution','journal','lands','isles','jade','terra','umbra','mountains','deep','sky','wings','wild','captures','taming','realmlife','riddles','ties','feud','wardrobe'])await import('./'+f+'.js')
 const {feud}=await import('./feud.mjs'),{yard}=await import('./yard.mjs'),{publicHero}=await import('./hero-view.mjs'),F=rules.feud,S=rules.siege,C=rules.chest,D=rules.dummy,DAY=86400000,WEEK=7*DAY
 // ---- Dados: cada região do sul tem um domínio, o campo é igual dos dois lados, a muralha fecha.
-assert.equal(F.domains.length,14);for(const z of rules.provinces.filter(z=>rules.inSouth(z.x,z.y)))assert(F.of({room:0,x:z.x,y:z.y}));assert.equal(F.of({room:3,x:0,y:0}),null)
+assert.equal(F.domains.length,14);for(const z of rules.provinces.filter(z=>rules.inSouth(z.x,z.y)))assert(F.of({room:0,x:z.x,y:z.y}));assert.equal(F.of({room:3,x:0,y:0}),null);assert(!F.free({room:0,x:-400,y:1000,aloft:{k:'pano',room:0}}))
 assert.deepEqual(S.forts(0).map(f=>[f.k,-f.x,f.y]),S.forts(1).map(f=>[f.k,f.x,f.y]));for(const y of [-200,-70,0,70,200])for(const x of [-S.wall,S.wall])assert.equal(S.pass(x<0?1:0,x,y,[true,true]),false);assert(S.pass(0,-S.wall,0,[true,true])&&S.pass(0,S.wall,0,[true,false])&&!S.pass(0,S.wall,100,[true,false])&&!S.pass(0,S.w+1,0,[false,false]))
 for(const s of [0,1])for(const f of S.forts(s))assert(Math.abs(f.x)<S.w&&Math.abs(f.y)<S.h);for(const q of F.shop.filter(q=>q.tint))assert(rules.wardrobe.tints.some(v=>v.k===q.id))
 const noon=(Math.floor(3000*WEEK/DAY))*DAY+12*3600000,prime=noon+11*3600000;assert(!F.inWindow(noon)&&F.inWindow(prime)&&F.inWindow(prime+3600000)&&!F.inWindow(prime+2*3600000))

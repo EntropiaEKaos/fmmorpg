@@ -4,6 +4,12 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
+## 22/12/2026 · Revisão dos PRs 34–37
+
+- A primeira centelha também nasce de dano recebido, e explosões em ondas não atravessam mudanças de camada. Curas e proteções da Força interior e de Alvorada respeitam tanto a camada quanto a fronteira PvP do destinatário.
+- Durante corridas, habilidades de mira, ritos, golpes capturados, força interior e espíritos não permitem lutar com imunidade de corrida; entrar em área PvP encerra a prova. Atacar ou conjurar cancela a abertura do baú.
+- O cerco não aceita heróis em voo; combatentes caídos não contribuem para capturar a oficina. A feira usa o preço com desconto também para habilitar o botão de compra. No celular, avisos de região e doma não cobrem a nova barra de combate.
+
 ## 22/12/2026 · Destino
 
 **O que você fez acende o céu. O que você escolhe muda quem você é.**

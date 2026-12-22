@@ -21,6 +21,8 @@ const go=(w,p,op,id)=>w.action(p,{op,id},t)
  p.inner=50;p.flash=t+60;w.run(p,200);assert.equal(I.now(p),55);w.run(p,I.rest-500);assert.equal(I.now(p),55);w.run(p,5000);assert(I.now(p)<50&&I.now(p)>25)
  const low=make('b',{level:5}),pv=make('c',{x:400,y:0,inner:300});w.gain(low,3,t);assert.equal(I.now(low),0);assert.match(go(w,low,'innerUse'),/nível 6/);w.gain(pv,3,t);assert.match(go(w,pv,'innerUse'),/PvP/);assert.equal(pv.inner,300)
 }
+// Dano recebido precisa gerar a primeira centelha e ondas não atravessam camadas.
+{const p=make('a',{inner:0}),w=world(p);w.prepare(p);p.flash=t+1000;w.run(p,1100);assert.equal(I.now(p),5);const q=make('b',{job:10,inner:300}),v=world(q);go(v,q,'innerUse');q.aloft={k:'pano',room:0};v.run(q,5000);assert.equal(hits.length,1)}
 // Centelha: um golpe só, e vence sozinha.
 {const p=make('a',{inner:150}),w=world(p);assert.match(go(w,p,'innerUse'),/\+90%/);assert.equal(I.now(p),50);assert.equal(innerStrike(p,100,t),190);assert.equal(innerStrike(p,100,t),100);p.inner=100;go(w,p,'innerUse');p.inner=100;assert.match(go(w,p,'innerUse'),/já está/);assert.equal(p.inner,100);assert.equal(innerStrike(p,100,t+6001),100);assert.equal(innerStrike({...p,x:400,y:0},100,t),100)}
 // ---- Doze explosões.

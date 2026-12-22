@@ -14,7 +14,7 @@ export function innerGuard(p,damage,t){const s=live.get(p);return s&&s.shell>t&&
 export function inner({players,act,save}){
  let find=()=>null
  const I=()=>rules.inner,G=()=>rules.spirits
- const team=(p,r)=>[...players.values()].filter(a=>!a.down&&!a.out&&(a===p||p.squad&&a.squad===p.squad)&&rules.sameSpace(p,a)&&(!rules.wings||rules.wings.reach(p,a))&&d(a,p)<=r)
+ const team=(p,r)=>[...players.values()].filter(a=>!a.down&&!a.out&&!pvp(a)&&(a===p||p.squad&&a.squad===p.squad)&&rules.sameSpace(p,a)&&(!rules.wings||rules.wings.reach(p,a))&&d(a,p)<=r)
  function add(p,n){p.inner=Math.max(0,Math.min(I().FULL,I().now(p)+n))}
  // Cada golpe que acerta monstro enche o medidor. Ondas da própria explosão não contam.
  function gain(p,hits,t){const s=state(p);if(!hits||s.busy||!I().on(p)||pvp(p))return;const g=I().gain;s.last=t;add(p,Math.min(g.cap,g.hit+g.more*(hits-1)))}
@@ -37,7 +37,7 @@ export function inner({players,act,save}){
   const q=I().burst(p),target=q.at==='alvo'?find(p):p;if(!target)return 'Escolha um alvo a até 195 passos.'
   const at={x:target.x,y:target.y},element=rules.damageType(p,1),text=wave(p,q,at,t,element)
   if(text&&!q.group)return text==='Sem alvo ao alcance'?'Chegue perto de um monstro para explodir.':text
-  gifts(p,q,t);if(q.waves)for(let i=1;i<q.waves;i++)s.waves.push({at:t+i*q.every,q,spot:q.at==='eu'||q.chase?null:at,id:q.chase?target.id:null,last:at,element,room:p.room})
+  gifts(p,q,t);if(q.waves)for(let i=1;i<q.waves;i++)s.waves.push({at:t+i*q.every,q,spot:q.at==='eu'||q.chase?null:at,id:q.chase?target.id:null,last:at,element,room:p.room,aloft:!!p.aloft})
   p.inner=0;s.last=t;p.innerFx={n:3,at:t,ms:Math.max(900,(q.waves||0)*(q.every||0)),x:at.x,y:at.y};save(p);return q.name+'!'
  }
  function call(p,t){
@@ -74,11 +74,11 @@ export function inner({players,act,save}){
   const z=s||state(p)
   if(z.waves.length){
    if(p.down||p.out||pvp(p))z.waves=[]
-   else while(z.waves.length&&z.waves[0].at<=t){const w=z.waves.shift();if(w.room!==p.room){z.waves=[];break}const prey=w.id&&find(p,w.id),at=w.spot||(w.id?prey||w.last:p);if(prey)for(const o of z.waves)o.last={x:prey.x,y:prey.y};wave(p,w.q,at,t,w.element);if(w.q.heal)heal(p,w.q.heal,t)}
+   else while(z.waves.length&&z.waves[0].at<=t){const w=z.waves.shift();if(w.room!==p.room||w.aloft!==!!p.aloft){z.waves=[];break}const prey=w.id&&find(p,w.id),at=w.spot||(w.id?prey||w.last:p);if(prey)for(const o of z.waves)o.last={x:prey.x,y:prey.y};wave(p,w.q,at,t,w.element);if(w.q.heal)heal(p,w.q.heal,t)}
   }
-  if(!p.inner||pvp(p))return
+  if(!I().on(p)||pvp(p)||p.down||p.out)return
   if(p.flash&&p.flash>z.seen){if(p.flash-z.seen>400){add(p,I().gain.hurt);z.last=t}z.seen=p.flash}
-  if(t-z.last>I().rest&&t-(z.tick||0)>=1000){z.tick=t;add(p,-I().fade)}
+  if(p.inner&&t-z.last>I().rest&&t-(z.tick||0)>=1000){z.tick=t;add(p,-I().fade)}
  }
  const checked=new WeakSet()
  function prepare(p){

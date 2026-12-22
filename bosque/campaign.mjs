@@ -8,7 +8,7 @@ import {beginCast,casting} from './casting.mjs'
 const dist=(p,a)=>Math.hypot(p.x-a.x,p.y-a.y)
 const norm=s=>String(s||'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().trim()
 const safe=s=>typeof s==='string'&&s.trim().length>0&&s.length<=240
-export function campaign({players,mobs,world,messages,earn,home,stop,act,same,limit=()=>true}){
+export function campaign({players,mobs,world,messages,earn,home,stop,act,same,limit=()=>true,canFight=()=>true}){
  const data=world.data
  const catalog=data.catalog??=templates()
  catalog.seal??=templates().seal
@@ -135,7 +135,7 @@ export function campaign({players,mobs,world,messages,earn,home,stop,act,same,li
  if(t<s.at)continue
  shots.splice(j,1)
  const p=find(s.source)
- if(!p||p.down||p.out||p.room!==s.room||p.match!==s.match)continue
+ if(!p||!canFight(p,t)||p.down||p.out||p.room!==s.room||p.match!==s.match)continue
  if(s.grimoire&&(!usableTome(p)||tomeAid(p,s,all(),t)))continue
  act(p,13,s)
  }

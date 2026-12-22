@@ -135,3 +135,5 @@
 .fateGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.fateCard{display:flex;flex-direction:column;gap:7px;padding:12px;border:1px solid #ffffff24;border-radius:8px}.fateCard.luz{background:linear-gradient(#4a3a1488,#14120a)}.fateCard.sombra{background:linear-gradient(#2a1a5088,#0e0a18)}.fateCard.on{border-color:#ffd86a}.fateCard b{font:bold 18px Georgia}.fateCard.luz b{color:#ffe08a}.fateCard.sombra b{color:#c0a8ff}.fateCard em{font-size:13px}.fateCard small{line-height:1.4}.fateCard button{margin-top:auto}
 @media(max-width:900px){#fateButton{left:auto;right:170px;bottom:197px}}
 @media(max-width:535px){#fateButton{right:156px;bottom:222px;width:44px;height:44px}.fateGrid{grid-template-columns:1fr}}
+/* Keep the new combat row visible when the mobile taming and location notices appear. */
+@media(max-width:535px){#tameButton{bottom:282px}#toast{bottom:340px;max-width:80vw}}

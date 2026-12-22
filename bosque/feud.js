@@ -16,7 +16,7 @@ const F=rules.feud={domains,size:5,most:5,post:210,level:10,
  prize:{win:{gold:120,xp:20,marks:5},loss:{gold:40,xp:8,marks:2},paid:3,week:15},
  marks:p=>Math.max(0,Math.floor(p.warMarks)||0),got:p=>Array.isArray(p.warGot)?p.warGot:[],
  shop:[{id:'estandarte',price:12,name:'Tinta Estandarte',tint:true},{id:'cerco',price:25,name:'Tinta Aço de Cerco',tint:true},{id:'provisao',price:3,name:'Provisão de campanha · 5 poções e 5 essências',bag:{6:5,2:5}}],
- free:p=>!p.match&&!p.down&&!p.out&&!p.rowing&&!p.lift&&!rules.zone(p)&&(!p.room||p.room>=3&&p.room<=9&&p.room!==5||rules.isCapital(p.room))
+ free:p=>!p.match&&!p.down&&!p.out&&!p.aloft&&!p.rowing&&!p.lift&&!rules.zone(p)&&(!p.room||p.room>=3&&p.room<=9&&p.room!==5||rules.isCapital(p.room))
 }
 // ---- Campo. Azul (0) ataca pela esquerda; rubro (1) defende à direita. Os dois lados são iguais.
 const S=rules.siege={room:14,w:560,h:225,wall:340,gap:62,forge:{r:62,hold:12000,every:38000},

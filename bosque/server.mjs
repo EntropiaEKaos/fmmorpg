@@ -209,7 +209,7 @@ let marketTick=0
 const open=(p,x,y)=>clans.inField(p)?clans.passes(p,x,y):p.aloft?rules.wings.sky(p,x,y):footed(p,x,y)
 const footed=(p,x,y)=>rules.atSea(p.room)?isles.open(p,x,y):rules.isCapital(p.room)?rules.capital(p.room).open(x,y):p.room?Math.abs(x)<225&&Math.abs(y)<127:rules.inWar(p)?lands.passable(p,x,y,now()):rules.inSouth(x,y)?!rules.peakAt(x,y)||!!rules.peakAt(p.x,p.y):x< -1060||y< -405?x> -7060&&x<160&&y>(x< -1060?-4490:-2690)&&y<910:walk(x,y)
 const firmGround=(p,x,y)=>p.room===rules.sky.room?rules.sky.solid(x,y):footed(p,x,y)&&(!!p.room||!rules.peakAt(x,y))
-const adventures=campaign({players,mobs,world,messages,earn,home,stop,act,same,limit})
+const adventures=campaign({players,mobs,world,messages,earn,home,stop,act,same,limit,canFight:(p,t)=>!bond.racing(p,t)})
 const team=staff(world,mobs,players,messages,adventures)
 const battle=encounters({players,mobs,stop,home,same,enemies,act,messages,onHeal:caravan.heal,calm:(p,t)=>bond.calm(p,t)})
 const hero=evolution({players,act,save:saveHero})
@@ -256,7 +256,8 @@ function act(p,k,extra,finished=false){
  const t=now(),s=rules.stats(p)
  const servant=k===12,shot=k===13
  if(p.out||p.down||!Number.isInteger(k)||k<0||k>13||k>=11&&!extra||p.cd[k]>t||!shot&&!servant&&p.lock>t)return
- if(!shot&&!servant){const held=bond.fight(p,t);if(held)return held;ground.halt(p)}
+ if(bond.racing(p,t))return "Termine a corrida primeiro."
+ if(!servant){bond.fight(p,t);ground.halt(p)}
  if(!shot&&!servant&&casting(p))return 'Já está conjurando.'
  const skill=extra||rules.skill(p,k,t),cost=skill.cost||0
  if(!shot&&p.mp<cost)return 'Mana insuficiente'
@@ -573,8 +574,8 @@ async function syncHero(req,res,body){
  if(recipe!=null)note=craft(p,recipe)
  if(typeof focus==='string'&&enemies(p).some(a=>a.id===focus&&dist(a,p)<235)){stop(p);p.target=focus}
  if(Number.isInteger(k)&&k>=0&&k<=10)note=act(p,k)
- if(shot&&typeof shot==='object')note=adventures.fire(p,shot,p.last)
- if(rite!=null)note=battle.cast(p,rite,ally,now())
+ if(shot&&typeof shot==='object'){const held=bond.fight(p,p.last);if(held)note=held;else{ground.halt(p);note=adventures.fire(p,shot,p.last)}}
+ if(rite!=null){const held=bond.fight(p,p.last);if(held)note=held;else{ground.halt(p);note=battle.cast(p,rite,ally,now())}}
  if(action&&['acceptWanderer','claimWanderer'].includes(action.op)){
   const result=walkerAction(p,action.op,action.id,p.last,earn)
   if(result.changed){saveHero(p);await checkpoint()}
@@ -595,9 +596,9 @@ async function syncHero(req,res,body){
  if(isEvolution(action?.op)){note=casting(p)?'Aguarde o fim da conjuração.':hero.action(p,action,p.last);action=null}
  if(isWings(action?.op)){note=casting(p)?'Aguarde o fim da conjuração.':air.action(p,action,p.last);action=null}
  if(isTie(action?.op)){note=casting(p)?'Aguarde o fim da conjuração.':bond.action(p,action,p.last,team.muted(p));if(action.op.startsWith('post'))await checkpoint();action=null}
- if(isDestiny(action?.op)){note=casting(p)?'Aguarde o fim da conjuração.':omens.action(p,action,p.last);action=null}
- if(isInner(action?.op)){note=casting(p)?'Aguarde o fim da conjuração.':core.action(p,action,p.last);action=null}
- if(isCapture(action?.op)){note=casting(p)?'Aguarde o fim da conjuração.':strikes.action(p,action,p.last);action=null}
+ if(isDestiny(action?.op)){note=action.op==="fateUse"&&bond.racing(p,p.last)?"Termine a corrida primeiro.":casting(p)?'Aguarde o fim da conjuração.':omens.action(p,action,p.last);action=null}
+ if(isInner(action?.op)){note=action.op!=="spiritPick"&&bond.racing(p,p.last)?"Termine a corrida primeiro.":casting(p)?'Aguarde o fim da conjuração.':core.action(p,action,p.last);action=null}
+ if(isCapture(action?.op)){note=bond.racing(p,p.last)?"Termine a corrida primeiro.":casting(p)?'Aguarde o fim da conjuração.':strikes.action(p,action,p.last);action=null}
  if(action?.op==='walkTogether'){note=walks.action(p);action=null}
  if(isFest(action?.op)){note=fest.action(p,action,p.last);action=null}
  if(isWork(action?.op)){note=casting(p)?'Aguarde o fim da conjuração.':builds.action(p,action,p.last);action=null}

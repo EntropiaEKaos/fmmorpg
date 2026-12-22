@@ -63,6 +63,7 @@ function journey(j=0){
  journeyTab=j;current=9;popup.hidden=false
  popup.innerHTML='<button onclick="closePanel()">✕</button><b>Jornada</b>　<em>'+p.gold+' moedas</em><hr>'
  ;['Arsenal','Treino','Atlas','Arena','Guerras','HUD','Evolução','Golpes','Visual'].forEach((v,i)=>{
+ if([3,4,6,7].includes(i)&&i!==j&&!rules.primer.shows(p,'abas'))return
  let b=document.createElement('button');b.textContent=v;b.onclick=()=>journey(i);if(i===j)b.className='on';popup.append(b)
  })
  const area=document.createElement('div');area.innerHTML='<hr>';popup.append(area)

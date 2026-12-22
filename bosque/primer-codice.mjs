@@ -1,0 +1,11 @@
+// Gera docs/PRIMEIRA-HORA.md. Rode depois de mudar primer.js.
+for(const f of ['rules','awakening','rites','attributes','evolution','lands','primer'])await import('./'+f+'.js')
+import {writeFileSync} from 'node:fs'
+const G=rules.primer,line=(...c)=>'| '+c.join(' | ')+' |',head=(...n)=>[line(...n),line(...n.map(()=>'---'))]
+const names={oficina:'Oficina',personagem:'Personagem',diario:'Diário',mapa:'Mapa',cidades:'Cidades',jornada:'Jornada',cronicas:'Crônicas',mercado:'Casa de Leilões',guildas:'Guildas',expedicoes:'Expedições',social:'Chat',abas:'Abas avançadas do Diário e da Jornada'}
+writeFileSync(new URL('../docs/PRIMEIRA-HORA.md',import.meta.url),['# Primeira hora','','Gerado por `bosque/primer-codice.mjs`. Não edite à mão: mude `bosque/primer.js` e rode `node primer-codice.mjs`.','',
+ 'Um herói novo não vê mais todos os botões de uma vez. Maia, a Capitã Lia e Dona Firmina contam uma história curta em '+G.steps.length+' passos. Uma trilha de luz mostra o caminho, e as partes da tela aparecem quando fazem sentido.','','![Os primeiros passos com Maia](imagens/primeira-hora.jpg)','',
+ '- Os passos avançam sozinhos. Quem já fez algo passa direto.','- **Já sei jogar** abre tudo na hora. Presentes já conquistados continuam disponíveis.','- Nada é bloqueado: o que está escondido ainda funciona pelo atalho do teclado.','- Heróis criados antes desta versão continuam como estavam.','',
+ '## Passos','',...head('','Passo','O que fazer','Presente','Aparece na tela'),...G.steps.map((s,i)=>line(i+1,s.title,s.hint,s.gift?.text||'—',Object.keys(G.reveals).filter(k=>G.reveals[k]===i).map(k=>names[k]).join(', ')||'—')),'',
+ '## No fim','','O herói escolhe por onde começar. A escolha só dá um presente e não fecha os outros caminhos.','',...head('Caminho','Sugestão'),...G.paths.map(q=>line(q.name,q.text)),'',
+ '## Para quem mexe no código','','- `primer.js`: passos e regras. `primer.mjs`: servidor. `primer-ui.js`: fala, trilha e botões.','- Campo do herói: `primer` (`n`, `got`, `end`), privado. Só existe em heróis novos.','- `primer.n` é a posição salva: passo novo no meio desloca quem está jogando. Prefira o fim da lista.','- A estrada do sul (`road`) foi traçada para fugir dos bichos fortes. Se mudar criaturas do bosque, confira de novo.',''].join('\n'))

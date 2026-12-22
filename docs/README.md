@@ -5,6 +5,7 @@
 | Guia | Assunto | Nível |
 | --- | --- | --- |
 | [Códice de Éldor](CODICE.md) | Tudo o que mudou, do mais novo ao mais antigo | |
+| [Primeira hora](PRIMEIRA-HORA.md) | Os primeiros passos de um herói novo | 1 |
 | [Terras do Sul](TERRAS-DO-SUL.md) | 70 biomas, 14 vilas, 4 capitais e 35 colossos | 1 |
 | [Arquipélago Corsário](ARQUIPELAGO.md) | Navios, 12 ilhas, masmorra e raid | 15 |
 | [Império de Jade](IMPERIO-DE-JADE.md) | Grande Muralha, torre e raid de Tianlong | 30 |
@@ -46,3 +47,4 @@ Estes arquivos saem do próprio código do jogo. Não edite à mão: mude os dad
 | `node rifts-codice.mjs` | FENDAS-E-ALIADOS.md |
 | `node captures-codice.mjs` | GOLPES-DE-CHEFE.md |
 | `node home-codice.mjs` | CASA-E-VISUAL.md |
+| `node primer-codice.mjs` | PRIMEIRA-HORA.md |

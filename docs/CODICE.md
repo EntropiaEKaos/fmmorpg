@@ -4,6 +4,19 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
+## 22/12/2026 · Primeira hora
+
+**Quem chega agora é recebido por alguém.**
+
+![Os primeiros passos com Maia](imagens/primeira-hora.jpg)
+
+- Maia guia o herói novo por 13 passos curtos, do primeiro golpe à primeira vila do sul. Uma trilha de luz mostra o caminho.
+- Os botões da tela aparecem aos poucos. **Já sei jogar** abre tudo de uma vez.
+- No fim, o herói escolhe por onde começar: caçar, criar ou explorar.
+- Heróis que já existem não mudam.
+
+Passos em [Primeira hora](PRIMEIRA-HORA.md).
+
 ## 22/12/2026 · Revisão dos quatro sistemas
 
 - O prêmio não aberto do baú fica só até a próxima virada semanal; matilhas famintas não substituem o alfa da caçada difícil. O baú bancário continua separado.

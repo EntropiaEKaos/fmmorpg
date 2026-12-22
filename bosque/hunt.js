@@ -47,7 +47,7 @@ const H=rules.hunt={marks,boons,tracks,stages:[10,30,60],points:[1,2,3],goal:8,s
  },
  reward:(p,q)=>({gold:(80+6*Math.min(80,p.level))*(q.hard?2:1),xp:(90+10*Math.min(80,p.level))*(q.hard?2:1),points:q.hard?2:0}),
  counts:p=>[p.kills||0,p.runs||0,(p.gathers||0)+(p.crafts||0)],
- progress:p=>H.counts(p).map((n,i)=>Math.max(0,n-(p.vault?.from?.[i]??n))),
+ progress:p=>H.counts(p).map((n,i)=>Math.max(0,n-(p.weekly?.from?.[i]??n))),
  tiers:p=>H.progress(p).map((n,i)=>tracks[i].steps.filter(v=>n>=v).length)
 }
 }

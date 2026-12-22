@@ -27,7 +27,7 @@ function huntPages(root){
  }
  // Baú.
  add('h3','Baú da semana','story-title');add('p','Jogue do seu jeito e escolha um prêmio só. Fecha em '+huntLeft(H.weekEnds(t)-t)+'. O que você não abrir fica guardado por mais uma semana.')
- const v=p.vault||{},n=H.progress(p),tiers=H.tiers(p)
+ const v=p.weekly||{},n=H.progress(p),tiers=H.tiers(p)
  H.tracks.forEach((k,i)=>{const row=add('div',null,'row'),d=node(row,'div',k.name+' · '+n[i]+' '+k.unit),nextStep=k.steps[tiers[i]];node(d,'small',(tiers[i]?'Agora: '+k.prize[tiers[i]-1]+'. ':'')+(nextStep?'Com '+nextStep+': '+k.prize[tiers[i]]+'.':'No máximo.'));button(node(row,'div'),v.taken?'Aberto':'Escolher','vaultTake',{i},v.taken||!tiers[i])})
  if(v.kept){add('h4','Da semana passada');const row=add('div',null,'palActions');H.tracks.forEach((k,i)=>{const n=v.kept.tiers[i];if(n)button(row,k.name+' · '+k.prize[n-1],'vaultTake',{i,old:true})})}
  // Marcas.

@@ -23,6 +23,7 @@ Use Node.js 24 ou mais recente. As instruções para entrar no mundo estão no [
 - Mundo vivo: `bosque/realmlife.js` (números e textos), `seasons.mjs`, `legion.mjs`, `works.mjs` e `realmlife-ui.js`. Depois rode `node realmlife-codice.mjs` e `node realmlife.test.mjs`.
 - Ofícios: `bosque/masters.js`, `masters.mjs` e `masters-ui.js`. Mistérios: `riddles.js` (só nomes) e `riddles.mjs` (só servidor). Não ponha solução em arquivo que o navegador recebe. Depois rode `node masters-codice.mjs`, `node masters.test.mjs` e `node riddles.test.mjs`.
 - Céu, voo e torre: `bosque/sky.js` (ilhas e bandos), `wings.js` e `wings.mjs` (asas e voo), `tower-boss.mjs` (andares), `tower.mjs` (prêmio e ranking), `sky-art.js`, `sky-draw.js` e `wings-ui.js`. Quem escolhe alvo ou causa dano deve respeitar `rules.wings.reach`: ar e chão não se alcançam. Depois rode `node isles-codice.mjs`, `node sky-codice.mjs` e `node sky.test.mjs`.
+- Disputas: `bosque/feud.js`, `feud.mjs`, `yard.mjs` e `feud-ui.js`. Depois rode `node feud-codice.mjs` e `node feud.test.mjs`.
 - Laços: `bosque/ties.js`, `ties.mjs` e `ties-ui.js`. Depois rode `node ties-codice.mjs` e `node ties.test.mjs`.
 - Força interior e espíritos: `bosque/inner.js`, `inner.mjs` e `inner-ui.js`. Depois rode `node inner-codice.mjs` e `node inner.test.mjs`.
 - Antes de criar um campo no herói, procure o nome em `life.mjs` e no resto do código. Campo repetido apaga dado de jogador.

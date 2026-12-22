@@ -62,7 +62,7 @@ function journal(j=journalTab){
  }
 }
 function cycleTarget(){
- const choices=[...state.mobs.filter(a=>a.h>0&&(!a.caravan||state.caravan?.joined)),...state.players.filter(a=>a!==p&&!a.out&&!a.down&&rules.hostile(p,a))]
+ const choices=[...state.mobs.filter(a=>a.h>0&&!a.dummy&&a.fort?.team!==(p.team??-1)&&(!a.caravan||state.caravan?.joined)),...state.players.filter(a=>a!==p&&!a.out&&!a.down&&rules.hostile(p,a))]
  .map(a=>({a,d:Math.hypot(a.x-p.x,a.y-p.y)})).filter(v=>v.d<235).sort((a,b)=>a.d-b.d)
  if(!choices.length)return tell('Nenhum alvo próximo.')
  cmd.focus=choices[(choices.findIndex(v=>v.a.id===p.target)+1)%choices.length].a.id

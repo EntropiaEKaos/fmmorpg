@@ -162,7 +162,7 @@ export function ties({data,players,messages,community,earn,stop,save,persist,lim
  // ---- Gestos.
  function gesture(p,id,t){
   const q=G.get(id);if(!q)return 'Gesto desconhecido.'
-  if(p.down||p.out||p.lift||p.aloft||p.rowing||racing(p,t)||mounted(p))return 'Desça e pouse primeiro.'
+  if(p.match||p.down||p.out||p.lift||p.aloft||p.rowing||racing(p,t)||mounted(p))return 'Desça e pouse primeiro.'
   if(q.love!=null){const v=pairOf(p.id);if(!v||T.stage(v.done)<q.love)return 'A valsa se aprende nas '+T.names[q.love]+'.';if(!close(p,byId(other(v,p.id).id),t,90))return 'A valsa é a dois. Chame seu par para perto.'}
   if(q.hold&&p.emote?.k===q.key){delete p.emote;return}
   stop(p);p.emote={k:q.key,at:t};marks.set(p,{x:p.x,y:p.y})

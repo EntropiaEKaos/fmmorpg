@@ -147,7 +147,7 @@ function drawAdventure(t){
  c.rotate(Math.PI/2);c.beginPath();c.moveTo(5,0);c.lineTo(13,0);c.stroke()
  }
  c.restore()
- const victims=[...state.mobs.filter(o=>o.h>0&&!o.shield),...state.players.filter(o=>o!==p&&!o.down&&!o.out&&rules.hostile(p,o))]
+ const victims=[...state.mobs.filter(o=>o.h>0&&!o.shield&&o.fort?.team!==(p.team??-1)),...state.players.filter(o=>o!==p&&!o.down&&!o.out&&rules.hostile(p,o))]
  let count=0
  for(const o of victims)if(rules.inside(preview,o)){
    marker(...project(o.x,o.y),t,'#ffca58');count++
@@ -208,7 +208,7 @@ function approach(r){
  tell('Ao chegar, pressione P ou clique novamente.')
 }
 function useCrossing(){
- if(seaUse()||realmUse()||tieUse())return
+ if(seaUse()||realmUse()||yardUse()||tieUse())return
  const nearest=rules.routes.find(r=>r.from===p.room&&Math.hypot(p.x-r.x,p.y-r.y)<=32)
  if(nearest)approach(nearest)
  else panel(2)

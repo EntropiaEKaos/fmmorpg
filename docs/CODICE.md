@@ -4,6 +4,20 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
+## 22/12/2026 · Disputas
+
+**As vilas do sul agora têm dono, e o dono muda.**
+
+![Cerco, mapa dos domínios e baú da arena](imagens/disputas.jpg)
+
+- **Guerra pelo mapa**: 14 domínios, um por vila. A guilda declara ataque na vila e luta com até 5 heróis de cada lado. Recrutas completam as vagas, então dá para jogar com pouca gente.
+- **Cerco**: torre, portão e cristal. Quem segura a oficina do meio ganha catapultas.
+- **Vale a pena**: tributo diário para cada membro, estandartes na vila, marcas de guerra e a coroa ♛ para a guilda da semana.
+- **Baú na arena**: abrir leva 3 segundos e deixa você exposto. Pode ser poção, elixir ou um mímico.
+- **Bonecos de treino** na Vila do Cedro: teste de 30 segundos e quadro do golpe mais forte.
+
+Números em [Disputas](DISPUTAS.md).
+
 ## 22/12/2026 · Laços
 
 **Mais motivos para jogar com quem você gosta.**

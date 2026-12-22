@@ -176,11 +176,11 @@ Diário (**L**) → **Fauna viva**. Chegar perto (140) de um bicho visível regi
 | Viscacha | Cemitério de Navios | Curioso | Qualquer |
 | Condor-rubro | Praia das Conchas | Caçador | Diurno |
 | Iaque-do-vento | Picos do Vento | Bravo | Qualquer |
-| Leopardo-das-neves | Floresta Petrificada | Caçador | Qualquer |
+| Leopardo-das-neves | Mar de Névoa | Caçador | Qualquer |
 | Pica-da-neve | Geleira Azul | Curioso | Qualquer |
 | Yeti | Planalto Boreal | Territorial | Qualquer |
 | Cabra-de-cinza | Rio de Lava | Manso | Qualquer |
-| Drake-basáltico | Campos de Enxofre | Caçador | Qualquer |
+| Drake-basáltico | Cavernas Luminosas | Caçador | Qualquer |
 | Gárgula-da-serra | Abismo dos Olhos | Territorial | Qualquer |
 | Morcego-lunar | Orquestra de Pedra | Caçador | Noturno |
 | Ouriço-da-escarpa | Ninho de Seda | Manso | Qualquer |

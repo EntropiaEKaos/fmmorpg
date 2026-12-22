@@ -52,10 +52,10 @@ As 37 espécies grandes carregam gente a partir do nível 10 delas, só ao ar li
 | Morsa-azul | Geleira Azul | 20 |
 | Urso-glacial | Geleira Azul | 20 |
 | Iaque-do-vento | Picos do Vento | 20 |
-| Drake-basáltico | Campos de Enxofre | 20 |
 | Búfalo-do-piche | Pântano de Piche | 25 |
 | Elefante de pelúcia | Cidade de Brinquedo | 25 |
 | Crocodilo-alcaçuz | Terra dos Doces | 25 |
+| Drake-basáltico | Cavernas Luminosas | 25 |
 | Corcel de guerra vazio | Campo das Espadas | 30 |
 | Tigre de nanquim | Mar de Tinta | 30 |
 | Baleote do céu | Ilhas Flutuantes | 30 |

@@ -1,7 +1,7 @@
 import './rules.js'
 import {placeCollectionTrophy,TROPHY_LANTERN} from './collections.mjs'
 export function prepareLife(p){
- p.bank??=0;p.vault??=Array(20).fill(0);p.trade??=-1;p.pet??=-1;p.mount??=-1;p.owned??=[]
+ p.bank??=0;if(!Array.isArray(p.vault))p.vault=Array(20).fill(0);p.trade??=-1;p.pet??=-1;p.mount??=-1;p.owned??=[]
  p.gallery??=Array(6).fill(null)
  p.publicHome??=false
  p.favorite??=p.mount

@@ -24,10 +24,10 @@ export function hunting({players,mobs,herds,fauna,earn,save,messages,open=()=>tr
  function refresh(p,t){
   if(p.quarry?.day!==H.day(t)){gone(p);p.quarry={day:H.day(t),offer:H.offer(p,t,calm),n:0}}
   const week=H.week(t)
-  if(!p.vault||!Array.isArray(p.vault.from)){p.vault={week,from:H.counts(p)};return}
-  if(p.vault.week!==week){
-   const tiers=H.tiers(p),kept=!p.vault.taken&&tiers.some(Boolean)?{tiers}:p.vault.kept
-   p.vault={week,from:H.counts(p),...(kept?{kept}:{})}
+  if(!p.weekly||!Array.isArray(p.weekly.from)){p.weekly={week,from:H.counts(p)};return}
+  if(p.weekly.week!==week){
+   const tiers=H.tiers(p),kept=!p.weekly.taken&&tiers.some(Boolean)?{tiers}:p.weekly.kept
+   p.weekly={week,from:H.counts(p),...(kept?{kept}:{})}
   }
  }
  const checked=new WeakSet()
@@ -60,7 +60,7 @@ export function hunting({players,mobs,herds,fauna,earn,save,messages,open=()=>tr
   last=t
   for(const [id,a] of [...alphas])if(![...players.values()].some(p=>p.id===id)||a.m.h<=0)gone({id})
   for(const p of players.values()){
-   if(p.quarry&&p.quarry.day!==H.day(t)||p.vault&&p.vault.week!==H.week(t))refresh(p,t)
+   if(p.quarry&&p.quarry.day!==H.day(t)||p.weekly&&p.weekly.week!==H.week(t))refresh(p,t)
    const q=H.prey(p,t);if(!q?.hard||q.alpha)continue
    const k=H.region(rules.wild.get(H.preyKey(p,t))),here=!p.down&&!p.out&&!p.rowing&&!pvp(p)&&rules.nature.at(p)?.key===k,a=alphas.get(p.id)
    if(a){
@@ -123,7 +123,7 @@ export function hunting({players,mobs,herds,fauna,earn,save,messages,open=()=>tr
    h().on[m.key]=q.key;save(p);return m.name+' marcada em '+q.name+'.'
   }
   if(op==='vaultTake'){
-   const v=p.vault,from=old===true?v.kept?.tiers:v.taken?null:H.tiers(p),n=Number.isInteger(i)&&i>=0&&i<3?from?.[i]:0
+   const v=p.weekly,from=old===true?v.kept?.tiers:v.taken?null:H.tiers(p),n=Number.isInteger(i)&&i>=0&&i<3?from?.[i]:0
    if(!from)return old===true?'Não há prêmio da semana passada.':'O baú desta semana já foi aberto.'
    if(!n)return 'Esta opção ainda está fechada.'
    if(i===1&&p.pack.length+(n>2?2:1)>36)return 'Abra espaço na mochila antes.'

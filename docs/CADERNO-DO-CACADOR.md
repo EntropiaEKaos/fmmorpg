@@ -60,6 +60,6 @@ Contam como expedição: masmorras e raids dos reinos, raids das Crônicas, Crip
 ## Para quem mexe no código
 
 - `hunt.js`: números e textos. `hunt.mjs`: servidor. `hunt-ui.js`: tela.
-- Campos do herói, todos privados: `hunter` (marcas e pontos extras), `quarry` (presa do dia), `vault` (baú) e `runs` (vitórias). Herói antigo recebe os campos ao entrar.
+- Campos do herói, todos privados: `hunter` (marcas e pontos extras), `quarry` (presa do dia), `weekly` (baú) e `runs` (vitórias). Herói antigo recebe os campos ao entrar.
 - O estudo usa `book`, que conta pelo nome. Não repita nomes de espécies.
 - O alfa em curso não é salvo: ele volta depois.

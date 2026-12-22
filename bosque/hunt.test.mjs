@@ -51,10 +51,10 @@ for(const home of ['sul','jade']){
 {
  const p=make({kills:500,runs:9}),w=setup(p);let u=3000*WEEK+9;const go=o=>w.hunt.action(p,{op:'vaultTake',...o},u);w.hunt.prepare(p,u);assert.deepEqual(H.tiers(p),[0,0,0],'contou o passado');assert.match(go({i:0}),/fechada/)
  p.kills+=130;p.runs+=6;p.gathers+=31;assert.deepEqual(H.tiers(p),[2,3,1]);for(const i of [null,-1,3,'1'])assert.match(go({i}),/fechada/);p.pack=Array(35).fill({});assert.match(go({i:1}),/espaço/);p.pack=[];assert.match(go({i:1}),/Baú/);assert.equal(p.pack.length,2);assert.match(go({i:0}),/já foi/)
- u+=WEEK;w.hunt.prepare(p,u);assert.equal(p.vault.kept,undefined);p.kills+=40;u+=WEEK;w.hunt.prepare(p,u);assert.deepEqual(p.vault.kept.tiers,[1,0,0]);assert.match(go({i:1,old:true}),/fechada/);assert.match(go({i:0,old:true}),/150 ouro/);assert.match(go({i:0,old:true}),/passada/);assert.equal(p.gold,150);p.crafts+=180;assert.match(go({i:2}),/28 minérios/);assert.equal(p.bag[7]+p.bag[8]+p.bag[9],4)
+ u+=WEEK;w.hunt.prepare(p,u);assert.equal(p.weekly.kept,undefined);p.kills+=40;u+=WEEK;w.hunt.prepare(p,u);assert.deepEqual(p.weekly.kept.tiers,[1,0,0]);assert.match(go({i:1,old:true}),/fechada/);assert.match(go({i:0,old:true}),/150 ouro/);assert.match(go({i:0,old:true}),/passada/);assert.equal(p.gold,150);p.crafts+=180;assert.match(go({i:2}),/28 minérios/);assert.equal(p.bag[7]+p.bag[8]+p.bag[9],4)
 }
 // Dados estranhos não derrubam o herói.
-for(const bad of [{hunter:5},{hunter:{marks:'x',on:[1]}},{hunter:{marks:['gume','x'],on:{gume:'nada'},extra:'9'}},{quarry:{day:H.day(t),offer:'x'}},{quarry:{day:H.day(t),offer:[1,2,3],pick:0}},{vault:7},{vault:{week:1}}]){const p=make(bad),w=setup(p);w.hunt.prepare(p,t);w.hunt.tick(t+200);H.free(p);H.tiers(p);assert.equal(p.quarry.offer.length,3);assert.equal(huntStrike(p,{sea:W.all[0].key},100,t)>0,true)}
+for(const bad of [{hunter:5},{hunter:{marks:'x',on:[1]}},{hunter:{marks:['gume','x'],on:{gume:'nada'},extra:'9'}},{quarry:{day:H.day(t),offer:'x'}},{quarry:{day:H.day(t),offer:[1,2,3],pick:0}},{weekly:7},{weekly:{week:1}}]){const p=make(bad),w=setup(p);w.hunt.prepare(p,t);w.hunt.tick(t+200);H.free(p);H.tiers(p);assert.equal(p.quarry.offer.length,3);assert.equal(huntStrike(p,{sea:W.all[0].key},100,t)>0,true)}
 // ---- Servidor de verdade.
 const dir=mkdtempSync(join(tmpdir(),'caca-')),DB=join(dir,'t.sqlite'),PORT=3962,wait=ms=>new Promise(r=>setTimeout(r,ms));let child
 const url='http://127.0.0.1:'+PORT,boot=async()=>{child=spawn(process.execPath,['server.mjs'],{cwd:new URL('.',import.meta.url),env:{...process.env,PORT,DB,DATABASE_URL:''},stdio:'ignore'});for(let i=0;i<80;i++){try{await fetch(url);return}catch{await wait(100)}}throw Error('servidor não abriu')}
@@ -62,8 +62,10 @@ const down=async()=>{const end=new Promise(r=>child.once('exit',r));child.kill('
 try{
  await boot();for(const f of ['hunt.js','hunt-ui.js'])assert.equal((await fetch(url+'/'+f)).status,200)
  const {token}=await post({token:null,create:{name:'Caçadora',job:0,race:0,skin:0,hair:0,color:0}});let r=await post({token});assert.equal(me(r).quarry.offer.length,3);r=await post({token,action:{op:'preyPick',i:1,hard:true}});assert.match(r.note,/alfa/)
- const key=me(r).quarry.offer[1].key,z=W.zone(W.get(key));assert.equal(me(r).quarry.hard,true);await down();const d=new DatabaseSync(DB);d.exec("UPDATE heroes SET data=json_set(data,'$.quarry.n',8,'$.quarry.alpha',json('true'),'$.level',30)");d.close();await boot()
+ const key=me(r).quarry.offer[1].key,z=W.zone(W.get(key));assert.equal(me(r).quarry.hard,true);await down();const d=new DatabaseSync(DB);d.exec("UPDATE heroes SET data=json_set(data,'$.vault[1]',7,'$.bank',55,'$.quarry.n',8,'$.quarry.alpha',json('true'),'$.level',30)");d.close();await boot()
  r=await post({token,action:{op:'preyClaim'}});assert.match(r.note,/pontos de caçador/);const gold=me(r).gold;r=await post({token,action:{op:'preyClaim'}});assert.match(r.note,/já recebido/);await down();await boot();r=await post({token,action:{op:'preyClaim'}});assert.match(r.note,/já recebido/);assert.equal(me(r).gold,gold);assert.equal(me(r).hunter.extra,2)
- const two=await post({token:null,create:{name:'Vizinha',job:0,race:0,skin:0,hair:0,color:0}});r=await post({token:two.token});const seen=r.players.find(p=>p.name==='Caçadora');assert(seen);for(const k of ['quarry','hunter','vault','runs','book'])assert(!(k in seen),'vazou '+k)
+ // O baú do banco é outro campo: nada do Caderno pode tocar nele.
+ assert.equal(me(r).vault.length,20);assert.equal(me(r).vault[1],7);assert.equal(me(r).bank,55);assert(Array.isArray(me(r).weekly.from))
+ const two=await post({token:null,create:{name:'Vizinha',job:0,race:0,skin:0,hair:0,color:0}});r=await post({token:two.token});const seen=r.players.find(p=>p.name==='Caçadora');assert(seen);for(const k of ['quarry','hunter','weekly','runs','book'])assert(!(k in seen),'vazou '+k)
 }finally{child?.kill();await wait(200);rmSync(dir,{recursive:true,force:true})}
 console.log('Caderno do Caçador: estudo, 5 marcas, presa do dia, alfa, baú da semana, dados estranhos, privacidade e reinício OK')

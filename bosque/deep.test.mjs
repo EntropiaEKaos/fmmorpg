@@ -15,6 +15,8 @@ const S=rules.deep,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
  for(const z of rules.lands){assert(!rules.peakAt(z.x,z.y,90),z.name);assert(!rules.peakAt(z.monument.x,z.monument.y,40),z.monument.name)}
  for(const r of rules.routes)if(!r.from)assert(!rules.peakAt(r.x,r.y,60));for(const R of rules.realms)for(const g of rules.doors(R)){assert(!g.room);assert(!rules.peakAt(...g.back),'sai dentro da pedra: '+g.name)}
  for(const a of rules.peaks)for(const b of rules.peaks)if(a!==b)for(let i=0;i<48;i++){const t=i*.131;assert(!(((a.x+a.rx*Math.cos(t)-b.x)/(b.rx+36))**2+((a.y+a.ry*Math.sin(t)-b.y)/(b.ry+36))**2<1),'passo fechado')}
+ // A margem de colisão também precisa funcionar nas fronteiras dos quadrantes.
+ for(const q of rules.peaks)for(const margin of [0,14,30,60,90,120])for(let a=0;a<Math.PI*2;a+=.04){const x=q.x+(q.rx+margin-.01)*Math.cos(a),y=q.y+(q.ry+margin-.01)*Math.sin(a);assert(rules.peakAt(x,y,margin),'margem ignorada '+q.id)}
  assert.equal(rules.peakAt(0,0),null)
 }
 // O mesmo passo do servidor: quem anda em linha reta contorna qualquer maciço, de qualquer lado.
@@ -54,6 +56,8 @@ for(const m of S.mouths){
 }
 // Atravessar por baixo: entra por uma boca e sai por outra.
 {const p=make('a',{room:0,x:S.mouths[5].x,y:S.mouths[5].y}),{world}=setup(()=>.4,p);world.action(p,{op:'passage',r:4},T);[p.x,p.y]=S.mouths[8].exit;assert(world.action(p,{op:'passage',r:4},T).includes(S.mouths[8].name));assert.deepEqual([p.x,p.y],S.mouths[8].back)}
+// Vagonete 1 passa perto da Boca do Vento durante a viagem. Não deve permitir trocar de sala em movimento.
+{const p=make('a'),w=setup(()=>.4,p),f=S.ferries[1],g=S.mouths[4];[p.x,p.y]=f.from;assert.match(w.world.action(p,{op:'row',i:f.i},T),/vagonete/);let near=false;while(p.rowing){w.run(100);if(p.rowing&&Math.hypot(p.x-g.exit[0],p.y-g.exit[1])<=70){near=true;assert.match(w.world.action(p,{op:'passage',r:4},T),/fim da travessia/);assert.equal(p.room,70)}}assert(near);assert(Math.hypot(p.x-f.to[0],p.y-f.to[1])<1)}
 for(const f of S.ferries){const p=make('a'),w=setup(()=>.4,p);[p.x,p.y]=f.from;assert.match(w.world.action(p,{op:'row',i:f.i},T),/vagonete/);assert(p.rowing);w.run(16000);assert(!p.rowing,'vagonete lento');assert(Math.hypot(p.x-f.to[0],p.y-f.to[1])<1)}
 {
  const p=make('a'),w=setup(Math.random,p),herd=w.world.worlds[4].herd;assert(herd.length>=194,'bichos: '+herd.length);assert.equal(new Set([...w.mobs,...w.nodes].map(a=>a.id)).size,w.mobs.length+w.nodes.length)

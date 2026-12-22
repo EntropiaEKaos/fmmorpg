@@ -19,13 +19,13 @@ Serra do Céu Partido|#4c4a78|#8a88c4|estrela|#fff0b0|-2280,9070,250,150 -1800,8
 })
 const peaks=ranges.flatMap(r=>r.peaks),inside=(q,x,y,m=0)=>((x-q.x)/(q.rx+m))**2+((y-q.y)/(q.ry+m))**2<1
 // Busca por quadrante: só confere os maciços da vizinhança.
-const SIZE=600,near=new Map(),slot=(x,y)=>Math.floor(x/SIZE)+':'+Math.floor(y/SIZE)
-for(const q of peaks){const keys=new Set();for(let x=q.x-q.rx-80;x<=q.x+q.rx+80;x+=60)for(let y=q.y-q.ry-80;y<=q.y+q.ry+80;y+=60)keys.add(slot(x,y));for(const k of keys)near.set(k,[...near.get(k)||[],q])}
+const SIZE=600,MARGIN=90,near=new Map(),slot=(x,y)=>Math.floor(x/SIZE)+':'+Math.floor(y/SIZE)
+for(const q of peaks)for(let i=Math.floor((q.x-q.rx-MARGIN)/SIZE);i<=Math.floor((q.x+q.rx+MARGIN)/SIZE);i++)for(let j=Math.floor((q.y-q.ry-MARGIN)/SIZE);j<=Math.floor((q.y+q.ry+MARGIN)/SIZE);j++){const k=i+':'+j;near.set(k,[...near.get(k)||[],q])}
 const none=[]
 rules.mountains=ranges
 rules.peaks=peaks
 // Maciço que cobre este ponto do mundo aberto, com folga opcional.
-rules.peakAt=(x,y,m=0)=>(near.get(slot(x,y))||none).find(q=>inside(q,x,y,m))||null
+rules.peakAt=(x,y,m=0)=>(m>MARGIN?peaks:near.get(slot(x,y))||none).find(q=>inside(q,x,y,m))||null
 // Frente do maciço: o ponto da base mais perto de quem olha a tela. É onde ficam as bocas.
 rules.peakFront=(q,k=1)=>{const a=Math.atan2(.65*q.ry,.42*q.rx);return [Math.round(q.x+q.rx*k*Math.cos(a)),Math.round(q.y+q.ry*k*Math.sin(a))]}
 // Quem bate na montanha contorna pela base. O giro em volta do centro vai pelo lado mais curto e nunca volta atrás.

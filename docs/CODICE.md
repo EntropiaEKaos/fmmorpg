@@ -12,7 +12,7 @@ Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra qu
 
 - **Montanhas:** 48 maciços sólidos em dez serras, com passos entre eles. Quem anda contra a pedra contorna pela base. Elas aparecem no mapa e no minimapa.
 - **Bocas de caverna:** onze entradas, a primeira no nível 8, ao sul do Bosque de Éldor. Todas se ligam por baixo, então dá para entrar por uma e sair por outra.
-- **Profundezas:** 24 biomas subterrâneos e a Vila Candeia, cada um com a própria luz. Vagonetes atravessam a rocha de graça.
+- **Profundezas:** 24 biomas subterrâneos e a Vila Candeia, cada um com a própria luz. Vagonetes atravessam a rocha de graça. Aguarde o fim da travessia antes de usar outra passagem ou interagir.
 - **Criaturas:** 48 novas e 10 chefes, com missões, veios raros e quatro eventos.
 - **Fauna viva:** mais 68 espécies, 48 no subterrâneo e 20 nas montanhas. São 296 no total, e todas podem ser domadas.
 

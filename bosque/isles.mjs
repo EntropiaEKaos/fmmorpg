@@ -185,6 +185,7 @@ export function islesWorld({players,mobs,nodes,messages,stop,save,earn,expeditio
  const nearFolk=(p,id,t)=>{const n=folk.find(a=>a.id===id);if(!n||p.room!==room)return null;const at=folkAt(n,t);return d(p,at)<=70?n:null}
  function action(p,a,t){
   if(p.down||p.out||p.match)return 'Agora não dá.'
+  if(p.rowing)return 'Aguarde o fim da travessia.'
   if(a.op==='passage')return pass(p,t)
   if(a.op==='sail')return sail(p,a.i,t)
   if(a.op==='sailSkip'){if(!p.voyage)return;land(p);return 'Você cochilou no porão e acordou no cais.'}

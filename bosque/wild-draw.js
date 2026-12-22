@@ -42,6 +42,7 @@ function wildPortrait(canvas,q,seen){
  if(!seen){g.globalCompositeOperation='source-in';g.fillStyle='#31495c';g.fillRect(0,0,116,78)}
 }
 function wildPages(root){
+ naturePages(root)
  const all=rules.wild.all,found=all.filter((q,i)=>rules.wild.seen(p,i)).length
  node(root,'p','Chegue perto de um bicho para registrar a espécie. Não precisa lutar. Cada descoberta rende XP.')
  node(root,'h3',found+' / '+all.length+' espécies · '+wildRank(found),'story-title');const bar=node(root,'progress');bar.max=all.length;bar.value=found;bar.setAttribute('aria-label','Espécies avistadas')

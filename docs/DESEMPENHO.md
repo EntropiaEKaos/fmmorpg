@@ -26,6 +26,13 @@ Como o `/sync` gasta menos e como medir. Vale para `bosque/server.mjs`, `delta.j
 | Bosque, 120, antes | 5,9 | 16,7 KB | 101% | 198 ms |
 | Bosque, 120, agora | 9,6 | 7,7 KB | 91% | 111 ms |
 
+Evolução, companheiros e mundo que reage somam cerca de 7% no Sul com 80 heróis. Média de duas rodadas no mesmo dia, com a máquina mais lenta que na tabela acima:
+
+| Versão | Pedidos por segundo, cada | Resposta | 95% respondidos em |
+| --- | --- | --- | --- |
+| Só o servidor leve | 12,4 | 7,0 KB | 61 ms |
+| Com os três sistemas | 11,5 | 7,1 KB | 74 ms |
+
 Os números variam alguns pontos entre rodadas e mudam com a máquina. O servidor continua usando um núcleo só: o próximo salto é dividir o mundo em processos, por continente.
 
 ## Cuidados

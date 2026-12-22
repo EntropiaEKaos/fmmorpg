@@ -1,6 +1,22 @@
 # Códice de Éldor · Atualizações do jogador
 
+[Índice de todos os guias](README.md)
+
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
+
+## 22/12/2026 · Mundo que reage
+
+**O que os jogadores caçam agora muda o mapa.** Cada uma das 114 regiões da fauna viva tem uma população dividida por todos.
+
+![Ataque à vila, fartura, colapso e feira fechada](imagens/mundo-reage.jpg)
+
+- **Caçou demais:** as presas demoram o dobro para voltar e os caçadores atacam de mais longe. No colapso, as presas somem da região.
+- **Ataque à vila:** se a região em colapso tem vila, um bando faminto avança sobre ela. Defender rende ouro, XP e ervas. Sem defesa, a feira fecha por 10 minutos.
+- **Protegeu:** abater predadores devolve população. Em 100, aparece um animal raro para domar ou abater.
+- Raros abatidos agora rendem 4 vezes o XP e 6 vezes o ouro de um comum.
+- O estado aparece no topo da tela, no mapa e em **Diário (L) → Fauna viva**.
+
+Números em [Mundo que reage](MUNDO-QUE-REAGE.md).
 
 ## 22/12/2026 · Companheiros
 

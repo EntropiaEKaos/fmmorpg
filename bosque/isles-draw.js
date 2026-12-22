@@ -541,7 +541,7 @@ function seaMap(remote=!inIsles(),S=seaRealm()){
  node(popup,'em',land?'Regiões':'Ilhas');for(const z of S.islands){
   const f=z.fauna.concat(z.wildlife||[]).map(q=>S.creatures[q][0]).concat(z.colossus?'♛ '+S.giants[z.colossus][0]:[]).join(', ')||(S.passage?'Lugar seguro':'Cidade portuária'),r=node(popup,'div',null,'row isleRow'),d=node(r,'div',z.name+(z.i?' · Grau '+z.tier:''))
   const ways=land?'':' · '+S.ferries.filter(q=>q.a===z.i||q.b===z.i).map(q=>'⛵ '+S.islands[q.a===z.i?q.b:q.a].name).concat([[1,2],[2,3],[4,5],[5,9],[6,7]].filter(q=>q.includes(z.i)).map(q=>'a pé: '+S.islands[q[0]===z.i?q[1]:q[0]].name)).join(', ')
-  node(d,'small',f+ways)
+  node(d,'small',f+ways);if(z.wildlife&&state.nature?.seen?.[S.room+':'+z.i]!=null)node(d,'small',natureText(S.room+':'+z.i))
   if(land&&!remote){const b=node(d,'button','Caminhar');b.onclick=()=>{closePanel();walkRealm(z)}}
  }
 }

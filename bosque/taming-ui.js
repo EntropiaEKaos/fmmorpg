@@ -29,7 +29,7 @@ function paintRide(a,x,y,t,walking){
 // ---- Domar.
 let tameButton=null,tameSeen=0
 function tameTarget(){
- const ok=m=>m.way&&!m.cub&&m.h>0&&m.mood!=='oculto'&&Math.hypot(m.x-p.x,m.y-p.y)<=rules.tame.range,able=m=>rules.tame.gentle(m.way)||m.h<=m.max*.35
+ const ok=m=>m.way&&!m.pack&&!m.cub&&m.h>0&&m.mood!=='oculto'&&Math.hypot(m.x-p.x,m.y-p.y)<=rules.tame.range,able=m=>rules.tame.gentle(m.way)||m.h<=m.max*.35
  const pick=state.mobs.find(m=>m.id===p.target&&ok(m)&&able(m));if(pick)return pick
  return state.mobs.filter(m=>ok(m)&&able(m)).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0]
 }

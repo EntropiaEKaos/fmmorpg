@@ -10,6 +10,7 @@ export function taming({players,mobs,act,stop,earn,save,messages,fauna}){
  function start(p,id,t){
   const m=find(id)
   if(!m||m.h<=0||!rules.sameSpace(p,m))return 'Nenhum animal para domar aqui.'
+  if(m.pack)return 'Este só pensa em comer. Defenda a vila!'
   if(m.cub)return 'Filhote precisa do bando. Escolha um adulto.'
   if(m.mood==='oculto')return 'Ele está escondido. Chegue perto para ele sair.'
   if(d(p,m)>T.range)return 'Chegue mais perto do animal.'

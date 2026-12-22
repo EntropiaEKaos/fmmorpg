@@ -47,7 +47,7 @@ E.pvp=p=>!!(p.match||p.room===10||p.room===14||rules.zone(p))
 E.star=(p,i)=>Number.isInteger(p.stars?.[i])?Math.max(0,Math.min(CAP,p.stars[i])):0
 E.starTotal=p=>stars.reduce((n,_,i)=>n+E.star(p,i),0)
 E.starPoints=p=>Math.max(0,Math.min(CAP*stars.length,p.level-60)-E.starTotal(p))
-E.bonus=(p,i)=>p.level>60?E.star(p,i)*stars[i].each:0
+E.bonus=(p,i)=>p.level>60&&!E.pvp(p)?E.star(p,i)*stars[i].each:0
 E.unlocked=(p,q)=>(p.sea?.[q.boss]||0)>0
 E.power=p=>{const q=powers.find(q=>q.key===p.power);return q&&E.unlocked(p,q)?q:null}
 E.choose=(p,i,n)=>{

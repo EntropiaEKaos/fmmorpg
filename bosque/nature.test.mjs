@@ -32,7 +32,7 @@ assert.equal(N.at({room:0,x:0,y:0}),null);assert.equal(N.at({room:5,x:0,y:0}),nu
 }
 // Colapso: presas param de nascer e um bando ataca a vila.
 {
- const p=w.players.get('p'),m=prey(village)[0];while(count()>=20)w.slay(p,m);assert.equal(village.stage,0);assert(w.messages.some(s=>/colapso/.test(s))&&w.messages.some(s=>/bando faminto/.test(s)));assert.equal(m.respawn,Infinity)
+ const p=w.players.get('p'),m=prey(village)[0];while(count()>=20)w.slay(p,m);assert.equal(village.stage,0);assert(w.messages.some(s=>/colapso/.test(s))&&w.messages.some(s=>/bando faminto/.test(s)));assert.equal(m.respawn,Infinity);assert(village.own.filter(N.isPrey).every(m=>m.h===0&&m.respawn===Infinity),'presas vivas no colapso')
  const v=village.zone.village,a=w.wilds.raids.get(K);assert.equal(a.size,5);p.x=v.x;p.y=v.y+200;const before=w.herds.get(village.atlas).length;w.run(4300);assert.equal(a.mobs.length,3);assert.equal(w.herds.get(village.atlas).length,before+3);assert(a.mobs.every(m=>m.pack&&m.tier&&m.strike));const far=Math.hypot(a.mobs[0].x-v.x,a.mobs[0].y-v.y)
  p.x=v.x+5000;w.run(4000);assert(Math.hypot(a.mobs[0].x-v.x,a.mobs[0].y-v.y)<far-60);w.run(9000);assert(a.food<100,'não comeu');Object.assign(p,{x:a.mobs[0].x+60,y:a.mobs[0].y});w.run(200);assert(a.mobs.some(m=>m.prey==='p'&&!m.meek))
  assert.equal(w.wilds.view({...p,x:v.x,y:v.y},t).raid.left,5)

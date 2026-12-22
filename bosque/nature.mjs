@@ -19,7 +19,7 @@ export function nature({data,players,mobs,herds,fauna,messages,earn,save,random=
   const g=groups.get(k),r=all[k],was=g.stage??2,now=N.stage(count(r,t),r.sunk);if(now===was)return
   g.stage=now;seen={...seen};if(now===2)delete seen[k];else seen[k]=now
   g.scarce=now<2?2-now:0;if(now)delete r.sunk;else r.sunk=true
-  if(now===0)for(const m of g.own)if(m.h<=0&&N.isPrey(m))m.respawn=Infinity
+  if(now===0)for(const m of g.own)if(N.isPrey(m)){m.h=0;m.respawn=Infinity;m.blast=null;delete m.held;delete m.prey}
   if(was===0)for(const m of g.own)if(m.h<=0&&m.respawn===Infinity)m.respawn=t+3000+random()*20000
   const text=now<was?['As presas sumiram de '+g.zone.name+'.','A caça está acabando em '+g.zone.name+'.'][now]:now===3?g.zone.name+' está cheia de vida.':now===2?'A caça voltou a '+g.zone.name+'.':'As primeiras presas voltam a '+g.zone.name+'.'
   if(text)for(const p of here(g))note(p,text,t)

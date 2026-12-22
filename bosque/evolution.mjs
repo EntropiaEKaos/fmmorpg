@@ -55,7 +55,7 @@ export function evolution({players,act,save}){
    if(note)return note
   }else if(q.key==='casca'){for(const a of players.values())if(!a.down&&!a.out&&(a===p||p.squad&&a.squad===p.squad)&&rules.sameSpace(p,a)&&d(a,p)<=q.radius){Object.assign(state(a),{shell:Math.ceil(rules.stats(a).hp*.3),shellUntil:t+q.ms});a.blessed=t}}
   else state(p).veil=t+q.ms
-  p.powerAt=t+E.cooldown;p.powerFx={key:q.key,at:t,ms:q.ms||700}
+  p.powerAt=t+E.cooldown;p.powerFx={key:q.key,at:t,ms:q.ms||700};save(p)
   return q.name+'!'
  }
  function action(p,{op,i,n,id},t){

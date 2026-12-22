@@ -42,13 +42,13 @@ for(const q of E.powers){assert(kinds[q.boss],q.boss);assert.equal(rules.realms[
 // Ascensão: um ponto por nível acima do 60, teto por estrela e no total.
 {
  const p=make();assert.match(E.invest(p,0),/61/);p.level=63;for(let i=0;i<3;i++)assert.match(E.invest(p,2),/Ímpeto/);assert.match(E.invest(p,2),/Sem pontos/);assert.equal(strikeBonus(p,{h:9,max:9},1000,0),1015);p.level=500;for(let i=0;i<17;i++)E.invest(p,2);assert.match(E.invest(p,2),/completa/);assert.equal(E.starPoints(p),80);for(const i of ['0',9,-1,null,'length'])assert.match(E.invest(p,i),/desconhecida/)
- p.stars=[99,-4,'x',1e9,null];assert.equal(E.starTotal(p),40);p.level=60;assert.equal(E.bonus(p,0),0)
+ assert.equal(E.bonus({...p,stars:[3,3,3,3,3],x:400},0),0);assert.equal(E.bonus({...p,stars:[3,3,3,3,3],room:10},4),0);p.stars=[99,-4,'x',1e9,null];assert.equal(E.starTotal(p),40);p.level=60;assert.equal(E.bonus(p,0),0)
 }
 // Poderes: só com a raid vencida, com recarga, nunca no PvP; casca protege o grupo.
 {
  const a=make({squad:'s'}),b=make({id:'b',squad:'s',x:100}),far=make({id:'c',squad:'s',x:-400}),alone=make({id:'d',x:20}),players=new Map([a,b,far,alone].map(p=>[p.id,p])),hits=[],saved=[],H=evolution({players,act:(p,k,s)=>{hits.push([k,s])},save:p=>saved.push(p)}),go=(op,o={})=>H.action(a,{op,...o},go.t);go.t=1e6
  assert.match(go('power'),/Escolha/);assert.match(go('powerPick',{id:'mare'}),/raid/);assert.match(go('powerPick',{id:'constructor'}),/desconhecido/);a.power='mare';assert.match(go('power'),/Escolha/)
- a.sea={trono:1,gaia:1,nihil:1};assert.match(go('powerPick',{id:'mare'}),/pronto/);assert.match(go('power'),/Maré Cheia!/);assert.equal(hits[0][0],13);assert.equal(hits[0][1].radius,160);assert(hits[0][1].grimoire);assert.match(go('power'),/volta em 75/);go.t+=75000
+ a.sea={trono:1,gaia:1,nihil:1};assert.match(go('powerPick',{id:'mare'}),/pronto/);const savesBefore=saved.length;assert.match(go('power'),/Maré Cheia!/);assert.equal(saved.length,savesBefore+1,'recarga precisa ser salva ao usar');assert.equal(hits[0][0],13);assert.equal(hits[0][1].radius,160);assert(hits[0][1].grimoire);assert.match(go('power'),/volta em 75/);go.t+=75000
  go('powerPick',{id:'casca'});assert.match(go('power'),/Casca/);const cap=Math.ceil(rules.stats(b).hp*.3);assert.equal(shelter(b,50,go.t+100),0);assert.equal(shelter(b,1000,go.t+100),1000-(cap-50));assert.equal(shelter(far,50,go.t+100),50);assert.equal(shelter(alone,50,go.t+100),50);assert.equal(shelter(a,50,go.t+9000),50);go.t+=75000
  go('powerPick',{id:'veu'});a.x=400;assert.match(go('power'),/PvP/);a.x=0;go('power');assert.equal(shelter(a,100,go.t+1),40);assert.equal(strikeBonus(a,{h:9,max:9},100,go.t+1),125);assert.equal(shelter(a,100,go.t+7000),100)
  go('evolve',{i:0,n:1});go('evolve',{i:1,n:1});a.at=go.t;assert.match(go('evolveReset'),/combate/);go.t+=9000;const gold=a.gold;assert.match(go('evolveReset'),/400 moedas/);assert.equal(a.gold,gold-400);assert.equal(E.open(a),5);assert.match(go('evolveReset'),/não fez/);assert(saved.length>5)

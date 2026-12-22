@@ -4,6 +4,10 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
+## 22/12/2026 · Revisão da fauna e evolução
+
+As presas desaparecem de imediato no colapso da região, sem depender de reiniciar o servidor. A Ascensão não dá bônus de recursos, ouro ou experiência em zonas PvP. A recarga do poder de reino é registrada no momento do uso.
+
 ## 22/12/2026 · Mundo que reage
 
 **O que os jogadores caçam agora muda o mapa.** Cada uma das 114 regiões da fauna viva tem uma população dividida por todos.

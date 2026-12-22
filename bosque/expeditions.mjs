@@ -79,7 +79,7 @@ export function expeditions({players,mobs,stop,save,earn,damage,messages,leader=
   if(!cfg.solo&&p.squad&&leader&&leader(p)!==p.id)return 'O líder do grupo deve iniciar a expedição.'
   const S=rules.realms[cfg.realm],gate=S.gates[kind]
   const group=p.squad&&!cfg.solo?[...players.values()].filter(a=>a.squad===p.squad):[p]
-  const ready=a=>live(a)&&a.level>=S.level&&a.room===S.room&&!a.rowing&&!a.match&&d(a,gate)<=95&&t-a.last<=5000
+  const ready=a=>live(a)&&a.level>=S.level&&a.room===S.room&&!a.rowing&&!a.aloft&&!a.match&&d(a,gate)<=95&&t-a.last<=5000
   if(!group.every(ready))return 'Reúna o grupo vivo, no nível '+S.level+', junto à entrada.'
   const rift=kind==='fenda',helpers=cfg.solo?[]:A.hired(p).slice(0,Math.max(0,A.team-group.length)),wage=helpers.length*A.wage(p)
   if(rift&&(!Number.isInteger(grade)||grade<1||grade>G.top))return 'Escolha um grau de 1 a '+G.top+'.'
@@ -179,7 +179,7 @@ export function expeditions({players,mobs,stop,save,earn,damage,messages,leader=
  }
  // Fôlego entre andares.
  const revive=(group,t)=>{for(const p of group){const s=rules.stats(p);p.hp=Math.min(s.hp,p.hp+Math.ceil(s.hp*.35));p.mp=s.mp;p.blessed=t}}
- const api={damage,floor:(r,t)=>{const b=r.boss;for(const p of party(r)){onFloor?.(p,r.floor,t);if(b&&!p.down)onWin?.(p,b,t)}},spawn,place,party,crew,hazard,pick,chase,random,gather,open:(r,x,y)=>realmOf(r).halls[r.hall].open(x,y)}
+ const api={damage,floor:(r,t)=>{const b=r.boss;for(const p of party(r).filter(p=>online(p,t))){onFloor?.(p,r.floor,t);if(b&&!p.down)onWin?.(p,b,t)}},spawn,place,party,crew,hazard,pick,chase,random,gather,open:(r,x,y)=>realmOf(r).halls[r.hall].open(x,y)}
  let last=0
  function tick(t){
   if(t-last<50)return
@@ -198,6 +198,8 @@ export function expeditions({players,mobs,stop,save,earn,damage,messages,leader=
     if(!h.hit){h.hit=true;for(const p of group)if(inHazard(h,p))damage(p,h.damage,t,h.element);if(!h.hurt){h.hurt=true;for(const a of r.allies)if(!a.down&&inHazard(h,a)){a.hp-=Math.ceil(h.damage*(a.role==='escudo'?.6:.9));a.flash=t}}}
     if(t>h.at+700)r.hazards.splice(i,1)
    }
+   // A ventania pode derrubar o herói no mesmo ciclo em que o sino toca.
+   if(r.kind==='torreceu'&&!group.some(live))continue
    for(const m of crew(r))if(m!==r.boss&&!m.still)chase(r,m,group,m.strike?.range>100?.8:1.3)
    const script=scripts[r.kind]
    if(script){

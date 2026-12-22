@@ -13,9 +13,15 @@ Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra qu
 - **Força interior** (nível 6): golpes certeiros e dano sofrido enchem três centelhas. Tecla **=**: com uma ou duas, o próximo golpe causa +90%; com três, sai a explosão da sua classe. São 12, uma por classe.
 - **Espírito guardião** (nível 10): voa ao seu lado e empresta uma habilidade de fora da sua classe, na tecla **[**. Três já vêm abertos; os outros pedem um feito na Fenda, nos mistérios ou na Torre.
 - **Ele cresce** com as suas vitórias: ganha asas, coroa e força.
-- Nada disso vale contra outros heróis.
+- Nada disso vale contra outros heróis. Cura e proteção de grupo só alcançam quem está na mesma camada, ar ou chão.
 
 Números em [Força interior e espírito guardião](FORCA-INTERIOR.md).
+
+## 22/12/2026 · Revisão do Céu de Éldor
+
+- A cura e proteção entre aliados respeitam a camada (ar ou chão). A caravana e o pulso do Farol não atingem heróis em voo; voar não vale como contribuição terrestre.
+- Interações com ilhas, baleias-nuvem e entradas de expedições exigem pouso. O voo termina ao mudar de sala; aproximar-se de um alvo terrestre sobre o vazio não força uma queda.
+- Na Torre Sem Topo, cair no mesmo ciclo em que o sino toca não concede o andar ou recompensa. O guia inicial lembra o atalho de montaria também no celular, sem exigir montaria para avançar.
 
 ## 22/12/2026 · Céu de Éldor
 

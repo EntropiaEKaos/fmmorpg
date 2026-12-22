@@ -77,6 +77,7 @@ export function winLighthouse(p,m){
 export function lighthousePulse(p,t){
  const m=lighthouseGuardian(p)
  if(!m)return 0
+ if(p.aloft){delete m.blast;m.next=t+1000;return 0}
  if(m.sigil?.until<=t)delete m.sigil
  if(distance(p,m)>237){delete m.blast;m.next=t+1000;return 0}
  if(!m.next)m.next=t+1500

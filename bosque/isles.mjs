@@ -110,7 +110,7 @@ export function islesWorld({players,mobs,nodes,messages,stop,save,earn,expeditio
   if(event.done||!cfg.spawn)return
   const crew=mobs.filter(m=>m.event===e.slot&&m.room===room)
   for(const m of crew)if(m.contributors)for(const id of Object.keys(m.contributors))event.helpers.add(id)
-  for(const p of players.values())if(p.room===room&&crew.some(m=>m.h<=0&&d(p,m)<260||m.id===p.target))event.helpers.add(p.id)
+  for(const p of players.values())if(p.room===room&&crew.some(m=>!!m.air===!!p.aloft&&(m.h<=0&&d(p,m)<260||m.id===p.target)))event.helpers.add(p.id)
   if(crew.length&&crew.every(m=>m.h<=0)){
    event.done=true;const {gold,xp,rank}=cfg.prize
    for(const p of players.values())if(event.helpers.has(p.id)&&p.room===room){
@@ -190,6 +190,7 @@ export function islesWorld({players,mobs,nodes,messages,stop,save,earn,expeditio
  function action(p,a,t){
   if(p.down||p.out||p.match)return 'Agora não dá.'
   if(p.rowing)return 'Aguarde o fim da travessia.'
+  if(p.aloft)return 'Pouse antes de interagir com o chão.'
   if(a.op==='passage')return pass(p,t)
   if(a.op==='sail')return sail(p,a.i,t)
   if(a.op==='sailSkip'){if(!p.voyage)return;land(p);return 'Você cochilou no porão e acordou no cais.'}

@@ -30,6 +30,8 @@ for(const [job,q] of I.bursts.entries()){
  w.prey.x+=30;w.run(p,6000);assert.equal(hits.length,q.waves||1,q.name);if(q.chase)assert.equal(hits.at(-1).s.x,w.prey.x);if(q.waves&&q.at==='alvo'&&!q.chase)assert.equal(hits.at(-1).s.x,hits[0].s.x);assert(w.saved.includes('a'))
 }
 {const p=make('a',{job:1,inner:300}),w=world(p);w.prey.h=0;assert.match(go(w,p,'innerUse'),/alvo/);assert.equal(p.inner,300,'gastou sem alvo');const q=make('d',{job:10,inner:300}),v=world(q);go(v,q,'innerUse');q.room=3;v.run(q,5000);assert.equal(hits.length,1,'onda atravessou de sala')}
+// Quem voa e quem está no chão não se curam nem se protegem.
+{const p=make('a',{job:4,inner:300,squad:'x'}),mate=make('b',{squad:'x',aloft:{k:'pano',room:0}}),w=world(p,mate);go(w,p,'innerUse');assert(p.hp>100);assert.equal(mate.hp,100,'curou em outra camada')}
 // ---- Espíritos.
 {
  const p=make('a',{level:9,job:1}),w=world(p);assert.match(go(w,p,'spiritPick','brasa'),/nível 10/);p.level=10;assert.match(go(w,p,'spiritUse'),/Escolha/);assert.match(go(w,p,'spiritPick','constructor'),/desconhecido/);assert.match(go(w,p,'spiritPick','faisca'),/grau 3/);p.riftBest=3;assert.match(go(w,p,'spiritPick','faisca'),/Faísca agora voa/);assert.deepEqual(p.lume,{k:'faisca',s:0})

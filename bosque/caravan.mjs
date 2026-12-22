@@ -26,7 +26,7 @@ export function caravans({players,earn,saveHero,announce=()=>{},damage=()=>{}},s
  }
  reset(start)
  function crewNear(p,t,d=radius){
-  return alive(p)&&p.last>=t-3000&&p.room===route.room&&dist(p,route)<=d
+  return alive(p)&&!p.aloft&&p.last>=t-3000&&p.room===route.room&&dist(p,route)<=d
  }
  function give(t,crew,isRescue=false){
   for(const [id,member] of crew){

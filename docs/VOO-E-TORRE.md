@@ -12,6 +12,7 @@ No nível 20, suba pela coluna de vento em Campos de Centeio (-400, 960). O plan
 - **Mundo aberto:** rios e serras não seguram quem voa. Quem está no ar não ataca nem é atacado. Clicar em um bicho ou recurso faz você ir até lá e pousar. Depois de uma briga, espere 5 s para decolar. Áreas PvP são fechadas ao voo.
 - **Céu de Éldor:** há luta no ar, só entre quem voa. Cada golpe certeiro devolve fôlego. Pousar no vazio custa 18% da vida, e nunca mata.
 - **Aros dourados** enchem o fôlego e dão um empurrão.
+- Pouse antes de conversar, recolher estrelas, embarcar nas baleias-nuvem ou entrar na torre. Curas e proteção de aliados respeitam a camada.
 
 ## Asas
 
@@ -66,7 +67,7 @@ No Porto das Nuvens, para um herói, a partir do nível 20. Sem aliados. Cada an
 | 30 | 4464 | 79882 | 205 | 1110 |
 | 40 | 13258 | 237246 | 265 | 1450 |
 
-Andar já vencido antes paga 20%. Cada guardião novo dá uma peça e pode ensinar um [golpe](GOLPES-DE-CHEFE.md). O painel da porta mostra os dez primeiros da semana, o pódio da anterior e o recorde do reino.
+Andar já vencido antes paga 20%. Cada guardião novo dá uma peça e pode ensinar um [golpe](GOLPES-DE-CHEFE.md). O painel da porta mostra os dez primeiros da semana, o pódio da anterior e o recorde do reino. Cair no mesmo instante em que o sino toca não conta como vitória.
 
 ## Para quem mexe no código
 

@@ -14,7 +14,7 @@ export function innerGuard(p,damage,t){const s=live.get(p);return s&&s.shell>t&&
 export function inner({players,act,save}){
  let find=()=>null
  const I=()=>rules.inner,G=()=>rules.spirits
- const team=(p,r)=>[...players.values()].filter(a=>!a.down&&!a.out&&(a===p||p.squad&&a.squad===p.squad)&&rules.sameSpace(p,a)&&d(a,p)<=r)
+ const team=(p,r)=>[...players.values()].filter(a=>!a.down&&!a.out&&(a===p||p.squad&&a.squad===p.squad)&&rules.sameSpace(p,a)&&(!rules.wings||rules.wings.reach(p,a))&&d(a,p)<=r)
  function add(p,n){p.inner=Math.max(0,Math.min(I().FULL,I().now(p)+n))}
  // Cada golpe que acerta monstro enche o medidor. Ondas da própria explosão não contam.
  function gain(p,hits,t){const s=state(p);if(!hits||s.busy||!I().on(p)||pvp(p))return;const g=I().gain;s.last=t;add(p,Math.min(g.cap,g.hit+g.more*(hits-1)))}

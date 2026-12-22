@@ -20,6 +20,7 @@
 | [Golpes de chefe e Caminhar Junto](GOLPES-DE-CHEFE.md) | Golpes capturados de 78 chefes e nível ajustado para jogar com novatos | 1 |
 | [Casa, bairro e guarda-roupa](CASA-E-VISUAL.md) | Móveis, vizinhos, mutirão, aparências e tintas | 1 |
 | [Mundo vivo](MUNDO-VIVO.md) | Estações, General Cinzento e obras do reino | 1 |
+| [Ofícios e mistérios](OFICIOS-E-MISTERIOS.md) | Seis ofícios que dependem uns dos outros, Praça e enigmas | 1 |
 | [Evolução do herói](EVOLUCAO.md) | Marcos do 20 ao 60, poderes dos reinos e ascensão | 20 |
 
 ## Para desenvolver
@@ -50,3 +51,4 @@ Estes arquivos saem do próprio código do jogo. Não edite à mão: mude os dad
 | `node home-codice.mjs` | CASA-E-VISUAL.md |
 | `node primer-codice.mjs` | PRIMEIRA-HORA.md |
 | `node realmlife-codice.mjs` | MUNDO-VIVO.md |
+| `node masters-codice.mjs` | OFICIOS-E-MISTERIOS.md |

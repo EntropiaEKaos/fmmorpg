@@ -46,6 +46,7 @@ Fica em **Jornada (I) → Visual**. Toda peça que passa pela mochila entra na c
 | Vagalume | Troque lembranças no festival da Estio |
 | Abóbora | Troque lembranças no festival da Colheita |
 | Primeira Neve | Troque lembranças no festival da Geada |
+| Segredo | Resolva 3 mistérios |
 
 ## Casa
 
@@ -88,6 +89,7 @@ Dentro de casa, toque em **Decorar**. Compre o móvel, toque no chão e pronto. 
 | Banco da praça | — | Prêmio do mutirão do bairro |
 | Varal de bandeirinhas | — | Prêmio do mutirão do bairro |
 | Poço dos desejos | — | Prêmio do mutirão do bairro |
+| Orbe dos enigmas | 200 | Resolva 6 mistérios |
 | Arco de flores | — | Barraca do festival da Floração |
 | Pote de vagalumes | — | Barraca do festival da Estio |
 | Mesa da colheita | — | Barraca do festival da Colheita |

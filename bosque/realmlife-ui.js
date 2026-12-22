@@ -98,8 +98,9 @@ function realmSpot(){
  const S=rules.seasons;if(p.room===S.room&&Math.hypot(p.x-S.x,p.y-S.y)<=70)return 0
  return rules.works.list.some(w=>rules.works.near(p,w)&&(!w.gates||rules.works.gate(p,w)<1||state.works?.find(s=>s.key===w.key)?.phase>=w.phases.length))?2:null
 }
-function realmUse(){const i=realmSpot();if(i==null)return false;realmTab=i;panel(28);return true}
+function realmUse(){const o=oddNear();if(o){oddUse(o);return true}const i=realmSpot();if(i==null)return false;realmTab=i;panel(28);return true}
 function pickRealm(u,v){
+ for(const o of state.odd||[]){if(o.art==='cervo')continue;const [a,b]=project(o.x,o.y);if(Math.hypot(u-a,v-b+16)>24)continue;if(Math.hypot(o.x-p.x,o.y-p.y)<=rules.riddles.range)oddUse(o);else{Object.assign(cmd,{x:o.x,y:o.y+22,auto:null});pointerMark={x:o.x,y:o.y+22,time:state.now}}return true}
  const spots=p.room===rules.seasons.room?[rules.seasons]:!p.room?rules.works.list.flatMap(w=>w.gates||[w]):[]
  for(const s of spots){const [a,b]=project(s.x,s.y);if(Math.hypot(u-a,v-b+32)>40)continue;if(realmSpot()!=null)realmUse();else{Object.assign(cmd,{x:s.x,y:s.y+40,auto:null});pointerMark={x:s.x,y:s.y+40,time:state.now};tell('Ao chegar, pressione P ou toque de novo.')}return true}
  return false
@@ -121,9 +122,11 @@ function syncRealm(old,request){
 // ---- Painel Reino.
 function realmPanel(){
  const t=state.now;current=28;popup.hidden=false;popup.dataset.view=28;popup.replaceChildren();const close=node(popup,'button','✕');close.type='button';close.onclick=closePanel;close.setAttribute('aria-label','Fechar');node(popup,'b','Reino');node(popup,'hr')
- const tabs=node(popup,'div',null,'palActions');['Estação','General Cinzento','Obras'].forEach((s,i)=>{const b=node(tabs,'button',s);b.type='button';if(i===realmTab)b.className='on';b.onclick=()=>{realmTab=i;realmPanel()}})
+ const tabs=node(popup,'div',null,'palActions');['Estação','General Cinzento','Obras','Ofícios','Enigmas'].forEach((s,i)=>{const b=node(tabs,'button',s);b.type='button';if(i===realmTab)b.className='on';b.onclick=()=>{realmTab=i;realmPanel()}})
  const add=(tag,text,cls)=>node(popup,tag,text,cls),button=(at,text,op,fields,off)=>{const b=node(at,'button',text);b.type='button';b.disabled=!!off;b.onclick=()=>send(op,fields);return b},row=(title,text)=>{const r=add('div',null,'row'),d=node(r,'div',title);if(text)node(d,'small',text);return node(r,'div')},bar=(max,value,label)=>{const m=add('progress');m.max=max;m.value=value;m.style.width='100%';m.setAttribute('aria-label',label)}
  const left=ms=>{const m=Math.max(0,Math.ceil(ms/60000));return m>=1440?Math.floor(m/1440)+' d '+Math.floor(m%1440/60)+' h':m>=60?Math.floor(m/60)+' h '+m%60+' min':m+' min'}
+ if(realmTab===3)return mastersPage(popup)
+ if(realmTab===4)return riddlesPage(popup)
  if(realmTab===0){
   const S=rules.seasons,i=seasonNow(),s=S.list[i],here=realmSpot()===0&&p.room===S.room,coins=S.coins(p),v=state.season||{}
   const h=add('h3',s.icon+' '+s.name,'story-title');h.style.color=s.color;add('p',s.text+' Muda em '+left(S.ends(t)-t)+'. Depois vem '+S.list[(i+1)%4].name+'.');const wild=rules.wild.all.filter(q=>q.season===i);add('p','Só aparecem agora: '+wild.map(q=>q.name+' ('+rules.wild.zone(q).name+')').join(' e ')+'.')
@@ -150,6 +153,7 @@ function realmPanel(){
  }
 }
 Object.assign(homeArt,{
+ orbe(u,v,t){oval(u,v,15,5,'#1a101a66');box(u-9,v-9,19,9,'#4a3a5a');box(u-6,v-16,13,7,'#6a5080');const h=29+2*Math.sin(t/600);oval(u,v-h,12,12,'#2a1a5a');oval(u,v-h,10,10,'#5a3ab0');for(let i=0;i<7;i++){const a=t/900+i*.9;box(u+7*Math.cos(a)*Math.sin(i),v-h+7*Math.sin(a*1.3),1,1,'#fff6c0')}oval(u-3,v-h-4,3,2,'#c8b0ff');glow(u,v-h,41+4*Math.sin(t/350),'#8a6aff77')},
  arcoflores(u,v,t){oval(u,v,27,8,'#1a101a66');for(let i=0;i<=24;i++){const a=Math.PI*i/24,x=u-24*Math.cos(a),y=v-22-26*Math.sin(a);oval(x,y,5,4,i%2?'#5a9a4a':'#7ac05a');if(i%2)oval(x,y-1,3,3,['#ff9ac8','#fff0fa','#c8a0ff'][i%3])}for(const q of [-26,22]){box(u+q,v-22,4,22,'#8a6040');for(let j=0;j<4;j++)oval(u+q+2+(j%2?3:-3),v-4-j*5,3,3,j%2?'#ff9ac8':'#6ab05a')}},
  potevagalume(u,v,t){oval(u,v,11,4,'#1a101a66');box(u-9,v-25,19,24,'#cfe8f055');box(u-9,v-25,2,24,'#ffffff99');box(u-7,v-30,15,5,'#8a6040');box(u-9,v-2,19,2,'#a8c8d0');for(let i=0;i<5;i++){const x=u+Math.sin(t/700+i*2)*6,y=v-13+Math.cos(t/520+i*1.7)*8;glow(x,y,8+3*Math.sin(t/250+i),'#d8ff7acc');box(x,y,2,2,'#faffc0')}},
  mesacolheita(u,v){oval(u,v,31,9,'#1a101a66');for(const q of [-25,21])box(u+q,v-14,5,14,'#5a3420');box(u-29,v-19,59,6,'#a8703c');box(u-29,v-19,59,2,'#c89050');oval(u-15,v-24,8,6,'#e8782c');box(u-16,v-31,3,3,'#5a8a3a');for(let i=0;i<5;i++)oval(u+1+i%3*5,v-22-(i>2?4:0),3,3,'#8a2a5a');box(u+15,v-26,11,7,'#d8a050');for(let i=0;i<3;i++)box(u+16+i*3,v-26,1,3,'#8a5a24')},

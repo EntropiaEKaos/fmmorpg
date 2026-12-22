@@ -1,5 +1,5 @@
 // Gera docs/CASA-E-VISUAL.md. Rode depois de mudar wardrobe.js ou home.js.
-for(const f of ['rules','awakening','rites','attributes','evolution','lands','mountains','isles','jade','terra','umbra','deep','wild','taming','nature','realmlife','hunt','rifts','captures','wardrobe','home'])await import('./'+f+'.js')
+for(const f of ['rules','awakening','rites','attributes','evolution','lands','mountains','isles','jade','terra','umbra','deep','wild','taming','nature','realmlife','masters','riddles','hunt','rifts','captures','wardrobe','home'])await import('./'+f+'.js')
 import {writeFileSync} from 'node:fs'
 const W=rules.wardrobe,H=rules.home,B=H.ward,line=(...c)=>'| '+c.join(' | ')+' |',head=(...n)=>[line(...n),line(...n.map(()=>'---'))]
 const out=['# Casa, bairro e guarda-roupa','','Gerado por `bosque/home-codice.mjs`. Não edite à mão: mude `bosque/wardrobe.js` ou `bosque/home.js` e rode `node home-codice.mjs`.','','Tudo aqui é aparência. Nada dá atributo nem vantagem em combate.','','![Casa decorada, loja de móveis e provador](imagens/casa.jpg)','',

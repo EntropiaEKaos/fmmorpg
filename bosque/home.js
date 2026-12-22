@@ -38,6 +38,7 @@ fonte|Fonte do bairro|0|=fonte|||bairro|1
 coreto|Banco da praça|0|=banco|||bairro|2
 varal|Varal de bandeirinhas|0|=varal|||bairro|3
 pocodesejos|Poço dos desejos|0|=poco|||bairro|4
+orbe|Orbe dos enigmas|200|=orbe|||enigmas|6
 arcoflores|Arco de flores|0|=arcoflores|||festival|0
 potevagalume|Pote de vagalumes|0|=potevagalume|||festival|1
 mesacolheita|Mesa da colheita|0|=mesacolheita|||festival|2

@@ -41,8 +41,9 @@ function comparison(el){
  let o=p.pack.find(o=>o.id===el.dataset.piece)
  if(!o)return ''
  let old=rules.loadout(p),next=rules.loadout(p,o),worn=p.worn[o.slot]===o.id
+ const maker=o.by?'<p>Feita por '+String(o.by).replaceAll('&','&amp;').replaceAll('<','&lt;')+'</p>':''
  let text='<strong style="color:'+rules.palette[o.rank]+'">'+rules.rarity[o.rank].toUpperCase()+(worn?' · EQUIPADO':'')+'</strong><h3>'+safePieceName(o)+' +'+o.plus+'</h3>'
- text+='Atributo aleatório · +'+o.roll+' '+rules.affixes[o.affix]+'<br>Encanto · '+(rules.affixes[o.charm]||'nenhum')+'<br>Runas · '+(o.sockets.map(j=>rules.affixes[j]).join(', ')||'vazio')+' ('+o.sockets.length+'/'+(1+Math.floor(o.rank/2))+')'
+ text+=maker+'Atributo aleatório · +'+o.roll+' '+rules.affixes[o.affix]+'<br>Encanto · '+(rules.affixes[o.charm]||'nenhum')+'<br>Runas · '+(o.sockets.map(j=>rules.affixes[j]).join(', ')||'vazio')+' ('+o.sockets.length+'/'+(1+Math.floor(o.rank/2))+')'
  if(!o.slot)text+='<br>Alcance · '+[63,57,195,0,164][o.kind]
  if(!worn)text+='<div class=bond>Ao equipar<br>'+next.v.map((v,i)=>rules.affixes[i]+' '+(v-old.v[i]>=0?'+':'')+(v-old.v[i])).join(' · ')+'</div>'
  const previous=old.equipped.find(a=>a.slot===o.slot)

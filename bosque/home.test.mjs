@@ -5,7 +5,7 @@ import {DatabaseSync} from 'node:sqlite'
 import {mkdtempSync,rmSync,readFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
-for(const f of ['rules','awakening','rites','attributes','evolution','journal','grimoire','lands','isles','jade','terra','umbra','mountains','deep','wild','taming','nature','realmlife','hunt','rifts','captures','wardrobe','home'])await import('./'+f+'.js')
+for(const f of ['rules','awakening','rites','attributes','evolution','journal','grimoire','lands','isles','jade','terra','umbra','mountains','deep','wild','taming','nature','realmlife','masters','riddles','hunt','rifts','captures','wardrobe','home'])await import('./'+f+'.js')
 const {wardrobe}=await import('./wardrobe.mjs'),{homes}=await import('./home.mjs'),W=rules.wardrobe,H=rules.home,WEEK=604800000
 const file=n=>readFileSync(new URL(n,import.meta.url),'utf8')
 // ---- Dados e desenho.

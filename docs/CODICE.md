@@ -4,6 +4,19 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
+## 22/12/2026 · Ofícios e mistérios
+
+**Ninguém faz tudo sozinho, e nem tudo tem explicação.**
+
+![Ofício, Praça e algo estranho no sul](imagens/oficios.jpg)
+
+- **Seis ofícios de mestre:** Caçador, Ferreiro, Alquimista, Marceneiro, Tecelão e Joalheiro. Cada um faz uma parte que os outros precisam.
+- **Obras-primas assinadas:** a peça leva o nome de quem fez. Faça para um colega ou venda na Praça dos Ofícios, mesmo fora do jogo.
+- **Fama:** os nomes mais conhecidos aparecem no painel do reino.
+- **Seis mistérios** nas Terras do Sul, sem marcador e sem missão. As respostas são diferentes em cada reino.
+
+Tudo no botão **✸ Reino**. Receitas em [Ofícios e mistérios](OFICIOS-E-MISTERIOS.md).
+
 ## 22/12/2026 · Mundo vivo
 
 **O mapa agora muda sozinho, e alguém o disputa com você.**

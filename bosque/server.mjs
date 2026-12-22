@@ -457,7 +457,7 @@ async function syncHero(req,res,body){
  p.x=p.gx=spawn[0];p.y=p.gy=spawn[1];p.mp=rules.stats(p).mp;players.set(token,p);save.run(token,JSON.stringify(p))
  }
  heroTokens.set(p,token)
- p.cool??=Array(6).fill(0);farol.recover(p);crypt.recover(p);quest.recover(p);note=world.prepare(p);prepareLife(p);prepare(p);adventures.init(p);p.last=now();pals.prepare(p);hunts.prepare(p,p.last);strikes.prepare(p);looks.prepare(p);homes.prepare(p);delete p.walking;rules.resetDaily(p,p.last)
+ p.cool??=Array(6).fill(0);farol.recover(p);crypt.recover(p);quest.recover(p);note=world.prepare(p);prepareLife(p);prepare(p);adventures.init(p);p.last=now();pals.prepare(p);hunts.prepare(p,p.last);strikes.prepare(p);looks.prepare(p);homes.prepare(p);walks.prepare(p);rules.resetDaily(p,p.last)
  if(!limit('sync'+token,60,1000)){res.writeHead(429);return res.end()}
  if(p.down||p.out){
  if(release===true&&p.down&&!p.match){if(rules.atSea(p.room))home(p);else if(p.room>=CRYPT_START)crypt.action(p,'cryptLeave',p.last);else if(p.room>=1000)farol.action(p,'farolLeave',p.last);else home(p)}
@@ -546,7 +546,7 @@ async function syncHero(req,res,body){
  if(isCapture(action?.op)){note=casting(p)?'Aguarde o fim da conjuração.':strikes.action(p,action,p.last);action=null}
  if(action?.op==='walkTogether'){note=walks.action(p);action=null}
  if(isWardrobe(action?.op)){note=looks.action(p,action);action=null}
- if(isHome(action?.op)){note=casting(p)?'Aguarde o fim da conjuração.':homes.action(p,action,p.last);action=null}
+ if(isHome(action?.op)){note=casting(p)?'Aguarde o fim da conjuração.':homes.action(p,action,p.last);homes.sync(p);action=null}
  looks.collect(p)
  if(isHunt(action?.op)){note=casting(p)?'Aguarde o fim da conjuração.':hunts.action(p,action,p.last);action=null}
  if(isTaming(action?.op)){note=casting(p)?'Aguarde o fim da conjuração.':pals.action(p,action,p.last);action=null}
@@ -556,6 +556,7 @@ async function syncHero(req,res,body){
   action=null
  }
  if(action){note=action.op==='learn'?(casting(p)?'Aguarde a conjuração.':rules.learnPath(p,action.i)):action.op==='cross'?(casting(p)?'Aguarde a conjuração.':cross(p,action.id,mobs,p.last,stop)):action.op==='attribute'?(casting(p)?'Aguarde o fim da conjuração.':rules.investAttribute(p,action.i)):action.op==='finishSurvey'?finishSurvey(p,p.last,earn):action.op==='finishStory'?finishStory(p,p.last,earn):['craftTome','equipTome','seal','squad','invite','accept','leaveGroup','launch','exitRaid','mystery','report'].includes(action.op)?adventures.action(p,action,p.last):action.op==='daily'?rules.claim(p,action.i,p.last,earn):['queue','war','road','branch','tech','depth','forge','equip','recycle','refine','enchant','socket'].includes(action.op)?expansion.act(p,action):['sell','buy','cancel','bid','join','leave','found','travel','guildKick','guildLead','guildLock'].includes(action.op)?world.handle(p,action,p.last):['shop','supplyBuy'].includes(action.op)&&wilds.closed(p,p.last)||life(p,action,earn,stop,players.values());world.persist();if(['sell','buy','cancel','bid'].includes(action.op))await checkpoint();if(['display','house','publicHome','animal'].includes(action.op))save.run(token,JSON.stringify(p));if(action.op==='attribute'&&note?.endsWith(' +1'))save.run(token,JSON.stringify(p))}
+ looks.collect(p);if(action&&['publicHome','house','display','animal'].includes(action.op))homes.sync(p);walks.refresh(p)
  const hosts=[...players.values()].filter(a=>a.house&&a.publicHome&&a!==p)
  if(p.room!==5)p.visiting=null
  const host=p.visiting?hosts.find(a=>a.id===p.visiting)||homes.ghost(p,p.visiting):p

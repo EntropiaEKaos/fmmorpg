@@ -27,7 +27,7 @@ export function homes({data,players,messages,stop,save,persist}){
   w.homes[p.id]=structuredClone(next);return true
  }
  // Anfitrião guardado: só entre vizinhos do mesmo bairro.
- function ghost(p,id){const w=mine(p),h=w&&w.members.some(m=>m.id===id)&&w.homes[id];return h?{id,name:h.name,gallery:h.gallery,ecos:{hen:h.hen},home:h}:null}
+ function ghost(p,id){const online=[...players.values()].find(a=>a.id===id);if(online&&(!online.house||!online.publicHome))return null;const w=mine(p),h=w&&w.members.some(m=>m.id===id)&&w.homes[id];return h?{id,name:h.name,gallery:h.gallery,ecos:{hen:h.hen},home:h}:null}
  function turn(w,t){const week=Math.floor(t/WEEK);if(w.week!==week){w.week=week;w.done={};w.paid=[];w.won=false;return true}return false}
  function leave(p,w){w.members=w.members.filter(m=>m.id!==p.id);delete w.homes[p.id];delete w.done[p.id];if(!w.members.length)wards.splice(wards.indexOf(w),1);else if(w.founder===p.id)w.founder=w.members[0].id}
  let last=0
@@ -38,8 +38,8 @@ export function homes({data,players,messages,stop,save,persist}){
   for(const p of players.values()){
    const w=mine(p);if(!w)continue
    // Conta o que foi feito desde a última olhada, só enquanto a pessoa é do bairro.
-   const now=deeds(p),mark=p.wardMark;if(mark?.id===w.id&&now>mark.n)w.done[p.id]=(w.done[p.id]||0)+now-mark.n
-   p.wardMark={id:w.id,n:now};if(portrait(p,w))dirty=true
+   const now=deeds(p),mark=p.wardMark;if(mark?.id===w.id&&now>mark.n){w.done[p.id]=(w.done[p.id]||0)+now-mark.n;dirty=true}
+   if(mark?.id!==w.id||mark.n!==now){p.wardMark={id:w.id,n:now};save(p)}if(portrait(p,w))dirty=true
    if(!w.won&&total(w)>=goal(w)){w.won=true;w.level++;dirty=true;messages.push('⌂ O bairro '+w.name+' completou o mutirão da semana!')}
   }
   if(dirty)persist()
@@ -57,6 +57,7 @@ export function homes({data,players,messages,stop,save,persist}){
    const q=H.get(o.k)
    if(op==='homeTurn'){if(o.f)delete o.f;else o.f=true;save(p);return q.name+' virado.'}
    if(op==='homeMove'){const no=H.fits(h.set,q,x,y,i);if(no)return no;o.x=Math.round(x);o.y=Math.round(y);save(p);return q.name+' no lugar.'}
+   if(H.stock(p,o.k)>=H.spare)return 'Abra espaço neste estoque antes de guardar.'
    h.set.splice(i,1);h.own[o.k]=H.stock(p,o.k)+1;save(p);return q.name+' guardado.'
   }
   const q=H.get(id);if(!q)return 'Móvel desconhecido.'
@@ -83,7 +84,7 @@ export function homes({data,players,messages,stop,save,persist}){
    const name=named(id);if(!/^[\p{L}\p{N}][\p{L}\p{N} '-]{2,23}$/u.test(name))return 'Use de 3 a 24 letras no nome.'
    if(wards.some(o=>o.name.toLowerCase()===name.toLowerCase()))return 'Já existe um bairro com este nome.'
    if(p.gold<W.cost)return 'Fundar um bairro custa '+W.cost+' moedas.'
-   p.gold-=W.cost;wards.push({id:'b'+t.toString(36)+Math.floor(Math.random()*1e6).toString(36),name,founder:p.id,members:[{id:p.id,name:p.name}],homes:{},done:{},paid:[],claps:[],level:0,open:true,week:Math.floor(t/WEEK)});save(p);persist();return 'Bairro '+name+' fundado!'
+   const wardId='b'+t.toString(36)+Math.floor(Math.random()*1e6).toString(36);p.wardMark={id:wardId,n:deeds(p)};p.gold-=W.cost;wards.push({id:wardId,name,founder:p.id,members:[{id:p.id,name:p.name}],homes:{},done:{},paid:[],claps:[],level:0,open:true,week:Math.floor(t/WEEK)});save(p);persist();return 'Bairro '+name+' fundado!'
   }
   if(op==='wardJoin'){
    if(w)return 'Saia do seu bairro antes.'
@@ -106,7 +107,8 @@ export function homes({data,players,messages,stop,save,persist}){
    if(w.paid.includes(p.id))return 'Prêmio já recebido.'
    if((w.done[p.id]||0)<W.mine)return 'Ajude com pelo menos '+W.mine+' tarefas para receber.'
    const list=H.list.filter(q=>q.need==='bairro'&&q.n<=w.level),q=list[(w.week+w.level)%list.length],h=ensure(p)
-   w.paid.push(p.id);p.gold+=W.gold;h.own[q.key]=Math.min(H.spare,H.stock(p,q.key)+1);save(p);persist();return '+'+W.gold+' ouro e '+q.name+' para a sua casa.'
+   if(H.stock(p,q.key)>=H.spare)return 'Abra espaço para o móvel do mutirão antes de receber.'
+   w.paid.push(p.id);p.gold+=W.gold;h.own[q.key]=H.stock(p,q.key)+1;save(p);persist();return '+'+W.gold+' ouro e '+q.name+' para a sua casa.'
   }
   if(op==='wardVisit'){
    if(!(rules.isTown(p.room)||p.room===5)||p.down||p.out||p.match)return 'Visite os vizinhos a partir de uma cidade ou de casa.'
@@ -125,6 +127,6 @@ export function homes({data,players,messages,stop,save,persist}){
   if(!w)return {open:rules.isTown(p.room)||p.room===5?wards.filter(o=>o.open&&o.members.length<W.size).slice(0,20).map(o=>({id:o.id,name:o.name,level:o.level,n:o.members.length})):[]}
   return {id:w.id,name:w.name,level:w.level,founder:w.founder,locked:!w.open,week:w.week,goal:goal(w),total:total(w),won:!!w.won,paid:w.paid.includes(p.id),members:w.members.map(m=>({id:m.id,name:m.name,n:w.done[m.id]||0,home:!!w.homes[m.id],claps:w.claps.find(c=>c.total===m.id)?.n||0}))}
  }
- return {action,tick,view,ghost,look,prepare,wards}
+ return {action,tick,view,ghost,look,prepare,wards,sync(p){const w=mine(p);if(w&&portrait(p,w))persist()}}
 }
 export const isHome=op=>typeof op==='string'&&['homeBuy','homeSell','homePut','homeTake','homeTurn','homeMove','homeFloor','homeRug','wardFound','wardJoin','wardLeave','wardLock','wardKick','wardClaim','wardVisit','wardClap'].includes(op)

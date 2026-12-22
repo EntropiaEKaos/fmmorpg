@@ -4,6 +4,12 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
+## 22/12/2026 · Revisão dos quatro sistemas
+
+- O prêmio não aberto do baú fica só até a próxima virada semanal; matilhas famintas não substituem o alfa da caçada difícil. O baú bancário continua separado.
+- Caminhar Junto perde o ajuste e o bônus assim que a dupla deixa de cumprir os requisitos, sem depender do próximo ciclo do servidor.
+- Fechar visitas revoga imediatamente o retrato público da casa, inclusive após reinício. Guardar móveis ou resgatar o prêmio do mutirão pede espaço no estoque. A coleção conserva peças mesmo quando outra ocupa seu lugar na mochila.
+
 ## 22/12/2026 · Casa, bairro e guarda-roupa
 
 **A casa agora é sua de verdade, e tem vizinhos.**

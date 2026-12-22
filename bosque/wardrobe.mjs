@@ -4,10 +4,10 @@ import './wardrobe.js'
 export function wardrobe({save}){
  const W=rules.wardrobe,last=new WeakMap(),checked=new WeakSet()
  function collect(p){
-  const tip=p.pack.length+':'+(p.pack.at(-1)?.id||'');if(last.get(p)===tip)return
+  const keys=p.pack.map(W.code),tip=keys.join('|');if(last.get(p)===tip)return
   last.set(p,tip);const got=new Set(W.owned(p)),n=got.size
-  for(const o of p.pack){const key=W.code(o);if(W.valid(key))got.add(key)}
-  if(got.size>n)p.looks=[...got]
+  for(const key of keys)if(W.valid(key))got.add(key)
+  if(got.size>n){p.looks=[...got];save(p)}
  }
  const tint=v=>{const out={};if(v&&typeof v==='object')for(const q of W.parts)if(Number.isInteger(v[q.key])&&W.tints[v[q.key]])out[q.key]=v[q.key];return out}
  const visual=v=>{const out={};if(v&&typeof v==='object')for(let s=0;s<6;s++){const o=v[s];if(o?.hide)out[s]={hide:true};else if(o&&W.valid(W.code({...o,slot:s})))out[s]={slot:s,rank:o.rank,set:o.set,kind:o.kind}}return out}

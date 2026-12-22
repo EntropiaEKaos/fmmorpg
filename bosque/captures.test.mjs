@@ -37,8 +37,8 @@ for(const bad of [{essences:'x'},{essences:{}},{essences:['zz','tambu','tambu',n
 }
 // Caminhar Junto: só com alguém bem abaixo, por perto, no mesmo grupo e fora do PvP.
 {
- const v=make('v',{level:60,squad:'g',talents:[20,20,0]}),n=make('n',{level:10,squad:'g',x:200}),{w}=setup(v,n),tick=()=>w.tick(t+=600);tick();assert.equal(walkOut(v,100),100);assert.match(w.action(v),/ligado/);tick();assert.equal(v.walking,10);const k=walkOut(v,1000);assert(k<1000,'não ajustou: '+k);assert(walkIn(v,100)>100);assert.equal(walkOut(n,100),100)
- const mine=rules.stats(v).atk*k/1000,his=rules.stats(n).atk;assert(mine<=his*1.3&&mine>=his*.9||k===150);w.killed(v,{xp:100,tier:1});assert.equal(v.xp,150);assert.equal(n.xp,25);w.killed(n,{xp:100,tier:1});assert.equal(v.xp,300)
+ const v=make('v',{level:60,squad:'g',talents:[20,20,0]}),n=make('n',{level:10,squad:'g',x:200}),{w}=setup(v,n),tick=()=>w.tick(t+=600);tick();assert.equal(walkOut(v,100),100);assert.match(w.action(v),/ligado/);tick();assert.equal(v.walking,10);const k=walkOut(v,1000);assert(k<1000,'não ajustou: '+k);assert(walkIn(v,100)>100);assert.equal(walkOut(n,100),100);v.room=10;assert.equal(walkOut(v,1000),1000,'PvP antes do tick');assert.equal(walkIn(v,100),100,'defesa PvP antes do tick');v.room=0;w.prepare(v);w.prepare(v);assert.equal(v.walking,10,'status sumiu durante sync')
+ const mine=rules.stats(v).atk*k/1000,his=rules.stats(n).atk;assert(mine<=his*1.3&&mine>=his*.9||k===150);w.killed(v,{xp:100,tier:1});assert.equal(v.xp,150);assert.equal(n.xp,25);w.killed(n,{xp:100,tier:1});assert.equal(v.xp,300);n.squad='x';w.killed(v,{xp:100,tier:1});assert.equal(v.xp,300,'XP fora do grupo antes do tick');n.squad='g'
  for(const [who,change,back] of [[n,{x:2000},{x:200}],[n,{squad:'z'},{squad:'g'}],[n,{level:55},{level:10}],[n,{down:1},{down:0}],[v,{room:10},{room:0}],[n,{room:3},{room:0}]]){Object.assign(who,change);tick();assert.equal(walkOut(v,1000),1000,JSON.stringify(change));assert(!('walking' in v));Object.assign(who,back);tick();assert.equal(v.walking,10)}
  assert.match(w.action(v),/desligado/);assert.equal(walkOut(v,1000),1000)
 }

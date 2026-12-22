@@ -27,7 +27,7 @@ export function hunting({players,mobs,herds,fauna,earn,save,messages,open=()=>tr
   const week=H.week(t)
   if(!p.weekly||!Array.isArray(p.weekly.from)){p.weekly={week,from:H.counts(p)};return}
   if(p.weekly.week!==week){
-   const tiers=H.tiers(p),kept=!p.weekly.taken&&tiers.some(Boolean)?{tiers}:p.weekly.kept
+   const tiers=H.tiers(p),kept=p.weekly.week===week-1&&!p.weekly.taken&&tiers.some(Boolean)?{tiers}:null
    p.weekly={week,from:H.counts(p),...(kept?{kept}:{})}
   }
  }
@@ -37,7 +37,7 @@ export function hunting({players,mobs,herds,fauna,earn,save,messages,open=()=>tr
    checked.add(p)
    if(p.hunter!==undefined){const h=list(p.hunter,{}),on={};for(const m of H.marks){const q=rules.wild.get(list(h.on,{})[m.key]);if(q)on[m.key]=q.key}
     p.hunter={marks:H.marks.map(m=>m.key).filter(k=>Array.isArray(h.marks)&&h.marks.includes(k)),on,extra:Math.max(0,Math.floor(h.extra)||0)}}
-   const q=p.quarry;if(q&&!(Array.isArray(q.offer)&&q.offer.length===3&&q.offer.every(o=>rules.wild.get(o?.key)&&H.boons.some(b=>b.key===o.boon))))delete p.quarry
+   const q=p.quarry;if(q&&!(Array.isArray(q.offer)&&q.offer.length===3&&q.offer.every(o=>rules.wild.get(o?.key)&&H.boons.some(b=>b.key===o.boon))&&(q.pick===undefined||Number.isInteger(q.pick)&&q.pick>=0&&q.pick<q.offer.length)))delete p.quarry
   }
   refresh(p,t)
  }
@@ -66,7 +66,7 @@ export function hunting({players,mobs,herds,fauna,earn,save,messages,open=()=>tr
    const k=H.region(rules.wild.get(H.preyKey(p,t))),here=!p.down&&!p.out&&!p.rowing&&!pvp(p)&&rules.nature.at(p)?.key===k,a=alphas.get(p.id)
    if(a){
     const m=a.m
-    if(t>a.end||p.down||p.out||!rules.sameSpace(p,m)||d(p,m)>620){gone(p);next.set(p,t+H.alpha.every);note(p,'O alfa perdeu seu rastro. Ele volta.',t);continue}
+    if(t>a.end||p.down||p.out||pvp(p)||!rules.sameSpace(p,m)||d(p,m)>620){gone(p);next.set(p,t+H.alpha.every);note(p,'O alfa perdeu seu rastro. Ele volta.',t);continue}
     if(m.root>t||m.blast)continue
     const n=d(p,m);if(n>28){
      let ux=(p.x-m.x)/n,uy=(p.y-m.y)/n;const wall=!m.room&&rules.peakAt(m.x+ux*4,m.y+uy*4,14);if(wall)[ux,uy]=rules.peakSlide(wall,m.x,m.y,p.x,p.y)
@@ -89,7 +89,7 @@ export function hunting({players,mobs,herds,fauna,earn,save,messages,open=()=>tr
   if(gold)p.gold+=Math.round(a.gold*gold/100)
   const n=H.kills(p,q),i=H.stages.indexOf(n);if(i>=0&&a.label===q.name)note(p,'Estudo de '+q.name+(i===2?' completo':' avançou')+': +'+H.points[i]+(H.points[i]>1?' pontos.':' ponto.'),t)
   const o=H.prey(p,t);if(!o||o.offer[o.pick].key!==q.key||o.paid)return
-  if(a.pack)o.alpha=true;else o.n=Math.min(H.goal,o.n+1)
+  if(a.pack==='alfa:'+p.id)o.alpha=true;else o.n=Math.min(H.goal,o.n+1)
   if(H.done(o))note(p,'Presa do dia vencida. Receba o prêmio no Caderno (L).',t)
  }
  function action(p,{op,i,id,key,hard,old},t){

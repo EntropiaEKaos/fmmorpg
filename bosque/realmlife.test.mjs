@@ -30,8 +30,8 @@ const world=(list,data={},opt={})=>{const players=new Map(list.map(p=>[p.id,p]))
 for(const z of L.villages()){const q=L.post(z);assert.equal(rules.province(q.x,q.y),z);assert(d(q,z.village)>90&&!rules.peakAt(q.x,q.y))}
 { // Sem ninguém no jogo o tempo não corre; com alguém, marcha e cerca.
  const w=world([]);w.run(L.march*1.5,null,1000);assert.equal(w.g.state.phase,'marcha');const p=make();w.players.set(p.id,p);w.run(L.march+5000,null,1000);assert.equal(w.g.state.phase,'cerco');assert.match(w.news.at(-1),/cerca/);const boss=w.mobs.find(m=>m.legion==='general'),z=rules.provinces[w.g.state.target];assert.equal(boss.max,z.tier*L.hp)
- // Sem defesa, a vila cai.
- w.run(L.siege+2000);assert(w.g.holds(z.i));assert.equal(w.mobs.length,0);assert.equal(w.herds.get(z.i).length,0);assert.match(w.news.at(-1),/caiu/);p.x=z.village.x;p.y=z.village.y;assert.match(w.g.shut(p),/legião tomou/)
+ // Sem defesa, a vila cai, mas dá tempo de chegar gente.
+ w.run(5*60000);assert.equal(w.g.state.phase,'cerco','caiu rápido demais');w.run(L.siege-5*60000+2000);assert(w.g.holds(z.i));assert.equal(w.mobs.length,0);assert.equal(w.herds.get(z.i).length,0);assert.match(w.news.at(-1),/caiu/);p.x=z.village.x;p.y=z.village.y;assert.match(w.g.shut(p),/legião tomou/)
  // Guarda aparece com herói perto, some sem ele, e vencer liberta e paga.
  w.run(1000);assert.equal(w.mobs.length,1+L.guard.many);p.x+=5000;w.run(47000);assert.equal(w.mobs.length,0);assert(w.g.holds(z.i));p.x-=5000;w.run(1000);for(const m of w.mobs){w.g.strike(p,m,1e5,0,w.t);m.h=0}w.run(300);assert(!w.g.holds(z.i));assert(p.gold===L.free.gold*z.tier&&p.xp===L.free.xp*z.tier);assert.equal(w.g.shut(p),null)
 }

@@ -23,7 +23,7 @@ const S=rules.seasons={list:seasons,every:4,cap:120,tree:60,boon:30*MIN,xp:10,x:
  ]}
 // ---- General Cinzento.
 const L=rules.legion={name:'Varruk, o General Cinzento',short:'Varruk',march:30*MIN,exile:120*MIN,siege:12*MIN,warn:5*MIN,most:5,reach:900,near:470,camp:180,
- hp:1500,each:.6,crowd:8,hold:.08,power:18,learn:30,soldier:{hp:110,power:9,many:5,wave:40000,waves:3},guard:{captain:520,many:5},
+ hp:5500,each:.6,crowd:8,hold:.08,power:22,learn:30,soldier:{hp:110,power:9,many:5,wave:40000,waves:3},guard:{captain:520,many:5},
  prize:{gold:70,xp:220,coins:15},free:{gold:35,xp:110,coins:8},
  villages:()=>rules.lands.filter(z=>z.village),
  // Onde fica o estandarte de uma vila tomada.

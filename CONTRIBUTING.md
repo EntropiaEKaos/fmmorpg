@@ -19,6 +19,9 @@ Use Node.js 24 ou mais recente. As instruções para entrar no mundo estão no [
 - Fendas e aliados: `bosque/rifts.js` (graus, lugares e aliados), `rift-boss.mjs` (roteiro), `allies.mjs` (comportamento) e `rifts-ui.js`. Sala de expedição nova pega o número em `rules.realmTools.runRoom`. Depois rode `node rifts-codice.mjs` e `node rifts.test.mjs`.
 - Golpes de chefe e Caminhar Junto: `bosque/captures.js` (golpes, chefes e regras), `captures.mjs`, `together.mjs` e `captures-ui.js`. Chefe novo precisa ensinar um golpe. Depois rode `node captures-codice.mjs` e `node captures.test.mjs`.
 - Guarda-roupa, casa e bairro: `bosque/wardrobe.js` e `home.js` (dados), `wardrobe.mjs` e `home.mjs` (servidor), `wardrobe-ui.js` e `home-ui.js`. Tinta nova entra no fim da lista. Depois rode `node home-codice.mjs` e `node home.test.mjs`.
+- Primeira hora: `bosque/primer.js` (passos), `primer.mjs` e `primer-ui.js`. Botão novo na tela deve entrar em `reveals`. Depois rode `node primer-codice.mjs` e `node primer.test.mjs`.
+- Mundo vivo: `bosque/realmlife.js` (números e textos), `seasons.mjs`, `legion.mjs`, `works.mjs` e `realmlife-ui.js`. Depois rode `node realmlife-codice.mjs` e `node realmlife.test.mjs`.
+- Ofícios: `bosque/masters.js`, `masters.mjs` e `masters-ui.js`. Mistérios: `riddles.js` (só nomes) e `riddles.mjs` (só servidor). Não ponha solução em arquivo que o navegador recebe. Depois rode `node masters-codice.mjs`, `node masters.test.mjs` e `node riddles.test.mjs`.
 - Antes de criar um campo no herói, procure o nome em `life.mjs` e no resto do código. Campo repetido apaga dado de jogador.
 - Antes de mexer no que roda a cada passo ou em cada resposta do `/sync`, leia [Desempenho](docs/DESEMPENHO.md).
 - `bosque/rules.js`: regras compartilhadas entre servidor e cliente.

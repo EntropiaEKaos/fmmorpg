@@ -24,6 +24,7 @@ function journal(j=journalTab){
  const elapsed=Math.floor((state.now-huntStart.time)/1000)
  popup.innerHTML='<button onclick="closePanel()">✕</button><b>Diário de aventura</b><hr>'
  ;['Hoje','Bestiário','Sessão','Fauna viva','Companheiros','Caderno'].forEach((title,i)=>{
+ if(i>1&&i!==j&&!rules.primer.shows(p,'abas'))return
  const b=document.createElement('button');b.textContent=title;b.className=j===i?'on':'';b.onclick=()=>journal(i);popup.append(b)
  })
  const collection=node(popup,'button','Coleções');collection.type='button';collection.onclick=()=>panel(21)

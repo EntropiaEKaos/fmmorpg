@@ -4,6 +4,50 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
+## 22/12/2026 · Revisão de Ofícios e Enigmas
+
+- A fama de vendas offline é reconciliada antes de qualquer nova produção; revender uma peça de outro herói com o mesmo nome não concede fama ao revendedor. A autoria usa a identidade do artesão, e o aviso de entrega ao colega é salvo.
+- Os enigmas que exigem espera ou presença em grupo precisam de participação contínua: sair do alcance ou trocar o participante reinicia a contagem pertinente. A semente e as soluções continuam no servidor.
+
+## 22/12/2026 · Ofícios e mistérios
+
+**Ninguém faz tudo sozinho, e nem tudo tem explicação.**
+
+![Ofício, Praça e algo estranho no sul](imagens/oficios.jpg)
+
+- **Seis ofícios de mestre:** Caçador, Ferreiro, Alquimista, Marceneiro, Tecelão e Joalheiro. Cada um faz uma parte que os outros precisam.
+- **Obras-primas assinadas:** a peça leva o nome de quem fez. Faça para um colega ou venda na Praça dos Ofícios, mesmo fora do jogo.
+- **Fama:** os nomes mais conhecidos aparecem no painel do reino.
+- **Seis mistérios** nas Terras do Sul, sem marcador e sem missão. As respostas são diferentes em cada reino.
+
+Tudo no botão **✸ Reino**. Receitas em [Ofícios e mistérios](OFICIOS-E-MISTERIOS.md).
+
+## 22/12/2026 · Mundo vivo
+
+**O mapa agora muda sozinho, e alguém o disputa com você.**
+
+![Neve, torres de vigia, cerco do General e festival](imagens/mundo-vivo.jpg)
+
+- **Estações:** uma por semana real, com chão, céu, coleta e duas espécies próprias. São 8 visitantes novos, 304 espécies ao todo.
+- **Festival:** lembranças viram tintas, móveis e provisões na Vila do Cedro. A árvore da praça dá XP extra ao reino quando floresce.
+- **General Cinzento:** ele cerca as vilas do sul. Se vence, a feira fecha até alguém queimar o estandarte. Se perde, volta lembrando quem o derrotou e resistindo ao golpe que mais doeu.
+- **Obras do reino:** uma estalagem, torres de vigia, arcos de viagem e um jardim. Todos juntam material, o canteiro cresce por fases e quem ajudou fica na placa.
+
+Tudo no botão **✸ Reino**. Números em [Mundo vivo](MUNDO-VIVO.md).
+
+## 22/12/2026 · Primeira hora
+
+**Quem chega agora é recebido por alguém.**
+
+![Os primeiros passos com Maia](imagens/primeira-hora.jpg)
+
+- Maia guia o herói novo por 13 passos curtos, do primeiro golpe à primeira vila do sul. Uma trilha de luz mostra o caminho.
+- Os botões da tela aparecem aos poucos. **Já sei jogar** abre tudo de uma vez.
+- No fim, o herói escolhe por onde começar: caçar, criar ou explorar.
+- Heróis que já existem não mudam.
+
+Passos em [Primeira hora](PRIMEIRA-HORA.md).
+
 ## 22/12/2026 · Revisão dos quatro sistemas
 
 - O prêmio não aberto do baú fica só até a próxima virada semanal; matilhas famintas não substituem o alfa da caçada difícil. O baú bancário continua separado.

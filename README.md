@@ -43,7 +43,7 @@ Abra [localhost:3000](http://localhost:3000), crie seu herói e pressione **K** 
 - **Terra Partida** (nível 45, a pé pelo sul): 12 pedaços sobre o abismo, pontes que caem, correntes de vento, dinossauros, uma masmorra de quatro andares e a raid de Gaia. Veja o [guia](docs/TERRA-PARTIDA.md).
 - **Submundo** (nível 60, por um portal no Bosque de Éldor): 12 círculos no escuro, rio dos mortos com barqueiro, braseiros que ampliam a sua visão, uma masmorra de quatro andares e a raid de Nihil. Veja o [guia](docs/SUBMUNDO.md).
 - **Montanhas e Profundezas** (nível 8, por onze bocas de caverna): 10 serras nas Terras do Sul e, embaixo delas, 24 biomas subterrâneos, 48 criaturas, 10 chefes e vagonetes. Veja o [guia](docs/PROFUNDEZAS.md).
-- **Fauna viva**: 296 espécies nas Terras do Sul e nos reinos, com presas, caçadores, tocaias, filhotes e um bestiário ilustrado. Veja o [guia](docs/BESTIARIO.md).
+- **Fauna viva**: 304 espécies nas Terras do Sul e nos reinos, com presas, caçadores, tocaias, filhotes e um bestiário ilustrado. Veja o [guia](docs/BESTIARIO.md).
 - **Companheiros**: dome qualquer animal adulto, faça-o crescer e monte as espécies grandes. Veja o [guia](docs/COMPANHEIROS.md).
 - **Mundo que reage**: caçar demais esvazia a região e atrai um ataque à vila; protegê-la traz um animal raro. Veja o [guia](docs/MUNDO-QUE-REAGE.md).
 - **Evolução do herói**: escolhas do nível 20 ao 60, poderes dos reinos e ascensão. Veja o [guia](docs/EVOLUCAO.md).

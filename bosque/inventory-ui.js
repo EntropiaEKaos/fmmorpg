@@ -194,7 +194,7 @@ function syncBag(force=false){
   if(item){
    const name=kitNode(detail,'b',pieceName(item)+(item.plus?' +'+item.plus:''))
    name.style.color=rules.palette[item.rank]
-   kitNode(detail,'p',rules.slots[item.slot]+' · '+rules.rarity[item.rank]+' · '+rules.sets[item.set])
+   kitNode(detail,'p',rules.slots[item.slot]+' · '+rules.rarity[item.rank]+' · '+rules.sets[item.set]+(item.by?' · feita por '+item.by:''))
    const equip=kitButton(detail,p.worn.includes(item.id)?'Desequipar':'Equipar',()=>invoke('equip',0,item.id));equip.dataset.bagEquip=''
    if(innerWidth<=600){
     const more=kitNode(detail,'details');more.open=!!oldDetails;kitNode(more,'summary','Comparar atributos');const content=kitNode(more,'div')

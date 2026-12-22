@@ -192,7 +192,13 @@ const later=[
  'sul:97;Carneiro-caveira,quad chifre caveira osso juba,#a89c88,#f4ecd8,b','sul:103;Abutre-coroado,ave perna bicao coroa juba,#5a4c4c,#e8d8c0,h',
  'sul:101;Alpaca-celeste,quad perna pescoco juba brilho,#b8b8e8,#fff4c8,m','sul:93;Serpe-das-nuvens,cobra asa crista dente brilho,#7a88d0,#fff0c0,h'
 ]
-later.forEach((line,n)=>{const [where,one]=line.split(';'),[home,i]=where.split(':'),R=rules.realms.find(r=>r.key===home),z=R?R.islands[i]:rules.provinces[i],[q]=read(one,'novo'+n,z.accent);q.key='novo'+n;Object.assign(q,{home,place:z.i});z.wildlife.push(q.key);all.push(q);(R||rules.southWild).creatures[q.key]=row(q)})
+// Visitantes de estação: a terceira parte é a estação (0 a 3) em que aparecem. Ficam sempre no fim da lista.
+later.push(
+ 'sul:40;Cervo-em-flor,quad grande galhada barba brilho,#e8b8c8,#fff0f6,md;0','sul:44;Fada-mariposa,inseto voa asa brilho mini,#ffb0e0,#fff6ff,cd;0',
+ 'sul:57;Leão-do-estio,quad grande juba dente chama,#e8a030,#fff0a0,hd;1','sul:42;Besouro-lanterna,inseto casco lanterna brilho,#3a5a2c,#d8ff6a,cn;1',
+ 'sul:37;Porco-abóbora,quad redonda presa musgo,#d8702c,#6a8a3a,b;2','sul:45;Raposa-de-folhas,quad orelha rabao musgo,#c84a24,#f0b04a,h;2',
+ 'sul:67;Lobo-de-gelo-velho,quad grande cristal juba dente,#a8d0e8,#ffffff,h;3','sul:64;Coelho-das-neves,quad mini orelhao pompom,#f4faff,#a8d8f0,m;3')
+later.forEach((line,n)=>{const [where,one,season]=line.split(';'),[home,i]=where.split(':'),R=rules.realms.find(r=>r.key===home),z=R?R.islands[i]:rules.provinces[i],[q]=read(one,'novo'+n,z.accent);q.key='novo'+n;Object.assign(q,{home,place:z.i,...(season?{season:+season}:{})});z.wildlife.push(q.key);all.push(q);(R||rules.southWild).creatures[q.key]=row(q)})
 const order=new Map(all.map((q,i)=>[q.key,i]))
 const byKey=new Map(all.map(q=>[q.key,q]))
 rules.wild={ways,all,zone:q=>q.home==='sul'?rules.provinces[q.place]:rules.realms.find(r=>r.key===q.home).islands[q.place],

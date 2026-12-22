@@ -2,7 +2,7 @@
 
 Gerado por `bosque/wild-codice.mjs`. Não edite à mão: mude `bosque/wild.js` e rode `node wild-codice.mjs`.
 
-296 espécies, duas por região selvagem. Todas têm repouso, preparo e golpe desenhados.
+304 espécies, duas por região selvagem. Todas têm repouso, preparo e golpe desenhados.
 
 ![Espécies](imagens/fauna-1.jpg)
 
@@ -10,10 +10,10 @@ Gerado por `bosque/wild-codice.mjs`. Não edite à mão: mude `bosque/wild.js` e
 
 | Hábito | Como vive | Espécies |
 | --- | --- | --- |
-| Manso | Pasta em bando e foge de gente e de caçadores. | 96 |
-| Curioso | Segue heróis de longe e corre se alguém chega perto demais. | 26 |
-| Bravo | Pasta em paz. Se ferem um, o bando inteiro ataca. | 25 |
-| Caçador | Persegue os mansos da região e quem cruzar o caminho. O bando ataca junto. | 90 |
+| Manso | Pasta em bando e foge de gente e de caçadores. | 98 |
+| Curioso | Segue heróis de longe e corre se alguém chega perto demais. | 28 |
+| Bravo | Pasta em paz. Se ferem um, o bando inteiro ataca. | 26 |
+| Caçador | Persegue os mansos da região e quem cruzar o caminho. O bando ataca junto. | 93 |
 | De tocaia | Fica escondido e só aparece quando a vítima está em cima. | 30 |
 | Territorial | Avisa antes de atacar. Quem se afasta a tempo sai ileso. | 29 |
 
@@ -189,6 +189,14 @@ Diário (**L**) → **Fauna viva**. Chegar perto (140) de um bicho visível regi
 | Abutre-coroado | Fenda Arcana | Caçador | Qualquer |
 | Alpaca-celeste | Templo dos Dragões | Manso | Qualquer |
 | Serpe-das-nuvens | Campo das Espadas | Caçador | Qualquer |
+| Cervo-em-flor | Jardim das Cerejeiras | Manso | Diurno |
+| Fada-mariposa | Prado das Borboletas | Curioso | Diurno |
+| Leão-do-estio | Deserto Rubro | Caçador | Diurno |
+| Besouro-lanterna | Turfeira dos Salgueiros | Curioso | Noturno |
+| Porco-abóbora | Vale das Abóboras | Bravo | Qualquer |
+| Raposa-de-folhas | Vinhedo Antigo | Caçador | Qualquer |
+| Lobo-de-gelo-velho | Lago Congelado | Caçador | Qualquer |
+| Coelho-das-neves | Campos de Geada | Manso | Qualquer |
 
 ## Arquipélago Corsário
 

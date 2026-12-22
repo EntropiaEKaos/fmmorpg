@@ -49,7 +49,7 @@ db.exec('CREATE TABLE IF NOT EXISTS heroes(token TEXT PRIMARY KEY,data TEXT)')
 const save=db.prepare('INSERT OR REPLACE INTO heroes VALUES (?,?)')
 const players=new Map(), messages=[]
 const sight=views(),bases=new WeakMap()
-const HERO_SIGHT=1000
+const HERO_SIGHT=1000,FAR=640
 // Registra a falha sem encher o log quando ela se repete a cada ciclo.
 const reported=new Map()
 function report(where,error){
@@ -60,14 +60,28 @@ function report(where,error){
  console.error('Falha em '+where+':',error)
 }
 // A primeira resposta é completa. Depois, só o que mudou desde a última confirmada.
+// Diário, histórias e coleções mudam devagar: sem comando novo, valem por meio segundo.
+const settled=new WeakMap(),SETTLE=500
+function steady(p,seen,t,acted){
+ const old=bases.get(p),raid=p.room===14||p.room>=15&&!rules.isCapital(p.room)&&!rules.atSea(p.room)
+ if(!acted&&!raid&&old&&old.rev===seen&&t<(settled.get(p)||0))return true
+ settled.set(p,t+SETTLE);return false
+}
 function reply(res,p,data,seen){
  if(!Number.isInteger(seen))return res.end(JSON.stringify(data))
- const old=bases.get(p),base=stateDelta.snapshot(data,row=>row===p?JSON.stringify(p):sight.text(row))
+ const old=bases.get(p),fresh=!old||old.rev!==seen,turn=(old?.rev||0)%4
+ // Quem está fora da tela muda uma vez a cada quatro respostas. Alvo, grupo e golpe marcado não esperam.
+ const calm=row=>row.id!==p.target&&!row.blast&&!(row.squad&&row.squad===p.squad)&&(Math.abs(row.x-p.x)>FAR||Math.abs(row.y-p.y)>FAR)
+ const base=stateDelta.snapshot(data,row=>{
+  if(row===p)return stateDelta.keys(p)
+  if(!fresh&&turn&&row.type==null&&calm(row)){const kept=old.lists.mobs?.get(row.id)??old.lists.players?.get(row.id);if(kept)return kept}
+  return sight.text(row)
+ },old)
  if(!base.unique){bases.delete(p);return res.end(JSON.stringify(data))}
  base.rev=(old?.rev||Math.floor(Math.random()*1e9))+1
  bases.set(p,base)
- if(!old||old.rev!==seen)return res.end(JSON.stringify({...data,rev:base.rev}))
- res.end(JSON.stringify({id:p.id,rev:base.rev,patch:stateDelta.diff(old,base,data)}))
+ if(fresh)return res.end(JSON.stringify({...data,rev:base.rev}))
+ res.end('{"id":'+JSON.stringify(p.id)+',"rev":'+base.rev+',"patch":'+stateDelta.encode(old,base,data)+'}')
 }
 const heroTokens=new WeakMap(), mountDirty=new Set()
 function saveMountProgress(){for(const p of mountDirty)saveHero(p);mountDirty.clear()}
@@ -394,6 +408,7 @@ function fail(res,where,error){
 }
 async function syncHero(req,res,body){
  let {seen,ecoView,cancelCast,shot,rite,ally,release,focus,action,token,x,y,k,msg,auto,create,recipe,recall,talent,community:communityRequest,market}=parse(body),p=players.get(token),note
+ const did=!!(action||talent!=null)
  const login=user(req),owns=owner(token)
  if(owns&&owns!==login)return res.end(JSON.stringify({note:'Entre na conta do personagem.'}))
  if(process.env.ACCOUNTS_ONLY==='1'&&(!login||token&&!owns))return res.end(JSON.stringify({note:'Entre na sua conta.'}))
@@ -516,8 +531,10 @@ async function syncHero(req,res,body){
  if(found){save.run(token,JSON.stringify(p));note=note||'Descoberta: '+found}
  const castingNote=castNote(p)
  // Um comando muda o mundo no meio do ciclo. Só andar pode reaproveitar a vista.
- if(create||shot||rite!=null||k!=null||action||recipe!=null||release||recall||communityRequest?.action||!bases.has(p)){sight.touch();roamers=dwellers=null}
- reply(res,p,{token,id:p.id,war:lands.view(p),echoMap:ecos.markers(p),ecos:ecoView===true?ecos.menu(p,p.last).cards:undefined,estate,collection:collectionView(p),note:note||castingNote,casting:casting(p),walkers:walkerView(p,p.last),story:storyView(p),survey:surveyView(p),lighthouse:lighthouseView(p),crypt:crypt.view(p,p.last),isle:isles.view(p,p.last),farol:farol.view(p,p.last),caravan:caravan.view(p,p.last),adventure:adventures.view(p,p.last),wanted:[...players.values()].filter(a=>a.bounty).map(a=>[a.name,a.bounty]),players:[...players.values()].filter(a=>a===p||same(p,a)&&(p.room||dist(p,a)<HERO_SIGHT||p.squad&&a.squad===p.squad)).map(a=>a===p?a:sight.hero(a,p.last)),front:expansion.view(p,now()),nodes:[...(rules.inRealm(p.room)?isleNodes.filter(a=>same(p,a)&&dist(a,p)<900):freeNodes.filter(a=>same(p,a))),...nearby(p,veins)],mobs:localMobs(p),messages,now:now(),realm:world.view(p,p.last,market!==false),...(communityRequest||msg!=null?{community:community.view(p,p.last,communityRequest?.find)}:{})},seen)
+ const acted=!!(create||shot||rite!=null||k!=null||did||recipe!=null||talent!=null||release||recall||communityRequest||note)
+ if(acted||!bases.has(p)){sight.touch();roamers=dwellers=null}
+ const calm=steady(p,seen,p.last,acted),slow=make=>calm?stateDelta.keep:make()
+ reply(res,p,{token,id:p.id,war:lands.view(p),echoMap:ecos.markers(p),ecos:ecoView===true?ecos.menu(p,p.last).cards:undefined,estate,collection:slow(()=>collectionView(p)),note:note||castingNote,casting:casting(p),walkers:walkerView(p,p.last),story:slow(()=>storyView(p)),survey:slow(()=>surveyView(p)),lighthouse:slow(()=>lighthouseView(p)),crypt:crypt.view(p,p.last),isle:isles.view(p,p.last),farol:farol.view(p,p.last),caravan:caravan.view(p,p.last),adventure:slow(()=>adventures.view(p,p.last)),wanted:slow(()=>[...players.values()].filter(a=>a.bounty).map(a=>[a.name,a.bounty])),players:[...players.values()].filter(a=>a===p||same(p,a)&&(p.room||dist(p,a)<HERO_SIGHT||p.squad&&a.squad===p.squad)).map(a=>a===p?a:sight.hero(a,p.last)),front:slow(()=>expansion.view(p,now())),nodes:[...(rules.inRealm(p.room)?isleNodes.filter(a=>same(p,a)&&dist(a,p)<900):freeNodes.filter(a=>same(p,a))),...nearby(p,veins)],mobs:localMobs(p),messages,now:now(),realm:world.view(p,p.last,market!==false),...(communityRequest||msg!=null?{community:community.view(p,p.last,communityRequest?.find)}:{})},seen)
 }
 http.createServer(async(req,res)=>{
  if(closing)return unavailable(res)

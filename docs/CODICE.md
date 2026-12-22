@@ -2,6 +2,10 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
+## 22/12/2026 · Servidor mais leve
+
+O jogo responde mais rápido com muita gente junta e gasta cerca de metade da internet. Nenhuma regra mudou. Medidas e detalhes em [Desempenho](DESEMPENHO.md).
+
 ## 22/12/2026 · Fauna viva
 
 **228 espécies novas**, duas em cada região selvagem das Terras do Sul, do Arquipélago, de Jade, da Terra Partida e do Submundo.

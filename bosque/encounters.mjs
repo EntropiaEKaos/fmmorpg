@@ -78,6 +78,8 @@ export function encounters({players,mobs,stop,home,same,enemies,act,messages,onH
  return false
  }
  function tickMobs(t){
+ // Heróis separados por sala: bicho em sala vazia não custa nada.
+ const halls=Map.groupBy([...players.values()].filter(p=>!p.down&&!p.out&&!p.rowing),p=>p.room??0)
  for(const m of mobs){
  if(m.scripted||m.meek&&!m.blast||!(m.strike||m.name||m.elite||m.variant===2||m.raid||m.x0!=null&&m.tier>=3))continue
  if(m.h<=0||m.shield||m.disabled||m.root>t){m.blast=null;continue}
@@ -93,7 +95,9 @@ export function encounters({players,mobs,stop,home,same,enemies,act,messages,onH
  continue
  }
  if(t<(m.nextBlast||0))continue
- const target=[...players.values()].filter(p=>!p.down&&!p.out&&same(p,m)&&!p.rowing&&dist(p,m)<(m.strike?.range??(m.name?200:m.colossus?185:110))).sort((a,b)=>dist(a,m)-dist(b,m))[0]
+ const crowd=halls.get(m.room??0);if(!crowd)continue
+ const range=m.strike?.range??(m.name?200:m.colossus?185:110);let target=null,near=range
+ for(const p of crowd){const dx=p.x-m.x;if(dx>near||dx< -near)continue;const n=dist(p,m);if(n<near&&same(p,m)){near=n;target=p}}
  if(!target)continue
  const rage=m.h<m.max*.35, middle=m.name&&m.h<=m.max*.7
  const damage=Math.round((m.power??(m.elite?21:13))*(rage?1.5:1))

@@ -77,12 +77,22 @@ export function wildlife({players,mobs,earn=()=>{},random=Math.random}){
  }
  // O bando inteiro sente o que um sente.
  const herd=(g,m,r,f)=>{for(const o of g.own)if(o.sea===m.sea&&o.h>0&&d(o,m)<r)f(minds.get(o),o)}
- function kill(m,s,t){m.h=0;m.blast=null;s.dead=true;m.respawn=t+45000;[m.x,m.y]=s.home;mood(m)}
+ function kill(m,s,t){m.h=0;delete m.held;m.blast=null;s.dead=true;m.respawn=t+45000;[m.x,m.y]=s.home;mood(m)}
  function live(g,m,t,people){
   const s=minds.get(m)
   if(m.h<=0){if(!s.dead){s.dead=true;m.respawn=t+(g.atlas!=null?20000:26000);[m.x,m.y]=s.home;Object.assign(s,{goal:null,angry:0,panic:0,warn:0,out:0,hunt:null,eat:0});delete m.prey;mood(m);calm(m,true)}return}
-  s.dead=false
+  if(s.dead){
+   // De vez em quando nasce um raro: mais forte, de outra cor e bom de domar.
+   s.dead=false;s.base??=m.max;const rare=!m.cub&&(s.lucky||random()*60<1);s.lucky=false
+   if(rare)m.rare=true;else delete m.rare
+   m.max=m.h=Math.ceil(s.base*(rare?1.6:1))
+  }
   if(m.root>t||m.blast)return
+  if(m.held){
+   const p=people.find(p=>p.id===m.held)
+   if(!p)delete m.held
+   else{calm(m,true);delete m.prey;mood(m,walk(g,m,[p.x,p.y],s.w.speed*.35,38)?'olha':'come');return}
+  }
   let hero=null,near=1e9;for(const p of people){const n=d(p,m);if(n<near){near=n;hero=p}}
   if(m.flash>s.seen){s.seen=m.flash;if(t-m.flash<3000)herd(g,m,280,q=>{if(s.w.power)q.angry=t+12000;else q.panic=t+5000})}
   const angry=s.angry>t,away=Math.hypot(m.x-s.home[0],m.y-s.home[1])
@@ -165,5 +175,7 @@ export function wildlife({players,mobs,earn=()=>{},random=Math.random}){
    for(const p of people)for(const m of g.own)if(m.h>0&&d(p,m)<140)sight(p,m,t)
   }
  }
- return {tick,groups,minds}
+ return {tick,groups,minds,
+  // Domado: sai do mundo e outro nasce no lugar um minuto depois.
+  take(m,t){kill(m,minds.get(m),t);m.respawn=t+60000}}
 }

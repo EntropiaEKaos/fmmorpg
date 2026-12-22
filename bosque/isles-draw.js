@@ -266,7 +266,7 @@ function seaBeast(a,x,y,t){
  const dx=.84*(a.x-m.x)-.54*(a.y-m.y),moved=Math.hypot(a.x-m.x,a.y-m.y)
  if(moved>.4){m.step=t;if(!hit&&Math.abs(dx)>.3)m.face=dx>0?-1:1;m.x=a.x;m.y=a.y}
  if(hit){const d=.84*(hit.to.x-a.x)-.54*(hit.to.y-a.y);if(Math.abs(d)>6)m.face=d>0?-1:1}
- const walking=t-m.step<260,frames=isleArt.frames(a.sea),beat=Math.floor((t+a.x*7)/(walking?120:230))%4
+ const walking=t-m.step<260,frames=isleArt.frames(a.sea+(a.rare?'*':'')),beat=Math.floor((t+a.x*7)/(walking?120:230))%4
  const {image,foot}=frames[hit?hit.act===1?4:5:beat],big=a.giant
  // Recua no preparo, avança no golpe, volta ao lugar.
  const calm=calmMotion.matches?.35:1,push=hit?hit.act===1?-7*hit.k:Math.sin(hit.k*Math.PI)*(big?26:13):0

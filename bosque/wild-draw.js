@@ -22,7 +22,7 @@ function wildBeast(a,x,y,t){
  }
  // Quem voa pousa para dormir.
  if(a.mood==='dorme'&&/^voador| voa/.test(rules.wild.get(a.sea).spec))c.translate(0,11)
- c.translate(-x,-y);seaBeast(a,x,y,t);c.restore()
+ c.translate(-x,-y);seaBeast(a,x,y,t);c.restore();drawTaming(a,x,y,t)
  const top=y-58*k
  if(a.mood==='dorme'){c.save();c.font='bold 12px Georgia';c.textAlign='center';for(let i=0;i<2;i++){const q=(t/2600+i*.5+a.x*.01)%1;c.globalAlpha=(1-q)*.9;c.fillStyle='#dfe8ff';c.fillText('z',x+9+q*13+i*3,y-27*k-q*24)}c.restore()}
  else if(a.mood==='foge'){for(const q of [-1,1])box(x+q*(12+(t/70)%6),y-36*k+(t/90)%5,2,4,'#a8e0ff');if((t+a.x*9)%260<130)oval(x+14,y-2,4,2,'#d8ccb088')}

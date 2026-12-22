@@ -331,6 +331,7 @@ onkeydown=e=>{
  if(k==='o'&&!e.repeat){beginAim(-1);return}
  if(k==='p'&&!e.repeat){useCrossing();return}
  if(k==='.'&&!e.repeat){send('power');return}
+ if(k===','&&!e.repeat){tame();return}
  if((k==='y'||k==='u')&&!e.repeat){beginAim(k==='y'?0:1);return}
  const rite=rules.rites(p).findIndex((s,i)=>rules.allowed(p,i)&&s.key.toLowerCase()===k)
  if(rite>=0&&!e.repeat){castRite(rite);return}
@@ -428,7 +429,7 @@ async function sync(){
  document.querySelector('header div').textContent=p.match?(p.out?'ELIMINADO':p.team?'EQUIPE RUBRA':'EQUIPE AZUL'):state.front.raid?'⚔ INVASÃO NAS CIDADES':Math.sin(state.now/90000)<0?'☾ NOITE':'☀ DIA'
  syncCrypt()
  document.querySelector('header h2').textContent=state.crypt?.active?'Cripta das Raízes':state.farol?.active?'Farol · '+state.farol.active.name:p.room===5?'Casa de '+state.estate.name:p.room?rooms[p.room>=100&&p.room<1000?15+p.room%2:p.room]:state.war?'⚔ Guerra dos Três Reinos':rules.province(p.x,p.y)?.name??(p.y>405?(p.x>310?'⚔ Torre da Vigília':p.x>160?'Atenção • PvP a leste':'Campos de Âmbar'):rules.zone(p)?'⚔ Fronteira PvP':p.x>175?'Atenção • PvP a leste':p.x< -855?'Ruínas do Farol':p.x< -580?'Vale dos Raios':'Bosque de Éldor')
- syncIsles(old,request);syncEvolution(old,request)
+ syncIsles(old,request);syncEvolution(old,request);syncTaming(old,request)
  hero.textContent=p.name;lvl.textContent='Nv. '+p.level
  for(let [el,v,max,f] of [[life,p.hp,s.hp,'#de4044'],[mana,p.mp,s.mp,'#287dde']]){
  el.textContent=v+' / '+max;el.style.background='linear-gradient(90deg,'+f+' '+v/max*100+'%,#283037 0%)'}
@@ -579,7 +580,7 @@ function draw(frameMs){
  areaEffects(now);drawCrypt(now);drawFarolFocus(now);drawAdventure(now);drawSurveyBeacons(now)
  if(pointerMark&&now-pointerMark.time<750)marker(...project(pointerMark.x,pointerMark.y),now,gold)
  let list=[]
- for(let a of [...(seaRoom()?seaObjects(now):rules.isCapital(p.room)?capitalObjects():p.room>=15?pillars:p.room>=6?wildObjects():p.room>=3?townObjects():p.room?pillars:scenery),...atlasObjects(),...villageObjects(),...crossingObjects(),...seaPorts(now),...supplyPosts(),...walkingNPCs(),...caravanObjects(frameTime),...state.nodes,...state.mobs,...state.players,...(state.story.guide?[{...state.story.guide,paint:drawStoryGuide,service:true}]:[])]){
+ for(let a of [...(seaRoom()?seaObjects(now):rules.isCapital(p.room)?capitalObjects():p.room>=15?pillars:p.room>=6?wildObjects():p.room>=3?townObjects():p.room?pillars:scenery),...atlasObjects(),...villageObjects(),...crossingObjects(),...seaPorts(now),...supplyPosts(),...walkingNPCs(),...caravanObjects(frameTime),...palObjects(now),...state.nodes,...state.mobs,...state.players,...(state.story.guide?[{...state.story.guide,paint:drawStoryGuide,service:true}]:[])]){
  let [x,y]=riderProjection(a.x,a.y,a)
  const m=a.wide||0
  if(x+ox<-80-m||x+ox>w+80+m||y+oy<-30||y+oy>h+115+m)continue
@@ -620,6 +621,7 @@ function draw(frameMs){
   y-=paintMount(a,x,y,frameTime,pose?pose.gait>0:riderMoving(a),false,pose)
   if(a.amberBanner)paintAmberBanner(a,x,y)
  }
+ else if(rules.tame.riding(a)){y-=paintRide(a,x,y,now,walking);sprite(a,x,y,1.6,true)}
  else{
  oval(x+Math.round(Math.cos(now/90000)*9),y,17,6,'#101b2999')
  sprite(a,x,y+(walking?Math.round(Math.sin(now/65)*2):0),1.6)

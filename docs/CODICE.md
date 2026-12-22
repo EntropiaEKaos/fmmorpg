@@ -2,6 +2,20 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
+## 22/12/2026 · Companheiros
+
+**Dá para domar qualquer animal adulto da fauna viva.** São 228 espécies. Chegue perto e use o botão **Domar** ou a tecla vírgula (**,**).
+
+![Companheiro ao lado, montaria, domar e abrigo](imagens/companheiros.jpg)
+
+- **Mansos e curiosos** aceitam ervas de quem fica parado. **Os outros** só cedem fracos, a quem aguenta 5 segundos por perto.
+- O companheiro segue o herói, ganha níveis e tem uma habilidade conforme o comportamento da espécie. Bravos, caçadores, de tocaia e territoriais também lutam. Nada vale contra outros heróis.
+- As 28 espécies grandes viram **montaria** a partir do nível 10 delas.
+- De vez em quando nasce um animal **raro**, de outra cor e com brilho.
+- Os seus ficam em **Diário (L) → Companheiros**: até 12, um por vez ao seu lado.
+
+Regras e lista de montarias em [Companheiros](COMPANHEIROS.md).
+
 ## 22/12/2026 · Evolução do herói
 
 **O herói continua crescendo depois do nível 10.** Tudo fica em **Jornada (I) → Evolução** e nada vale contra outros heróis.

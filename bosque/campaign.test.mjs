@@ -118,3 +118,17 @@ for(let job=0;job<12;job++){
  assert.equal(caster.mp,100-spell.cost)
 }
 console.log('Rotas bidirecionais, bloqueios e doze disparos exclusivos OK')
+
+// Dois grupos fazem a mesma raid ao mesmo tempo, cada um na própria sala.
+{
+ const heroes=['C','D','E','F'].map(hero),players=new Map(heroes.map(a=>[a.id,a])),herd=[]
+ const two=campaign({players,world:{data:{}},mobs:herd,messages:[],earn(){},stop(){},same:rules.sameSpace,act(){}})
+ for(const a of heroes)two.init(a)
+ const go=(who,op,id)=>two.action(who,{op,id},Date.now())
+ for(const [a,b] of [[heroes[0],heroes[1]],[heroes[2],heroes[3]]]){go(a,'squad');go(a,'invite',b.id);go(b,'accept');assert.equal(go(a,'launch','r10'),'Raid iniciada!');assert.equal(a.room,b.room)}
+ assert.equal(heroes[0].room,15);assert.equal(heroes[2].room,100);assert.equal(herd.length,2)
+ herd[1].h=herd[1].max*.7;two.tick(Date.now())
+ assert(herd[1].shield&&!herd[0].shield);assert(herd.slice(2).every(a=>a.room===100))
+ assert.equal(rules.affinity({name:'x',room:100}),rules.affinity({name:'x',room:15}));assert.equal(rules.affinity({name:'x',room:101}),rules.affinity({name:'x',room:16}))
+ console.log('Raids simultâneas em salas separadas OK')
+}

@@ -509,6 +509,7 @@ function drawWorldBook(block,travelButton,initial){
  node(tools,'strong',regions.filter(z=>seen.has(z.i)).length+'/'+regions.length+' áreas · '+regions.filter(z=>p.monuments?.includes(z.i)).length+'/'+regions.length+' marcos')
  const shelf=node(left,'div',null,'seaTools');left.prepend(shelf)
  worldCharts.forEach((a,i)=>{const b=node(shelf,'button',a.name,a===chart?'on':'');b.onclick=()=>{chartIndex=i;book.remove();drawWorldBook(block,travelButton)}})
+ node(shelf,'button','Arquipélago Corsário').onclick=()=>seaMap(true)
  const frame=node(left,'div',null,'seaFrame'),paper=node(frame,'canvas')
  paper.width=W;paper.height=H;frame.style.aspectRatio=W+'/'+H
  paper.setAttribute('aria-label','Mapa das províncias. Toque para consultar ou use a lista de destinos.')

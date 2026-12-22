@@ -8,6 +8,7 @@ Use Node.js 24 ou mais recente. As instruções para entrar no mundo estão no [
 - `bosque/game.js`, `bosque/index.html` e folhas CSS: simulação visual e HUD.
 - `bosque/delta.js`: atualização incremental do `/sync`. `bosque/hero-view.mjs`: o que um jogador vê sobre outro. Leia [Rede e operação](docs/REDE-E-OPERACAO.md) antes de mudar.
 - `bosque/lands.js`: dados das Terras do Sul. A arte fica em `lands-art.js` (criaturas), `lands-scene.js` (chãos, objetos, casas, povos) e `lands-draw.js` (jogo). Depois de mudar os dados, rode `node terras-codice.mjs`.
+- `bosque/isles.js`: dados do Arquipélago Corsário. As regras ficam em `isles.mjs` (navios, criaturas, eventos, missões) e `expeditions.mjs` (masmorra e raid em salas privadas); a arte, em `isles-art.js` e `isles-draw.js`. Depois de mudar os dados, rode `node isles-codice.mjs` e `node isles.test.mjs`.
 - `bosque/rules.js`: regras compartilhadas entre servidor e cliente.
 - `bosque/story.mjs` e `bosque/story.js`: Capítulo I e painel de missões.
 - `bosque/campaign.mjs` e `bosque/content.mjs`: grupos, raids, mistérios e catálogo.

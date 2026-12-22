@@ -2,6 +2,44 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
+## 21/12/2026 · Arquipélago Corsário
+
+**12 ilhas, 25 criaturas, 9 chefes, uma masmorra e uma raid**, a partir do nível 15. Só se chega de navio.
+
+![O porto da Baía e o convés do Dama da Maré](imagens/ilhas-porto.jpg)
+
+**Embarcar.** Fale com a Capitã Maré em Porto da Lua (40 moedas) ou com o Capitão Coral em Ondália (30 moedas). Chegue perto e pressione **P**, ou clique. A travessia dura 24 s e você anda pelo convés; quem tiver pressa pode **cochilar até chegar**. O mapa, a viagem entre cidades e o retorno ao bosque não funcionam no Arquipélago: a volta também é de navio. Sem moedas, a Capitã Maré aceita ajuda a bordo.
+
+**Entre as ilhas.** Botes (⛵) ligam as praias. Algumas ilhas se alcançam a pé, pela areia. **M** abre a carta náutica.
+
+![Quatro ilhas](imagens/ilhas-regioes.jpg)
+
+**Um mundo que se mexe.** Os moradores trabalham de dia e vão para a taverna à noite. Navios corsários e da Coroa patrulham o mar e trocam tiros. Há gaivotas, golfinhos, baleias e caranguejos que fogem de você. O farol acende à noite e temporais passam de tempos em tempos.
+
+**Criaturas.** Agora elas passeiam, percebem você, perseguem e desistem quando se afastam de casa. Cada uma tem pose de preparo e de golpe. Saia do círculo antes de ele fechar.
+
+**Eventos.** A cada 8 minutos algo acontece e dura até 4:
+
+- **Abordagem**: Barba de Cobre desembarca em uma ilha.
+- **Mercante**: um navio atraca na Baía e vende por Zuca, uma compra por visita.
+- **Maré viva**: caranguejos invadem a Baía.
+
+Quem ajuda a vencer a Abordagem ou a Maré viva recebe 90 ouro, 220 XP e uma peça.
+
+**Galeão Fantasma.** Masmorra para 1 a 5 heróis, no Cemitério de Galeões. O Contramestre atira em linhas; a Carpideira só perde o escudo quando os dois sinos tocam; o Capitão Vazio gira golpes em oito direções.
+
+**Rei dos Mares.** Raid para 2 a 12 heróis, no Olho da Tormenta. Alguém do grupo precisa ter vencido o Galeão. São três fases: ondas com uma brecha, tentáculos com redemoinho e a tormenta.
+
+![Rei dos Mares, fase dos tentáculos](imagens/ilhas-rei.jpg)
+
+O primeiro prêmio do dia de cada expedição vale integral e inclui uma peça; os seguintes valem 35%. A vida dos inimigos acompanha o tamanho do grupo.
+
+**Missões e tesouros.** Dona Moreia entrega cinco missões e, no fim, o título **Lobo do Mar** (⚓ no nome). Há dez tesouros marcados com X no chão.
+
+**Raids antigas.** Vários grupos podem fazer a mesma raid ao mesmo tempo, cada um na própria sala. Antes, só um grupo por tamanho entrava.
+
+As tabelas estão em [Arquipélago Corsário](ARQUIPELAGO.md).
+
 ## 21/12/2026 · Terras do Sul
 
 Um continente novo com **70 biomas, 105 criaturas, 14 vilas e 4 capitais**. Dá para chegar a pé: siga para o sul a partir do Bosque ou de qualquer região da borda do Atlas. Também dá para viajar pelo mapa (**M → Terras do Sul**), depois de 8 s sem combate. O grau vai de 2, junto ao Bosque, a 6, no extremo sul.

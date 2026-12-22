@@ -79,7 +79,7 @@ export function encounters({players,mobs,stop,home,same,enemies,act,messages,onH
  }
  function tickMobs(t){
  for(const m of mobs){
- if(!(m.name||m.elite||m.variant===2||m.raid||m.x0!=null&&m.tier>=3))continue
+ if(m.scripted||!(m.strike||m.name||m.elite||m.variant===2||m.raid||m.x0!=null&&m.tier>=3))continue
  if(m.h<=0||m.shield||m.disabled||m.root>t){m.blast=null;continue}
  if(m.blast){
  if(t<m.blast.at)continue
@@ -93,12 +93,12 @@ export function encounters({players,mobs,stop,home,same,enemies,act,messages,onH
  continue
  }
  if(t<(m.nextBlast||0))continue
- const target=[...players.values()].filter(p=>!p.down&&!p.out&&same(p,m)&&dist(p,m)<(m.name?200:m.colossus?185:110)).sort((a,b)=>dist(a,m)-dist(b,m))[0]
+ const target=[...players.values()].filter(p=>!p.down&&!p.out&&same(p,m)&&!p.rowing&&dist(p,m)<(m.strike?.range??(m.name?200:m.colossus?185:110))).sort((a,b)=>dist(a,m)-dist(b,m))[0]
  if(!target)continue
  const rage=m.h<m.max*.35, middle=m.name&&m.h<=m.max*.7
  const damage=Math.round((m.power??(m.elite?21:13))*(rage?1.5:1))
- m.blast={x:target.x,y:target.y,at:t+(rage?1400:1900),radius:m.colossus?82:m.atlas!=null?(m.elite?55:27):m.name?(middle?75:57):39,damage}
- m.nextBlast=t+(rage?4400:middle?5500:6800)
+ m.blast={x:target.x,y:target.y,at:t+(m.strike?.wind??(rage?1400:1900)),radius:m.strike?.radius??(m.colossus?82:m.atlas!=null?(m.elite?55:27):m.name?(middle?75:57):39),damage}
+ m.nextBlast=t+(m.strike?m.strike.every*(rage?.75:1):rage?4400:middle?5500:6800)
  }
  }
  return {cast,down,tickHero,tickMobs}

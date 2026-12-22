@@ -4,6 +4,19 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
+## 22/12/2026 · Força interior e espírito guardião
+
+**A luta ganhou ritmo, e você ganhou companhia.**
+
+![Explosão de classe, espírito em combate e aba Espírito](imagens/forca.jpg)
+
+- **Força interior** (nível 6): golpes certeiros e dano sofrido enchem três centelhas. Tecla **=**: com uma ou duas, o próximo golpe causa +90%; com três, sai a explosão da sua classe. São 12, uma por classe.
+- **Espírito guardião** (nível 10): voa ao seu lado e empresta uma habilidade de fora da sua classe, na tecla **[**. Três já vêm abertos; os outros pedem um feito na Fenda, nos mistérios ou na Torre.
+- **Ele cresce** com as suas vitórias: ganha asas, coroa e força.
+- Nada disso vale contra outros heróis.
+
+Números em [Força interior e espírito guardião](FORCA-INTERIOR.md).
+
 ## 22/12/2026 · Céu de Éldor
 
 **Agora se voa.**

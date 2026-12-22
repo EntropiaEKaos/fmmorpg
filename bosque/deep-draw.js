@@ -102,6 +102,7 @@ function deepObjects(t){
   if(e?.kind==='feira')for(let i=0;i<3;i++)list.push({x:vx-190+i*30,y:vy+34+i%2*24,service:true,paint:(u,v)=>landScene.paint(landScene.prop(S.islands[3].art,'vagao',i),u,v,8,.8)})
   list.push(...islesFolk(t))
  }
+ riftGate(list,far,t)
  for(const q of seaLights())if(!far(q.x,q.y)){const near=Math.hypot(q.x-p.x,q.y-p.y)<=40;umbraLamp(q.x,q.y,130);list.push({x:q.x,y:q.y,service:true,paint:(u,v)=>{const {image,foot}=deepArt.rubble();oval(u,v,27,7,'#04030877');landScene.paint(image,u,v,foot);title(u,v-46,near?'[P] Resgatar':'Socorro!',near?'#89ffbf':'#ffd86a')}})}
  return list
 }

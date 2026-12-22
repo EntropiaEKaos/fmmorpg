@@ -6,7 +6,7 @@ import {drop} from './frontier.mjs'
 const pick=(list,i)=>Number.isInteger(i)?list[i]:undefined
 const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
 const SLOT=480000,OPEN=240000
-const ops=['passage','sail','sailSkip','row','isleTalk','isleQuest','isleDig','isleTrade','isleLight','expStart','expLeave']
+const ops=['passage','sail','sailSkip','row','isleTalk','isleQuest','isleDig','isleTrade','isleLight','expStart','expLeave','allyPick']
 export const isIsle=op=>ops.includes(op)
 export function eventAt(t,R=rules.isles){
  const slot=Math.floor(t/SLOT),into=t-slot*SLOT,n=R.events.length
@@ -190,7 +190,8 @@ export function islesWorld({players,mobs,nodes,messages,stop,save,earn,expeditio
   if(a.op==='sail')return sail(p,a.i,t)
   if(a.op==='sailSkip'){if(!p.voyage)return;land(p);return 'Você cochilou no porão e acordou no cais.'}
   if(a.op==='row')return row(p,a.i,t)
-  if(a.op==='expStart')return expeditions.start(p,a.id,t)
+  if(a.op==='expStart')return expeditions.start(p,a.id,t,a.n)
+  if(a.op==='allyPick')return expeditions.ally(p,a.id)
   if(a.op==='expLeave'){if(p.room<S().expedition)return;expeditions.leave(p,'Você saiu da expedição.');return 'De volta: '+R.name+'.'}
   if(a.op==='isleTalk'){
    const n=nearFolk(p,a.id,t)

@@ -154,6 +154,13 @@ const events=[
  {kind:'feira',label:'CARAVANA DO FUNDO',note:'Caravana do Fundo na ',isles:[0],trade:true,call:()=>'⛏ A Caravana do Fundo chegou à Vila Candeia. Fale com Pipoca.'},
  {kind:'breu',label:'O BREU SUBIU',note:'O Breu subiu em ',isles:[16,10,21],spawn:'homempiche',many:7,tier:10,element:5,boss:'breu',call:z=>'⛏ O Breu subiu dos poços em '+z.name+'!',gone:'⛏ O Breu voltou para o fundo.',win:'⛏ O Breu secou!',prize:{gold:340,xp:2400,rank:6}}
 ]
+// Salões das Fendas. rifts.js escolhe o tema de cada um.
+const halls=[
+ {name:'Galeria Partida',open:(x,y)=>Math.abs(x)<236&&Math.abs(y)<112+10*Math.sin(x/37)},
+ {name:'Encruzilhada',open:(x,y)=>Math.abs(x)<230&&Math.abs(y)<70||Math.abs(x)<150&&Math.abs(y)<128},
+ {name:'Poço Redondo',open:(x,y)=>(x/228)**2+(y/136)**2<1},
+ {name:'Câmara Funda',open:(x,y)=>(x/262)**2+(y/158)**2<1+.06*Math.cos(5*Math.atan2(y,x))}
+]
 const trades=[
  {name:'12 Runas do vazio',price:420,give:[[10,12]]},
  {name:'20 Ervas',price:60,give:[[1,20]]},
@@ -162,7 +169,7 @@ const trades=[
 const lightsAt=slot=>{const n=events.length,cfg=events[((slot%n)+n)%n],z=islands[cfg.isles[Math.floor(slot/n)%cfg.isles.length]]
  return Array.from({length:8},(_,i)=>{for(let j=0;j<40;j++){const q=shore(z,i*.785+slot+j*.13,.42+((slot+i*3+j)%5)*.09);if(solid(...q))return {i,x:q[0],y:q[1]}}return {i,x:z.x,y:z.y}})}
 rules.deep={index:4,key:'fundo',tag:'fundo',name:'Profundezas',mark:'⛏',room:ROOM,deck:DECK,expedition:EXPEDITION,level:8,crossing:0,strict:true,eternal:.8,dry:true,sky:'⛏ SUBTERRÂNEO',W,H,
- islands,tunnels,creatures,giants,ferries,bars:[],buildings,folk,folkAt,quests,treasures,ships:[],gates:{},halls:[],events,trades,lightsAt,day:DAY,mouths,wave,depth,
+ islands,tunnels,creatures,giants,ferries,bars:[],buildings,folk,folkAt,quests,treasures,ships:[],gates:{fenda:{x:vx+216,y:vy+58,isle:0}},halls,events,trades,lightsAt,day:DAY,mouths,wave,depth,
  dock:{x:mouths[0].exit[0],y:mouths[0].exit[1],reach:0,land:mouths[0].land,guard:mouths[0].exit[1]},port:{x:vx,y:vy+20},lairs:{},
  row:{air:'Nos trilhos',ms:7,rail:true,lost:'Procure um vagonete.',far:'Aproxime-se do vagonete.',go:z=>'O vagonete leva você a: '+z.name+'.'},
  lost:'Não há túnel daqui até lá.',leave:'Daqui só se sai pelas bocas de caverna.',refuse:'O ar frio que sai da boca faz você recuar.',

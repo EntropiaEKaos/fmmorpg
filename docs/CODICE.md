@@ -4,6 +4,18 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
+## 22/12/2026 · Fendas e aliados
+
+**Uma caverna curta que fica mais difícil a cada vitória, e companhia para quem joga sozinho.**
+
+![Entrada, painel de graus e luta](imagens/fendas.jpg)
+
+- **Fenda Sem Fundo:** entrada na Vila Candeia, a partir do nível 8. São três salas em até 12 minutos e 12 graus. O lugar muda todo dia; a partir do grau 3, a semana traz mudanças nas regras.
+- **Aliados:** escolha até dois entre seis personagens para completar o grupo em qualquer masmorra ou raid dos reinos. Eles cobram salário, desviam, curam e ficam mais fortes com vitórias ao seu lado.
+- O placar da expedição não cobre mais a lista do grupo.
+
+Tabelas em [Fendas e aliados](FENDAS-E-ALIADOS.md).
+
 ## 22/12/2026 · Caderno do Caçador
 
 **Caçar agora ensina.** Uma aba nova no Diário (L) junta três coisas.

@@ -2,6 +2,19 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
+## 22/12/2026 · Evolução do herói
+
+**O herói continua crescendo depois do nível 10.** Tudo fica em **Jornada (I) → Evolução** e nada vale contra outros heróis.
+
+![Painel de evolução e a Maré Cheia](imagens/evolucao.jpg)
+
+- **Marcos** nos níveis 20, 30, 40, 50 e 60: uma escolha entre duas, com nomes próprios de cada uma das 12 classes.
+- **Poderes dos reinos:** vencer a raid de um reino desperta Maré Cheia, Sopro de Tianlong, Casca de Gaia ou Véu do Fim. Um por vez, na tecla ponto (**.**).
+- **Ascensão:** cada nível acima do 60 dá um ponto para cinco estrelas pequenas: ouro, XP, dano, defesa e coleta.
+- Dá para refazer as escolhas por 200 moedas cada.
+
+Tabelas em [Evolução do herói](EVOLUCAO.md).
+
 ## 22/12/2026 · Servidor mais leve
 
 O jogo responde mais rápido com muita gente junta e gasta cerca de metade da internet. Nenhuma regra mudou. Medidas e detalhes em [Desempenho](DESEMPENHO.md).

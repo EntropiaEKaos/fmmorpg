@@ -28,6 +28,10 @@ for(let seed=1;seed<=60;seed++){
 {
  const p=make(),{r}=setup(79,p),run=(t,ms,f)=>{for(let k=0;k<ms;k+=250){f?.(k);r.tick(t+k)}};go(p,r.secret.dial);const n=night();run(n-300000*0-Math.PI*90000,30000);assert.deepEqual(R.done(p),[],'resolveu de dia');run(n,30000,k=>{p.x=r.secret.dial.x+k%7});assert.deepEqual(R.done(p),[]);go(p,r.secret.dial);run(n+40000,19000);assert.deepEqual(R.done(p),[]);run(n+59250,3000);assert.deepEqual(R.done(p),['sombra'])
 }
+// Sair do alcance interrompe a espera, mesmo que o herói volte ao mesmo ponto.
+{
+ const p=make(),{r}=setup(79,p),run=(t,ms)=>{for(let k=0;k<ms;k+=250)r.tick(t+k)},n=night();go(p,r.secret.dial);run(n,15000);p.x+=500;run(n+15000,1000);go(p,r.secret.dial);run(n+16000,10000);assert.deepEqual(R.done(p),[]);run(n+26000,12000);assert.deepEqual(R.done(p),['sombra'])
+}
 // Tigelas: oferenda errada some, certa acende, nada além do que se tem.
 {
  const p=make(),{r}=setup(80,p),bowls=r.secret.things.filter(o=>o.art==='tigela');for(const bad of ['bag99','constructor',5,{}]){go(p,bowls[0]);assert.match(r.touch(p,bowls[0].id,1,bad),/não aceita/)}
@@ -36,6 +40,10 @@ for(let seed=1;seed<=60;seed++){
 // Ventos: três pessoas ao mesmo tempo. Uma só, ou duas, não basta.
 {
  const a=make(),b=make(),c=make(),{r}=setup(81,a,b,c),pl=r.secret.things.filter(o=>o.art==='vento'),run=(t,ms)=>{for(let k=0;k<ms;k+=250)r.tick(t+k)};go(a,pl[0]);go(b,pl[1]);run(1e6,9000);assert.deepEqual(R.done(a),[]);go(c,pl[2]);run(2e6,4000);assert.deepEqual(R.done(c),[]);run(2004000,2000);for(const p of [a,b,c])assert.deepEqual(R.done(p),['ventos'])
+}
+// Trocar um participante não transfere segundos de espera ao substituto.
+{
+ const a=make(),b=make(),c=make(),d=make(),{r}=setup(81,a,b,c,d),pl=r.secret.things.filter(o=>o.art==='vento'),run=(t,ms)=>{for(let k=0;k<ms;k+=250)r.tick(t+k)};go(a,pl[0]);go(b,pl[1]);go(c,pl[2]);run(1e6,4500);c.x+=500;go(d,pl[2]);run(1004500,1000);assert.deepEqual(R.done(d),[]);run(1005500,4500);assert.deepEqual(R.done(d),['ventos']);assert.deepEqual(R.done(c),[])
 }
 // Cervo: seguir de perto até o fim. Golpear espanta; de longe não vale.
 {

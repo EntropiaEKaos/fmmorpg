@@ -4,6 +4,11 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
+## 22/12/2026 · Revisão de Ofícios e Enigmas
+
+- A fama de vendas offline é reconciliada antes de qualquer nova produção; revender uma peça de outro herói com o mesmo nome não concede fama ao revendedor. A autoria usa a identidade do artesão, e o aviso de entrega ao colega é salvo.
+- Os enigmas que exigem espera ou presença em grupo precisam de participação contínua: sair do alcance ou trocar o participante reinicia a contagem pertinente. A semente e as soluções continuam no servidor.
+
 ## 22/12/2026 · Ofícios e mistérios
 
 **Ninguém faz tudo sozinho, e nem tudo tem explicação.**

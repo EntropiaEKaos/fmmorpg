@@ -56,15 +56,15 @@ export function riddles({data,players,messages,earn,save,persist}){
  }
  // Palavra dita no canal local, perto do poço.
  function heard(p,text,t){if(!free(p)||R.done(p).includes('palavra')||d(p,well)>90)return;const said=fold(text).replace(/[^a-z]/g,'');if(said===word.join(''))solve(p,'palavra',t);else if(said.length>2&&word.some(w=>said.includes(w)))note(p,'A água treme, mas não basta.',t)}
- let last=0;const plates=things.filter(o=>o.art==='vento');let wind=0
+ let last=0;const plates=things.filter(o=>o.art==='vento');let wind=0,windTeam=""
  function tick(t){
   if(t-last<200)return
-  const step=last?Math.min(1000,t-last):0;last=t;const people=[...players.values()].filter(free);if(!people.length)return
+  const step=last?Math.min(1000,t-last):0;last=t;const all=[...players.values()],people=all.filter(free);for(const p of all){const m=mind.get(p);if(m&&(!free(p)||d(p,dial)>R.range)){m.still=0;delete m.x;delete m.y}if(m&&!free(p))m.deer=0}if(!people.length){wind=0;windTeam="";return}
   // Sombra: à noite, parado, a pé.
   const dark=Math.sin(t/90000)<-.12
   for(const p of people)if(d(p,dial)<=R.range&&!R.done(p).includes('sombra')){const m=state(p),calm=dark&&Math.hypot(p.x-(m.x??1e9),p.y-(m.y??1e9))<1&&t-(p.at||0)>20000&&!rules.riding(p);m.x=p.x;m.y=p.y;m.still=calm?m.still+step:0;if(m.still>=20000){m.still=0;solve(p,'sombra',t)}else if(calm&&m.still>=9000&&m.still-step<9000)note(p,'A sombra do obelisco se mexe sozinha.',t)}
   // Ventos: três heróis diferentes, um em cada círculo, por cinco segundos.
-  const on=plates.map(o=>people.filter(p=>d(p,o)<=24)),full=on.every(l=>l.length)&&new Set(on.map(l=>l[0].id)).size===3;wind=full?wind+step:0;if(wind>=5000){wind=0;for(const l of on)for(const p of l)solve(p,'ventos',t)}
+  const on=plates.map(o=>people.filter(p=>d(p,o)<=24).sort((a,b)=>a.id.localeCompare(b.id))),full=on.every(l=>l.length)&&new Set(on.map(l=>l[0].id)).size===3,team=full?JSON.stringify(on.map(l=>l.map(p=>p.id))):"";wind=full&&team===windTeam?wind+step:0;windTeam=team;if(wind>=5000){wind=0;for(const l of on)for(const p of l)solve(p,'ventos',t)}
   // Cervo: acompanhar do começo ao fim, sem correr montado e sem golpear.
   const a=deer(t);for(const p of people){const m=mind.get(p);if(!a){if(m)m.deer=0;continue}if(R.done(p).includes('cervo'))continue
    const n=d(p,a);if(n>520){if(m)m.deer=0;continue}const s=state(p)

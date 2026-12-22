@@ -39,7 +39,7 @@ export function legion({data,players,mobs,herds,messages,earn,save,persist,works
   const s=siege,v=s.z.village,people=around(v,L.reach)
   if(people.length>s.people){const k=size(s.z,people.length)/size(s.z,s.people);s.people=people.length;s.boss.max=Math.ceil(s.boss.max*k);s.boss.h=Math.ceil(s.boss.h*k)}
   if(s.wave<L.soldier.waves&&t>=s.next){for(let i=0;i<Math.min(9,L.soldier.many+people.length-1);i++){const q=L.spot(s.z,265+i%3*22,random()*6.28);s.mobs.push(soldier(s.z,q.x,q.y))}s.wave++;s.next=t+L.soldier.wave}
-  for(const m of [...s.mobs]){if(m.h<=0){if(m===s.boss)return beaten(t);drop(m);s.mobs=s.mobs.filter(o=>o!==m);continue}if(think(m,people,v,m===s.boss?3:3.5,420))s.food=Math.max(0,s.food-(m===s.boss?.03:.012))}
+  for(const m of [...s.mobs]){if(m.h<=0){if(m===s.boss)return beaten(t);drop(m);s.mobs=s.mobs.filter(o=>o!==m);continue}if(think(m,people,v,m===s.boss?3:3.5,420))s.food=Math.max(0,s.food-(m===s.boss?.004:.0012))}
   if(s.food<=0||t>s.end)taken(t)
  }
  function clear(){for(const m of siege.mobs)drop(m);siege=null;S.target=null;S.called=false}

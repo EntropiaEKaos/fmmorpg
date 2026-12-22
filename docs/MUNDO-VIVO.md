@@ -28,7 +28,7 @@ Cada semana real é uma estação. Ela vira na quinta-feira, à 00h UTC, e muda 
 Um inimigo que toma território e lembra de quem o enfrentou.
 
 - **Marcha:** 30 minutos, só com alguém no jogo. Depois ele cerca uma das 14 vilas do sul.
-- **Cerco:** 12 minutos. Se os estoques acabarem ou o tempo passar, a vila cai e a feira fecha.
+- **Cerco:** 12 minutos. Sem defesa, a vila aguenta perto de 8 minutos. Quando os estoques acabam ou o tempo passa, ela cai e a feira fecha.
 - **Vila tomada:** vença o capitão e a guarda ao lado do estandarte para libertar. Prêmio por grau da região: 35 ouro, 110 XP e 8 lembranças no total.
 - **Vitória no cerco:** 70 ouro e 220 XP por grau, 15 lembranças, e ele passa 2 horas exilado.
 - **Memória:** quem mais o feriu vira o alvo preferido na volta.

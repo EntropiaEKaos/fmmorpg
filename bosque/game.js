@@ -595,7 +595,8 @@ function draw(frameMs){
  if(a.tier&&a.h<a.max*.35&&(a.elite||a.name||a.x0!=null&&a.tier>=3))glow(x,y-11,29,'#ff374394')
  if(a.id===p.target)marker(x,y,now,'#ffe076')
  if(a.elite&&!a.colossus&&!a.sea)crown(x,y-(p.room?10:0))
- if(a.sea){seaBeast(a,x,y,now);continue}
+ // No próprio herói, sea é o registro de expedições vencidas. Só bicho tem tier.
+ if(a.sea&&a.tier){seaBeast(a,x,y,now);continue}
  if(a.siege){atlasColumn(a,x,y,now);continue}
  if(a.atlas!=null){atlasBeast(a,x,y,now);continue}
  if(a.name&&a.tier){boss(a,x,y);continue}

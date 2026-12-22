@@ -2,6 +2,46 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
+## 21/12/2026 · Submundo
+
+**Doze círculos no escuro em volta do fim, 25 criaturas, 9 chefes, uma masmorra e uma raid**, a partir do nível 60. O portal está à vista de todos desde o primeiro dia.
+
+![Última Vela e a travessia do rio dos mortos](imagens/umbra-vila.jpg)
+
+**Como chegar.** O portal fica no **Bosque de Éldor** (−345, −95), perto da Vila do Cedro. Pressione **P** junto dele. Lá dentro, mapa e viagem rápida não funcionam; a saída é o mesmo portal, a oeste da Última Vela.
+
+**Rio e abismo.** O rio dos mortos separa o anel de fora do de dentro. Três barqueiros (≈) atravessam de graça. Do anel de dentro, três pontes de corrente levam ao centro.
+
+**Luz.** É sempre escuro. Há doze **braseiros** para acender: cada um abre um clarão fixo e aumenta o alcance da sua visão, para sempre. A luz é de quem acendeu.
+
+![Flegetonte, Geleira do Lamento, Beira do Fim e Jardim de Ossos](imagens/umbra-regioes.jpg)
+
+**Um mundo que se mexe.** Procissões com velas dão a volta no anel, almas descem o rio, mãos saem do pântano, corvos levantam voo, livros voam em roda e esqueletos dançam com a banda. Recém-chegados saem do portal e procuram a praça.
+
+**Eventos.** Um a cada 8 minutos:
+
+- **Almas Perdidas**: guie as oito. Vale 320 ouro, 2300 XP e uma peça.
+- **A Cobrança**: o Cobrador e seus ceifeiros vêm buscar o que lhe devem.
+- **Feira das Memórias**: Mema vende raridades, uma compra por visita.
+- **Marcha dos Ocos**: cavaleiros vazios marcham contra a Última Vela.
+
+Quem ajuda contra o Cobrador ou os ocos recebe 360 ouro, 2700 XP e uma peça.
+
+**Tribunal dos Mortos.** Masmorra para 1 a 5 heróis, na Biblioteca dos Nomes. São quatro andares:
+
+1. **Cérbero**: fogo, gelo e sombra. A cada terço de vida cai uma cabeça, e as outras aceleram.
+2. **Balança**: derrube as almas vermelhas e deixe as azuis chegarem. Quatorze acertos abrem a porta; quatro erros recomeçam a pesagem.
+3. **Ceifador**: quando a escuridão fecha, só a lanterna que anda protege.
+4. **Minos**: ouça a sentença. **PARADO**, não se mexa; **CORRA**, não pare.
+
+**Nihil, o Senhor do Fim.** Raid para 2 a 12 heróis, na Beira do Fim. Pede uma vitória no Tribunal. São quatro fases: anéis e sentenças; céu apagado, com círculos de luz e quatro Filhos do vazio que seguram o escudo; chão que some pela metade; e a borda que se fecha.
+
+![Cérbero e Nihil](imagens/umbra-expedicoes.jpg)
+
+**Missões.** Dona Vela entrega seis e, no fim, o título **Aquele que Voltou** (☽ no nome).
+
+As tabelas estão em [Submundo](SUBMUNDO.md).
+
 ## 21/12/2026 · Terra Partida
 
 **Doze pedaços de terra soltos sobre o abismo, 25 criaturas, 10 chefes, uma masmorra e uma raid**, a partir do nível 45. Chega-se a pé.

@@ -277,7 +277,7 @@ function seaBeast(a,x,y,t){
  else if(!a.decoy)oval(x,y,big?58:15,big?15:5,a.sea==='raposa'?'#050810dd':'#08101f77')
  if(big)glow(x,y-55,82+6*Math.sin(t/500),hue+(a.h<a.max*.35?'66':'2c'))
  c.save();c.translate(x-m.face*push*calm,y-lift*calm);c.scale(m.face*(a.sea==='raposa'?.8:1),squash*(a.sea==='raposa'?.8:1));if(hurt)c.filter='brightness(1.8)'
- if(['espectro','vazio','reflexo'].includes(a.sea))c.globalAlpha=.82;landScene.paint(image,0,0,foot);c.restore()
+ if(['espectro','vazio','reflexo','alma','justa','manchada','lamento','filho'].includes(a.sea))c.globalAlpha=.82;landScene.paint(image,0,0,foot);c.restore()
  // Quem atira de longe manda alguma coisa pelo ar.
  if(hit?.act===1&&a.strike?.range>100&&hit.k>.62){
   const f=(hit.k-.62)/.38,[u,v]=project(hit.to.x,hit.to.y),X=x+(u-x)*f,Y=y-26+(v-y+20)*f-Math.sin(f*Math.PI)*32
@@ -551,7 +551,7 @@ function walkRealm(z){
  const S=seaRealm(),G=40,key=(x,y)=>Math.round(x/G)+','+Math.round(y/G),ok=S.solid||S.open,goal=[z.x,z.y];for(let r=20;r<400&&!ok(...goal);r+=20)for(let i=0;i<12;i++){const u=z.x+r*Math.cos(i*.524),v=z.y+r*Math.sin(i*.524);if(ok(u,v)){goal[0]=u;goal[1]=v;break}}
  const start=[Math.round(p.x/G)*G,Math.round(p.y/G)*G],from=new Map([[key(...start),null]]),q=[start];let end=null
  for(let h=0;h<q.length&&h<9000;h++){const [x,y]=q[h];if(Math.hypot(x-goal[0],y-goal[1])<G){end=[x,y];break}for(const [u,v] of [[G,0],[-G,0],[0,G],[0,-G],[G,G],[-G,-G],[G,-G],[-G,G]]){const X=x+u,Y=y+v,k=key(X,Y);if(from.has(k)||!ok(X,Y)||!ok(x+u/2,y+v/2))continue;from.set(k,[x,y]);q.push([X,Y])}}
- if(!end)return tell('Não achei caminho daqui. Chegue mais perto da estrada.')
+ if(!end)return tell(S.lost||'Não achei caminho daqui. Chegue mais perto da estrada.')
  const path=[];for(let a=end;a;a=from.get(key(...a)))path.unshift(a)
  realmRoute={room:p.room,path,sent:null};tell('A caminho de '+z.name)
 }
@@ -582,7 +582,7 @@ function syncIsles(old,request){
  if(seaRoom()){
   const q=S.quests[v.tale.n],z=inIsles()&&S.at(p.x,p.y),e=v.event&&!v.event.done&&S.events.find(a=>a.kind===v.event.kind)
   document.querySelector('header h2').textContent=run?S.halls[run.hall].name:onDeck()?S.ships[(p.room-S.deck)>>1].name:v.rowing?S.row?.air||'Mar aberto':z?z.name:S.name
-  if(seaOutdoors())document.querySelector('header div').textContent=(S.eternal!=null?S.sky:seaStorm(state.now)?'⛈ TEMPORAL':seaNight(state.now)?'☾ NOITE':'☀ DIA')+(e?' · '+S.mark+' '+e.label+(e.lights?' '+v.lights.length+'/'+e.lights:''):'')
+  if(seaOutdoors()||S.eternal!=null)document.querySelector('header div').textContent=(S.eternal!=null?S.sky:seaStorm(state.now)?'⛈ TEMPORAL':seaNight(state.now)?'☾ NOITE':'☀ DIA')+(e?' · '+S.mark+' '+e.label+(e.lights?' '+v.lights.length+'/'+e.lights:''):'')
   storyName.textContent=q?q.title:S.title;storyHint.textContent=q?q.text:'Todas as missões daqui foram concluídas';storyCount.textContent=q?v.tale.count+'/'+q.goal:''
   const here=z?S.key+z.i:null
   if(z&&here!==seaHere&&!state.note)tell('◇ '+z.name+(z.i?' · Grau '+z.tier:S.passage?' · Lugar seguro':' · Porto seguro'))

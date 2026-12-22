@@ -622,8 +622,8 @@ function draw(frameMs){
  sprite(a,x,y+(walking?Math.round(Math.sin(now/65)*2):0),1.6)
  }
  const champion=a.guild&&state.realm.guilds.some(g=>g.name===a.guild&&g.vigiliaWins>0)
- title(x,y-48,(a.banner!=null?['☀ ','❧ ','♨ '][a.banner]:'')+(a.terraTitle?'◈ ':a.jadeTitle?'❖ ':a.seaTitle?'⚓ ':'')+(champion?'⚑ ':'')+(a.bounty?'☠ '+a.bounty+' ':'')+(a.farolAppearance==='aurora'?'✷ ':a.farolAppearance?'✦ ':'')+(a.guild?'['+a.guild+'] ':'')+a.name,a===p?'#fff5c7':rules.zone(a)?'#ff7564':'#75eaff')
- if(a.rowing&&!a.rowing.fly){const {image,foot}=isleArt.boat();landScene.paint(image,x,y+7,foot,1.25);for(const q of [-1,1])box(x+q*22-(q<0?9:0),y-4+Math.round(Math.sin(now/260)*4)*q,10,2,'#c89a5c')}
+ title(x,y-48,(a.banner!=null?['☀ ','❧ ','♨ '][a.banner]:'')+(a.umbraTitle?'☽ ':a.terraTitle?'◈ ':a.jadeTitle?'❖ ':a.seaTitle?'⚓ ':'')+(champion?'⚑ ':'')+(a.bounty?'☠ '+a.bounty+' ':'')+(a.farolAppearance==='aurora'?'✷ ':a.farolAppearance?'✦ ':'')+(a.guild?'['+a.guild+'] ':'')+a.name,a===p?'#fff5c7':rules.zone(a)?'#ff7564':'#75eaff')
+ if(a.rowing&&!a.rowing.fly){const {image,foot}=(realmArt()?.boat||isleArt.boat)();landScene.paint(image,x,y+7,foot,1.25);for(const q of [-1,1])box(x+q*22-(q<0?9:0),y-4+Math.round(Math.sin(now/260)*4)*q,10,2,'#c89a5c')}
  if(a.cryptLantern)drawRootLantern(x+19,y-9,now)
  if(a.match)title(x,y-61,a.team?'Rubro':'Azul',a.team?'#ff6855':'#81d3ff')
  if(a!==p){box(x-14,y-45,28,3,ink);box(x-14,y-45,Math.ceil(28*a.hp/a.maxHp),2,'#fd5851')}
@@ -647,7 +647,7 @@ function draw(frameMs){
  c.restore()
  ambience(w,h,now)
  let g=c.createRadialGradient(w/2,h/2,h*.23,w/2,h/2,Math.hypot(w,h)/2);g.addColorStop(0,'transparent');g.addColorStop(1,'#04121bf0');box(0,0,w,h,g)
- if(p.room<11&&p.room!==5||seaOutdoors()){
+ if(p.room<11&&p.room!==5||seaOutdoors()&&seaRealm().eternal==null){
  let light=Math.max(0,-Math.sin(now/90000))
  if(light){let shade=c.createRadialGradient(w/2,h/2,20,w/2,h/2,190);shade.addColorStop(0,'transparent');shade.addColorStop(1,'rgba(6,9,45,'+light*.49+')');box(0,0,w,h,shade)}
  }

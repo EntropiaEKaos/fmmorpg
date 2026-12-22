@@ -34,13 +34,13 @@ export function islesWorld({players,mobs,nodes,messages,stop,save,earn,expeditio
    for(let n=0;n<4;n++){
     for(let j=0;j<60;j++){
      const a=(n*2+k)*.785+z.seed+j*.31,r=.5+(n+j)%3*.13,x=Math.round(z.x+z.rx*r*Math.cos(a)),y=Math.round(z.y+z.ry*r*Math.sin(a))
-     if(!solid(x,y)||ferries.some(f=>[f.from,f.to].some(q=>Math.hypot(q[0]-x,q[1]-y)<120))||Object.values(S().gates).some(g=>Math.hypot(g.x-x,g.y-y)<130)||herd.some(m=>Math.hypot(m.x-x,m.y-y)<60))continue
+     if(!solid(x,y)||R.strict&&R.near(x,y)!==z||ferries.some(f=>[f.from,f.to].some(q=>Math.hypot(q[0]-x,q[1]-y)<120))||Object.values(S().gates).some(g=>Math.hypot(g.x-x,g.y-y)<130)||herd.some(m=>Math.hypot(m.x-x,m.y-y)<60))continue
      herd.push(creature(key,x,y,z,{n}));break
     }
    }
   })
   if(z.colossus){const [u,v]=R.lairs[z.colossus]||[0,20];herd.push(creature(z.colossus,z.x+u,z.y+v,z))}
-  if(z.i)for(let n=0;n<4;n++){const a=n*1.571+z.seed*2;let k=0,x,y;do{const q=a+k*.17,r=.68-k%4*.08;x=Math.round(z.x+z.rx*r*Math.cos(q));y=Math.round(z.y+z.ry*r*Math.sin(q))}while(!solid(x,y)&&++k<40);nodes.push({id:R.tag+'-no-'+z.i+'-'+n,isle:z.i,room,x,y,type:[0,1,2,3][(n+z.i)%4],ready:0})}
+  if(z.i)for(let n=0;n<4;n++){const a=n*1.571+z.seed*2;let k=0,x,y;do{const q=a+k*.17,r=.68-k%4*.08;x=Math.round(z.x+z.rx*r*Math.cos(q));y=Math.round(z.y+z.ry*r*Math.sin(q))}while((!solid(x,y)||R.strict&&R.near(x,y)!==z)&&++k<90);nodes.push({id:R.tag+'-no-'+z.i+'-'+n,isle:z.i,room,x,y,type:[0,1,2,3][(n+z.i)%4],ready:0})}
  }
  mobs.push(...herd)
  // ---- Comportamento. Só pensa quem tem jogador por perto.

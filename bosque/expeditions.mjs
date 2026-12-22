@@ -4,7 +4,8 @@ import './rules.js'
 import {drop} from './frontier.mjs'
 import {jadeKinds,jadeScripts} from './jade-boss.mjs'
 import {terraKinds,terraScripts} from './terra-boss.mjs'
-const scripts={...jadeScripts,...terraScripts}
+import {umbraKinds,umbraScripts} from './umbra-boss.mjs'
+const scripts={...jadeScripts,...terraScripts,...umbraScripts}
 const LIMIT=15*60000
 const live=p=>p&&!p.down&&!p.out&&p.hp>0
 const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
@@ -12,7 +13,8 @@ export const kinds={
  galeao:{name:'Galeão Fantasma',min:1,max:5,gold:140,xp:420,rank:4,realm:0},
  trono:{name:'Rei dos Mares',min:2,max:12,gold:320,xp:950,rank:6,realm:0,need:'galeao',needText:'Alguém do grupo precisa ter vencido o Galeão Fantasma.'},
  ...jadeKinds,
- ...terraKinds
+ ...terraKinds,
+ ...umbraKinds
 }
 export function inHazard(h,p){
  // Tempestade: acerta a sala toda, menos os olhos marcados.

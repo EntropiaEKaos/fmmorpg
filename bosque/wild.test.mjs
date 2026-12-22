@@ -16,7 +16,7 @@ assert.equal(W.all.length,326);assert.equal(new Set(W.all.map(q=>q.name)).size,3
 for(const z of rules.lands)assert([2,3].includes(z.wildlife.length),z.name)
 for(const R of rules.realms)for(const z of R.islands)assert.equal(z.wildlife?.length||0,z.i?2:0,z.name)
 for(const q of W.all){assert(W.ways[q.way],q.name);assert([null,'n','d'].includes(q.hour),q.name);for(const c of q.colors)assert.match(c,/^#[0-9a-f]{6}$/i,q.name)}
-{const p={};for(const i of [0,3,4,77,227]){assert(!W.seen(p,i));p.fauna=W.mark(p,i);assert(W.seen(p,i))}assert.equal(p.fauna.length,76);const old={fauna:'f'.repeat(57)};assert(W.seen(old,227)&&!W.seen(old,228));old.fauna=W.mark(old,295);assert(W.seen(old,0)&&W.seen(old,227)&&W.seen(old,295)&&!W.seen(old,294));assert.equal(W.all.filter((q,i)=>W.seen(p,i)).length,5)}
+{const p={};for(const i of [0,3,4,77,227]){assert(!W.seen(p,i));p.fauna=W.mark(p,i);assert(W.seen(p,i))}assert.equal(p.fauna.length,82);const old={fauna:'f'.repeat(57)};assert(W.seen(old,227)&&!W.seen(old,228));old.fauna=W.mark(old,295);assert(W.seen(old,0)&&W.seen(old,227)&&W.seen(old,295)&&!W.seen(old,294));assert.equal(W.all.filter((q,i)=>W.seen(p,i)).length,5)}
 
 // ---- Mundo com relógio controlado.
 const mobs=[],nodes=[],players=new Map(),gained=[];populate(mobs,nodes);realmsWorld({players,mobs,nodes,messages:[],stop(){},save(){},earn(){},expeditions:{tick(){},view(){},runs:new Map()}})

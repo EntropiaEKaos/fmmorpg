@@ -200,16 +200,16 @@ later.push(
  'sul:67;Lobo-de-gelo-velho,quad grande cristal juba dente,#a8d0e8,#ffffff,h;3','sul:64;Coelho-das-neves,quad mini orelhao pompom,#f4faff,#a8d8f0,m;3')
 // Fauna do Céu de Éldor. Espécie nova continua entrando daqui para baixo.
 later.push(
- 'ceu:1;Pombo-de-seda,ave barriga pompom,#e8d8f0,#ffb0a0,m','ceu:1;Raposa-de-brisa,quad orelha rabao juba,#e0a878,#fff4e0,c',
+ 'ceu:1;Pombo-de-seda,ave barriga pompom,#e8d8f0,#ffb0a0,m','ceu:1;Raposa-de-brisa,quad orelha rabao juba,#e0a878,#fff4e0,h',
  'ceu:2;Ovelha-de-nuvem,quad juba mini chifre,#ffffff,#c8d0e0,m','ceu:2;Falcão-de-crista,ave voa bicao crista listra,#8a6a3a,#fff0c0,hd',
- 'ceu:3;Libélula-de-papel,voador libelula listra,#e8f0c0,#e8583a,m','ceu:3;Texugo-planador,quad baixo asinha focinho listra,#6a6a70,#f0f0e8,b',
+ 'ceu:3;Libélula-de-papel,voador libelula listra,#e8f0c0,#e8583a,m','ceu:3;Texugo-planador,quad baixo asinha focinho listra,#6a6a70,#f0f0e8,r',
  'ceu:4;Beija-flor-real,ave voa mini bicao leque,#2a9a7a,#ff80c0,md','ceu:4;Louva-pétala,inseto garra floreira antena,#e890b8,#d8f0a0,t',
- 'ceu:5;Lontra-da-queda,quad baixo rabao barriga focinho,#6a5040,#e8d0b0,c','ceu:5;Carpa-alada,peixe asa barba brilho,#e87a4a,#fff0e0,m',
+ 'ceu:5;Lontra-da-queda,quad baixo rabao barriga focinho,#6a5040,#e8d0b0,c','ceu:5;Carpa-alada,peixe asa barba brilho,#e87a4a,#fff0e0,r',
  'ceu:6;Gato-de-mármore,quad orelha rabofino placa,#d8d8e4,#8890b0,c','ceu:6;Esfinge-menor,quad asa coroa rabofino,#b8a888,#e8f0ff,r',
  'ceu:7;Ouriço-faísca,rolo espinho brilho focinho,#4a5080,#fff07a,m','ceu:7;Lobo-de-bigorna,quad grande placa dente orelha,#4a4c5c,#a8b0d0,h',
  'ceu:8;Mariposa-lunar,voador antena brilho juba,#c8d0ff,#ffffff,mn','ceu:8;Pantera-de-cratera,quad redonda rabofino pinta dente,#2c3060,#a0a8e8,hn',
  'ceu:9;Rato-de-cordame,quad mini redonda rabofino bolsa,#8a7058,#e8c8a0,c','ceu:9;Urubu-de-lona,ave perna bicao remendo,#5a4a44,#d8a880,r',
- 'ceu:10;Girafa-do-meio-dia,quad perna pescoco pinta cornos,#f0c050,#a86a2c,m','ceu:10;Escaravelho-solar,inseto casco chama brilho,#e08a28,#fff0a0,b',
+ 'ceu:10;Girafa-do-meio-dia,quad perna pescoco pinta cornos,#f0c050,#a86a2c,m','ceu:10;Escaravelho-solar,inseto casco chama brilho,#e08a28,#fff0a0,r',
  'ceu:11;Cavalo-de-chuva,quad perna juba nevoa crista,#7a90b0,#e8f8ff,b','ceu:11;Gavião-do-olho,ave voa grande bicao olhao,#3c4c70,#a8f0ff,h')
 later.forEach((line,n)=>{const [where,one,season]=line.split(';'),[home,i]=where.split(':'),R=rules.realms.find(r=>r.key===home);if(!R&&home!=='sul')return;const z=R?R.islands[i]:rules.provinces[i],[q]=read(one,'novo'+n,z.accent);z.wildlife??=[];q.key='novo'+n;Object.assign(q,{home,place:z.i,...(season?{season:+season}:{})});z.wildlife.push(q.key);all.push(q);(R||rules.southWild).creatures[q.key]=row(q)})
 const order=new Map(all.map((q,i)=>[q.key,i]))

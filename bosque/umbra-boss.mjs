@@ -89,8 +89,8 @@ export const umbraScripts={
    const {hazard,pick,random,spawn,crew,open}=api,b=r.boss,k=b.h/b.max
    if(b.h<=0)return 'win'
    judge(r,t,group,api,100)
-   if(r.phase===1&&k<.7){r.phase=2;b.shield=true;r.extra={void:true};for(const [x,y] of [[-170,10],[170,10],[-90,120],[90,120]])spawn(r,'filho',x,y,{hp:2600,power:60,element:4});r.next=t+1500;r.text='Ele apagou o céu. Derrube os Filhos do vazio e corra para a luz.'}
-   if(r.phase===2&&!crew(r).some(m=>m!==b)){r.phase=3;b.shield=false;r.extra=null;r.next=t+1800;r.text='O escudo caiu. O chão some pela metade: mude de lado.'}
+   if(r.phase===1&&k<.7){r.phase=2;b.shield=true;r.verdict=null;r.extra={void:true};for(const [x,y] of [[-170,10],[170,10],[-90,120],[90,120]])spawn(r,'filho',x,y,{hp:2600,power:60,element:4});r.next=t+1500;r.text='Ele apagou o céu. Derrube os Filhos do vazio e corra para a luz.'}
+   if(r.phase===2&&!crew(r).some(m=>m!==b)){r.phase=3;b.shield=false;r.verdict=null;r.extra=null;r.next=t+1800;r.text='O escudo caiu. O chão some pela metade: mude de lado.'}
    if(r.phase===3&&k<.28){r.phase=4;r.edge=205;r.next=t+1500;r.text='O fim se fecha. Fique perto do centro.'}
    if(t<r.next||!group.length)return
    r.turn++

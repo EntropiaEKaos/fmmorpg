@@ -75,7 +75,7 @@ for(const f of S.ferries){
  T=480000*6000+1000;const p=make('a',{x:660,y:-60}),far=make('b'),w=setup(p,far),e=eventAt(T);assert.equal(e.kind,'abordagem');const z=S.islands[e.isle];Object.assign(p,{x:z.x,y:z.y})
  w.run(300);const crew=w.mobs.filter(m=>m.event!=null);assert(crew.length>=5&&crew.some(m=>m.sea==='cobre'))
  for(const m of crew){m.h=0;m.respawn=Infinity}w.run(500);assert.equal(p.gold,590);assert.equal(p.pack.length,1);assert.equal(far.gold,500)
- w.run(3000);assert.equal(p.gold,590);T=(e.slot+.6)*480000;w.run(200);assert(!w.mobs.some(m=>m.event!=null))
+ w.run(3000);assert.equal(p.gold,590);const loaded=JSON.parse(JSON.stringify(p)),reboot=setup(loaded);reboot.run(300);for(const m of reboot.mobs.filter(m=>m.event===e.slot)){m.h=0;m.respawn=Infinity}reboot.run(500);assert.equal(loaded.gold,590);assert.equal(loaded.pack.length,1);T=(e.slot+.6)*480000;w.run(200);assert(!w.mobs.some(m=>m.event!=null))
  T=480000*6001+1000;Object.assign(p,{...S.folkAt(S.folk.find(n=>n.id==='zuca'),T)});p.gold=300;p.last=T
  assert.match(w.world.action(p,{op:'isleTrade',i:1},T),/fechado/);assert.equal(p.gold,20);p.gold=999;assert.match(w.world.action(p,{op:'isleTrade',i:0},T),/Uma compra/)
 }
@@ -90,6 +90,13 @@ for(const f of S.ferries){
 }
 // Cada grupo tem a própria sala; ninguém vê a do outro.
 const team=(squad,ids,gate,o)=>ids.map((id,i)=>make(id,{squad,x:gate.x+i*8,y:gate.y+40,...o}))
+{
+ const [a,b]=team('lider',['a','b'],S.gates.galeao)
+ const exp=expeditions({players:new Map([[a.id,a],[b.id,b]]),mobs:[],stop,save:()=>{},earn:()=>{},damage:()=>{},messages:[],leader:()=>a.id})
+ assert.match(exp.start(b,'galeao',T),/líder/);assert.equal(a.room,S.room);assert.equal(b.room,S.room)
+ assert.match(exp.start(a,'galeao',T),/Galeão/);assert.equal(a.room,b.room);assert(rules.atSea(a.room))
+}
+
 {
  const a=team('A',['a','b'],S.gates.galeao),b=team('B',['c'],S.gates.galeao),w=setup(...a,...b)
  for(const id of ['constructor',null,3])assert.match(w.exp.start(b[0],id,T),/desconhecida/);b[0].level=14;assert.match(w.exp.start(b[0],'galeao',T),/nível 15/);b[0].level=20

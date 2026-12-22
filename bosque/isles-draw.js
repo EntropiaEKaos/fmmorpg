@@ -500,7 +500,7 @@ function seaPanel(){
   const g=seaGates[q.id];node(popup,'b',g.name);node(popup,'p',g.kind);node(popup,'hr');node(popup,'p',g.text)
   node(popup,'p','Cada grupo recebe a própria sala. O primeiro prêmio do dia vale integral; os seguintes, 35%. Vitórias: '+(v.done[q.id]||0)+'.')
   if(g.need&&!v.done[g.need[0]])node(popup,'p',g.need[1])
-  seaRow('Entrar com o grupo','Todos vivos, no nível '+S.level+' e junto à entrada','Entrar',()=>{send('expStart',{id:q.id});closePanel()})
+  seaRow('Entrar com o grupo','O líder inicia; todos vivos, no nível '+S.level+' e junto à entrada','Entrar',()=>{send('expStart',{id:q.id});closePanel()})
   const b=node(popup,'button','Montar grupo','story-action');b.onclick=()=>panel(11)
   if(v.last)node(popup,'p',v.last)
   return
@@ -548,9 +548,11 @@ function seaMap(remote=!inIsles(),S=seaRealm()){
 // Caminha pelas estradas: passa por portões e pontes em vez de bater na Muralha.
 let realmRoute=null
 function walkRealm(z){
- const S=seaRealm(),G=40,key=(x,y)=>Math.round(x/G)+','+Math.round(y/G),ok=S.solid||S.open,goal=[z.x,z.y];for(let r=20;r<400&&!ok(...goal);r+=20)for(let i=0;i<12;i++){const u=z.x+r*Math.cos(i*.524),v=z.y+r*Math.sin(i*.524);if(ok(u,v)){goal[0]=u;goal[1]=v;break}}
- const start=[Math.round(p.x/G)*G,Math.round(p.y/G)*G],from=new Map([[key(...start),null]]),q=[start];let end=null
- for(let h=0;h<q.length&&h<9000;h++){const [x,y]=q[h];if(Math.hypot(x-goal[0],y-goal[1])<G){end=[x,y];break}for(const [u,v] of [[G,0],[-G,0],[0,G],[0,-G],[G,G],[-G,-G],[G,-G],[-G,G]]){const X=x+u,Y=y+v,k=key(X,Y);if(from.has(k)||!ok(X,Y)||!ok(x+u/2,y+v/2))continue;from.set(k,[x,y]);q.push([X,Y])}}
+ const S=seaRealm(),G=10,key=(x,y)=>Math.round((x-p.x)/G)+','+Math.round((y-p.y)/G),ok=S.solid||S.open,goal=[z.x,z.y];for(let r=20;r<400&&!ok(...goal);r+=20)for(let i=0;i<12;i++){const u=z.x+r*Math.cos(i*.524),v=z.y+r*Math.sin(i*.524);if(ok(u,v)){goal[0]=u;goal[1]=v;break}}
+ // Follow walkable cardinal segments without cutting across narrow bridges.
+ const clear=(x,y,u,v)=>{for(let n=1;n<=G;n++)if(!ok(x+u*n/G,y+v*n/G))return false;return true}
+ const start=[p.x,p.y],from=new Map([[key(...start),null]]),q=[start];let end=null
+ for(let h=0;h<q.length&&h<100000;h++){const [x,y]=q[h];if(Math.hypot(x-goal[0],y-goal[1])<G){end=[x,y];break}for(const [u,v] of [[G,0],[-G,0],[0,G],[0,-G]]){const X=x+u,Y=y+v,k=key(X,Y);if(from.has(k)||!ok(X,Y)||!clear(x,y,u,v))continue;from.set(k,[x,y]);q.push([X,Y])}}
  if(!end)return tell(S.lost||'Não achei caminho daqui. Chegue mais perto da estrada.')
  const path=[];for(let a=end;a;a=from.get(key(...a)))path.unshift(a)
  realmRoute={room:p.room,path,sent:null};tell('A caminho de '+z.name)
@@ -558,7 +560,7 @@ function walkRealm(z){
 function stepRealmRoute(){
  const r=realmRoute;if(!r)return
  if(p.room!==r.room||p.down||r.sent&&cmd.x!=null&&(cmd.x!==r.sent[0]||cmd.y!==r.sent[1])||cmd.auto){realmRoute=null;return}
- while(r.path.length&&Math.hypot(r.path[0][0]-p.x,r.path[0][1]-p.y)<46)r.path.shift()
+ while(r.path.length&&Math.hypot(r.path[0][0]-p.x,r.path[0][1]-p.y)<.005)r.path.shift()
  if(!r.path.length){realmRoute=null;return}
  const [x,y]=r.path[0];if(!r.sent||r.sent[0]!==x||r.sent[1]!==y){Object.assign(cmd,{x,y,auto:null});r.sent=[x,y]}
 }

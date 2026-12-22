@@ -84,9 +84,10 @@ const team=(ids,gate,o)=>ids.map((id,i)=>make(id,{squad:'x',x:gate.x+i*9,y:gate.
  a[1].x=0;a[1].y=0;w.run(6000);assert.equal(r.show,null);const wrong=(r.order[0]+1)%4;visit(wrong);assert(r.show);assert(w.mobs.some(m=>m.sea==='reflexo'&&m.room===room))
  for(let n=0;n<3;n++){assert.equal(r.order.length,3+n);a[0].x=a[0].y=0;w.run(9000);for(const i of [...r.order])visit(i)}
  // Yin e Yang: um levanta o outro depois de 10 s.
- w.run(200);assert.equal(r.hall,2);assert.equal(view().pair.length,2);r.pair[0].h=0;w.run(9000);assert.equal(r.pair[0].h,0);w.run(1500);assert(r.pair[0].h>0);r.pair[0].h=0;w.run(300);r.pair[1].h=0;w.run(200)
+ w.run(200);assert.equal(r.hall,2);assert.equal(view().pair.length,2);r.pair[0].h=0;w.run(9000);assert.equal(r.pair[0].h,0);Object.assign(r.pair[1],{x:225,y:0,root:T+5000});w.run(1500);assert(r.pair[0].h>0);assert(S.halls[2].open(r.pair[0].x,r.pair[0].y));r.pair[0].h=0;w.run(300);r.pair[1].h=0;w.run(200)
  // Raposa: quatro formas, uma com sombra; a ilusão acaba sozinha.
  assert.equal(r.hall,3);r.boss.h=r.boss.max*.7;w.run(200);let fakes=w.mobs.filter(m=>m.decoy&&m.h>0);assert.equal(fakes.length,3);assert(!r.boss.decoy);const hp=r.boss.h;fakes[0].h=0;w.run(100);assert(r.boss.h>hp);assert(r.hazards.some(h=>h.radius===86))
+ r.boss.h=r.boss.max*.49;w.run(200);assert.equal(w.mobs.filter(m=>m.decoy&&m.h>0).length,3);
  w.run(15500);assert(!w.mobs.some(m=>m.decoy&&m.h>0));assert(!r.hazards.some(h=>h.radius===86));r.boss.h=0;w.run(200);assert(r.won);assert.equal(a[0].gold,1220);assert.equal(a[0].sea.torre,1);w.exp.leave(a[0]);assert.equal(a[0].room,40);assert(S.open(a[0].x,a[0].y))
 }
 // Tianlong: exige a torre; o leque e a tempestade sempre têm saída.

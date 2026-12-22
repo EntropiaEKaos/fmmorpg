@@ -23,6 +23,10 @@ Há filhotes, bichos noturnos e diurnos que dormem fora do horário, e rebanhos 
 
 As tabelas estão em [Fauna viva](BESTIARIO.md).
 
+## 21/12/2026 · Revisão dos quatro reinos
+
+Em grupos, o líder inicia as expedições. A recompensa de um evento não se repete para o mesmo herói se o servidor reiniciar durante aquele evento. O caminho automático respeita as pontes estreitas. Yin e Yang ressuscitam dentro da arena; a Raposa de Jade não acumula ilusões e Nihil cancela sentenças pendentes nas transições para a fase do vazio.
+
 ## 21/12/2026 · Submundo
 
 **Doze círculos no escuro em volta do fim, 25 criaturas, 9 chefes, uma masmorra e uma raid**, a partir do nível 60. O portal está à vista de todos desde o primeiro dia.

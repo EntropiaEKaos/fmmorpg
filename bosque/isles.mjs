@@ -109,7 +109,10 @@ export function islesWorld({players,mobs,nodes,messages,stop,save,earn,expeditio
   for(const p of players.values())if(p.room===room&&crew.some(m=>m.h<=0&&d(p,m)<260||m.id===p.target))event.helpers.add(p.id)
   if(crew.length&&crew.every(m=>m.h<=0)){
    event.done=true;const {gold,xp,rank}=cfg.prize
-   for(const p of players.values())if(event.helpers.has(p.id)&&p.room===room){p.gold+=gold;earn(p,xp);drop(p,rank);save(p)}
+   for(const p of players.values())if(event.helpers.has(p.id)&&p.room===room){
+    p.realmEventPaid??={};if(p.realmEventPaid[R.key]===e.slot)continue
+    p.realmEventPaid[R.key]=e.slot;p.gold+=gold;earn(p,xp);drop(p,rank);save(p)
+   }
    messages.push(cfg.win+' Quem ajudou recebeu '+gold+' ouro, '+xp+' XP e uma peça.')
   }
  }

@@ -74,7 +74,7 @@ export const jadeScripts={
     if(dead){
      r.fell??=t;const left=Math.ceil((r.fell+10000-t)/1000)
      r.text=dead.label.split(',')[0]+' volta em '+Math.max(0,left)+' s. Derrube '+alive[0].label.split(',')[0]+'!'
-     if(t>=r.fell+10000){dead.h=Math.ceil(dead.max*.45);dead.x=alive[0].x+30;dead.y=alive[0].y;dead.respawn=Infinity;r.fell=null;r.text='Um levantou o outro. Mantenha a vida dos dois parecida.'}
+     if(t>=r.fell+10000){dead.h=Math.ceil(dead.max*.45);const a=alive[0],spot=[[30,0],[-30,0],[0,30],[0,-30],[0,0]].map(([x,y])=>[a.x+x,a.y+y]).find(([x,y])=>open(r,x,y))||[0,0];[dead.x,dead.y]=spot;dead.respawn=Infinity;r.fell=null;r.text='Um levantou o outro. Mantenha a vida dos dois parecida.'}
     }else r.fell=null
     for(const m of alive)chase(r,m,group,1.25)
     if(t>=r.next){
@@ -92,13 +92,13 @@ export const jadeScripts={
     if(b.h<=0)return 'win'
     const fakes=crew(r).filter(m=>m.decoy)
     for(const m of r.fakes||[])if(m.h<=0&&!m.burst){m.burst=true;hazard(r,t,900,{x:m.x,y:m.y,radius:86,element:1,damage:64});b.h=Math.min(b.max,b.h+Math.ceil(b.max*.03))}
-    if(r.split&&b.h<b.max*r.split){
+    if(r.mirage&&(t>r.mirage||b.h<=r.goal)){r.mirage=0;for(const m of fakes){m.h=0;m.burst=true;m.gone=true}r.fakes=[];r.text='A ilusão se desfez.'}
+    if(!r.mirage&&r.split&&b.h<b.max*r.split){
      // Só a verdadeira tem sombra. O navegador recebe a marca decoy e desenha sem ela.
      const seats=[[-140,-84],[140,-84],[140,84],[-140,84]].sort(()=>random()-.5);[b.x,b.y]=seats[0]
      r.fakes=seats.slice(1).map(([x,y])=>spawn(r,'raposa',x,y,{hp:900,power:40,element:1,decoy:true,reach:0}))
      r.mirage=t+15000;r.goal=b.h-b.max*.07;r.split=r.split===.75?.5:r.split===.5?.25:0;r.text='Quatro raposas, uma só sombra. Ataque a verdadeira.'
     }
-    if(r.mirage&&(t>r.mirage||b.h<=r.goal)){r.mirage=0;for(const m of fakes){m.h=0;m.burst=true;m.gone=true}r.fakes=[];r.text='A ilusão se desfez.'}
     if(!r.mirage)chase(r,b,group,1.6)
     if(t>=r.next){
      r.turn++;const low=b.h<b.max*.3

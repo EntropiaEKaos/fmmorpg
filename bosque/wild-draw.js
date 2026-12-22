@@ -1,7 +1,7 @@
 // Fauna viva durante o jogo: humor de cada bicho e o bestiário ilustrado.
 // Dados em wild.js, comportamento em wild.mjs, corpos em wild-art.js.
 function wildBeast(a,x,y,t){
- const beat=t/1000+a.x*.01,k=a.cub?.6:1,calm=calmMotion.matches
+ const beat=t/1000+a.x*.01,alpha=typeof a.pack==='string'&&a.pack.startsWith('alfa:'),k=alpha?1.4:a.cub?.6:1,calm=calmMotion.matches
  if(a.mood==='oculto'){
   // Tocaia: um montinho que respira e dois olhos que piscam.
   const z=a.atlas!=null?rules.provinces[a.atlas]:rules.realms.find(r=>r.room===a.room)?.islands[a.isle],b=Math.round(Math.sin(t/700+a.x))
@@ -12,6 +12,8 @@ function wildBeast(a,x,y,t){
  }
  if(a.mood==='come'){box(x-23,y-2,12,2,'#e8dcc8');for(let i=0;i<3;i++)box(x-22+i*4,y-6,1,4,'#e8dcc8');oval(x-25,y-3,3,3,'#f4ead8')}
  if(a.mood==='avisa'){const q=(t/900)%1;c.globalAlpha=.7*(1-q);c.strokeStyle='#ff9a4a';c.lineWidth=2;c.beginPath();c.ellipse(x,y,16+q*42,6+q*17,0,0,7);c.stroke();c.globalAlpha=1}
+ // O alfa da caçada difícil é maior e tem uma aura própria.
+ if(alpha){glow(x,y-22,54+4*Math.sin(t/190),'#ff5a4a66');title(x,y-84,a.label,a.pack==='alfa:'+p.id?'#ffb09a':'#c8b8b0')}
  c.save();c.translate(x,y)
  if(a.mood==='dorme')c.scale(k*1.04,k*(.8+.025*Math.sin(beat*1.6)))
  else{

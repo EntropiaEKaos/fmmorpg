@@ -84,3 +84,14 @@
 #natureHud[hidden]{display:none}#natureHud b{font:bold 15px Georgia;color:#ffe9b0}#natureHud progress{width:100%;height:8px;accent-color:#ffb84a}
 @media(max-width:900px){#natureHud{left:8px;top:118px;width:min(230px,calc(100vw - 180px));padding:7px 10px 8px;font-size:12px}}
 .natureCard{margin:4px 0 12px;padding:9px 11px;border:1px solid var(--tone);border-radius:8px;background:#12263699}.natureCard b{display:block;color:var(--tone)}#popup .natureCard progress{display:block;width:100%;height:8px;margin:6px 0;accent-color:var(--tone)}#popup .natureCard small{display:block;float:none;margin:4px 0 0;color:#c8d4dc;line-height:1.4}
+/* Golpe de chefe: ao lado do poder de reino. Vira um aviso largo quando há essência no ar. */
+#strikeButton{position:absolute;left:calc(50% + 396px);bottom:112px;width:48px;height:41px;border:1px solid;border-radius:8px;background:radial-gradient(#3a2430,#0e1418);font:bold 19px Georgia;z-index:2}#strikeButton[hidden]{display:none}
+#strikeButton.capture{left:50%;transform:translateX(-50%);bottom:216px;width:auto;max-width:86vw;padding:7px 15px;font-size:15px;white-space:nowrap;z-index:4;background:#241a30f2}
+@media(max-width:900px){#strikeButton{left:auto;right:68px;bottom:150px}#strikeButton.capture{right:auto}}
+@media(max-width:535px){#strikeButton{right:58px;bottom:172px;width:44px;height:44px}#strikeButton.capture{bottom:282px;height:auto;font-size:13px}}
+/* Guarda-roupa e casa. */
+.lookTop{display:grid;grid-template-columns:132px 1fr;gap:12px;align-items:center}.lookTop canvas{width:132px;image-rendering:pixelated;background:radial-gradient(#24405a,#0e1a24);border:1px solid #a78a52;border-radius:8px}.lookTop b{display:block}
+#popup .lookGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:5px}#popup .lookGrid button{text-align:left;font-size:12px;padding:7px 9px;margin:0}
+.tintRow{display:flex;flex-wrap:wrap;gap:5px}#popup .tintRow button{width:32px;height:32px;padding:0;margin:0;font-size:12px}#popup .tintRow .tint:disabled{opacity:.45}#popup .tintRow .tint.on{opacity:1;outline:3px solid #fff6dc}
+#homeBar{position:absolute;left:50%;transform:translateX(-50%);bottom:172px;z-index:4;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:7px;max-width:92vw;padding:7px 10px;background:#0b151ce6;border:1px solid #a78a52;border-radius:9px;color:#fff6dc;font:14px Arial}#homeBar[hidden]{display:none}#homeBar button{min-height:36px;padding:6px 12px}
+@media(max-width:535px){.lookTop{grid-template-columns:92px 1fr}.lookTop canvas{width:92px}#homeBar{bottom:236px;font-size:13px}}

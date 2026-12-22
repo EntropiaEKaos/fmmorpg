@@ -37,6 +37,8 @@ function syncSupport(){
  const list=allies().sort((a,b)=>Number(!!b.down)-Number(!!a.down)||Number(b.id===p.id)-Number(a.id===p.id))
  if(!list.some(a=>a.id===allyId))allyId=null
  party.hidden=list.length<2
+ // O placar da expedição ocupa o mesmo canto: o grupo desce para baixo dele.
+ party.style.top=typeof seaHud!=='undefined'&&seaHud&&!seaHud.hidden?seaHud.offsetTop+seaHud.offsetHeight+6+'px':''
  if(!party.hidden){
  const key=list.map(a=>[a.id,a.hp,!!a.down,a.id===(allyId||p.id)]).join('/')
  if(party.dataset.key!==key){

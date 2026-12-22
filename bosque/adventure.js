@@ -30,6 +30,7 @@ function adventure(j=adventureTab){
  node(popup,'p','XP e ouro compartilhados a até 240 unidades do atacante. Saque em rodízio.')
  for(const q of info.party)card((q.id===info.leader?'♛ ':'')+q.name,(rooms[q.room]??'Farol · Desafio')+' · '+q.hp+' PV')
  btn(popup,'Sair do grupo',{op:'leaveGroup'})
+ walkBlock(popup)
  }
  if(info.leader===p.id){
  node(popup,'hr');node(popup,'strong','CONVIDAR')

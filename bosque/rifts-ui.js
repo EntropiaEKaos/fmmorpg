@@ -1,0 +1,49 @@
+// Fendas na tela: painel de graus, escolha de aliados e o desenho dos salões.
+// Dados em rifts.js. A arte de cada tema vem do salão correspondente das Profundezas.
+seaGates.fenda={name:'Fenda Sem Fundo',kind:'Caverna com graus · 1 a 5 heróis · até 12 minutos',text:'A corda desce e não acha o fim. Cada dia a fenda leva a um lugar diferente, e cada grau vencido abre o próximo.'}
+let riftGrade=0
+function riftBlock(){
+ const G=rules.rifts,open=G.open(p),t=state.now;riftGrade=Math.max(1,Math.min(open,riftGrade||open))
+ const row=node(popup,'div',null,'palActions');row.setAttribute('role','group');row.setAttribute('aria-label','Grau')
+ for(let i=1;i<=G.top;i++){const b=node(row,'button',i<=open?String(i):'🔒');b.type='button';b.disabled=i>open;b.className=i===riftGrade?'on':'';b.setAttribute('aria-label',i<=open?'Grau '+i:'Grau '+i+' fechado');b.setAttribute('aria-pressed',String(i===riftGrade));b.onclick=()=>{riftGrade=i;seaPanel()}}
+ const z=G.theme(riftGrade,t),q=G.prize(riftGrade),list=G.twist(riftGrade,t)
+ node(popup,'p','Grau '+riftGrade+' · hoje: '+z.name+' · chefe '+rules.deep.giants[z.boss][0]+'. Prêmio: '+q.gold+' ouro, '+q.xp+' XP e uma peça.')
+ for(const a of list)node(popup,'p',a.name+': '+a.text)
+ if(riftGrade>G.best(p))node(popup,'p','Um grau novo sempre paga o prêmio inteiro.')
+}
+function allyBlock(){
+ const A=rules.allies,team=A.hired(p);node(popup,'h3','Aliados','story-title');node(popup,'p','Complete o grupo com até dois. Eles entram quando há menos de '+A.team+' no time e pedem '+A.wage(p)+' moedas cada, por expedição.')
+ for(const a of A.list){const on=team.includes(a.key),n=A.bond(p,a.key),next=A.steps[n];seaRow((on?'✓ ':'')+a.name+' · '+A.roles[a.role]+(n?' · laço '+n:''),a.text+(next?' Laço: '+A.wins(p,a.key)+'/'+next+' vitórias.':' Laço no máximo.'),on?'Dispensar':'Chamar',()=>send('allyPick',{id:a.key}),!on&&team.length>1)}
+}
+{
+ const S=rules.deep,theme=()=>rules.rifts.themes[state.isle?.run?.theme]||rules.rifts.themes[0],zone=()=>S.islands[theme().isle],inRift=()=>p.room>=rules.realmTools.EXPEDITION,old=realmDraw.fundo,sky=old.sky
+ Object.assign(old,{
+  hallFloor(t){
+   const r=state.isle?.run,h=r?.hall??0,z=zone(),path=roomPath('fenda'+h,S.halls[h].open)
+   c.fillStyle='#0c0910';c.fillRect(-900,-800,1800,1600);for(let i=0;i<60;i++){c.fillStyle=i%2?'#1c1622':'#17111c';c.fillRect((i*431)%1500-750,(i*277)%1200-600,19+i%23,9+i%13)}
+   planked(path,seaPattern(z,1701+z.i),landArt.dark(z.base,.5),landArt.mix(z.light,'#ffffff',.2),44)
+   c.save();c.clip(path);const g=c.createRadialGradient(0,0,70,0,0,270);g.addColorStop(0,'#00000000');g.addColorStop(1,'#08050c99');c.fillStyle=g;c.fillRect(-300,-200,600,400)
+   c.strokeStyle=z.accent;c.lineWidth=2;for(let i=0;i<6;i++){c.globalAlpha=.18+.16*Math.sin(t/900+i);let x=-200+i*80,y=(i*67)%150-75,a=i*2;c.beginPath();c.moveTo(x,y);for(let j=0;j<5;j++){a+=Math.sin(j*2+i)*.8;x+=22*Math.cos(a);y+=17*Math.sin(a);c.lineTo(x,y)}c.stroke()}
+   c.restore();seaHazards(r,t,path)
+  },
+  hallObjects(t){
+   const r=state.isle?.run,h=r?.hall??0,z=zone(),list=[],seats=[[[-215,-86],[-80,-104],[80,-104],[215,-86],[-215,88],[215,88]],[[-130,-108],[130,-108],[-212,-50],[212,50],[-130,108],[130,108]],[[-168,-74],[0,-124],[168,-74],[-168,74],[168,74]],[[-225,-52],[-120,-128],[120,-128],[225,-52],[-190,96],[190,96]]][h]
+   umbraLamps=[];seats.forEach(([x,y],i)=>list.push({x,y,service:true,paint:(u,v)=>{landScene.paint(landScene.prop(z.art,z.props[i%z.props.length],i),u,v,8,.85);glow(u,v-30,28+4*Math.sin(t/330+i),z.accent+'55')}}))
+   for(const q of r?.props||[])if(q.kind==='mineiro')list.push({x:q.x,y:q.y,service:true,paint:(u,v)=>{
+    if(q.on){landScene.paint(landScene.person('mineira',1),u,v-(Math.sin(t/160)>0?3:0),6,1.2);title(u,v-54,'Obrigado!','#89ffbf');return}
+    const {image,foot}=deepArt.rubble();oval(u,v,27,7,'#04030877');landScene.paint(image,u,v,foot);title(u,v-50,'Socorro!','#ffd86a');box(u-20,v-44,40,5,ink);box(u-19,v-43,38*q.k,3,'#89ffbf');c.strokeStyle='#ffd86a88';c.lineWidth=2;c.beginPath();c.ellipse(u,v,34,14,0,0,7);c.stroke()}})
+   return list
+  },
+  sky(w,h,t){if(inRift())landSky(w,h,t,zone());else sky(w,h,t)},
+  shape:()=>inRift()?roomPath('fenda'+(state.isle?.run?.hall??0),S.halls[state.isle?.run?.hall??0].open):null
+ })
+}
+// A entrada: um poço com corda e sarilho, ao lado da vila.
+function riftGate(list,far,t){
+ const g=rules.deep.gates.fenda;if(far(g.x,g.y,900))return
+ umbraLamp(g.x,g.y,190,.9,20);list.push({x:g.x,y:g.y,wide:90,paint:(u,v)=>{
+  const near=Math.hypot(g.x-p.x,g.y-p.y)<=95;oval(u,v,53,19,'#04030888');for(let i=0;i<14;i++){const a=i*.449;oval(u+45*Math.cos(a),v+15*Math.sin(a),8,6,i%2?'#7c6a60':'#5a4c48');oval(u+45*Math.cos(a)-1,v+15*Math.sin(a)-2,5,3,'#9a8678')}
+  oval(u,v,38,12,'#0a0610');for(let i=0;i<3;i++){const k=(t/2600+i/3)%1;c.globalAlpha=.6*(1-k);c.strokeStyle='#c8a0ff';c.lineWidth=2;c.beginPath();c.ellipse(u,v,37*(1-k),12*(1-k),0,0,7);c.stroke()}c.globalAlpha=1
+  for(const q of [-1,1]){box(u+q*41-3,v-72,6,72,'#6a4630');box(u+q*41-3,v-72,2,72,'#8a6040')}box(u-46,v-77,92,7,'#8a6040');box(u-46,v-77,92,2,'#b08858');box(u-13,v-79,26,11,'#c8b088');box(u-1,v-70,2,64,'#d8c49a');box(u-9,v-17+Math.round(Math.sin(t/500)*3),18,12,'#7a5434');glow(u+30,v-60,25+3*Math.sin(t/200),'#ffc86a99')
+  glow(u,v,70+7*Math.sin(t/600),'#a870ff44');title(u,v+30,(near?'[P] ':'')+'Fenda Sem Fundo',near?'#89ffbf':'#e0c8ff')}})
+}

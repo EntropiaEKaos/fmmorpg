@@ -171,6 +171,12 @@ Um por vez, a cada 8 minutos, com até 4 de duração.
 | Caravana do fundo | Vila Candeia | 12 Runas do vazio (420 moedas) · 20 Ervas (60 moedas) · 25 Poções (180 moedas) |
 | O breu subiu | Poços de Piche · Cemitério de Fósseis · Ossário dos Titãs | 340 ouro, 2400 XP e uma peça |
 
+## Expedições
+
+| Expedição | Heróis | Ouro | XP | Entrada |
+| --- | --- | --- | --- | --- |
+| Fenda Sem Fundo | 1 a 5 | 70 | 210 | Vila Candeia |
+
 ## Missões
 
 | Missão | Objetivo | Ouro | XP |

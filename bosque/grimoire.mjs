@@ -1,3 +1,5 @@
+import {strikeGuard} from './captures.mjs'
+import {walkIn} from './together.mjs'
 import {shelter} from './evolution.mjs'
 import './rules.js'
 const recipes=p=>rules.grimoire?.[p.job]??[]
@@ -55,7 +57,7 @@ export function tomeAid(caster,shot,people,t){
  return true
 }
 export function wardDamage(p,damage,t){
- damage=shelter(p,damage,t)
+ damage=strikeGuard(p,walkIn(p,shelter(p,damage,t)),t)
  const shield=p.grimWard
  if(!shield||shield.until<=t||shield.room!==p.room||!usableTome(p)||damage<=0)return damage
  delete p.grimWard

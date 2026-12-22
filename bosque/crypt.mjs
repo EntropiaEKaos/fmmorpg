@@ -129,7 +129,7 @@ export function cryptRuns({players,stop,hub,save,damage}){
   if(r.stage===2&&r.key===10){boss(r,3,t);return}
   r.won=true;r.end=t+45000;r.attack=null
   for(const a of party(r).filter(a=>t-a.last<=4500)){
-   const record=a.cryptRecord??={}
+   const record=a.cryptRecord??={};a.runs=(a.runs||0)+1
    record.title=TITLE;record.best??={}
    if(r.key){
     record.abyss=Math.max(record.abyss||0,r.key)

@@ -1,0 +1,13 @@
+// Gera docs/CADERNO-DO-CACADOR.md. Rode depois de mudar hunt.js.
+for(const f of ['rules','awakening','rites','attributes','evolution','lands','isles','jade','terra','umbra','mountains','deep','wild','taming','nature','hunt'])await import('./'+f+'.js')
+import {writeFileSync} from 'node:fs'
+const H=rules.hunt,line=(...c)=>'| '+c.join(' | ')+' |',head=(...n)=>[line(...n),line(...n.map(()=>'---'))]
+const out=['# Caderno do Caçador','','Gerado por `bosque/hunt-codice.mjs`. Não edite à mão: mude `bosque/hunt.js` e rode `node hunt-codice.mjs`.','',
+ 'Fica em **Diário (L) → Caderno**. Nada daqui vale em área PvP.','','![Caderno, baú e caçada difícil](imagens/caderno.jpg)','',
+ '## Estudo','','Cada uma das '+rules.wild.all.length+' espécies da [fauna viva](BESTIARIO.md) tem três etapas. Abates antigos contam.','',...head('Etapa','Abates','Pontos'),...H.stages.map((n,i)=>line(i+1,n,H.points[i])),'','Abater presas demais esvazia a região. Veja [Mundo que reage](MUNDO-QUE-REAGE.md).','',
+ '## Marcas','','Uma marca se aprende com pontos e fica presa a uma espécie com estudo completo. Cada espécie aceita duas. A primeira vez é grátis; trocar custa '+H.swap+' moedas.','',...head('Marca','Pontos','Efeito'),...H.marks.map(m=>line(m.name,m.cost,m.text)),'',
+ '## Presa do dia','','Todo dia, à 00h UTC, três espécies ao alcance do seu nível aparecem com um bônus cada. Escolha uma e abata '+H.goal+'. Regiões escassas ou em colapso não entram na lista.','',...head('Bônus','Efeito'),...H.boons.map(b=>line(b.name,b.text)),'',
+ 'Somados, marca e bônus do dia não passam de '+H.cap+'% de dano nem de '+H.cap+'% de defesa.','','**Caçada difícil:** o prêmio dobra e rende 2 pontos, mas um alfa aparece na região e vai atrás de você. É preciso vencê-lo. Se ele perder o rastro, volta depois de '+H.alpha.every/1000+' s.','',
+ '## Baú da semana','','Vira na quinta-feira, à 00h UTC. Os três caminhos contam ao mesmo tempo, e você escolhe **um** prêmio. O que não for aberto fica guardado por mais uma semana.','',...head('Caminho','Etapa 1','Etapa 2','Etapa 3'),...H.tracks.map(k=>line(k.name+' ('+k.unit+')',...k.steps.map((n,i)=>n+': '+k.prize[i]))),'','Contam como expedição: masmorras e raids dos reinos, raids das Crônicas, Cripta e Farol.','',
+ '## Para quem mexe no código','','- `hunt.js`: números e textos. `hunt.mjs`: servidor. `hunt-ui.js`: tela.','- Campos do herói, todos privados: `hunter` (marcas e pontos extras), `quarry` (presa do dia), `weekly` (baú) e `runs` (vitórias). Herói antigo recebe os campos ao entrar.','- O estudo usa `book`, que conta pelo nome. Não repita nomes de espécies.','- O alfa em curso não é salvo: ele volta depois.','']
+writeFileSync(new URL('../docs/CADERNO-DO-CACADOR.md',import.meta.url),out.join('\n'))

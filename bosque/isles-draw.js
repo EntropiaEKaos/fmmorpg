@@ -499,7 +499,9 @@ function seaPanel(){
   const g=seaGates[q.id];node(popup,'b',g.name);node(popup,'p',g.kind);node(popup,'hr');node(popup,'p',g.text)
   node(popup,'p','Cada grupo recebe a própria sala. O primeiro prêmio do dia vale integral; os seguintes, 35%. Vitórias: '+(v.done[q.id]||0)+'.')
   if(g.need&&!v.done[g.need[0]])node(popup,'p',g.need[1])
-  seaRow('Entrar com o grupo','O líder inicia; todos vivos, no nível '+S.level+' e junto à entrada','Entrar',()=>{send('expStart',{id:q.id});closePanel()})
+  if(q.id==='fenda')riftBlock()
+  seaRow('Entrar com o grupo','O líder inicia; todos vivos, no nível '+S.level+' e junto à entrada','Entrar',()=>{send('expStart',{id:q.id,n:q.id==='fenda'?riftGrade:undefined});closePanel()})
+  allyBlock()
   const b=node(popup,'button','Montar grupo','story-action');b.onclick=()=>panel(11)
   if(v.last)node(popup,'p',v.last)
   return

@@ -62,13 +62,15 @@ function control(label,op,i,id,n){
 function journey(j=0){
  journeyTab=j;current=9;popup.hidden=false
  popup.innerHTML='<button onclick="closePanel()">✕</button><b>Jornada</b>　<em>'+p.gold+' moedas</em><hr>'
- ;['Arsenal','Treino','Atlas','Arena','Guerras','HUD','Evolução'].forEach((v,i)=>{
+ ;['Arsenal','Treino','Atlas','Arena','Guerras','HUD','Evolução','Golpes','Visual'].forEach((v,i)=>{
  let b=document.createElement('button');b.textContent=v;b.onclick=()=>journey(i);if(i===j)b.className='on';popup.append(b)
  })
  const area=document.createElement('div');area.innerHTML='<hr>';popup.append(area)
  const add=html=>area.insertAdjacentHTML('beforeend',html)
  const f=state.front
  if(j===6)evolutionPanel(area)
+ else if(j===7)strikesPanel(area)
+ else if(j===8)wardrobePanel(area)
  else if(j===0){
  renderEquipped(area,{workshop:true})
  add('<hr><strong>FORJA DE CONJUNTOS</strong><p>Madeira '+p.stock[1]+'/2 · Peixe '+p.stock[0]+'/1 · Minério '+p.bag[0]+'/2</p><select id=slotPick>'+rules.slots.map(s=>'<option>'+s+'</option>').join('')+'</select>')
@@ -231,10 +233,11 @@ function adorn(a){
  if(!a.pack)return
  const moving=Math.hypot(a.gx-a.x,a.gy-a.y)>2,step=moving?Math.round(Math.sin(state.now/80)):0
  if(a.facing<-.7&&a.facing> -2.5){
- box(-5,-19,11,8,rules.hair[a.hair]);box(-3,-13,7,2,'#211c38')
+ box(-5,-19,11,8,rules.wardrobe.hue(a,'h')||rules.hair[a.hair]);box(-3,-13,7,2,'#211c38')
  }
  for(const item of rules.loadout(a).equipped){
  const o=a.visual?.[item.slot]?{...item,...a.visual[item.slot]}:item
+ if(o.hide)continue
  const color=rules.palette[o.rank],edge=['#38ceac','#fa713e','#ab74ff'][o.set]
  switch(o.slot){
  case 0:

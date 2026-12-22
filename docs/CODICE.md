@@ -4,6 +4,59 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
+## 22/12/2026 · Revisão dos quatro sistemas
+
+- O prêmio não aberto do baú fica só até a próxima virada semanal; matilhas famintas não substituem o alfa da caçada difícil. O baú bancário continua separado.
+- Caminhar Junto perde o ajuste e o bônus assim que a dupla deixa de cumprir os requisitos, sem depender do próximo ciclo do servidor.
+- Fechar visitas revoga imediatamente o retrato público da casa, inclusive após reinício. Guardar móveis ou resgatar o prêmio do mutirão pede espaço no estoque. A coleção conserva peças mesmo quando outra ocupa seu lugar na mochila.
+
+## 22/12/2026 · Casa, bairro e guarda-roupa
+
+**A casa agora é sua de verdade, e tem vizinhos.**
+
+![Casa decorada, loja de móveis e provador](imagens/casa.jpg)
+
+- **Decorar:** 35 móveis, 7 pisos e 6 opções de tapete. Coloque onde quiser, vire, mova e guarde.
+- **Bairro:** até 8 casas. Os vizinhos visitam mesmo com o dono fora do jogo e fazem um mutirão por semana que dá ouro e móveis próprios.
+- **Guarda-roupa:** em Jornada (I) → Visual. Toda peça que você encontra entra na coleção. São 162 aparências, 26 tintas para manto, detalhes e cabelo, e 4 conjuntos salvos.
+
+Tudo é só aparência. Tabelas em [Casa, bairro e guarda-roupa](CASA-E-VISUAL.md).
+
+## 22/12/2026 · Golpes de chefe e Caminhar Junto
+
+**Chefe vencido agora deixa uma lição.**
+
+![Aba Golpes, essência no ar e efeito](imagens/golpes.jpg)
+
+- **Golpes de chefe:** ao vencer um colosso ou chefe de reino, capture a essência no ar com a tecla barra (/). São 10 golpes ensinados por 78 chefes. Um por vez, em Jornada (I) → Golpes.
+- **Caminhar Junto:** ligue em Crônicas (N) → Grupo para lutar com a força de um amigo de nível mais baixo. Os dois ganham XP a mais.
+
+Nada disso vale em área PvP. Tabelas em [Golpes de chefe e Caminhar Junto](GOLPES-DE-CHEFE.md).
+
+## 22/12/2026 · Fendas e aliados
+
+**Uma caverna curta que fica mais difícil a cada vitória, e companhia para quem joga sozinho.**
+
+![Entrada, painel de graus e luta](imagens/fendas.jpg)
+
+- **Fenda Sem Fundo:** entrada na Vila Candeia, a partir do nível 8. São três salas em até 12 minutos e 12 graus. O lugar muda todo dia; a partir do grau 3, a semana traz mudanças nas regras.
+- **Aliados:** escolha até dois entre seis personagens para completar o grupo em qualquer masmorra ou raid dos reinos. Eles cobram salário, desviam, curam e ficam mais fortes com vitórias ao seu lado.
+- O placar da expedição não cobre mais a lista do grupo.
+
+Tabelas em [Fendas e aliados](FENDAS-E-ALIADOS.md).
+
+## 22/12/2026 · Caderno do Caçador
+
+**Caçar agora ensina.** Uma aba nova no Diário (L) junta três coisas.
+
+![Caderno, baú e caçada difícil](imagens/caderno.jpg)
+
+- **Estudo e marcas:** cada espécie tem três etapas de abates que rendem pontos. Com eles você aprende cinco marcas e prende cada uma a uma espécie já estudada. Abates antigos contam.
+- **Presa do dia:** escolha uma de três espécies e ganhe um bônus contra ela até 00h UTC. Na caçada difícil, um alfa vai atrás de você e o prêmio dobra.
+- **Baú da semana:** caça, expedições e ofício enchem três caminhos ao mesmo tempo. Escolha um prêmio por semana.
+
+Nada disso vale em área PvP. Tabelas em [Caderno do Caçador](CADERNO-DO-CACADOR.md).
+
 ## 22/12/2026 · Montanhas e Profundezas
 
 **As Terras do Sul ganharam dez serras, e embaixo delas há um continente inteiro no escuro.**

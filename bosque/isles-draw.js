@@ -260,7 +260,7 @@ function seaAttack(a,t){
  return null
 }
 function seaBeast(a,x,y,t){
- const S=rules.realms.find(r=>r.giants[a.sea]||r.creatures[a.sea]),run=state.isle?.run,def=(a.giant?S.giants:S.creatures)[a.sea],hue=def[2][2],hurt=t-a.flash<130,target=a.id===p.target,hit=seaAttack(a,t)
+ const S=rules.wild.book(a.sea),run=state.isle?.run,def=(a.giant?S.giants:S.creatures)[a.sea],hue=def[2][2],hurt=t-a.flash<130,target=a.id===p.target,hit=seaAttack(a,t)
  if(a.crystal){oval(x,y,17,6,'#08101f77');const k=1+.04*Math.sin(t/260+a.x);c.save();if(hurt)c.filter='brightness(1.8)';landScene.paint(landScene.prop(rules.terra.islands[6].art,'cristal',Math.abs(a.y)%3),x,y,8,k);c.restore();glow(x,y-26,40+6*Math.sin(t/300),'#ffb8f066');title(x,y-66,a.label,'#ffb8f0');box(x-22,y-62,44,4,ink);box(x-21,y-61,42*a.h/a.max,2,'#ffb8f0');return}
  let m=seaPose.get(a.id);if(!m)seaPose.set(a.id,m={x:a.x,y:a.y,at:t,face:1,step:0});if(seaPose.size>260)seaPose.clear()
  const dx=.84*(a.x-m.x)-.54*(a.y-m.y),moved=Math.hypot(a.x-m.x,a.y-m.y)
@@ -539,7 +539,7 @@ function seaMap(remote=!inIsles(),S=seaRealm()){
  if(!remote){g.fillStyle='#0a4a8a';g.fillText('▼',X(p.x),Y(p.y));g.font='bold 11px Arial';g.fillText('você',X(p.x),Y(p.y)-15)}
  const e=state.isle?.event;if(e&&!remote)node(popup,'p',e.done?'Evento resolvido.':S.mark+' '+S.events.find(q=>q.kind===e.kind).note+S.islands[e.isle].name+' · '+Math.max(0,Math.ceil((e.end-state.now)/1000))+' s')
  node(popup,'em',land?'Regiões':'Ilhas');for(const z of S.islands){
-  const f=z.fauna.map(q=>S.creatures[q][0]).concat(z.colossus?'♛ '+S.giants[z.colossus][0]:[]).join(', ')||(S.passage?'Lugar seguro':'Cidade portuária'),r=node(popup,'div',null,'row isleRow'),d=node(r,'div',z.name+(z.i?' · Grau '+z.tier:''))
+  const f=z.fauna.concat(z.wildlife||[]).map(q=>S.creatures[q][0]).concat(z.colossus?'♛ '+S.giants[z.colossus][0]:[]).join(', ')||(S.passage?'Lugar seguro':'Cidade portuária'),r=node(popup,'div',null,'row isleRow'),d=node(r,'div',z.name+(z.i?' · Grau '+z.tier:''))
   const ways=land?'':' · '+S.ferries.filter(q=>q.a===z.i||q.b===z.i).map(q=>'⛵ '+S.islands[q.a===z.i?q.b:q.a].name).concat([[1,2],[2,3],[4,5],[5,9],[6,7]].filter(q=>q.includes(z.i)).map(q=>'a pé: '+S.islands[q[0]===z.i?q[1]:q[0]].name)).join(', ')
   node(d,'small',f+ways)
   if(land&&!remote){const b=node(d,'button','Caminhar');b.onclick=()=>{closePanel();walkRealm(z)}}

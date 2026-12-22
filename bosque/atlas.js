@@ -639,6 +639,7 @@ function drawWorldBook(block,travelButton,initial){
    node(row,'small',['Nativa','Patrulha','Ataque em área',z.wild?'Colosso':'Guardião'][i])
    node(row,'div',s+' · '+(p.book?.[s]||0)+' abates')
   })
+  for(const key of z.wildlife||[]){const q=rules.wild.get(key),row=node(card,'div',null,'faunaRow');node(row,'small',rules.wild.ways[q.way].name);node(row,'div',q.name+(rules.wild.seen(p,rules.wild.index(key))?' · avistado':''))}
   node(card,'p','Os números indicam o grau. O contorno verde marca as regiões visitadas.')
  }
  function regionShapeLocal(z,x,y){

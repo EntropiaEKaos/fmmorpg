@@ -50,7 +50,7 @@ export function islesWorld({players,mobs,nodes,messages,stop,save,earn,expeditio
   const people=[...players.values()].filter(p=>p.room===room&&!p.down&&!p.out)
   if(!people.length&&t-thought<1000)return
   thought=t
-  const around=mobs.filter(m=>m.room===room&&m.isle!=null)
+  const around=mobs.filter(m=>m.room===room&&m.isle!=null&&!m.way)
   for(const m of around){
    if(m.h<=0){
     if(m.respawn===Infinity&&m.event==null){m.respawn=t+m.back;[m.x,m.y]=m.home;m.goal=null;m.prey=null}

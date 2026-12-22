@@ -2,6 +2,27 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
+## 22/12/2026 · Fauna viva
+
+**228 espécies novas**, duas em cada região selvagem das Terras do Sul, do Arquipélago, de Jade, da Terra Partida e do Submundo.
+
+![Siris e maçaricos, capivaras e naja, zebras-tambor e o bestiário](imagens/fauna-jogo.jpg)
+
+**Cada bicho tem um jeito de viver.**
+
+- **Mansos** pastam em bando e fogem de gente e de caçadores.
+- **Curiosos** seguem heróis de longe e correm se alguém chega perto demais.
+- **Bravos** ficam em paz, mas o bando inteiro ataca se ferem um.
+- **Caçadores** perseguem os mansos da região, comem a presa e também atacam heróis, em bando.
+- **De tocaia**: um montinho com dois olhos. Só aparece quando você pisa perto.
+- **Territoriais** avisam antes. Quem se afasta sai ileso.
+
+Há filhotes, bichos noturnos e diurnos que dormem fora do horário, e rebanhos que mudam de pasto. Os nativos antigos do sul agora também andam um pouco.
+
+**Bestiário.** No Diário (**L**), aba **Fauna viva**. Basta chegar perto de um bicho para registrar a espécie e ganhar XP, sem lutar. Dá para filtrar por lugar e por hábito.
+
+As tabelas estão em [Fauna viva](BESTIARIO.md).
+
 ## 21/12/2026 · Submundo
 
 **Doze círculos no escuro em volta do fim, 25 criaturas, 9 chefes, uma masmorra e uma raid**, a partir do nível 60. O portal está à vista de todos desde o primeiro dia.

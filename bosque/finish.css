@@ -69,3 +69,11 @@ header div:before,header div:after{content:"";display:inline-block;width:48px;bo
 #farolInterrupt{position:absolute;bottom:calc(160px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:2;padding:9px 12px;color:#ffe1a0;white-space:nowrap}
 #farolInterrupt:disabled{opacity:.88;cursor:default}
 @media(max-width:900px){#farolInterrupt{bottom:calc(155px + env(safe-area-inset-bottom))}}
+
+/* Bestiário da fauna viva. */
+.wildFilters{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.wildFilters select{flex:1 1 180px;min-height:40px;padding:6px 8px;color:#f4e6c4;background:#13283a;border:1px solid #8a744a;border-radius:8px;font-size:14px}
+.wildGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;margin-top:8px}
+.wildCard{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 6px 8px;text-align:center;background:#12263699;border:1px solid #aaccee26;border-radius:8px}
+.wildCard canvas{width:116px;max-width:100%;image-rendering:pixelated}
+.wildCard b{font-size:14px}.wildCard small{font-size:12px;color:#c8d4dc}.wildCard.unseen b{color:#8fa3b0;font-weight:normal}

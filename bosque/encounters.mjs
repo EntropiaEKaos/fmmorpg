@@ -79,7 +79,7 @@ export function encounters({players,mobs,stop,home,same,enemies,act,messages,onH
  }
  function tickMobs(t){
  for(const m of mobs){
- if(m.scripted||!(m.strike||m.name||m.elite||m.variant===2||m.raid||m.x0!=null&&m.tier>=3))continue
+ if(m.scripted||m.meek&&!m.blast||!(m.strike||m.name||m.elite||m.variant===2||m.raid||m.x0!=null&&m.tier>=3))continue
  if(m.h<=0||m.shield||m.disabled||m.root>t){m.blast=null;continue}
  if(m.blast){
  if(t<m.blast.at)continue

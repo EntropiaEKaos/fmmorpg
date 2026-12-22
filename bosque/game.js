@@ -561,7 +561,7 @@ function draw(frameMs){
  c=world.getContext('2d');c.imageSmoothingEnabled=false
  let [px,py]=riderProjection(p.x,p.y,p)
  if(p.room&&fixedRoom&&!rules.isCapital(p.room)&&!inIsles()){px*=.28;py*=.32}
- if(state.isle?.run?.hall===3)py-=62
+ if(state.isle?.run&&['rei','tianlong'].includes(state.mobs.find(m=>m.id===state.isle.run.boss?.id)?.sea))py-=62
  const [qx,qy]=landQuake(state.now)
  ox=Math.round(w/2-px)+qx;oy=Math.round(h/2-py+13)+qy
  box(0,0,w,h,'#132f2b');c.save();c.translate(ox,oy)
@@ -621,7 +621,7 @@ function draw(frameMs){
  sprite(a,x,y+(walking?Math.round(Math.sin(now/65)*2):0),1.6)
  }
  const champion=a.guild&&state.realm.guilds.some(g=>g.name===a.guild&&g.vigiliaWins>0)
- title(x,y-48,(a.banner!=null?['☀ ','❧ ','♨ '][a.banner]:'')+(a.seaTitle?'⚓ ':'')+(champion?'⚑ ':'')+(a.bounty?'☠ '+a.bounty+' ':'')+(a.farolAppearance==='aurora'?'✷ ':a.farolAppearance?'✦ ':'')+(a.guild?'['+a.guild+'] ':'')+a.name,a===p?'#fff5c7':rules.zone(a)?'#ff7564':'#75eaff')
+ title(x,y-48,(a.banner!=null?['☀ ','❧ ','♨ '][a.banner]:'')+(a.jadeTitle?'❖ ':a.seaTitle?'⚓ ':'')+(champion?'⚑ ':'')+(a.bounty?'☠ '+a.bounty+' ':'')+(a.farolAppearance==='aurora'?'✷ ':a.farolAppearance?'✦ ':'')+(a.guild?'['+a.guild+'] ':'')+a.name,a===p?'#fff5c7':rules.zone(a)?'#ff7564':'#75eaff')
  if(a.rowing){const {image,foot}=isleArt.boat();landScene.paint(image,x,y+7,foot,1.25);for(const q of [-1,1])box(x+q*22-(q<0?9:0),y-4+Math.round(Math.sin(now/260)*4)*q,10,2,'#c89a5c')}
  if(a.cryptLantern)drawRootLantern(x+19,y-9,now)
  if(a.match)title(x,y-61,a.team?'Rubro':'Azul',a.team?'#ff6855':'#81d3ff')

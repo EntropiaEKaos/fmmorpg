@@ -1,28 +1,33 @@
-// Galeão Fantasma (masmorra) e Trono de Sal (raid). Cada grupo tem a própria sala.
+// Masmorras e raids dos reinos do mar. Cada grupo tem a própria sala.
+// Galeão Fantasma e Trono de Sal ficam aqui; as de Jade, em jade-boss.mjs.
 import './rules.js'
 import {drop} from './frontier.mjs'
+import {jadeKinds,jadeScripts} from './jade-boss.mjs'
 const LIMIT=15*60000
 const live=p=>p&&!p.down&&!p.out&&p.hp>0
 const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
 export const kinds={
- galeao:{name:'Galeão Fantasma',min:1,max:5,gold:140,xp:420,hall:0},
- trono:{name:'Rei dos Mares',min:2,max:12,gold:320,xp:950,hall:3}
+ galeao:{name:'Galeão Fantasma',min:1,max:5,gold:140,xp:420,rank:4,realm:0},
+ trono:{name:'Rei dos Mares',min:2,max:12,gold:320,xp:950,rank:6,realm:0,need:'galeao',needText:'Alguém do grupo precisa ter vencido o Galeão Fantasma.'},
+ ...jadeKinds
 }
 export function inHazard(h,p){
+ // Tempestade: acerta a sala toda, menos os olhos marcados.
+ if(h.shape==='storm')return !h.safe.some(s=>d(s,p)<=s.radius)
  if(h.shape!=='line')return d(h,p)<=h.radius
  const dx=h.u-h.x,dy=h.v-h.y,k=Math.max(0,Math.min(1,((p.x-h.x)*dx+(p.y-h.y)*dy)/(dx*dx+dy*dy||1)))
  return Math.hypot(p.x-h.x-dx*k,p.y-h.y-dy*k)<=h.radius
 }
 export function expeditions({players,mobs,stop,save,earn,damage,messages,random=Math.random}){
- const S=rules.isles,runs=new Map()
- let nextRoom=S.expedition,serial=0
+ const runs=new Map(),realmOf=r=>rules.realms[kinds[r.kind].realm],EXP=rules.realmTools.EXPEDITION
+ let nextRun=0,serial=0
  const get=p=>runs.get(p.room)
  const party=r=>[...players.values()].filter(p=>p.room===r.room&&r.ids.has(p.id))
  const online=(p,t)=>live(p)&&t-p.last<=6000
  const crew=r=>mobs.filter(m=>m.room===r.room&&m.h>0)
  function clear(r){for(let i=mobs.length-1;i>=0;i--)if(mobs[i].room===r.room)mobs.splice(i,1);r.hazards=[]}
  function spawn(r,key,x,y,extra={}){
-  const giant=S.giants[key],def=giant||S.creatures[key],scale=1+.6*(r.count-1)
+  const S=realmOf(r),giant=S.giants[key],def=giant||S.creatures[key],scale=1+.6*(r.count-1)
   const m={id:'exp-'+r.room+'-'+serial++,room:r.room,sea:key,giant:!!giant,label:def[0],x,y,tier:3,elite:!!giant,element:4,reach:giant?44:32,respawn:Infinity,scripted:!!giant,home:[x,y],
    strike:giant?null:{range:def[4]||46,radius:26,wind:1000,every:3400},power:30,xp:giant?0:70,gold:giant?0:12,...extra}
   m.h=m.max=Math.ceil((extra.hp||260)*scale);delete m.hp
@@ -30,7 +35,7 @@ export function expeditions({players,mobs,stop,save,earn,damage,messages,random=
  }
  function place(p,x,y){p.x=x;p.y=y;stop(p)}
  function leave(p,note){
-  const r=get(p),gate=S.gates[r?.kind||'galeao']
+  const r=get(p),S=r?realmOf(r):rules.realm(p.room)||rules.isles,gate=r?S.gates[r.kind]:Object.values(S.gates)[0]
   r?.ids.delete(p.id)
   p.room=S.room;place(p,gate.x,gate.y+44)
   p.down=0;p.hot=null;p.summon=null;p.root=0;if(p.hp<=0)p.hp=Math.ceil(rules.stats(p).hp/2)
@@ -38,6 +43,7 @@ export function expeditions({players,mobs,stop,save,earn,damage,messages,random=
  }
  const gather=r=>party(r).forEach((p,i)=>{if(!p.down)place(p,-150+Math.floor(i/5)*20,(i%5-2)*24)})
  function stage(r,n,t){
+  if(jadeScripts[r.kind]){clear(r);Object.assign(r,{stage:n,hall:n,begin:t,phase:1,next:t+3500,turn:0,bells:[],lamps:null,pair:null,boss:null,dash:null});jadeScripts[r.kind].stage(r,n,t,api);return}
   clear(r);r.stage=n;r.hall=r.kind==='trono'?3:n;r.begin=t;r.phase=1;r.next=t+3500;r.bells=[];r.boss=null
   if(r.kind==='trono'){
    r.boss=spawn(r,'rei',0,-118,{hp:36000,element:2,power:46,reach:36});r.text='Desvie das ondas e ataque o Rei dos Mares.'
@@ -49,14 +55,15 @@ export function expeditions({players,mobs,stop,save,earn,damage,messages,random=
   if(n===2){r.boss=spawn(r,'vazio',95,0,{hp:10000,power:40});r.text='O Capitão Vazio acordou.'}
  }
  function start(p,kind,t){
-  const cfg=Object.hasOwn(kinds,kind)?kinds[kind]:null,gate=S.gates[kind]
+  const cfg=Object.hasOwn(kinds,kind)?kinds[kind]:null
   if(!cfg)return 'Expedição desconhecida.'
+  const S=rules.realms[cfg.realm],gate=S.gates[kind]
   const group=p.squad?[...players.values()].filter(a=>a.squad===p.squad):[p]
   const ready=a=>live(a)&&a.level>=S.level&&a.room===S.room&&!a.rowing&&!a.match&&d(a,gate)<=95&&t-a.last<=5000
   if(!group.every(ready))return 'Reúna o grupo vivo, no nível '+S.level+', junto à entrada.'
   if(group.length<cfg.min||group.length>cfg.max)return cfg.name+' pede de '+cfg.min+' a '+cfg.max+' heróis.'
-  if(kind==='trono'&&!group.some(a=>a.sea?.galeao))return 'Alguém do grupo precisa ter vencido o Galeão Fantasma.'
-  const r={kind,room:nextRoom++,ids:new Set(group.map(a=>a.id)),count:group.length,end:t+LIMIT,start:t,hazards:[],won:false}
+  if(cfg.need&&!group.some(a=>a.sea?.[cfg.need]))return cfg.needText
+  const r={kind,room:EXP+4*nextRun+++cfg.realm,ids:new Set(group.map(a=>a.id)),count:group.length,end:t+(cfg.limit||LIMIT),start:t,hazards:[],won:false}
   runs.set(r.room,r)
   for(const a of group){a.room=r.room;a.queue=0;a.target=null;a.hot=null;a.summon=null;a.seaLast=null;a.guard=t+2500}
   stage(r,0,t)
@@ -78,7 +85,7 @@ export function expeditions({players,mobs,stop,save,earn,damage,messages,random=
   const n=d(q,b);if(n<(b.strike?.range>100?90:40))return
   if(b!==r.boss&&crew(r).some(o=>o!==b&&d(o,b)<20&&o.id<b.id))return
   const x=b.x+(q.x-b.x)/n*step,y=b.y+(q.y-b.y)/n*step
-  if(S.halls[r.hall].open(x,y)){b.x=Math.round(x*10)/10;b.y=Math.round(y*10)/10}
+  if(realmOf(r).halls[r.hall].open(x,y)){b.x=Math.round(x*10)/10;b.y=Math.round(y*10)/10}
  }
  function attack(r,t,group){
   const b=r.boss,low=b.h<b.max*.4,targets=pick(group,3)
@@ -124,7 +131,7 @@ export function expeditions({players,mobs,stop,save,earn,damage,messages,random=
     if(!crew(r).some(m=>m.sea==='tentaculo')){r.phase=3;b.shield=false;b.h=Math.min(b.h,Math.ceil(b.max*.66));r.text='O Rei está exposto. A tormenta não para!'}
     else for(const p of group){
      const n=Math.hypot(p.x,p.y)||1,x=p.x-p.x/n*1.15,y=p.y-p.y/n*1.15
-     if(n>18&&S.halls[3].open(x,y)){p.x=x;p.y=y}
+     if(n>18&&rules.isles.halls[3].open(x,y)){p.x=x;p.y=y}
      if(n<34&&t>=(r.drown||0)){damage(p,14,t);r.wet=true}
     }
     if(r.wet){r.drown=t+800;r.wet=false}
@@ -137,11 +144,14 @@ export function expeditions({players,mobs,stop,save,earn,damage,messages,random=
   for(const p of party(r)){
    const sea=p.sea??={},key=r.kind+'Day',first=sea[key]!==day,rate=first?1:.35
    sea[key]=day;sea[r.kind]=(sea[r.kind]||0)+1
-   p.gold+=Math.round(cfg.gold*rate);earn(p,Math.round(cfg.xp*rate));if(first)drop(p,r.kind==='trono'?6:4)
+   p.gold+=Math.round(cfg.gold*rate);earn(p,Math.round(cfg.xp*rate));if(first)drop(p,cfg.rank)
    p.seaPrize={gold:Math.round(cfg.gold*rate),xp:Math.round(cfg.xp*rate),first};save(p)
   }
-  messages.push('⚓ '+cfg.name+' foi vencido por '+party(r).map(p=>p.name).join(', ')+'!')
+  messages.push(realmOf(r).mark+' '+cfg.name+' foi vencido por '+party(r).map(p=>p.name).join(', ')+'!')
  }
+ // Fôlego entre andares.
+ const revive=(group,t)=>{for(const p of group){const s=rules.stats(p);p.hp=Math.min(s.hp,p.hp+Math.ceil(s.hp*.35));p.mp=s.mp;p.blessed=t}}
+ const api={spawn,place,party,crew,hazard,pick,chase,random,gather,open:(r,x,y)=>realmOf(r).halls[r.hall].open(x,y)}
  let last=0
  function tick(t){
   if(t-last<50)return
@@ -160,11 +170,16 @@ export function expeditions({players,mobs,stop,save,earn,damage,messages,random=
     if(t>h.at+700)r.hazards.splice(i,1)
    }
    for(const m of crew(r))if(m!==r.boss&&!m.still)chase(r,m,group,m.strike?.range>100?.8:1.3)
+   const script=jadeScripts[r.kind]
+   if(script){
+    const end=script.tick(r,t,group,api)
+    if(end==='next'){revive(group,t);stage(r,r.stage+1,t)}else if(end==='win')win(r,t)
+    continue
+   }
    if(!r.boss){crewStage(r,t,group);continue}
    if(r.boss.h<=0){
     if(r.kind==='galeao'&&r.stage<2){
-     for(const p of group){const s=rules.stats(p);p.hp=Math.min(s.hp,p.hp+Math.ceil(s.hp*.35));p.mp=s.mp;p.blessed=t}
-     stage(r,r.stage+1,t)
+     revive(group,t);stage(r,r.stage+1,t)
     }else win(r,t)
     continue
    }
@@ -179,9 +194,10 @@ export function expeditions({players,mobs,stop,save,earn,damage,messages,random=
   const b=r.boss
   return {kind:r.kind,name:kinds[r.kind].name,hall:r.hall,stage:r.stage,phase:r.phase,text:r.text,end:r.end,won:r.won,prize:r.won?p.seaPrize:null,
    boss:b&&{id:b.id,label:b.label,h:Math.max(0,b.h),max:b.max,shield:!!b.shield},bells:r.bells.map(({x,y,rung})=>({x,y,on:rung>t})),
-   whirl:r.kind==='trono'&&r.phase===2,hazards:r.hazards.map(({id,shape,x,y,u,v,radius,start,at,element})=>({id,shape,x,y,u,v,radius,start,at,element}))}
+   lamps:r.lamps&&r.lamps.map(({x,y,hue,on})=>({x,y,hue,on})),show:r.show||null,pair:r.pair&&r.pair.map(m=>({id:m.id,label:m.label,h:Math.max(0,m.h),max:m.max})),fly:!!r.fly,
+   whirl:r.kind==='trono'&&r.phase===2,hazards:r.hazards.map(({id,shape,x,y,u,v,radius,start,at,element,safe,of})=>({id,of,shape,x,y,u,v,radius,start,at,element,safe}))}
  }
  return {start,tick,view,leave,runs,kinds,
-  open:(p,x,y)=>{const r=get(p);return !!r&&S.halls[r.hall].open(x,y)},
-  recover(p){if(p.room>=S.expedition&&!get(p)?.ids.has(p.id))leave(p,'A expedição anterior terminou.')}}
+  open:(p,x,y)=>{const r=get(p);return !!r&&realmOf(r).halls[r.hall].open(x,y)},
+  recover(p){if(p.room>=EXP&&!get(p)?.ids.has(p.id))leave(p,'A expedição anterior terminou.')}}
 }

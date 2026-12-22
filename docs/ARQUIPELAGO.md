@@ -2,7 +2,7 @@
 
 Gerado por `bosque/isles-codice.mjs`. Não edite à mão: mude `bosque/isles.js` e rode `node isles-codice.mjs`.
 
-![Carta náutica](imagens/ilhas-mapa.jpg)
+![Mapa](imagens/ilhas-mapa.jpg)
 
 ## Navios
 
@@ -60,9 +60,9 @@ Repouso, preparo e golpe de cada uma.
 | Oficial da Coroa | Fortaleza da Coroa | De perto |
 | Enguia-relâmpago | Olho da Tormenta | À distância |
 | Vagalhão vivo | Olho da Tormenta | De perto |
-| Corsário de abordagem | Evento Abordagem | De perto |
-| Caranguejo da maré | Evento Maré viva | De perto |
-| Tentáculo do Rei | Rei dos Mares, fase 2 | À distância |
+| Corsário de abordagem | Evento: abordagem | De perto |
+| Caranguejo da maré | Evento: maré viva | De perto |
+| Tentáculo do Rei | Expedições | À distância |
 
 ## Chefes
 
@@ -74,18 +74,28 @@ Repouso, preparo e golpe de cada uma.
 | Ignar, o Caranguejo de Lava | Vulcão Adormecido |
 | Guardião de Atlan | Ruínas de Atlan |
 | A Grande Onda | Olho da Tormenta |
-| Barba de Cobre | Evento Abordagem |
+| Barba de Cobre | Evento: abordagem |
 | Contramestre Sem Rosto | Galeão Fantasma |
 | A Carpideira | Galeão Fantasma |
 | Capitão Vazio | Galeão Fantasma |
-| Rei dos Mares | Raid Trono de Sal |
+| Rei dos Mares | Rei dos Mares (raid) |
+
+## Eventos
+
+Um por vez, a cada 8 minutos, com até 4 de duração.
+
+| Evento | Onde | Prêmio |
+| --- | --- | --- |
+| Abordagem | Praia do Naufrágio · Selva do Papagaio · Ilha do Tesouro · Ruínas de Atlan | 90 ouro, 220 XP e uma peça |
+| Mercante | Baía dos Corsários | 5 Runas de gelo (55 moedas) · Núcleo ancestral (280 moedas) · 10 Poções (85 moedas) |
+| Maré viva | Baía dos Corsários | 90 ouro, 220 XP e uma peça |
 
 ## Expedições
 
 | Expedição | Heróis | Ouro | XP | Entrada |
 | --- | --- | --- | --- | --- |
 | Galeão Fantasma | 1 a 5 | 140 | 420 | Cemitério de Galeões |
-| Trono de Sal · Rei dos Mares | 2 a 12 | 320 | 950 | Olho da Tormenta |
+| Rei dos Mares | 2 a 12 | 320 | 950 | Olho da Tormenta |
 
 ## Missões
 
@@ -102,4 +112,4 @@ Repouso, preparo e golpe de cada uma.
 1. Acrescente uma linha **no fim** da tabela `islands` em `isles.js`. O índice identifica criaturas, botes e tesouros.
 2. Ligue a ilha com uma linha em `ferries` ou `bars`.
 3. Se a criatura for nova, desenhe o corpo em `isles-art.js` com os três momentos: repouso (`act` 0), preparo (1) e golpe (2).
-4. Rode `node isles.test.mjs`. Ele acusa ilha isolada, ponto no mar e peça sem desenho.
+4. Rode `node isles.test.mjs`. Ele acusa lugar isolado, ponto fora da terra e peça sem desenho.

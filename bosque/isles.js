@@ -100,11 +100,11 @@ function folkAt(n,t){
  return {...place(spots,t),isDay}
 }
 const quests=[
- {id:'terra',title:'Terra à vista',text:'Converse com Tibor, Inês e o Velho Brasa na Baía.',goal:3,gold:60,xp:90},
+ {id:'terra',title:'Terra à vista',text:'Converse com Tibor, Inês e o Velho Brasa na Baía.',goal:3,gold:60,xp:90,talk:['tibor','inês','brasa']},
  {id:'praia',title:'Praia limpa',text:'Derrote 8 Saqueadores de praia na Praia do Naufrágio. Há um bote para lá no lado leste.',goal:8,gold:120,xp:260,kill:'Saqueador de praia'},
- {id:'mapa',title:'Pedaços do mapa',text:'Desenterre 3 tesouros. Procure o X no chão das ilhas.',goal:3,gold:180,xp:420},
- {id:'sino',title:'O sino do galeão',text:'Conclua o Galeão Fantasma, no Cemitério de Galeões.',goal:1,gold:300,xp:800},
- {id:'trono',title:'O trono de sal',text:'Vença o Rei dos Mares com um grupo, no Olho da Tormenta.',goal:1,gold:500,xp:1600}
+ {id:'mapa',title:'Pedaços do mapa',text:'Desenterre 3 tesouros. Procure o X no chão das ilhas.',goal:3,gold:180,xp:420,digs:true},
+ {id:'sino',title:'O sino do galeão',text:'Conclua o Galeão Fantasma, no Cemitério de Galeões.',goal:1,gold:300,xp:800,done:'galeao'},
+ {id:'trono',title:'O trono de sal',text:'Vença o Rei dos Mares com um grupo, no Olho da Tormenta.',goal:1,gold:500,xp:1600,done:'trono'}
 ]
 const treasures=[[1,.9,.55],[2,2.6,.6],[3,.3,.55],[4,3.6,.6],[5,1.8,.6],[6,5.1,.55],[7,4.2,.55],[9,2.4,.55],[9,5.4,.5],[10,.7,.6]].map(([z,a,k],i)=>({i,isle:z,x:Math.round(islands[z].x+islands[z].rx*k*Math.cos(a)),y:Math.round(islands[z].y+islands[z].ry*k*Math.sin(a))}))
 const ships=[
@@ -113,6 +113,18 @@ const ships=[
 ]
 const gates={galeao:{isle:8,x:islands[8].x-40,y:islands[8].y-70},trono:{isle:11,x:islands[11].x+30,y:islands[11].y-60}}
 const LEVEL=15,CROSSING=24000
+// A cada 8 minutos começa um evento, na ordem da lista. Quem ajuda recebe o prêmio.
+const prize={gold:90,xp:220,rank:3}
+const events=[
+ {kind:'abordagem',label:'ABORDAGEM',note:'Abordagem em ',isles:[1,2,9,6],spawn:'invasor',many:6,tier:4,element:0,boss:'cobre',call:z=>'⚓ Abordagem! Barba de Cobre desembarcou em '+z.name+'.',gone:'⚓ Os corsários zarparam com o que roubaram.',win:'⚓ Barba de Cobre foi derrotado!',prize},
+ {kind:'mercador',label:'MERCANTE',note:'Mercante na ',isles:[0],trade:true,call:()=>'⚓ Um navio mercante atracou na Baía dos Corsários. Fale com Zuca.'},
+ {kind:'mare',label:'MARÉ VIVA',note:'Maré viva na ',isles:[0],spawn:'mareante',many:9,tier:3,element:2,call:()=>'⚓ Maré viva! Caranguejos invadiram a Baía dos Corsários.',gone:'⚓ A maré baixou na Baía dos Corsários.',win:'⚓ A Baía está salva!',prize}
+]
+const trades=[
+ {name:'5 Runas de gelo',price:55,give:[[8,5]]},
+ {name:'Núcleo ancestral',price:280,give:[[16,1]]},
+ {name:'10 Poções',price:85,give:[[6,10]]}
+]
 // Convés e salas das expedições.
 const deckOpen=(x,y)=>Math.abs(x)<205&&Math.abs(y)<(x>120?58-(x-120)*.55:58)-4&&!(Math.abs(x+20)<11&&Math.abs(y)<9)
 const halls=[
@@ -121,7 +133,13 @@ const halls=[
  {name:'Cabine do Capitão',open:(x,y)=>(x/235)**2+(y/130)**2<1},
  {name:'Trono de Sal',open:(x,y)=>(x/330)**2+(y/200)**2<1&&y>-128}
 ]
-rules.isles={room:ROOM,deck:DECK,expedition:EXPEDITION,level:LEVEL,crossing:CROSSING,islands,creatures,giants,ferries,bars,pier,buildings,folk,folkAt,quests,treasures,ships,gates,halls,day:DAY,
+rules.isles={index:0,key:'ilhas',tag:'mar',name:'Arquipélago Corsário',mark:'⚓',room:ROOM,events,trades,
+ dock:{x:40,y:262,reach:75,land:[40,300],captain:'Capitã Maré',guard:270},lairs:{onda:[-90,70]},
+ refuse:'O Arquipélago mastiga novatos.',work:'Sem moedas? Então segure o esfregão.',
+ giver:'moreia',giverHint:'Dona Moreia entrega as recompensas, na taverna.',merchant:'zuca',merchantHint:'Fale com Zuca no mercado.',
+ dig:{near:'Chegue mais perto do X.',again:'Só sobrou o buraco.',found:'Tesouro!',verb:'Cavar'},
+ // Nomes dos campos gravados no herói.
+ save:{tale:'isleTale',digs:'digs',buy:'isleBuy',title:'seaTitle'},title:'Lobo do Mar',haven:{i:'corsaria',name:'Baía dos Corsários',x:0,y:0,radius:330},deck:DECK,expedition:EXPEDITION,level:LEVEL,crossing:CROSSING,islands,creatures,giants,ferries,bars,pier,buildings,folk,folkAt,quests,treasures,ships,gates,halls,day:DAY,
  port:{x:20,y:60},
  shore,edge,on,
  at(x,y){return islands.find(z=>on(z,x,y))||null},
@@ -132,14 +150,20 @@ rules.isles={room:ROOM,deck:DECK,expedition:EXPEDITION,level:LEVEL,crossing:CROS
  },
  deckOpen
 }
-// Mar, convés e expedições: só se entra e só se sai de barco.
-rules.atSea=room=>room>=ROOM&&room<DECK+ships.length*2||room>=EXPEDITION
-rules.roomName=room=>room===ROOM?'Arquipélago Corsário':room>=DECK&&room<DECK+ships.length*2?ships[(room-DECK)>>1].name:null
+// ---- Continentes alcançados de navio. Cada um é um "reino" com a mesma estrutura.
+rules.realms=[rules.isles]
+rules.realmTools={edge,on,shore,segment,folkAt,DAY,EXPEDITION}
+const decks=r=>r.ships.length*2,holds=(r,room)=>room===r.room||room>=r.deck&&room<r.deck+decks(r)
+// Salas de expedição alternam entre os reinos: o resto por 4 diz de qual são.
+rules.realm=room=>room>=EXPEDITION?rules.realms[room%4]||null:rules.realms.find(r=>holds(r,room))||null
+rules.atSea=room=>room>=EXPEDITION||!!rules.realm(room)
+rules.inRealm=room=>rules.realms.some(r=>r.room===room)
+rules.roomName=room=>{const r=room<EXPEDITION&&rules.realm(room);return r?room===r.room?r.name:r.ships[(room-r.deck)>>1].name:null}
 const riding=rules.riding
-rules.riding=p=>riding(p)||rules.mounts.includes(p.mount)&&p.room===ROOM&&!p.rowing
+rules.riding=p=>riding(p)||rules.mounts.includes(p.mount)&&rules.inRealm(p.room)&&!p.rowing
 const affinity=rules.affinity
 rules.affinity=m=>m.element??affinity(m)
-// A Baía oferece o mesmo que uma vila: descanso, boas-vindas e feira.
-const village=rules.villageAt,bay={i:'corsaria',name:'Baía dos Corsários',x:0,y:0,radius:330}
-rules.villageAt=p=>p.room===ROOM?(Math.hypot(p.x,p.y)<bay.radius&&!p.rowing?bay:null):village(p)
+// O porto de cada reino oferece o mesmo que uma vila: descanso, boas-vindas e feira.
+const village=rules.villageAt
+rules.villageAt=p=>{const r=rules.realms.find(r=>r.room===p.room);return r?(Math.hypot(p.x-r.haven.x,p.y-r.haven.y)<r.haven.radius&&!p.rowing?r.haven:null):village(p)}
 }

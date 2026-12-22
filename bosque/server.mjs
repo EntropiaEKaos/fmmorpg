@@ -25,7 +25,8 @@ import './attributes.js'
 import './grimoire.js'
 import './lands.js'
 import './isles.js'
-import {islesWorld,isIsle} from './isles.mjs'
+import './jade.js'
+import {realmsWorld,isIsle} from './isles.mjs'
 import {expeditions} from './expeditions.mjs'
 import {wardDamage} from './grimoire.mjs'
 import {elementalHit,clearMark,masteryEchoTarget} from './elements.mjs'
@@ -125,7 +126,7 @@ const quest=expeditions({players,mobs,stop,save:saveHero,earn,messages,damage(p,
  p.flash=t
  if(p.hp<=0)battle.down(p,t)
 }})
-const isles=islesWorld({players,mobs,nodes,messages,stop,save:saveHero,earn,expeditions:quest})
+const isles=realmsWorld({players,mobs,nodes,messages,stop,save:saveHero,earn,expeditions:quest})
 // Bichos do Atlas nunca mudam de região. Separá-los evita varrer o mundo a cada pedido.
 const herds=Map.groupBy(mobs.filter(m=>m.atlas!=null),m=>m.atlas),veins=Map.groupBy(nodes.filter(n=>n.atlas!=null),n=>n.atlas)
 const freeNodes=nodes.filter(n=>n.atlas==null&&n.isle==null),isleNodes=nodes.filter(n=>n.isle!=null)
@@ -166,7 +167,7 @@ function craft(p,i){
  return '+'+q+' '+rules.items[id]
 }
 function localMobs(p){
- const list=[...(roamers??=mobs.filter(a=>a.atlas==null&&a.isle==null)).filter(a=>same(p,a)),...(p.room===rules.isles.room?mobs.filter(a=>a.isle!=null&&same(p,a)&&dist(a,p)<900):[]),...nearby(p,herds),...lands.visible(p),...caravan.visible(p)],guardian=farol.boss(p)??lighthouseGuardian(p)
+ const list=[...(roamers??=mobs.filter(a=>a.atlas==null&&a.isle==null)).filter(a=>same(p,a)),...(rules.inRealm(p.room)?mobs.filter(a=>a.isle!=null&&same(p,a)&&dist(a,p)<900):[]),...nearby(p,herds),...lands.visible(p),...caravan.visible(p)],guardian=farol.boss(p)??lighthouseGuardian(p)
  if(guardian)list.push(guardian)
  const rootBoss=crypt.boss(p);if(rootBoss)list.push(rootBoss)
  if(!p.room&&!p.match)list.push(...ecos.visible())
@@ -418,7 +419,7 @@ async function syncHero(req,res,body){
   action=null;sight.touch();roamers=null
  }
  if(rules.atSea(p.room)){
-  if(recall||action&&['queue','road','travel','visit','atlas','launch','cross'].includes(action.op)){recall=false;action=null;note='Do Arquipélago só se sai de barco. Fale com a Capitã Maré no cais.'}
+  if(recall||action&&['queue','road','travel','visit','atlas','launch','cross'].includes(action.op)){recall=false;action=null;note='Daqui só se sai de barco. Fale com a capitania no cais.'}
  }else if(p.room>=CRYPT_START){
   if(recall||action&&!['cryptLeave','cryptRoot'].includes(action.op)){action=null;note='Saia pelo painel da Cripta antes de viajar ou interagir.'}
   recall=false;recipe=null
@@ -510,7 +511,7 @@ async function syncHero(req,res,body){
  const castingNote=castNote(p)
  // Um comando muda o mundo no meio do ciclo. Só andar pode reaproveitar a vista.
  if(create||shot||rite!=null||k!=null||action||recipe!=null||release||recall||communityRequest?.action||!bases.has(p)){sight.touch();roamers=null}
- reply(res,p,{token,id:p.id,war:lands.view(p),echoMap:ecos.markers(p),ecos:ecoView===true?ecos.menu(p,p.last).cards:undefined,estate,collection:collectionView(p),note:note||castingNote,casting:casting(p),walkers:walkerView(p,p.last),story:storyView(p),survey:surveyView(p),lighthouse:lighthouseView(p),crypt:crypt.view(p,p.last),isle:isles.view(p,p.last),farol:farol.view(p,p.last),caravan:caravan.view(p,p.last),adventure:adventures.view(p,p.last),wanted:[...players.values()].filter(a=>a.bounty).map(a=>[a.name,a.bounty]),players:[...players.values()].filter(a=>a===p||same(p,a)&&(p.room||dist(p,a)<HERO_SIGHT||p.squad&&a.squad===p.squad)).map(a=>a===p?a:sight.hero(a,p.last)),front:expansion.view(p,now()),nodes:[...(p.room===rules.isles.room?isleNodes.filter(a=>same(p,a)&&dist(a,p)<900):freeNodes.filter(a=>same(p,a))),...nearby(p,veins)],mobs:localMobs(p),messages,now:now(),realm:world.view(p,p.last,market!==false),...(communityRequest||msg!=null?{community:community.view(p,p.last,communityRequest?.find)}:{})},seen)
+ reply(res,p,{token,id:p.id,war:lands.view(p),echoMap:ecos.markers(p),ecos:ecoView===true?ecos.menu(p,p.last).cards:undefined,estate,collection:collectionView(p),note:note||castingNote,casting:casting(p),walkers:walkerView(p,p.last),story:storyView(p),survey:surveyView(p),lighthouse:lighthouseView(p),crypt:crypt.view(p,p.last),isle:isles.view(p,p.last),farol:farol.view(p,p.last),caravan:caravan.view(p,p.last),adventure:adventures.view(p,p.last),wanted:[...players.values()].filter(a=>a.bounty).map(a=>[a.name,a.bounty]),players:[...players.values()].filter(a=>a===p||same(p,a)&&(p.room||dist(p,a)<HERO_SIGHT||p.squad&&a.squad===p.squad)).map(a=>a===p?a:sight.hero(a,p.last)),front:expansion.view(p,now()),nodes:[...(rules.inRealm(p.room)?isleNodes.filter(a=>same(p,a)&&dist(a,p)<900):freeNodes.filter(a=>same(p,a))),...nearby(p,veins)],mobs:localMobs(p),messages,now:now(),realm:world.view(p,p.last,market!==false),...(communityRequest||msg!=null?{community:community.view(p,p.last,communityRequest?.find)}:{})},seen)
 }
 http.createServer(async(req,res)=>{
  if(closing)return unavailable(res)
@@ -520,7 +521,7 @@ http.createServer(async(req,res)=>{
  if(url==='/staff')return accept(req,res,url,8000,body=>team.endpoint(req,res,body))
  if(url==='/account'&&req.method==='POST')return accept(req,res,url,3000,body=>account(req,res,body))
  if(url==='/sync'&&req.method==='POST')return accept(req,res,url,2048,body=>syncHero(req,res,body))
- let file={'/delta.js':'delta.js','/walk-motion.js':'walk-motion.js','/lands.js':'lands.js','/lands-art.js':'lands-art.js','/lands-scene.js':'lands-scene.js','/lands-draw.js':'lands-draw.js','/isles.js':'isles.js','/isles-art.js':'isles-art.js','/isles-draw.js':'isles-draw.js','/capitals.js':'capitals.js','/atlas.js':'atlas.js','/crypt-ui.js':'crypt-ui.js','/vigilia-ui.js':'vigilia-ui.js','/caravan-ui.js':'caravan-ui.js','/wanderers.js':'wanderers.js','/ride-motion.js':'ride-motion.js','/inventory-ui.js':'inventory-ui.js','/inventory.css':'inventory.css','/grimoire.js':'grimoire.js','/grimoire-ui.js':'grimoire-ui.js','/grimoire.css':'grimoire.css','/community.js':'community.js','/community.css':'community.css','/mounts.png':'mounts.png','/mounts.js':'mounts.js','/camera.js':'camera.js','/story.js':'story.js','/adventure.js':'adventure.js','/codex.js':'codex.js','/studio.js':'studio.js','/admin':'admin.html','/admin.js':'admin.js','/rites.js':'rites.js','/attributes.js':'attributes.js','/subclasses.js':'subclasses.js','/support.js':'support.js','/support.css':'support.css','/journal.js':'journal.js','/finish.js':'finish.js','/finish.css':'finish.css','/awakening.js':'awakening.js','/play.js':'play.js','/life.js':'life.js','/realm.js':'realm.js','/':'index.html','/game.js':'game.js','/rules.js':'rules.js','/ui.css':'ui.css','/companhias-ui.js':'companhias-ui.js','/collections-ui.js':'collections-ui.js','/mural-ui.js':'mural-ui.js'}[url]
+ let file={'/delta.js':'delta.js','/walk-motion.js':'walk-motion.js','/lands.js':'lands.js','/lands-art.js':'lands-art.js','/lands-scene.js':'lands-scene.js','/lands-draw.js':'lands-draw.js','/isles.js':'isles.js','/jade.js':'jade.js','/jade-art.js':'jade-art.js','/jade-draw.js':'jade-draw.js','/isles-art.js':'isles-art.js','/isles-draw.js':'isles-draw.js','/capitals.js':'capitals.js','/atlas.js':'atlas.js','/crypt-ui.js':'crypt-ui.js','/vigilia-ui.js':'vigilia-ui.js','/caravan-ui.js':'caravan-ui.js','/wanderers.js':'wanderers.js','/ride-motion.js':'ride-motion.js','/inventory-ui.js':'inventory-ui.js','/inventory.css':'inventory.css','/grimoire.js':'grimoire.js','/grimoire-ui.js':'grimoire-ui.js','/grimoire.css':'grimoire.css','/community.js':'community.js','/community.css':'community.css','/mounts.png':'mounts.png','/mounts.js':'mounts.js','/camera.js':'camera.js','/story.js':'story.js','/adventure.js':'adventure.js','/codex.js':'codex.js','/studio.js':'studio.js','/admin':'admin.html','/admin.js':'admin.js','/rites.js':'rites.js','/attributes.js':'attributes.js','/subclasses.js':'subclasses.js','/support.js':'support.js','/support.css':'support.css','/journal.js':'journal.js','/finish.js':'finish.js','/finish.css':'finish.css','/awakening.js':'awakening.js','/play.js':'play.js','/life.js':'life.js','/realm.js':'realm.js','/':'index.html','/game.js':'game.js','/rules.js':'rules.js','/ui.css':'ui.css','/companhias-ui.js':'companhias-ui.js','/collections-ui.js':'collections-ui.js','/mural-ui.js':'mural-ui.js'}[url]
  if(!file){res.writeHead(404);res.end();return}
  res.setHeader('Content-Type',file.endsWith('png')?'image/png':file.endsWith('js')?'text/javascript':file.endsWith('css')?'text/css':'text/html; charset=utf-8');fs.createReadStream(path.join(root,file)).on('error',error=>{report('arquivo '+file,error);if(!res.headersSent)res.writeHead(500);res.end()}).pipe(res)
 }).listen(Number(process.env.PORT)||3000)

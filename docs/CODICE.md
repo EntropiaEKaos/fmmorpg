@@ -2,6 +2,46 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
+## 21/12/2026 · Império de Jade
+
+**Um continente de 12 regiões, 25 criaturas, 10 chefes, uma torre e uma raid**, a partir do nível 30. Só se chega de navio.
+
+![Porto de Lótus, de dia e à noite](imagens/jade-porto.jpg)
+
+**Embarcar.** Mestre Han espera na Baía dos Corsários (90 moedas) e a Capitã Hana, em Ondália (110). A travessia dura 30 s, no convés de um junco, entre montanhas de pedra que saem da névoa.
+
+**A terra.** Um rio com quatro pontes corta o império, e a **Grande Muralha** separa o norte. Só se passa pelos três portões. No mapa (**M**), o botão **Caminhar** leva você pelas pontes e pelos portões até a região escolhida.
+
+![Quatro regiões](imagens/jade-regioes.jpg)
+
+**Um mundo que se mexe.** De dia há pipas, treino no dojo, barcas no rio, búfalos, pandas e cervos que se afastam de você. À noite as lanternas acendem, o porto faz a dança do dragão e há fogos no céu. De vez em quando, um dragão atravessa o mapa.
+
+**Eventos.** Um a cada 8 minutos:
+
+- **Festival das Lanternas**: solte as oito lanternas espalhadas pelo porto. Vale 140 ouro, 700 XP e uma peça.
+- **Clã das Sombras**: ninjas e o Mestre das Sombras cercam uma região.
+- **Caravana da Seda**: Lian vende raridades, uma compra por visita.
+- **Noite dos Jiangshi**: mortos saltadores atacam o porto.
+
+Quem ajuda contra as Sombras ou os Jiangshi recebe 180 ouro, 900 XP e uma peça.
+
+**Torre de Jade.** Masmorra para 1 a 5 heróis, na Cidade Proibida. São quatro andares:
+
+1. **Salão dos Guerreiros**: o Leão de Jade investe em linha reta e para onde a linha termina.
+2. **Jardim dos Espelhos**: as lanternas acendem em uma ordem; repita pisando nelas. São três rodadas, cada vez mais longas.
+3. **Dojo do Equilíbrio**: Yin e Yang se levantam um ao outro. Derrube os dois em até 10 s.
+4. **Trono da Raposa**: ela se divide em quatro. Só a verdadeira tem sombra, e as falsas explodem.
+
+**Tianlong, o Dragão Celeste.** Raid para 2 a 12 heróis, nos Picos do Dragão. Alguém do grupo precisa ter vencido a Torre. São quatro fases: sopro em leque, tempestade com olhos seguros, raios que giram e fúria.
+
+![Trono da Raposa e Céu do Dragão](imagens/jade-expedicoes.jpg)
+
+O primeiro prêmio do dia de cada expedição vale integral e inclui uma peça; os seguintes valem 35%.
+
+**Missões e sinos.** Senhora Mei entrega seis missões e, no fim, o título **Amigo do Dragão** (❖ no nome). Há doze sinos de oração para tocar.
+
+As tabelas estão em [Império de Jade](IMPERIO-DE-JADE.md).
+
 ## 21/12/2026 · Arquipélago Corsário
 
 **12 ilhas, 25 criaturas, 9 chefes, uma masmorra e uma raid**, a partir do nível 15. Só se chega de navio.

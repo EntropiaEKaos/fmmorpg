@@ -1,34 +1,30 @@
-// Servidor do Arquipélago: viagens, botes, bichos que vagam e perseguem, eventos, missões e tesouros.
+// Servidor dos reinos do mar: viagens, botes, bichos que vagam e perseguem, eventos, missões e achados.
+// Um mundo por reino. Os dados vêm de isles.js e jade.js.
 import './rules.js'
 import {drop} from './frontier.mjs'
-const S=()=>rules.isles
 // Índices vêm do navegador: só vale inteiro que exista na lista.
 const pick=(list,i)=>Number.isInteger(i)?list[i]:undefined
 const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
 const SLOT=480000,OPEN=240000
-const ops=['sail','sailSkip','row','isleTalk','isleQuest','isleDig','isleTrade','expStart','expLeave']
+const ops=['sail','sailSkip','row','isleTalk','isleQuest','isleDig','isleTrade','isleLight','expStart','expLeave']
 export const isIsle=op=>ops.includes(op)
-export const trades=[
- {id:0,name:'5 Runas de gelo',price:55,give:[[8,5]]},
- {id:1,name:'Núcleo ancestral',price:280,give:[[16,1]]},
- {id:2,name:'10 Poções',price:85,give:[[6,10]]}
-]
-export function eventAt(t){
- const slot=Math.floor(t/SLOT),into=t-slot*SLOT
+export function eventAt(t,R=rules.isles){
+ const slot=Math.floor(t/SLOT),into=t-slot*SLOT,n=R.events.length
  if(into>=OPEN)return null
- const kind=['abordagem','mercador','mare'][slot%3]
- return {slot,kind,end:slot*SLOT+OPEN,isle:kind==='abordagem'?[1,2,9,6][Math.floor(slot/3)%4]:0}
+ const cfg=R.events[slot%n]
+ return {slot,kind:cfg.kind,cfg,end:slot*SLOT+OPEN,isle:cfg.isles[Math.floor(slot/n)%cfg.isles.length]}
 }
-export function islesWorld({players,mobs,nodes,messages,stop,save,earn,expeditions,random=Math.random}){
- const {room,islands,creatures,giants,ferries,ships,folk,folkAt,quests,treasures,port}=S()
+export function islesWorld({players,mobs,nodes,messages,stop,save,earn,expeditions,random=Math.random},R=rules.isles){
+ const S=()=>R,F=R.save
+ const {room,islands,creatures,giants,ferries,ships,folk,folkAt,quests,treasures,port,trades,dock}=R
  const herd=[],event={slot:-1,ids:[]}
  function creature(key,x,y,z,extra={}){
   const giant=giants[key],def=giant||creatures[key],tier=z.tier||3
-  const m={id:'mar-'+z.i+'-'+(extra.tag??key)+'-'+(extra.n??0),room,isle:z.i,sea:key,giant:!!giant,colossus:!!giant,label:def[0],x,y,home:[x,y],tier:3,elite:!!giant,element:z.element,
+  const m={id:R.tag+'-'+z.i+'-'+(extra.tag??key)+'-'+(extra.n??0),room,isle:z.i,sea:key,giant:!!giant,colossus:!!giant,label:def[0],x,y,home:[x,y],tier:3,elite:!!giant,element:z.element,
    xp:tier*(giant?190:26),gold:tier*(giant?46:6),power:(giant?18:12)+5*tier,reach:giant?60:34,
    strike:giant?{range:150,radius:78,wind:1700,every:5200}:{range:def[4]||50,radius:def[4]?28:32,wind:1000,every:3200+(extra.n||0)*170},
    roam:giant?40:70,speed:giant?2.1:3.5+(extra.n||0)%3*.4,back:giant?150000:26000}
-  m.h=m.max=tier*(giant?900:125);if(extra.event)m.event=extra.event
+  m.h=m.max=tier*(giant?900:125);if(extra.event!=null)m.event=extra.event
   return m
  }
  for(const z of islands){
@@ -41,25 +37,27 @@ export function islesWorld({players,mobs,nodes,messages,stop,save,earn,expeditio
     }
    }
   })
-  if(z.colossus)herd.push(creature(z.colossus,z.x+(z.i===11?-90:0),z.y+(z.i===11?70:20),z))
-  if(z.i)for(let n=0;n<4;n++){const a=n*1.571+z.seed*2;nodes.push({id:'mar-no-'+z.i+'-'+n,isle:z.i,room,x:Math.round(z.x+z.rx*.68*Math.cos(a)),y:Math.round(z.y+z.ry*.68*Math.sin(a)),type:[0,1,2,3][(n+z.i)%4],ready:0})}
+  if(z.colossus){const [u,v]=R.lairs[z.colossus]||[0,20];herd.push(creature(z.colossus,z.x+u,z.y+v,z))}
+  if(z.i)for(let n=0;n<4;n++){const a=n*1.571+z.seed*2;let k=0,x,y;do{const q=a+k*.17,r=.68-k%4*.08;x=Math.round(z.x+z.rx*r*Math.cos(q));y=Math.round(z.y+z.ry*r*Math.sin(q))}while(!R.open(x,y)&&++k<40);nodes.push({id:R.tag+'-no-'+z.i+'-'+n,isle:z.i,room,x,y,type:[0,1,2,3][(n+z.i)%4],ready:0})}
  }
  mobs.push(...herd)
  // ---- Comportamento. Só pensa quem tem jogador por perto.
  let thought=0
  function minds(t){
   if(t-thought<100)return
+  const people=[...players.values()].filter(p=>p.room===room&&!p.down&&!p.out)
+  if(!people.length&&t-thought<1000)return
   thought=t
-  const people=[...players.values()].filter(p=>p.room===room&&!p.down&&!p.out),around=mobs.filter(m=>m.room===room&&m.isle!=null)
+  const around=mobs.filter(m=>m.room===room&&m.isle!=null)
   for(const m of around){
    if(m.h<=0){
-    if(m.respawn===Infinity&&!m.event){m.respawn=t+m.back;[m.x,m.y]=m.home;m.goal=null;m.prey=null}
+    if(m.respawn===Infinity&&m.event==null){m.respawn=t+m.back;[m.x,m.y]=m.home;m.goal=null;m.prey=null}
     continue
    }
    if(m.root>t||m.blast)continue
    const close=people.filter(p=>d(p,m)<700)
    if(!close.length){if(m.h<m.max&&m.x===m.home[0])m.h=m.max;continue}
-   const fromHome=Math.hypot(m.x-m.home[0],m.y-m.home[1]),leash=m.event?900:m.giant?240:280
+   const fromHome=Math.hypot(m.x-m.home[0],m.y-m.home[1]),leash=m.event!=null?900:m.giant?240:280
    let prey=m.prey&&close.find(p=>p.id===m.prey&&!p.rowing&&d(p,m)<260)
    if(!prey||fromHome>leash){prey=null;m.prey=null}
    if(!prey&&fromHome<leash*.8&&!m.tired){
@@ -84,39 +82,40 @@ export function islesWorld({players,mobs,nodes,messages,stop,save,earn,expeditio
  }
  // ---- Eventos: a cada 8 minutos, algo acontece durante 4.
  function drive(t){
-  const e=eventAt(t)
+  const e=eventAt(t,R)
   if(event.slot!==-1&&(!e||e.slot!==event.slot)){
-   for(let i=mobs.length-1;i>=0;i--)if(mobs[i].event===event.slot)mobs.splice(i,1)
-   if(event.kind!=='mercador'&&!event.done)messages.push('⚓ '+(event.kind==='mare'?'A maré baixou na Baía dos Corsários.':'Os corsários zarparam com o que roubaram.'))
+   for(let i=mobs.length-1;i>=0;i--)if(mobs[i].event===event.slot&&mobs[i].room===room)mobs.splice(i,1)
+   if(event.cfg.gone&&!event.done)messages.push(event.cfg.gone)
    event.slot=-1
   }
   if(!e)return
+  const cfg=e.cfg
   if(event.slot!==e.slot){
    Object.assign(event,e,{done:false,helpers:new Set()})
-   const z=islands[e.isle]
-   if(e.kind==='mercador')messages.push('⚓ Um navio mercante atracou na Baía dos Corsários. Fale com Zuca.')
-   else{
-    const many=e.kind==='mare'?9:6
-    for(let n=0;n<many;n++){const [x,y]=S().shore(z,n*6.283/many+.3,.78);if(S().open(x,y)&&Math.hypot(x-40,y-270)>150)mobs.push(creature(e.kind==='mare'?'mareante':'invasor',x,y,{...z,tier:e.kind==='mare'?3:4,element:e.kind==='mare'?2:0},{tag:'evento'+e.slot,n,event:e.slot}))}
-    if(e.kind==='abordagem')mobs.push(creature('cobre',z.x,z.y+40,{...z,tier:4,element:0},{tag:'evento'+e.slot,n:99,event:e.slot}))
-    messages.push(e.kind==='mare'?'⚓ Maré viva! Caranguejos invadiram a Baía dos Corsários.':'⚓ Abordagem! Barba de Cobre desembarcou em '+z.name+'.')
+   const z=islands[e.isle],mark={tag:'evento'+e.slot,event:e.slot},place={...z,tier:cfg.tier,element:cfg.element}
+   for(let n=0;n<(cfg.many||0);n++){
+    const a=n*6.283/cfg.many+.3;let k=.78,x,y
+    do{x=Math.round(z.x+z.rx*k*Math.cos(a));y=Math.round(z.y+z.ry*k*Math.sin(a));k-=.08}while(!R.open(x,y)&&k>.2)
+    if(R.open(x,y)&&Math.hypot(x-dock.x,y-dock.guard)>150)mobs.push(creature(cfg.spawn,x,y,place,{...mark,n}))
    }
+   if(cfg.boss)mobs.push(creature(cfg.boss,z.x,z.y+40,place,{...mark,n:99}))
+   messages.push(cfg.call(z))
   }
-  if(event.done||e.kind==='mercador')return
-  const crew=mobs.filter(m=>m.event===e.slot)
+  if(event.done||!cfg.spawn)return
+  const crew=mobs.filter(m=>m.event===e.slot&&m.room===room)
   for(const m of crew)if(m.contributors)for(const id of Object.keys(m.contributors))event.helpers.add(id)
   for(const p of players.values())if(p.room===room&&crew.some(m=>m.h<=0&&d(p,m)<260||m.id===p.target))event.helpers.add(p.id)
   if(crew.length&&crew.every(m=>m.h<=0)){
-   event.done=true
-   for(const p of players.values())if(event.helpers.has(p.id)&&p.room===room){p.gold+=90;earn(p,220);drop(p,3);save(p)}
-   messages.push('⚓ '+(e.kind==='mare'?'A Baía está salva!':'Barba de Cobre foi derrotado!')+' Quem ajudou recebeu 90 ouro, 220 XP e uma peça.')
+   event.done=true;const {gold,xp,rank}=cfg.prize
+   for(const p of players.values())if(event.helpers.has(p.id)&&p.room===room){p.gold+=gold;earn(p,xp);drop(p,rank);save(p)}
+   messages.push(cfg.win+' Quem ajudou recebeu '+gold+' ouro, '+xp+' XP e uma peça.')
   }
  }
  // ---- Navios e botes.
  function land(p){
   const v=p.voyage
   delete p.voyage
-  if(!v||v.to==='mar'){p.room=room;p.x=p.gx=40;p.y=p.gy=300}
+  if(!v||v.to==='mar'){p.room=room;[p.x,p.y]=dock.land;p.gx=p.x;p.gy=p.y}
   else{const s=ships[v.ship]||ships[0];p.room=s.room;p.x=p.gx=s.x-4;p.y=p.gy=s.y+18}
   stop(p);save(p)
  }
@@ -133,15 +132,15 @@ export function islesWorld({players,mobs,nodes,messages,stop,save,earn,expeditio
  function sail(p,i,t){
   const s=pick(ships,i),home=p.room===room
   if(!s)return 'Destino desconhecido.'
-  if(home?Math.hypot(p.x-40,p.y-262)>75:p.room!==s.room||d(p,s)>62)return 'Fale com a capitania no cais.'
-  if(p.level<S().level)return s.captain+': “O Arquipélago mastiga novatos. Volte no nível '+S().level+'.”'
+  if(home?d(p,dock)>dock.reach:p.room!==s.room||d(p,s)>62)return 'Fale com a capitania no cais.'
+  if(p.level<S().level)return s.captain+': “'+R.refuse+' Volte no nível '+S().level+'.”'
   if(p.target&&t-Math.max(p.at||0,p.flash||0)<6000)return 'Ninguém embarca no meio de uma briga.'
   const work=p.gold<s.price
   // Ninguém fica preso na ilha por falta de moeda.
   if(work&&!home)return 'A passagem custa '+s.price+' moedas.'
   if(!work)p.gold-=s.price
   p.voyage={ship:i,to:home?'porto':'mar',start:t,end:t+S().crossing};p.room=S().deck+i*2+(home?1:0);p.queue=0;p.target=null;p.x=-90;p.y=20;stop(p);save(p)
-  return work?'Sem moedas? Então segure o esfregão. Bem-vindo ao '+s.name+'.':'Bem-vindo a bordo do '+s.name+'.'
+  return work?R.work+' Bem-vindo ao '+s.name+'.':'Bem-vindo a bordo do '+s.name+'.'
  }
  function row(p,i,t){
   const f=pick(ferries,i)
@@ -153,14 +152,14 @@ export function islesWorld({players,mobs,nodes,messages,stop,save,earn,expeditio
   return 'Remando para '+islands[back?f.a:f.b].name+'.'
  }
  // ---- Missões.
- const tale=p=>p.isleTale??={n:0,start:0,talk:[]}
+ const tale=p=>p[F.tale]??={n:0,start:0,talk:[]}
  function count(p){
   const s=tale(p),q=quests[s.n]
   if(!q)return 0
-  if(q.id==='terra')return s.talk.length
+  if(q.talk)return s.talk.length
   if(q.kill)return (p.book?.[q.kill]||0)-s.start
-  if(q.id==='mapa')return (p.digs||[]).length
-  return p.sea?.[q.id==='sino'?'galeao':'trono']?1:0
+  if(q.digs)return (p[F.digs]||[]).length
+  return p.sea?.[q.done]?1:0
  }
  const nearFolk=(p,id,t)=>{const n=folk.find(a=>a.id===id);if(!n||p.room!==room)return null;const at=folkAt(n,t);return d(p,at)<=70?n:null}
  function action(p,a,t){
@@ -169,47 +168,66 @@ export function islesWorld({players,mobs,nodes,messages,stop,save,earn,expeditio
   if(a.op==='sailSkip'){if(!p.voyage)return;land(p);return 'Você cochilou no porão e acordou no cais.'}
   if(a.op==='row')return row(p,a.i,t)
   if(a.op==='expStart')return expeditions.start(p,a.id,t)
-  if(a.op==='expLeave'){if(p.room<S().expedition)return;expeditions.leave(p,'Você saiu da expedição.');return 'De volta ao Arquipélago.'}
+  if(a.op==='expLeave'){if(p.room<S().expedition)return;expeditions.leave(p,'Você saiu da expedição.');return 'De volta: '+R.name+'.'}
   if(a.op==='isleTalk'){
    const n=nearFolk(p,a.id,t)
    if(!n)return 'Aproxime-se para conversar.'
    const s=tale(p)
-   if(quests[s.n]?.id==='terra'&&['tibor','inês','brasa'].includes(n.id)&&!s.talk.includes(n.id)){s.talk.push(n.id);save(p);return n.name+' vai lembrar do seu nome.'}
+   if(quests[s.n]?.talk?.includes(n.id)&&!s.talk.includes(n.id)){s.talk.push(n.id);save(p);return n.name+' vai lembrar do seu nome.'}
    return
   }
   if(a.op==='isleQuest'){
-   if(!nearFolk(p,'moreia',t))return 'Dona Moreia entrega as recompensas, na taverna.'
+   if(!nearFolk(p,R.giver,t))return R.giverHint
    const s=tale(p),q=quests[s.n]
    if(!q)return 'Você já é uma lenda por aqui.'
    if(count(p)<q.goal)return 'Ainda falta: '+q.text
    s.n++;s.start=quests[s.n]?.kill?p.book?.[quests[s.n].kill]||0:0
-   p.gold+=q.gold;earn(p,q.xp);if(!quests[s.n])p.seaTitle=true
-   save(p);return q.title+' · +'+q.gold+' ouro · +'+q.xp+' XP'+(p.seaTitle?' · Título Lobo do Mar':'')
+   p.gold+=q.gold;earn(p,q.xp);if(!quests[s.n])p[F.title]=true
+   save(p);return q.title+' · +'+q.gold+' ouro · +'+q.xp+' XP'+(p[F.title]?' · Título '+R.title:'')
   }
   if(a.op==='isleDig'){
    const spot=pick(treasures,a.i)
-   if(!spot||p.room!==room||d(p,spot)>34)return 'Chegue mais perto do X.'
-   const found=p.digs??=[]
-   if(found.includes(spot.i))return 'Só sobrou o buraco.'
+   if(!spot||p.room!==room||d(p,spot)>34)return R.dig.near
+   const found=p[F.digs]??=[]
+   if(found.includes(spot.i))return R.dig.again
    found.push(spot.i);const gold=35+islands[spot.isle].tier*12;p.gold+=gold;drop(p,islands[spot.isle].tier);save(p)
-   return 'Tesouro! +'+gold+' ouro e uma peça de equipamento.'
+   return R.dig.found+' +'+gold+' ouro e uma peça de equipamento.'
   }
   if(a.op==='isleTrade'){
-   const e=eventAt(t),x=pick(trades,a.i)
-   if(e?.kind!=='mercador')return 'O mercante não está no porto.'
-   if(!x||!nearFolk(p,'zuca',t))return 'Fale com Zuca no mercado.'
-   if(p.isleBuy===e.slot)return 'Uma compra por visita do mercante.'
+   const e=eventAt(t,R),x=pick(trades,a.i)
+   if(!e?.cfg.trade)return 'O mercante não está no porto.'
+   if(!x||!nearFolk(p,R.merchant,t))return R.merchantHint
+   if(p[F.buy]===e.slot)return 'Uma compra por visita do mercante.'
    if(p.gold<x.price)return 'Ouro insuficiente.'
-   p.gold-=x.price;for(const [i,n] of x.give)p.bag[i]+=n;p.isleBuy=e.slot;save(p);return 'Negócio fechado · '+x.name
+   p.gold-=x.price;for(const [i,n] of x.give)p.bag[i]+=n;p[F.buy]=e.slot;save(p);return 'Negócio fechado · '+x.name
+  }
+  if(a.op==='isleLight'){
+   const e=eventAt(t,R),list=e?.cfg.lights?R.lightsAt(e.slot):[],light=pick(list,a.i)
+   if(!light||p.room!==room||d(p,light)>40)return 'Chegue mais perto da lanterna.'
+   const mine=p[F.lights]?.slot===e.slot?p[F.lights]:p[F.lights]={slot:e.slot,got:[]}
+   if(mine.got.includes(a.i))return 'Esta você já soltou.'
+   mine.got.push(a.i);const all=mine.got.length===list.length,{gold,xp,rank}=e.cfg.prize
+   if(all){p.gold+=gold;earn(p,xp);drop(p,rank)}
+   save(p);return all?'Todas no céu! +'+gold+' ouro · +'+xp+' XP · 1 peça':'Lanterna solta · '+mine.got.length+'/'+list.length
   }
  }
  function view(p,t){
-  const s=p.isleTale||{n:0,talk:[]},q=quests[s.n],e=eventAt(t)
-  return {voyage:p.voyage||null,rowing:!!p.rowing,tale:{n:s.n,talk:s.talk,count:q?Math.min(q.goal,Math.max(0,count(p))):0},digs:p.digs||[],done:{galeao:p.sea?.galeao||0,trono:p.sea?.trono||0},last:p.seaLast||null,
-   event:e&&{kind:e.kind,isle:e.isle,end:e.end,done:event.slot===e.slot&&event.done},bought:!!e&&p.isleBuy===e.slot,run:expeditions.view(p,t)}
+  const s=p[F.tale]||{n:0,talk:[]},q=quests[s.n],e=eventAt(t,R)
+  return {realm:R.index,voyage:p.voyage||null,rowing:!!p.rowing,tale:{n:s.n,talk:s.talk,count:q?Math.min(q.goal,Math.max(0,count(p))):0},digs:p[F.digs]||[],done:p.sea||{},lights:e&&p[F.lights]?.slot===e.slot?p[F.lights].got:[],last:p.seaLast||null,
+   event:e&&{kind:e.kind,isle:e.isle,end:e.end,done:event.slot===e.slot&&event.done},slot:e?.slot,bought:!!e&&p[F.buy]===e.slot,run:expeditions.view(p,t)}
  }
- return {tick(t){minds(t);drive(t);expeditions.tick(t)},step,action,view,land,herd,
+ return {tick(t){minds(t);drive(t);if(!R.index)expeditions.tick(t)},step,action,view,land,herd,
   open(p,x,y){return p.room===room?S().open(x,y):p.room<S().expedition?S().deckOpen(x,y):expeditions.open(p,x,y)},
-  // Quem cai no mar acorda na Baía.
+  // Quem cai acorda no porto do reino.
   wake(p){delete p.rowing;delete p.voyage;p.room=room;p.x=port.x;p.y=port.y}}
+}
+// Todos os reinos de uma vez: cada pedido vai para o reino onde o herói está.
+export function realmsWorld(options){
+ const worlds=rules.realms.map(R=>islesWorld(options,R)),at=room=>worlds[rules.realm(room)?.index]
+ return {worlds,
+  tick(t){for(const w of worlds)w.tick(t)},
+  step:(p,t)=>at(p.room)?.step(p,t)||false,
+  // O embarque diz para qual reino; o resto acontece onde o herói já está.
+  action(p,a,t){const w=a.op==='sail'?worlds[Number.isInteger(a.r)?a.r:0]:at(p.room)||worlds[0];return w?w.action(p,a,t):'Destino desconhecido.'},
+  view:(p,t)=>(at(p.room)||worlds[0]).view(p,t),open:(p,x,y)=>!!at(p.room)?.open(p,x,y),wake(p){(at(p.room)||worlds[0]).wake(p)}}
 }

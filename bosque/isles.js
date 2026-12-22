@@ -157,6 +157,8 @@ rules.realmTools={edge,on,shore,segment,folkAt,DAY,EXPEDITION}
 const decks=r=>r.ships.length*2,holds=(r,room)=>room===r.room||room>=r.deck&&room<r.deck+decks(r)
 // Salas de expedição alternam entre os reinos: o resto por 4 diz de qual são.
 rules.realm=room=>room>=EXPEDITION?rules.realms[room%4]||null:rules.realms.find(r=>holds(r,room))||null
+// Ligações a pé com o mundo aberto: uma passagem só, ou várias bocas.
+rules.doors=R=>R.mouths||(R.passage?[{...R.passage,i:0,name:R.name,level:R.level}]:[])
 rules.atSea=room=>room>=EXPEDITION||!!rules.realm(room)
 rules.inRealm=room=>rules.realms.some(r=>r.room===room)
 rules.roomName=room=>{const r=room<EXPEDITION&&rules.realm(room);return r?room===r.room?r.name:r.ships[(room-r.deck)>>1].name:null}

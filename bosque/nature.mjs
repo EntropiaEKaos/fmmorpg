@@ -56,7 +56,8 @@ export function nature({data,players,mobs,herds,fauna,messages,earn,save,random=
  function send(a,n){
   const {g,q}=a,v=g.zone.village,side=random()*6.283
   for(let i=0;i<n;i++){
-   const w=side+(i-(n-1)/2)*.3,x=Math.round(v.x+340*Math.cos(w)),y=Math.round(v.y+320*Math.sin(w)),h=Math.ceil(g.tier*62*1.05),id=a.born++
+   let w=side+(i-(n-1)/2)*.3;for(let j=0;j<20&&rules.peakAt?.(v.x+340*Math.cos(w),v.y+320*Math.sin(w),30);j++)w+=.3
+   const x=Math.round(v.x+340*Math.cos(w)),y=Math.round(v.y+320*Math.sin(w)),h=Math.ceil(g.tier*62*1.05),id=a.born++
    const m={id:'faminto-'+g.atlas+'-'+a.start+'-'+id,atlas:g.atlas,sea:q.key,way:'h',pack:a.k,label:q.name+' faminto',x,y,tier:Math.min(3,g.tier),xp:g.tier*29,gold:g.tier*5,power:10+5*g.tier,reach:28,h,max:h,respawn:Infinity,mood:'caca',strike:{range:50,radius:32,wind:1000,every:3200+id*130}}
    a.mobs.push(m);mobs.push(m);herds.get(g.atlas).push(m)
   }
@@ -75,7 +76,7 @@ export function nature({data,players,mobs,herds,fauna,messages,earn,save,random=
    const goal=foe&&!far?foe:v,keep=foe&&!far?24:46,n=d(goal,m)
    if(n>keep){
     let ux=(goal.x-m.x)/n,uy=(goal.y-m.y)/n;for(const o of a.mobs)if(o!==m){const s=d(o,m);if(s<34){ux+=(m.x-o.x)/(s||1)*.7+.01;uy+=(m.y-o.y)/(s||1)*.7}}
-    const l=Math.hypot(ux,uy)||1,pace=Math.min(n,foe?4.1:3);m.x=Math.round((m.x+ux/l*pace)*10)/10;m.y=Math.round((m.y+uy/l*pace)*10)/10;if(!foe)m.mood='caca'
+    const l=Math.hypot(ux,uy)||1,pace=Math.min(n,foe?4.1:3);ux*=pace/l;uy*=pace/l;const wall=rules.peakAt?.(m.x+ux,m.y+uy,14);if(wall)[ux,uy]=rules.peakSlide(wall,m.x,m.y,goal.x,goal.y).map(k=>k*pace);m.x=Math.round((m.x+ux)*10)/10;m.y=Math.round((m.y+uy)*10)/10;if(!foe)m.mood='caca'
    }else if(!foe||far){m.mood='come';a.food=Math.max(0,a.food-.04)}
   }
   if(a.food<=0)return over(a,t,false)

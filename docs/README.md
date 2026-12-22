@@ -10,7 +10,8 @@
 | [Império de Jade](IMPERIO-DE-JADE.md) | Grande Muralha, torre e raid de Tianlong | 30 |
 | [Terra Partida](TERRA-PARTIDA.md) | Pedaços sobre o abismo, dinossauros e raid de Gaia | 45 |
 | [Submundo](SUBMUNDO.md) | Escuridão, braseiros e raid de Nihil | 60 |
-| [Fauna viva](BESTIARIO.md) | 228 espécies e seus hábitos | 1 |
+| [Montanhas e Profundezas](PROFUNDEZAS.md) | 10 serras, 11 bocas de caverna e 24 biomas subterrâneos | 8 |
+| [Fauna viva](BESTIARIO.md) | 296 espécies e seus hábitos | 1 |
 | [Companheiros](COMPANHEIROS.md) | Domar, criar e montar os animais | 1 |
 | [Mundo que reage](MUNDO-QUE-REAGE.md) | População por região, ataque às vilas e raros | 1 |
 | [Evolução do herói](EVOLUCAO.md) | Marcos do 20 ao 60, poderes dos reinos e ascensão | 20 |
@@ -31,7 +32,7 @@ Estes arquivos saem do próprio código do jogo. Não edite à mão: mude os dad
 | Gerador | Arquivos |
 | --- | --- |
 | `node terras-codice.mjs` | TERRAS-DO-SUL.md |
-| `node isles-codice.mjs` | ARQUIPELAGO.md, IMPERIO-DE-JADE.md, TERRA-PARTIDA.md e SUBMUNDO.md |
+| `node isles-codice.mjs` | ARQUIPELAGO.md, IMPERIO-DE-JADE.md, TERRA-PARTIDA.md, SUBMUNDO.md e PROFUNDEZAS.md |
 | `node wild-codice.mjs` | BESTIARIO.md |
 | `node atlas-codice.mjs` e `node supplies-codice.mjs` | Partes marcadas do CODICE.md |
 | `node evolution-codice.mjs` | EVOLUCAO.md |

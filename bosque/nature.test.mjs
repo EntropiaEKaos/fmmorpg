@@ -5,7 +5,7 @@ import {DatabaseSync} from 'node:sqlite'
 import {mkdtempSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
-for(const f of ['rules','awakening','rites','attributes','evolution','journal','grimoire','lands','isles','jade','terra','umbra','wild','taming','nature'])await import('./'+f+'.js')
+for(const f of ['rules','awakening','rites','attributes','evolution','journal','grimoire','lands','isles','jade','terra','umbra','mountains','deep','wild','taming','nature'])await import('./'+f+'.js')
 const {wildlife}=await import('./wild.mjs'),{nature}=await import('./nature.mjs'),N=rules.nature,W=rules.wild
 let dice=.1;const random=()=>(dice=(dice*7.13+.317)%1),MIN=60000
 let t=Date.now();while(W.night(t))t+=5000

@@ -36,19 +36,23 @@ Cerca de 1 em cada 60 animais nasce raro: outra cor, brilho e 60% mais vida. Dom
 
 ## Montar
 
-As 28 espécies grandes carregam gente a partir do nível 10 delas, só ao ar livre e longe do PvP.
+As 37 espécies grandes carregam gente a partir do nível 10 delas, só ao ar livre e longe do PvP.
 
 | Espécie | Onde vive | Nível do herói |
 | --- | --- | --- |
 | Alce-turfeiro | Turfeira dos Salgueiros | 10 |
 | Urso-meleiro | Colmeia Real | 10 |
 | Bisão-menir | Planície dos Menires | 10 |
+| Íbex-cinza | Savana das Acácias | 10 |
 | Crocodilo do oásis | Oásis de Safira | 15 |
 | Mastim da Coroa | Arquipélago Corsário | 15 |
+| Condor-rubro | Praia das Conchas | 15 |
 | Boi-almiscarado | Campos de Geada | 20 |
 | Alce-prateado | Taiga Silenciosa | 20 |
 | Morsa-azul | Geleira Azul | 20 |
 | Urso-glacial | Geleira Azul | 20 |
+| Iaque-do-vento | Picos do Vento | 20 |
+| Drake-basáltico | Campos de Enxofre | 20 |
 | Búfalo-do-piche | Pântano de Piche | 25 |
 | Elefante de pelúcia | Cidade de Brinquedo | 25 |
 | Crocodilo-alcaçuz | Terra dos Doces | 25 |
@@ -61,10 +65,15 @@ As 28 espécies grandes carregam gente a partir do nível 10 delas, só ao ar li
 | Tigre-do-bambu | Império de Jade | 30 |
 | Boi-de-barro | Império de Jade | 30 |
 | Bagre-do-terremoto | Império de Jade | 30 |
+| Crocodilo-de-piche | Profundezas | 35 |
 | Dentes-de-sabre | Terra Partida | 45 |
 | Anquilo-termal | Terra Partida | 45 |
 | Mamute-lanudo-anão | Terra Partida | 45 |
 | Ave-do-terror | Terra Partida | 45 |
+| Dodô-dourado | Profundezas | 45 |
+| Tigre-de-samambaia | Profundezas | 45 |
+| Basilisco-de-cristal | Profundezas | 45 |
+| Cabra-de-basalto | Profundezas | 45 |
 | Crocodilo-de-lápides | Submundo | 60 |
 | Corcel-enferrujado | Submundo | 60 |
 | Baleia-do-nada | Submundo | 60 |

@@ -2,7 +2,7 @@
 
 Gerado por `bosque/wild-codice.mjs`. Não edite à mão: mude `bosque/wild.js` e rode `node wild-codice.mjs`.
 
-228 espécies, duas por região selvagem. Todas têm repouso, preparo e golpe desenhados.
+296 espécies, duas por região selvagem. Todas têm repouso, preparo e golpe desenhados.
 
 ![Espécies](imagens/fauna-1.jpg)
 
@@ -10,12 +10,12 @@ Gerado por `bosque/wild-codice.mjs`. Não edite à mão: mude `bosque/wild.js` e
 
 | Hábito | Como vive | Espécies |
 | --- | --- | --- |
-| Manso | Pasta em bando e foge de gente e de caçadores. | 75 |
-| Curioso | Segue heróis de longe e corre se alguém chega perto demais. | 20 |
-| Bravo | Pasta em paz. Se ferem um, o bando inteiro ataca. | 19 |
-| Caçador | Persegue os mansos da região e quem cruzar o caminho. O bando ataca junto. | 63 |
-| De tocaia | Fica escondido e só aparece quando a vítima está em cima. | 26 |
-| Territorial | Avisa antes de atacar. Quem se afasta a tempo sai ileso. | 25 |
+| Manso | Pasta em bando e foge de gente e de caçadores. | 96 |
+| Curioso | Segue heróis de longe e corre se alguém chega perto demais. | 26 |
+| Bravo | Pasta em paz. Se ferem um, o bando inteiro ataca. | 25 |
+| Caçador | Persegue os mansos da região e quem cruzar o caminho. O bando ataca junto. | 90 |
+| De tocaia | Fica escondido e só aparece quando a vítima está em cima. | 30 |
+| Territorial | Avisa antes de atacar. Quem se afasta a tempo sai ileso. | 29 |
 
 Noturnos dormem de dia e diurnos dormem à noite. Chegar perto demais (58) ou bater acorda. No Submundo não há dia, então ninguém segue horário.
 
@@ -169,6 +169,26 @@ Diário (**L**) → **Fauna viva**. Chegar perto (140) de um bicho visível regi
 | Escorpião-cometa | Deserto Estelar | Caçador | Qualquer |
 | Cervo-primordial | Coração do Mundo | Bravo | Qualquer |
 | Serpente-raiz | Coração do Mundo | Territorial | Qualquer |
+| Cabra-montês do chá | Colinas do Chá | Manso | Qualquer |
+| Gavião-da-serra | Bosque de Outono | Caçador | Diurno |
+| Íbex-cinza | Savana das Acácias | Bravo | Qualquer |
+| Lince-da-pedra | Lago dos Nenúfares | Caçador | Noturno |
+| Viscacha | Cemitério de Navios | Curioso | Qualquer |
+| Condor-rubro | Praia das Conchas | Caçador | Diurno |
+| Iaque-do-vento | Picos do Vento | Bravo | Qualquer |
+| Leopardo-das-neves | Floresta Petrificada | Caçador | Qualquer |
+| Pica-da-neve | Geleira Azul | Curioso | Qualquer |
+| Yeti | Planalto Boreal | Territorial | Qualquer |
+| Cabra-de-cinza | Rio de Lava | Manso | Qualquer |
+| Drake-basáltico | Campos de Enxofre | Caçador | Qualquer |
+| Gárgula-da-serra | Abismo dos Olhos | Territorial | Qualquer |
+| Morcego-lunar | Orquestra de Pedra | Caçador | Noturno |
+| Ouriço-da-escarpa | Ninho de Seda | Manso | Qualquer |
+| Golem-de-seixos | Tabuleiro Real | Territorial | Qualquer |
+| Carneiro-caveira | Mar de Tinta | Bravo | Qualquer |
+| Abutre-coroado | Fenda Arcana | Caçador | Qualquer |
+| Alpaca-celeste | Templo dos Dragões | Manso | Qualquer |
+| Serpe-das-nuvens | Campo das Espadas | Caçador | Qualquer |
 
 ## Arquipélago Corsário
 
@@ -277,6 +297,59 @@ Diário (**L**) → **Fauna viva**. Chegar perto (140) de um bicho visível regi
 | Felino de armadura | Palácio do Silêncio | Territorial | Qualquer |
 | Baleia-do-nada | Beira do Fim | Manso | Qualquer |
 | Devorador de estrelas | Beira do Fim | Caçador | Qualquer |
+
+## Profundezas
+
+| Espécie | Região | Hábito | Horário |
+| --- | --- | --- | --- |
+| Tatuzinho-de-pedra | Grutas de Calcário | Manso | Qualquer |
+| Salamandra-cega | Grutas de Calcário | De tocaia | Qualquer |
+| Morcego-frugívoro | Galeria dos Morcegos | Curioso | Qualquer |
+| Coruja-das-grutas | Galeria dos Morcegos | Caçador | Qualquer |
+| Rato-mineiro | Mina Abandonada | Curioso | Qualquer |
+| Doninha-do-carvão | Mina Abandonada | Caçador | Qualquer |
+| Porco-trufeiro-anão | Jardim de Cogumelos | Manso | Qualquer |
+| Sapo-chapéu | Jardim de Cogumelos | De tocaia | Qualquer |
+| Cabra-das-fendas | Gruta dos Ventos | Bravo | Qualquer |
+| Harpia-do-assobio | Gruta dos Ventos | Caçador | Qualquer |
+| Toupeirinha-estrela | Raízes do Mundo | Manso | Qualquer |
+| Serpente-das-raízes | Raízes do Mundo | Caçador | Qualquer |
+| Camarão-fantasma | Lago Cego | Manso | Qualquer |
+| Lúcio-sem-olhos | Lago Cego | Caçador | Qualquer |
+| Besouro-de-cobre | Galerias de Cobre | Manso | Qualquer |
+| Lagarto-pátina | Galerias de Cobre | Caçador | Qualquer |
+| Grilo-pálido | Teias Profundas | Manso | Qualquer |
+| Aranha-lobo | Teias Profundas | Caçador | Qualquer |
+| Amonite-errante | Cemitério de Fósseis | Manso | Qualquer |
+| Raptor-fóssil | Cemitério de Fósseis | Caçador | Qualquer |
+| Cervo-lume | Floresta Fosforescente | Manso | Qualquer |
+| Pantera-de-musgo | Floresta Fosforescente | Caçador | Qualquer |
+| Pinguim-das-grutas | Salão de Gelo Azul | Curioso | Qualquer |
+| Lince-de-gelo | Salão de Gelo Azul | Caçador | Qualquer |
+| Cabrito-do-sal | Cavernas de Sal | Manso | Qualquer |
+| Escorpião-de-sal | Cavernas de Sal | De tocaia | Qualquer |
+| Caramujo-de-lava | Forno de Magma | Manso | Qualquer |
+| Cão-de-brasa | Forno de Magma | Caçador | Qualquer |
+| Pulgão-de-mel | Colmeia de Quitina | Manso | Qualquer |
+| Vespa-coveira | Colmeia de Quitina | Caçador | Qualquer |
+| Pato-de-piche | Poços de Piche | Manso | Qualquer |
+| Crocodilo-de-piche | Poços de Piche | De tocaia | Qualquer |
+| Ouriço-de-ametista | Geodo Gigante | Manso | Qualquer |
+| Felino-prisma | Geodo Gigante | Caçador | Qualquer |
+| Tartaruga-anã | Cidade Anã Perdida | Manso | Qualquer |
+| Texugo-forjador | Cidade Anã Perdida | Territorial | Qualquer |
+| Peixe-prata voador | Rio de Mercúrio | Manso | Qualquer |
+| Enguia-mercúrio | Rio de Mercúrio | Caçador | Qualquer |
+| Tatu-perfurador | Ninho das Minhocas | Bravo | Qualquer |
+| Louva-areia | Ninho das Minhocas | Caçador | Qualquer |
+| Urubu-pálido | Ossário dos Titãs | Manso | Qualquer |
+| Hiena-cega | Ossário dos Titãs | Caçador | Qualquer |
+| Dodô-dourado | Caverna do Sol Interior | Curioso | Qualquer |
+| Tigre-de-samambaia | Caverna do Sol Interior | Caçador | Qualquer |
+| Libélula-diamante | Jardim de Diamante | Manso | Qualquer |
+| Basilisco-de-cristal | Jardim de Diamante | Caçador | Qualquer |
+| Cabra-de-basalto | Raiz da Montanha | Bravo | Qualquer |
+| Wyrm-de-brasa | Raiz da Montanha | Caçador | Qualquer |
 
 ![Mais espécies](imagens/fauna-2.jpg)
 

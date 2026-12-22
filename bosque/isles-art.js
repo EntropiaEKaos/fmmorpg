@@ -139,12 +139,14 @@ const isleArt=(()=>{
  const cache=new Map()
  const pose=[[0,0,0],[1,1,0],[2,0,0],[3,-1,0],[0,0,1],[0,0,2]]
  // Um asterisco no fim pede as cores do animal raro.
+ // Corpos que precisam de um quadro mais alto.
+ const tall=new Set()
  function frames(id){
   if(!cache.has(id)){
    const rare=id.endsWith('*'),key=rare?id.slice(0,-1):id
    const S=rules.wild?.book(key)||rules.realms.find(r=>r.giants[key]||r.creatures[key]),g=S.giants[key],def=g||S.creatures[key],[,body,hues,v]=def,colors=rare?[landArt.mix(hues[1],'#ffd86a',.35),hues[0],'#fff6b0']:hues
    const make=g?(giants[body]||landArt.giants[body]):bodies[body]
-   cache.set(id,pose.map(([f,s,act])=>{const d=g?brush(232,184,10):body==='bicho'?brush(116,92,8):brush(88,72,8);make(d,colors,g&&body!=='captain'&&body!=='twin'?0:v,f,s,act);return {image:finish(d,g?3:2),foot:g?10:8}}))
+   cache.set(id,pose.map(([f,s,act])=>{const d=g?brush(232,tall.has(body)?214:184,10):body==='bicho'||tall.has(body)?brush(116,92,8):brush(88,72,8);make(d,colors,g&&body!=='captain'&&body!=='twin'?0:v,f,s,act);return {image:finish(d,g?3:2),foot:g?10:8}}))
   }
   return cache.get(id)
  }
@@ -190,5 +192,5 @@ const isleArt=(()=>{
  const building=name=>piece('casa'+name,buildings[name],170,172,10,3)
  const wreck=()=>piece('galeao',d=>{hull(d,fleet.fantasma[0],1);d.p([[-24,-31],[-9,-37],[1,-11],[-15,-5]],'#0e141c');for(let j=0;j<5;j++)d.l(-70+j*31,-30,-74+j*31,-9,3,'#5a8a6a',1)},236,160,10,3)
  const altar=()=>piece('altar',d=>{d.o(0,-7,48,10,'#5a6a84');d.o(0,-13,39,8,'#7a8ca8');for(const q of [-1,1])d.p([[q*21-8,-12],[q*21+8,-12],[q*24+4,-72],[q*24-4,-72]],'#7a8ca8'),d.o(q*24,-77,7,7,'#fff07a');d.p([[-13,-16],[13,-16],[10,-51],[-10,-51]],'#4a5a74');d.l(0,-29,0,-81,4,'#e0b850');for(const k of [-1,0,1])d.l(0,-69,k*11,-74,3,'#e0b850'),d.p([[k*11-3,-73],[k*11,-90+Math.abs(k)*4],[k*11+3,-73]],'#fff07a')},120,110,10)
- return {frames,ship,boat,building,wreck,altar,piece,bodies,giants,fleet}
+ return {frames,tall,ship,boat,building,wreck,altar,piece,bodies,giants,fleet}
 })()

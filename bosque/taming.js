@@ -14,7 +14,7 @@ const RIDERS=['quad','dino','lagarto','ave','peixe','foca'],T=rules.tame={
  gentle:way=>way==='m'||way==='c',
  need:lv=>20+12*lv,
  // Nível do herói para domar: o de entrada do reino ou cinco por grau no sul.
- level(m){const q=rules.wild.get(m.sea);return q.home==='sul'?5*rules.provinces[q.place].tier:rules.realms.find(r=>r.key===q.home).level},
+ level(m){const q=rules.wild.get(m.sea);return q.home==='sul'?5*rules.provinces[q.place].tier:rules.wild.zone(q).level??rules.realms.find(r=>r.key===q.home).level},
  rank:b=>b.lv>=25?3:b.lv>=15?2:b.lv>=5?1:0,
  value:b=>{const q=rules.wild.get(b.key),n=T.rank(b);return q&&n?skills[q.way].rank[n-1]:0},
  size:b=>Math.min(1.1,.55+b.lv*.035),

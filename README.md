@@ -37,6 +37,9 @@ Abra [localhost:3000](http://localhost:3000), crie seu herói e pressione **K** 
 
 ## O que já dá para jogar
 
+- **Agenda e coleção**: uma tela com o seu dia, 326 cartas de monstro, caça ao tesouro em seis graus e diário de coleção. Veja o [guia](docs/COLECAO.md).
+- **Campo**: horta em casa, treze receitas e 36 peixes com recorde de tamanho. Veja o [guia](docs/CAMPO.md).
+- **Festas e estrada**: três festas em rodízio e comércio entre vilas com escolta e assalto. Veja o [guia](docs/FESTAS-E-ESTRADA.md).
 - **Terras do Sul**: 70 biomas, 105 criaturas (35 colossos), 14 vilas e 4 capitais. Veja o [guia](docs/TERRAS-DO-SUL.md).
 - **Arquipélago Corsário** (nível 15, só de navio): 12 ilhas, 25 criaturas, eventos, uma masmorra e uma raid em salas por grupo. Veja o [guia](docs/ARQUIPELAGO.md).
 - **Império de Jade** (nível 30, só de navio): 12 regiões, 25 criaturas, Grande Muralha, eventos, uma torre de quatro andares e a raid de Tianlong. Veja o [guia](docs/IMPERIO-DE-JADE.md).

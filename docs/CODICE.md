@@ -4,6 +4,44 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
+## 23/12/2026 · Festas e estrada
+
+**Uma festa por hora, e um caminho para quem quer arriscar.**
+
+![Último de pé, esconde-esconde e a mula do mercador](imagens/festas.jpg)
+
+- **Último de Pé**: doze encapuzados iguais em um chão que encolhe. Nível e equipamento não contam.
+- **Esconde-esconde**: vire um barril, um arbusto ou uma pedra. Quem é achado passa a procurar.
+- **Pedras Malignas**: seis pedras caem em uma região e soltam feras. As duas casas disputam quem quebra mais.
+- **Mercador, caçador e ladrão**: leve carga entre as 14 vilas pela estrada segura ou pela perigosa, escolte ou assalte. Quem não escolhe um papel nunca é atacado.
+
+Números em [Festas e estrada](FESTAS-E-ESTRADA.md).
+
+## 23/12/2026 · Campo: horta, cozinha e pesca
+
+**Plante antes de sair, pesque no caminho e sirva o banquete na volta.**
+
+![Horta na casa, pesca no bosque e o álbum de peixes](imagens/campo.jpg)
+
+- **Horta** na sua casa, com dez plantas que levam de 20 minutos a 8 horas. Quem ainda não tem casa usa os canteiros comuns das cidades e vilas. Visitas podem regar a horta dos amigos.
+- **Cozinha** com dez pratos e três banquetes, que alimentam todo mundo em volta.
+- **Pesca** com linha e boia: 36 peixes por água, hora e estação, recorde de tamanho do reino e peixe da semana.
+
+Números em [Campo](CAMPO.md).
+
+## 23/12/2026 · Agenda e coleção
+
+**Uma tela diz o que fazer hoje. Todo bicho agora guarda uma carta.**
+
+![Agenda do dia, álbum de cartas e diário de coleção](imagens/colecao.jpg)
+
+- **Agenda**, no botão ☰ ou na tecla \\: o que acontece agora, o que falta hoje e o que vem logo, com um botão que leva até lá.
+- **326 cartas de monstro**, uma por espécie. Monte um baralho de três, complete conjuntos por região e venda as repetidas na sua loja da praça.
+- **Caça ao tesouro** em seis graus: mapas, letras fora de ordem, gestos, quente ou frio e charadas de caçada.
+- **Diário de coleção**: cartas, espécies, golpes, aparências, tintas, mistérios e vilas em um lugar só, com sete prêmios.
+
+Números em [Agenda e coleção](COLECAO.md).
+
 ## 23/12/2026 · Caminhada e orientação
 
 **O herói agora caminha de verdade, em vez de saltitar sobre o chão.**

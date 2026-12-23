@@ -42,13 +42,13 @@ import './walk-motion.js'
  assert.deepEqual(next,{...two,adventure:one.adventure});assert.deepEqual(stateDelta.apply(structuredClone(one),stateDelta.diff(stateDelta.snapshot(one),stateDelta.snapshot(two),two)),two)
  assert.equal(stateDelta.encode(B,stateDelta.snapshot({...two,adventure:stateDelta.keep},own,B),two),'{"set":{},"part":{},"drop":[],"lists":{},"once":{}}')
 }
-// Quem anda a pé desliza entre amostras. Viagem salta e nada passa do último ponto.
+// Quem anda a pé interpola entre amostras. Viagem salta e nada passa do último ponto.
 {
  const walk=walkMotion.create()
  walk.ingest([{id:'a',x:0,y:0}],1000);walk.ingest([{id:'a',x:10,y:0}],1100)
  const {x}=walk.get('a',1130);assert(x>0&&x<10)
- assert.equal(walk.get('a',5000).x,10)
- walk.ingest([{id:'a',x:900,y:0}],1200);assert.equal(walk.get('a',1210),null)
+ assert.equal(walk.get('a',5000).x,10);assert.equal(walk.get('a',5000).energy,0)
+ walk.ingest([{id:'a',x:900,y:0}],1200);assert.equal(walk.get('a',1210).x,900);assert.equal(walk.get('a',1210).energy,0)
 }
 
 const PORT=3431,home='http://127.0.0.1:'+PORT

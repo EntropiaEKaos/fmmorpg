@@ -1,8 +1,8 @@
 // Povos na tela: manto de classe, mestre, loja na praça, casas e prova.
 let folkBox=null,folkSig='',folkPageSig='',folkToast=0,standToast=0,standLook='',standDraft=[],standTitle='',standSig=''
 // Manto: atrás do corpo. Grau 2 ganha barra dourada; grau 3, ombreiras e brilho.
-function paintCloak(a,seated){
- const G=rules.grades,n=G.of(a),hue=G.hue(a.job),move=Math.hypot((a.gx??a.x)-a.x,(a.gy??a.y)-a.y)>2,t=calmMotion.matches?0:state.now,sway=Math.sin(t/(move?110:420))*(move?1.6:.7),long=seated?9:[0,14,16,17][n]
+function paintCloak(a,seated,pose=null){
+ const G=rules.grades,n=G.of(a),hue=G.hue(a.job),move=pose?pose.moving:Math.hypot((a.gx??a.x)-a.x,(a.gy??a.y)-a.y)>2,t=calmMotion.matches?0:(state?.now??0),sway=move&&pose?Math.sin(pose.phase*Math.PI*2)*1.4*pose.energy:Math.sin(t/(move?110:420))*(move?1.6:.7),long=seated?9:[0,14,16,17][n]
  for(let j=0;j<long;j++){const w=8+j*.42,o=Math.round(sway*j/long-(move?j*.22:0));box(-w+o-1,-14+j,w*2+2,1,'#0b1224');box(-w+o,-14+j,w*2,1,j<2?'#ffffff33':hue);box(-w+o,-14+j,w*2,1,j<2?hue:j%4===3?'#00000033':'#00000014');if(n>1&&j>long-3)box(-w+o,-14+j,w*2,1,'#ffd86a')}
  if(n>2){for(const s of [-1,1]){box(s*7-2,-15,5,4,'#0b1224');box(s*7-1,-14,3,2,'#ffd86a')}glow(0,-8,17+2*Math.sin(t/300),hue+'66')}
 }

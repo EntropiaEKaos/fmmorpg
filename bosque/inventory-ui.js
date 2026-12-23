@@ -153,7 +153,7 @@ function renderEquipped(parent,{workshop=false}={}){
  kitNode(parent,'p',active.some(n=>n)?'Conjuntos: '+active.map((n,i)=>n?rules.sets[i]+' '+n+'/6':'').filter(Boolean).join(' · '):'Nenhuma peça de conjunto equipada.','kit-hint')
  const buttons=kitNode(parent,'div','','kit-actions')
  kitButton(buttons,'Abrir bolsa [F2]',()=>showBag(true))
- kitButton(buttons,'◆ Pedras',()=>{geoTab=0;panel(32)})
+ kitButton(buttons,'◆ Pedras',()=>{geoTab=0;panel(32)});kitButton(buttons,'⚖ Minha loja',()=>panel(33))
  if(!workshop){
   kitButton(buttons,'Atributos e talentos',()=>panel(1,true))
   kitButton(buttons,'Forja de conjuntos',()=>panel(9))

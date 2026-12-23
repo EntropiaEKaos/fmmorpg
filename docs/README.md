@@ -23,6 +23,7 @@
 | [Casa, bairro e guarda-roupa](CASA-E-VISUAL.md) | Móveis, vizinhos, mutirão, aparências e tintas | 1 |
 | [Mundo vivo](MUNDO-VIVO.md) | Estações, General Cinzento e obras do reino | 1 |
 | [Ofícios e mistérios](OFICIOS-E-MISTERIOS.md) | Seis ofícios que dependem uns dos outros, Praça e enigmas | 1 |
+| [Povos](POVOS.md) | Casas, prova de classe e loja na praça | 8 e 20 |
 | [Coliseu e chefes](COLISEU-E-CHEFES.md) | Placar entre quatro salas e um chefe a cada 30 minutos | 10 |
 | [Pedras](PEDRAS.md) | Geodos, refino com risco, misturas e orbe de força | 1 |
 | [Destino](DESTINO.md) | Luz ou Sombra e mapa das estrelas | 1 e 40 |
@@ -48,6 +49,7 @@ Estes arquivos saem do próprio código do jogo. Não edite à mão: mude os dad
 | --- | --- |
 | `node terras-codice.mjs` | TERRAS-DO-SUL.md |
 | `node isles-codice.mjs` | ARQUIPELAGO.md, IMPERIO-DE-JADE.md, TERRA-PARTIDA.md, SUBMUNDO.md, PROFUNDEZAS.md e CEU-DE-ELDOR.md |
+| `node folk-codice.mjs` | POVOS.md |
 | `node bellara-codice.mjs` | COLISEU-E-CHEFES.md |
 | `node geodes-codice.mjs` | PEDRAS.md |
 | `node destiny-codice.mjs` | DESTINO.md |

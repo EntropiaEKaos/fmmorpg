@@ -4,6 +4,18 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
+## 23/12/2026 · Povos
+
+**Escolha a sua casa, prove a sua classe e abra a sua banca.**
+
+![Loja na praça, mantos e duelo com o mestre](imagens/povos.jpg)
+
+- **Casa da Têmpera ou Casa do Luar**, em Reino → Casas. Toda semana as duas disputam por caçadas e entregas, sem PvP. A casa menor também pode vencer.
+- **Prova de classe**, em Jornada → Prova, nos níveis 20, 40 e 60: tarefas da sua função e um duelo contra o mestre da sua classe. Quem vence ganha título, manto e um pouco mais de dano.
+- **Loja na praça**, em Bolsa ou Equipamento → Minha loja: sente-se na cidade, escreva a placa e venda peças, materiais e geodos pelo preço que quiser.
+
+Números em [Povos](POVOS.md).
+
 ## 23/12/2026 · Coliseu de Bellara e relógio dos chefes
 
 **Agora há sempre um motivo para olhar o relógio.**

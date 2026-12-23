@@ -112,7 +112,7 @@ export function realm(db,players,mobs,messages,earn,stop,save,craft){
  }
  }
  function loot(a,t){
- a.respawn=t+(a.cooldown|| (a.room?45:90))*1000
+ a.respawn=t+(a.cooldown||rules.respawn.boss(a))*1000
  for(let p of players.values()){
  if(p.down||p.room!==a.room||t-(a.contributors?.[p.id]||0)>25000||Math.hypot(p.x-a.x,p.y-a.y)>240)continue
  p.bag[16]++;p.gold+=65;earn(p,125)

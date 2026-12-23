@@ -66,7 +66,7 @@ for(const f of S.ferries){
  const from=dist(p,m);w.run(1500);assert(dist(p,m)<from-20);assert.equal(m.prey,'a')
  p.x=S.port.x;p.y=S.port.y;p.x=660;p.y=-170;for(const h of w.world.herd)assert(S.open(h.x,h.y),h.label+' no mar')
  p.room=0;w.run(500);p.room=30;p.x=m.home[0];p.y=m.home[1]+240;w.run(12000);assert(Math.hypot(m.x-m.home[0],m.y-m.home[1])<300)
- m.h=0;m.respawn=Infinity;w.run(200);assert(m.respawn<=T+26000);assert.deepEqual([m.x,m.y],m.home)
+ m.h=0;m.respawn=Infinity;w.run(200);assert(m.respawn>T+70000&&m.respawn<=T+rules.respawn.sea);assert.deepEqual([m.x,m.y],m.home)
  assert(w.nodes.every(n=>S.open(n.x,n.y)));assert.equal(new Set([...w.mobs,...w.nodes].map(a=>a.id)).size,w.mobs.length+w.nodes.length)
 }
 // Eventos: nascem, acabam no prazo, pagam uma vez a quem ajudou.

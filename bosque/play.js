@@ -6,6 +6,7 @@ function syncAccountGate(){
  accountBtn.textContent=accountName||(needs?'Entrar / Cadastrar':'Minha conta')
  accountGate.hidden=!needs
  start.textContent=needs?'Entrar ou cadastrar →':'Entrar no mundo　➜'
+ quickEnter.textContent=needs?'Entrar / cadastrar →':'Criar com esta classe →'
 }
 async function accountCall(op,extra={}){
  const res=await fetch('/account',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,...extra})})

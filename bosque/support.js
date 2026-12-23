@@ -61,7 +61,7 @@ function syncSupport(){
  b.classList.toggle('empty',!!p.down||!!p.out||spells[i].cost>p.mp||p.match!=null&&i>=4)
  }
  fallen.hidden=!p.down
- if(p.down)revival.textContent='Aguarde ressurreição · '+Math.max(0,Math.ceil((p.down-state.now)/1000))+' s'
+ if(p.down)revival.textContent='Aguarde ressurreição · '+Math.max(0,Math.ceil((p.down-state.now)/1000))+' s'+(p.deathLoss?.xp?' · Perdidos '+p.deathLoss.xp.toLocaleString('pt-BR')+' XP'+(p.deathLoss.level>p.level?' e 1 nível':''):'')
 }
 function selectFriend(u,v){
  const a=allies().find(a=>{

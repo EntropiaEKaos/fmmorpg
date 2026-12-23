@@ -134,22 +134,36 @@ function landscape(){
  if(R(5)===0){let h=R(40);for(let a=0;a<h;a++)box(x-Math.floor(a/6),y-h+a,1+2*Math.floor(a/6),2,['#254461','#203553','#122b40','#09182b'][j])}
  }
 }
+const creationRoles=["Tanque","Magia","À distância","Assassino","Suporte","Drenagem","Invocação","Raio","Natureza","Fúria","Engenharia","Astros"]
 function refresh(){
  let a=choice
  for(let [el,key,list] of [[races,'race',['Humano','Elfo']],[jobs,'job',classes.map(k=>k[0])],[skins,'skin',rules.skin],[hairs,'hair',rules.hair],[colors,'color',rules.colors]]){
  el.replaceChildren()
  list.forEach((v,i)=>{
- let b=document.createElement('button');b.className=a[key]===i?'on':''
- if(v[0]==='#'){b.classList.add('swatch');b.style.background=v;b.title=key+' '+(i+1)}
- else{if(el===jobs){let pic=canvas(30,30);sprite({...a,job:i,color:i},15,27,1);b.append(pic)}b.append(v)}
- b.onclick=()=>{a[key]=i;if(el===jobs)a.color=i;refresh()};el.append(b)
+ let b=document.createElement('button');b.type='button';b.className=a[key]===i?'on':'';b.setAttribute('aria-pressed',String(a[key]===i))
+ b.dataset.choice=key+'-'+i
+ if(v[0]==='#'){
+  b.classList.add('swatch');b.style.setProperty('--swatch',v);b.title=({skin:'Tom de pele',hair:'Cabelo',color:'Traje'}[key])+' '+(i+1);b.setAttribute('aria-label',b.title)
+  if(key!=='color'){let pic=canvas(26,24);sprite({...a,[key]:i},13,28,1);b.append(pic)}
+ }else{
+  let pic=canvas(34,34);sprite({...a,...(el===jobs?{job:i,color:i}:{race:i})},17,30,1);b.append(pic)
+  let name=document.createElement('div');name.textContent=v;b.append(name);b.setAttribute('aria-label',v)
+  if(el===jobs){let type=document.createElement('small');type.textContent=creationRoles[i];b.append(type)}
+  b.style.setProperty('--portrait-accent',el===jobs?rules.colors[i]:rules.colors[a.color])
+ }
+ b.onclick=()=>{a[key]=i;if(el===jobs)a.color=i;refresh();el.querySelector('[data-choice="'+key+'-'+i+'"]')?.focus({preventScroll:true})};el.append(b)
  })
  }
  trait.textContent=a.race?'Afinidade arcana · +20 mana':'Vigor natural · +15 vida'
  jobName.textContent=classes[a.job][0]
  role.textContent=['Linha de frente • Defesa prolongada','Magia • Explosões em área','Longo alcance • Imobilização','Corpo a corpo • Dano explosivo','Suporte • Cura e proteção','Suporte • Cura e drenagem','Mortos-vivos • Drenagem de vida','Raio • Mira com conjuração 20% mais rápida','Natureza • Raízes e cura','Machado • Roubo de vida','Engenharia • Alcance e controle','Astros • Cura e dano em área'][a.job]
  let s=rules.stats({...a,level:1,hits:0,talents:[0,0,0],bag:Array(16).fill(0)})
- stats.textContent='♥ '+s.hp+' PV　　 ✦ '+s.mp+' PM　　 ⚔ '+s.atk
+ classCount.textContent='CLASSE '+(a.job+1)+' DE '+classes.length
+ stats.replaceChildren()
+ const values=[['♥ Vida',s.hp,230,'#dd6865'],['✦ Mana',s.mp,220,'#65a8ea'],['⚔ Ataque',s.atk,50,'#e5b563']]
+ for(const [label,value,max,color] of values){let item=document.createElement('div');item.className='creationStat';item.style.setProperty('--meter',color);let title=document.createElement('div');title.textContent=label+' · '+value;let meter=document.createElement('progress');meter.max=Math.max(max,value);meter.value=value;meter.setAttribute('aria-label',label);item.append(title,meter);stats.append(item)}
+ classSkills.replaceChildren()
+ for(let i=0;i<4;i++){let item=document.createElement('div');item.title=rules.skillName(a,i);item.append(icon(i));let name=document.createElement('div');name.textContent=rules.skillName(a,i);item.append(name);classSkills.append(item)}
  c=avatar.getContext('2d');c.clearRect(0,0,200,190)
  glow(100,99,99,rules.colors[a.color]+'bb')
  for(let j=0;j<2;j++){c.beginPath();c.arc(100,96,76-j*5,0,7);c.strokeStyle='#ffdb9177';c.stroke()}
@@ -159,7 +173,19 @@ function refresh(){
 }
 function randomName(){nickname.value=['Aren','Lys','Nym','Eld','Val','Syr'][R(6)]+['ora','iel','ion','aris','en','wyn'][R(6)]}
 landscape();refresh();randomName()
-start.onclick=()=>{if(accountRequired&&!accountName){showAccount();return}errorText.textContent='';cmd.create={...choice,name:nickname.value};start.disabled=true}
+for(const [button,step] of [[prevJob,-1],[nextJob,1]])button.onclick=()=>{choice.job=(choice.job+step+classes.length)%classes.length;choice.color=choice.job;refresh()}
+let creatingHero=false
+function createSelectedHero(){
+ if(accountRequired&&!accountName){showAccount();return}
+ if(creatingHero)return
+ const name=nickname.value.trim()
+ if(!/^[-\p{L}0-9 ]{2,16}$/u.test(name)){errorText.textContent='Escolha um nome de 2 a 16 letras ou números.';nickname.focus();return}
+ errorText.textContent='Criando seu herói…';cmd.create={...choice,name};creatingHero=true;start.disabled=true;quickEnter.disabled=true
+}
+start.onclick=createSelectedHero;quickEnter.onclick=createSelectedHero
+nickname.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();createSelectedHero()}})
+randomLook.onclick=()=>{choice.skin=R(rules.skin.length);choice.hair=R(rules.hair.length);choice.color=R(rules.colors.length);refresh()}
+
 let timer
 function tell(s){toast.textContent=s;clearTimeout(timer);timer=setTimeout(()=>toast.textContent='',2100)}
 const shortcuts='1234567890-'
@@ -264,7 +290,7 @@ function panel(i,details=false,npc){
  popup.insertAdjacentHTML('beforeend','<button type=button class=kit-back aria-label="Voltar para equipamentos" onclick="panel(1)">← Equipamentos</button>')
  let s=rules.stats(p)
  popup.innerHTML+='<strong>EQUIPAMENTO · '+(rules.trades[p.trade]||'Sem profissão')+'</strong><p>'+gearIds.map(j=>gearLabel(j,items[j]+(p.bag[j]?' ◆':' ◇'))).join('　')+'</p><hr>'
- popup.innerHTML+=(p.race?'Elfo':'Humano')+' · '+classes[p.job][0]+' · Nível '+p.level+'<br>XP '+p.xp+' / '+100*p.level+' · Ataque '+s.atk+' · Ouro '+p.gold+'<br>Abates '+p.kills+' · Honra PvP '+p.honor+'<hr>Domínio de combate +'+Math.floor(Math.sqrt(p.hits/5))+' · Coleta +'+Math.floor(Math.sqrt(p.gathers/10))+' · Ofício '+rules.craftLevel(p)
+ popup.innerHTML+=(p.race?'Elfo':'Humano')+' · '+classes[p.job][0]+' · Nível '+p.level+'<br>XP '+p.xp+' / '+rules.progression.need(p.level)+' · Ataque '+s.atk+' · Ouro '+p.gold+'<br>Abates '+p.kills+' · Honra PvP '+p.honor+'<hr>Domínio de combate +'+Math.floor(Math.sqrt(p.hits/5))+' · Coleta +'+Math.floor(Math.sqrt(p.gathers/10))+' · Ofício '+rules.craftLevel(p)
   const ranks=rules.attributeRanks(p),points=rules.attributePoints(p)
   popup.innerHTML+='<hr><strong>ATRIBUTOS DE COMBATE</strong><p>'+points+' pontos disponíveis · 2 por nível · máximo '+rules.attributeCap+' por atributo</p>'
   const bstats=rules.battleStats(p)
@@ -365,7 +391,7 @@ function roster(){
  for(let h of archive){
  let b=document.createElement('button');b.textContent=h.name;b.onclick=()=>{token=h.token};div.append(b)
  }
- errorText.after(div)
+ start.before(div)
 }
 roster()
 const wire=stateDelta.client()
@@ -383,7 +409,7 @@ async function sync(){
  if(!data.id){
  if(data.loginRequired){accountRequired=true;accountName='';syncAccountGate();if(popup.hidden)showAccount()}
  if(p){localStorage.removeItem('valdora');location.reload();return}
- start.disabled=false;if(data.note)errorText.textContent=data.note;createScreen.hidden=false
+ if(request.create){creatingHero=false;quickEnter.disabled=false}start.disabled=creatingHero;if(data.note)errorText.textContent=data.note;createScreen.hidden=false
  if(request.token===token&&token){localStorage.removeItem('valdora');token=null;roster()}
  setTimeout(sync,180);return
  }
@@ -448,14 +474,14 @@ async function sync(){
  hero.textContent=p.name;lvl.textContent='Nv. '+p.level
  for(let [el,v,max,f] of [[life,p.hp,s.hp,'#de4044'],[mana,p.mp,s.mp,'#287dde']]){
  el.textContent=v+' / '+max;el.style.background='linear-gradient(90deg,'+f+' '+v/max*100+'%,#283037 0%)'}
- xp.style.background='linear-gradient(90deg,#bd86ff '+p.xp/p.level+'%,#211930 0%)'
+ const need=rules.progression.need(p.level),percent=Math.max(0,Math.min(100,p.xp/need*100));xp.style.background='linear-gradient(90deg,#bd86ff '+percent+'%,#211930 0%)';xp.title='Nível '+p.level+' · XP '+Math.floor(p.xp).toLocaleString('pt-BR')+' / '+need.toLocaleString('pt-BR')+' · Sem limite de nível'
  online.textContent=data.players.length+' na área'
  communitySync(data)
  p.cd.forEach((t,i)=>{
  buttons[i].lastChild.textContent=t>data.now?Math.ceil((t-data.now)/1000):''
  if(i>=4)buttons[i].querySelector('u').textContent=p.bag[i===4?6:runes[i-5]]
  })
- }catch(err){console.error(err);online.textContent='Reconectando…';if(!p){start.disabled=false;errorText.textContent='Não foi possível entrar agora. Confira sua conexão e tente novamente.'}}
+ }catch(err){console.error(err);online.textContent='Reconectando…';if(!p){creatingHero=false;start.disabled=false;quickEnter.disabled=false;errorText.textContent='Não foi possível entrar agora. Confira sua conexão e tente novamente.'}}
  setTimeout(sync,55)
 }
 function mini(a,x,y,z){

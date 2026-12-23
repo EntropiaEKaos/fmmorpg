@@ -10,18 +10,20 @@ const reach=(p,m)=>globalThis.rules?.wings?rules.wings.reach(p,m):true
 export function defend(p,t){
  return p.guard>t?.35:1
 }
-export function encounters({players,mobs,stop,home,same,enemies,act,messages,onHeal=()=>{},calm=()=>false}){
+export function encounters({players,mobs,stop,home,same,enemies,act,messages,onHeal=()=>{},onDown=()=>{},calm=()=>false}){
  function restore(a,n,t,p){const before=a.hp;a.hp=Math.min(rules.stats(a).hp,a.hp+n);if(p&&a.hp>before)onHeal(p,a,t,a.hp-before)}
- function down(p,t){
+ function down(p,t,byHero=false){
  clearMark(p)
  if(p.down||p.out)return
  breakCast(p,'Conjuração interrompida.');clearSpecialty(p);stop(p);p.target=null;p.hp=0;p.hot=null;p.summon=null;p.queue=0;p.root=p.guard=0
  if(p.match){p.out=true;return}
  delete p.grimWard
  p.down=t+30000
+ const level=p.level,loss=byHero?0:rules.challenge.lose(p);p.deathLoss=loss?{xp:loss,level,at:t}:null
+ if(loss)onDown(p,t)
  }
  function revive(a,t,{percent,guard}){
- a.down=0;a.hp=Math.ceil(rules.stats(a).hp*percent/100);a.guard=t+guard
+ a.down=0;delete a.deathLoss;a.hp=Math.ceil(rules.stats(a).hp*percent/100);a.guard=t+guard
  a.blessed=t;a.regen=t
  }
  function cast(p,i,ally,t,finished=false){
@@ -91,7 +93,7 @@ export function encounters({players,mobs,stop,home,same,enemies,act,messages,onH
  const b=m.blast
  for(const a of players.values()){
  if(a.down||a.out||!same(a,m)||!reach(a,m)||dist(a,b)>b.radius||calm(a,t))continue
- a.hp-=wardDamage(a,receivedDamage(a,rules.resisted(huntGuard(a,m,Math.ceil(b.damage*defend(a,t)),t),rules.battleStats(a),rules.affinity(m)),t,players.values()),t);a.flash=t
+ a.hp-=wardDamage(a,receivedDamage(a,rules.resisted(huntGuard(a,m,Math.ceil(rules.challenge.damage(a,b.damage)*defend(a,t)),t),rules.battleStats(a),rules.affinity(m)),t,players.values()),t);a.flash=t
  if(a.hp<=0){if(a.room===10)a.bag[2]-=Math.ceil(a.bag[2]/4);down(a,t)}
  }
  m.impact={...b,at:t};m.blast=null

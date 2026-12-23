@@ -136,3 +136,38 @@ button:disabled{opacity:.48;cursor:default}#hero{display:inline-block;max-width:
 #popup[data-view="account"] #registerAccount{background:#a1783c;color:white}
 #popup[data-view="account"] #loginError{color:#ffbd9b;min-height:1.3em}
 #popup[data-view="account"] details{margin-top:10px;color:#d7d6bd}
+/* Creation: the current class and suggested name can enter the world immediately. */
+#quickEnter{display:block;margin:18px auto 4px;min-height:44px;padding:10px 18px;background:linear-gradient(#ffd892,#d49b4b);color:#20170d;border:1px solid #e3bf76;font-weight:bold;border-radius:8px}
+.quickHint{display:block;float:none;text-align:center;color:#c8d2cd;font:12px Arial}
+#randomLook{margin-top:15px;width:100%}
+#roster{margin:12px 0;padding:11px;background:#101f28;border:1px solid #706247;border-radius:7px}
+#roster button{display:block;width:100%;margin-top:6px;text-align:left}
+@media(max-width:535px){#createScreen .layout{grid-template-columns:1fr}#createScreen .stage{grid-column:auto;grid-row:auto}#createScreen #avatar{width:145px}#createScreen #jobs{grid-template-columns:repeat(3,minmax(0,1fr))}#createScreen #jobs button{font-size:11px;padding:6px 3px}#createScreen #jobs canvas{width:26px}#createScreen .side{padding:14px}}
+/* Character hall: real game sprites tell the story before the player reads a menu. */
+#createScreen{padding:30px 3vw 26px}
+#createScreen h1{margin:12px 0 22px}
+#createScreen .layout{max-width:1360px;grid-template-columns:minmax(300px,1.05fr) minmax(285px,1fr) minmax(260px,.86fr);gap:18px;align-items:center}
+#createScreen .side{padding:16px;background:linear-gradient(155deg,#142338ee,#09121ef7)}
+#createScreen #jobs{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#createScreen #jobs button,#createScreen #races button{padding:5px 2px 7px;min-width:0;border-radius:8px;background:radial-gradient(ellipse at 50% 37%,color-mix(in srgb,var(--portrait-accent) 27%,#152436),#0e1928 86%);border-color:#637080;text-align:center;color:#e8e7db}
+#createScreen #jobs button.on,#createScreen #races button.on{border-color:#ffdb93;box-shadow:0 0 0 1px #dca958,inset 0 0 20px #d8ab5f25;color:#fff1ce;background:radial-gradient(ellipse at 50% 37%,color-mix(in srgb,var(--portrait-accent) 46%,#152436),#1b2532 85%)}
+#createScreen #jobs canvas{width:55px;height:55px;margin:0 auto 1px}
+#createScreen #jobs small{display:block;float:none;color:#b9cad1;font:10px Arial;margin:4px 0 0}
+#createScreen #races canvas{width:45px;height:45px;margin:auto}
+.heroShowcase{display:flex;align-items:center;justify-content:center;gap:4px}
+.heroShowcase button{flex:0 0 36px;font:36px Georgia;color:#ffda92;padding:0 0 4px;min-height:44px}
+#createScreen #avatar{width:min(100% - 80px,340px);flex:0 1 auto;min-width:0;filter:drop-shadow(0 8px 18px #02081280)}
+#classCount{color:#d9c28d;font:10px Arial;letter-spacing:2px;margin-bottom:6px}
+#createScreen #stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 12px}
+.creationStat{background:#081522a0;border:1px solid #7b8a9850;border-radius:6px;padding:6px 4px;font-size:11px}
+.creationStat progress{width:100%;height:6px;accent-color:var(--meter);display:block;margin-top:6px}
+#classSkills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;max-width:340px;margin:0 auto;color:#dbcda7;font-size:10px}
+#classSkills canvas{display:block;width:30px;height:30px;margin:auto auto 4px;border:1px solid #a38652;border-radius:5px}
+#createScreen #skins,#createScreen #hairs,#createScreen #colors{flex-wrap:wrap;gap:6px}
+#createScreen .side button.swatch{width:34px;height:34px;background:var(--swatch);padding:0;overflow:hidden}
+#createScreen #skins .swatch,#createScreen #hairs .swatch{width:38px;height:38px;border-radius:7px;background:#243647}
+#createScreen .swatch canvas{width:100%;height:100%;margin:0}
+#createScreen .side .swatch.on{outline:2px solid #ffde92;outline-offset:1px}
+#createScreen button:focus-visible{outline:2px solid #c8f1ff;outline-offset:2px}
+@media(max-width:980px){#createScreen .layout{grid-template-columns:1fr 1fr;max-width:770px}#createScreen .stage{grid-row:1;grid-column:1/-1;max-width:430px;width:100%;margin:auto}#createScreen #avatar{width:245px}}
+@media(max-width:535px){#createScreen{padding:16px 10px}#createScreen h1{font-size:32px;margin:13px 0 12px}#createScreen .layout{display:flex;gap:12px}#createScreen #avatar{width:185px}#createScreen .side{padding:12px}#createScreen #jobs canvas{width:56px;height:56px}#createScreen #stats{margin:10px 0}#createScreen .stage h2{font-size:27px}#createScreen .stage p{margin:6px 0;font-size:13px}#quickEnter{margin-top:12px}}

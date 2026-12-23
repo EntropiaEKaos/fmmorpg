@@ -25,7 +25,7 @@ export function islesWorld({players,mobs,nodes,messages,stop,save,earn,expeditio
   const m={id:R.tag+'-'+z.i+'-'+(extra.tag??key)+'-'+(extra.n??0),room,isle:z.i,sea:key,giant:!!giant,colossus:!!giant,label:def[0],x,y,home:[x,y],tier:3,elite:!!giant,element:z.element,
    xp:tier*(giant?190:26),gold:tier*(giant?46:6),power:(giant?18:12)+5*tier,reach:giant?60:34,
    strike:giant?{range:150,radius:78,wind:1700,every:5200}:{range:def[4]||50,radius:def[4]?28:32,wind:1000,every:3200+(extra.n||0)*170},
-   roam:giant?40:70,speed:giant?2.1:3.5+(extra.n||0)%3*.4,back:giant?150000:26000}
+   roam:giant?40:70,speed:giant?2.1:3.5+(extra.n||0)%3*.4,back:giant?rules.respawn.colossus:rules.respawn.sea}
   m.h=m.max=tier*(giant?900:125);if(extra.event!=null)m.event=extra.event
   return m
  }

@@ -4,6 +4,13 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
+## 22/12/2026 · Progressão infinita e repovoamento
+
+- O nível continua sem teto. Até o 10, XP mantém a fórmula anterior; depois a exigência cresce progressivamente e acelera após o 60. Jornada → Evolução mostra o grau de Legado, a cada 10 níveis acima do 60; os limites de cada estrela de Ascensão permanecem para preservar o balanceamento.
+- Monstros comuns reaparecem em 30 s; elites, mobs regionais, fauna, colossos e chefes receberam intervalos mais longos. Eventos, raids e encontros roteirizados seguem seus próprios tempos.
+- Caça PvE aberta a partir do nível 5: +20% de dano de monstros, regeneração natural mais lenta; a partir do nível 10, uma morte pode retirar XP. A criação do herói ficou visual: galeria das 12 classes com retratos pixel art, comparação de vida/mana/ataque, habilidades iniciais visíveis e prévia de raça, cabelo, pele e traje. Há atalho de criação e sorteio de aparência.
+- Confira a tabela exata e a curva de XP no [Guia de progressão infinita](PROGRESSAO-INFINITA.md).
+
 ## 22/12/2026 · Valdora alpha online
 
 - Jogue em [mmorpg.forgedconvergence.com.br](https://mmorpg.forgedconvergence.com.br/). Cadastre uma conta nova do Valdora, separada do FORGED, guarde o código de recuperação e crie seu herói.

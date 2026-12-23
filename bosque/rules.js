@@ -14,7 +14,7 @@ talents:[
  ['Fio letal','Tenacidade','Reflexos'],
  ['Zelo','Vitalidade','Devoção'],
  ['Ruína','Pacto de sangue','Transe']],
- points:p=>p.level-1-p.talents.reduce((a,b)=>a+b,0),
+ points:p=>Math.max(0,p.level-1-p.talents.reduce((a,b)=>a+b,0)),
  colors:['#da5340','#9871ff','#36c591','#4694ec','#efa93f','#e855a1'],
 hair:['#483044','#ebad57','#e7e8fc','#ac473c','#233459'],
 skin:['#ffd09f','#cb8758','#935541','#64404a'],
@@ -27,6 +27,49 @@ craftLevel:p=>1+Math.floor(p.crafts/5),
 zone:p=>p.x>310,
 stats(p){let [,hp,mp,range,atk]=this.classes[p.job];return {hp:hp+(p.bag[18]?40:0)+p.talents[1]*(p.job===0||p.job===4?15:10)+(!p.race?15:0)+p.bag[12]*10+p.level*5,mp:mp+(p.bag[19]?40:0)+p.race*20+p.bag[13]*10,range,atk:atk+(p.bag[17]?12:0)+p.talents[0]*(p.job===2||p.job===3?4:3)+p.level*2+p.bag[11]*3+Math.floor(Math.sqrt(p.hits/5))}}
 }
+
+// O nível do herói não tem teto de jogo; XP de cada nível segue uma curva suave.
+rules.progression=Object.freeze({
+ need:level=>100*level+2*Math.max(0,level-10)**2+3*Math.max(0,level-60)**2,
+ rank:level=>Math.max(0,Math.floor((level-60)/10)),
+ gain(p,xp){
+  if(!Number.isFinite(xp)||xp<=0)return 0
+  p.xp+=xp
+  const from=p.level
+  while(p.xp>=rules.progression.need(p.level)){
+   p.xp-=rules.progression.need(p.level);p.level++
+  }
+  return p.level-from
+ }
+})
+// Caça old-school: pressão de combate e perda de XP só no PvE aberto.
+rules.challenge=Object.freeze({
+ open(p){const room=p.room||0;return !p.match&&!p.rowing&&!rules.villageAt?.(p)&&!(rules.evolution?.pvp?.(p)??rules.zone(p))&&(!room||room>=6&&room<=9||room>=11&&room<=13||rules.inRealm?.(room))},
+ hard:p=>p.level>=5&&rules.challenge.open(p),
+ damage:(p,n)=>rules.challenge.hard(p)&&n>0?Math.ceil(n*1.2):n,
+ mana:p=>rules.challenge.hard(p)?3:5,
+ life:p=>rules.challenge.hard(p)?2:4,
+ lose(p){
+  if(p.level<10||!rules.challenge.open(p)||!Number.isFinite(p.xp))return 0
+  let left=Math.ceil(rules.progression.need(p.level)*.05),lost=0
+  while(left>0){
+   const take=Math.min(left,p.xp);p.xp-=take;left-=take;lost+=take
+   if(!left||p.level<=10)break
+   p.level--;p.xp=rules.progression.need(p.level)
+  }
+  return lost
+ }
+})
+// Tempos de reposição das criaturas do mundo, em ms; instâncias, chefes de evento,
+// invocações e configurações explícitas não passam por este relógio.
+rules.respawn=Object.freeze({
+ ordinary:30000,elite:60000,regional:60000,regionalElite:120000,legacyDungeon:180000,
+ sea:75000,colossus:300000,wild:60000,wildRemote:75000,hunt:90000,tamed:120000,
+ bossWorld:240,bossRoom:120,
+ base:m=>m.elite?rules.respawn.elite:rules.respawn.ordinary,
+ region:m=>m.room>=11?rules.respawn.legacyDungeon:m.elite?rules.respawn.regionalElite:rules.respawn.regional,
+ boss:m=>m.room?rules.respawn.bossRoom:rules.respawn.bossWorld
+})
 
 // Shared by the authoritative simulation and the tooltip renderer.
 rules.trades=['Ferreiro','Alquimista','Runista']

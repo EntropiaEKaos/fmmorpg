@@ -11,7 +11,7 @@ export function staff(world,mobs,players,messages,adventures){
  console.log('Primeiro acesso em /admin. Chave local em '+keyfile)
  }
  for(const m of bosses){
- Object.assign(m,{power:32,cooldown:m.room?45:90,disabled:false},ops.settings[m.id])
+ Object.assign(m,{power:32,cooldown:rules.respawn.boss(m),disabled:false},ops.settings[m.id])
  m.h=m.disabled?0:m.max
  }
  const role=name=>!name?'':name===ops.admin?'admin':ops.gms.includes(name)?'gm':''

@@ -211,7 +211,7 @@ const footed=(p,x,y)=>rules.atSea(p.room)?isles.open(p,x,y):rules.isCapital(p.ro
 const firmGround=(p,x,y)=>p.room===rules.sky.room?rules.sky.solid(x,y):footed(p,x,y)&&(!!p.room||!rules.peakAt(x,y))
 const adventures=campaign({players,mobs,world,messages,earn,home,stop,act,same,limit,canFight:(p,t)=>!bond.racing(p,t)})
 const team=staff(world,mobs,players,messages,adventures)
-const battle=encounters({players,mobs,stop,home,same,enemies,act,messages,onHeal:caravan.heal,calm:(p,t)=>bond.calm(p,t)})
+const battle=encounters({players,mobs,stop,home,same,enemies,act,messages,onHeal:caravan.heal,onDown:saveHero,calm:(p,t)=>bond.calm(p,t)})
 const hero=evolution({players,act,save:saveHero})
 const farol=farolChallenge({players,stop,hub:home,save:saveHero,damage(p,amount,t){
  p.hp-=wardDamage(p,receivedDamage(p,rules.resisted(Math.ceil(amount*(p.guard>t?.35:1)),rules.battleStats(p),3),t,players.values()),t)
@@ -225,10 +225,9 @@ const crypt=cryptRuns({players,stop,hub:home,save:saveHero,damage(p,amount,t){
 }})
 const now=()=>Date.now()
 function stop(p){cancelStreet(p);p.auto=null;p.gx=p.x;p.gy=p.y}
-function home(p){delete p.aloft;if(p.ecos)delete p.ecos.race;rideStep(p,now(),0);delete p.grimWard;clearMark(p);breakCast(p,'Conjuração interrompida.');clearSpecialty(p);p.down=0;p.hot=null;p.summon=null;if(rules.atSea(p.room))isles.wake(p);else{p.room=0;p.x=0;p.y=0}stop(p);p.hp=rules.stats(p).hp;p.root=0}
+function home(p){delete p.aloft;if(p.ecos)delete p.ecos.race;rideStep(p,now(),0);delete p.grimWard;clearMark(p);breakCast(p,'Conjuração interrompida.');clearSpecialty(p);p.down=0;delete p.deathLoss;p.hot=null;p.summon=null;if(rules.atSea(p.room))isles.wake(p);else{p.room=0;p.x=0;p.y=0}stop(p);p.hp=rules.stats(p).hp;p.root=0}
 function earn(p,xp){
- p.xp+=fest.xp(xp,now())
- while(p.xp>=100*p.level){p.xp-=100*p.level++;p.hp=rules.stats(p).hp}
+ if(rules.progression.gain(p,fest.xp(xp,now())))p.hp=rules.stats(p).hp
 }
 function craft(p,i){
  if(!Number.isInteger(i)||!recipes[i])return
@@ -328,14 +327,14 @@ function act(p,k,extra,finished=false){
  else if(winLighthouse(p,a))saveHero(p)
  continue
  }
- if(a.h<=0){clearMark(a);rules.creditKill(p,a,t);a.respawn=t+8500;p.kills++
+ if(a.h<=0){clearMark(a);rules.creditKill(p,a,t);a.respawn=t+rules.respawn.base(a);p.kills++
  adventures.distribute(p,a);killBonus(p,t);pals.killed(p);wilds.killed(p,a,t);hunts.killed(p,a,t);strikes.killed(a,t);core.killed(p,a);bond.killed(p,a);omens.killed(p,a,t);walks.killed(p,a);guildhall.killed(p,a)
  if(Number.isInteger(a.atlas)&&(a.elite||Math.random()<.12)){
   let id=a.atlas*20+Math.floor(Math.random()*20)
   if(rules.sundries[id].atk&&p.supplies?.[id])id+=6
   rules.awardSupply(p,id)
  }
- if(a.x0!=null){a.x=a.x0;a.y=a.y0;a.respawn=t+(p.room>=11?90000:18000)}
+ if(a.x0!=null){a.x=a.x0;a.y=a.y0;a.respawn=t+rules.respawn.region(a)}
  if(a.x0!=null&&Math.sin(t/90000)<0)earn(p,10*a.tier)
  if(p.guild&&world.data.owner===p.guild)p.gold+=5
  if(a.design)a.respawn=t+a.seconds*1000
@@ -354,7 +353,7 @@ function act(p,k,extra,finished=false){
  if(a.hp<=0&&p.match){battle.down(a,t);continue}
  if(a.hp<=0){if(p.room===10){const loss=Math.ceil(a.bag[2]/4);p.bag[2]+=loss;a.bag[2]-=loss}
  if(rules.inWar(p)){battle.down(a,t);p.honor++;continue}
- justice(p,a,t,messages);battle.down(a,t);if(duelReward(p,a,t)){p.honor++;p.gold+=25;earn(p,45)}messages.push(p.name+' venceu '+a.name+' na fronteira.')}
+ justice(p,a,t,messages);battle.down(a,t,true);if(duelReward(p,a,t)){p.honor++;p.gold+=25;earn(p,45)}messages.push(p.name+' venceu '+a.name+' na fronteira.')}
  }
  }
  finishSpecialtyAttack(p,k,appliedHits,t)
@@ -425,14 +424,14 @@ function stepHero(token,p,t){
  if(pulse){p.hp-=wardDamage(p,receivedDamage(p,rules.resisted(pulse,rules.battleStats(p),3),t,players.values()),t);if(p.hp<=0){battle.down(p,t);return}}
  if(t-(p.regen||0)>=1000){p.regen=t
  let stats=rules.stats(p)
- p.mp=Math.min(stats.mp,p.mp+5+(p.pet===3?2:0)+p.talents[2]*([1,5].includes(p.job)?2:1))
+ p.mp=Math.min(stats.mp,p.mp+rules.challenge.mana(p)+(p.pet===3?2:0)+p.talents[2]*([1,5].includes(p.job)?2:1))
  let n=bond.calm(p,t)?0:mobs.reduce((v,m)=>v+(same(p,m)&&m.h>0&&rules.wings.reach(p,m)&&!(m.root>t)&&dist(p,m)<(m.reach??(m.name?196:m.west?54:m.x0!=null?41:42+25*m.tier))?(m.name?2:m.tier):0),0)
  if(n){p.practice[3]++;p.grimContact=t}
  if(n){
- const contact=receivedDamage(p,rules.resisted(mountContactDamage(p,Math.max(1,n*(p.guard>t?3:9)-rules.mastery(p,3))),rules.battleStats(p),0),t,players.values())
+ const contact=receivedDamage(p,rules.resisted(mountContactDamage(p,Math.max(1,rules.challenge.damage(p,n*(p.guard>t?3:9))-rules.mastery(p,3))),rules.battleStats(p),0),t,players.values())
  p.hp-=wardDamage(p,caravan.sheltered(p,t)?Math.min(contact,3):contact,t)
  }
- else p.hp=Math.min(stats.hp,p.hp+(p.mount===1&&rules.riding(p)?6:4))
+ else p.hp=Math.min(stats.hp,p.hp+rules.challenge.life(p)+(p.mount===1&&rules.riding(p)?2:0))
  if(p.hp<=0){if(p.room===10)p.bag[2]-=Math.ceil(p.bag[2]/4);battle.down(p,t)}}
 }
 function persistAll(){saveMountProgress();world.persist()}

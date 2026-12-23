@@ -22,7 +22,7 @@ export function wildlife({players,mobs,earn=()=>{},random=Math.random}){
   else if(w.power)m.strike={range:def[4]||50,radius:def[4]?28:32,wind:1000,every:3200+n*170}
   m.h=m.max=Math.ceil(tier*(south?62:125)*w.hp*(cub?.4:1))
   minds.set(m,{home:[x,y],q,w,seen:0,angry:0,panic:0,out:0,warn:0,full:20000*n,think:0,goal:null})
-  if(!inSeason(q,Date.now())){m.h=0;m.respawn=Infinity}
+  if(!inSeason(q,Date.now())){m.h=0;m.respawn=Infinity;const s=minds.get(m);s.dead=true;s.away=true}
   g.own.push(m);mobs.push(m)
  }
  function settle(g,free){
@@ -80,12 +80,12 @@ export function wildlife({players,mobs,earn=()=>{},random=Math.random}){
  const herd=(g,m,r,f)=>{for(const o of g.own)if(o.sea===m.sea&&o.h>0&&d(o,m)<r)f(minds.get(o),o)}
  // Região escassa demora mais para repor as presas. Em colapso, elas só voltam quando nature.mjs deixar.
  const wait=(g,m,ms)=>g?.scarce&&'mcb'.includes(m.way)?g.scarce>1?Infinity:ms*2:ms
- function kill(m,s,t,g){m.h=0;delete m.held;m.blast=null;s.dead=true;m.respawn=t+wait(g,m,45000);[m.x,m.y]=s.home;mood(m)}
+ function kill(m,s,t,g){m.h=0;delete m.held;m.blast=null;s.dead=true;m.respawn=t+wait(g,m,rules.respawn.hunt);[m.x,m.y]=s.home;mood(m)}
  function live(g,m,t,people){
   const s=minds.get(m)
   if(!inSeason(s.q,t)){if(m.h>0){m.h=0;delete m.held;delete m.prey;m.blast=null;mood(m);[m.x,m.y]=s.home}m.respawn=Infinity;s.dead=true;s.away=true;return}
   if(s.away){s.away=false;m.respawn=t+2000+random()*15000}
-  if(m.h<=0){if(!s.dead){s.dead=true;m.respawn=t+wait(g,m,g.atlas!=null?20000:26000);[m.x,m.y]=s.home;Object.assign(s,{goal:null,angry:0,panic:0,warn:0,out:0,hunt:null,eat:0});delete m.prey;mood(m);calm(m,true)}return}
+  if(m.h<=0){if(!s.dead){s.dead=true;m.respawn=t+wait(g,m,g.atlas!=null?rules.respawn.wild:rules.respawn.wildRemote);[m.x,m.y]=s.home;Object.assign(s,{goal:null,angry:0,panic:0,warn:0,out:0,hunt:null,eat:0});delete m.prey;mood(m);calm(m,true)}return}
   if(s.dead){
    // De vez em quando nasce um raro: mais forte, de outra cor e bom de domar.
    s.dead=false;s.base??=m.max;const rare=!m.cub&&(s.lucky||random()*60<1);s.lucky=false
@@ -182,7 +182,7 @@ export function wildlife({players,mobs,earn=()=>{},random=Math.random}){
  }
  return {tick,groups,minds,
   // Domado: sai do mundo e outro nasce no lugar um minuto depois.
-  take(m,t){const g=groups.find(g=>g.own.includes(m));kill(m,minds.get(m),t);m.respawn=t+wait(g,m,60000)},
+  take(m,t){const g=groups.find(g=>g.own.includes(m));kill(m,minds.get(m),t);m.respawn=t+wait(g,m,rules.respawn.tamed)},
   // Região protegida: troca uma presa por um raro da mesma espécie.
   bless(g,t){const list=g.own.filter(m=>'mcb'.includes(m.way)&&!m.cub&&!m.held&&!m.rare),m=list[Math.floor(random()*list.length)];if(!m)return null;const s=minds.get(m);kill(m,s,t);s.lucky=true;m.respawn=t+2000;return m}}
 }

@@ -170,7 +170,7 @@ function manageCenter(area,tab){
   const search=block(area,'div',null,'line');const inp=block(search,'input');inp.placeholder='Nome do personagem ou usuário';inp.value=data.roster?.query||'';inp.style.flex='1'
   const run=page=>load('heroSearch',{query:inp.value,page})
   search.append(button('Buscar',()=>run(0),'primary'));inp.onkeydown=e=>{if(e.key==='Enter')run(0)}
-  const gift=block(area,'div',null,'line');block(gift,'small','Premium para todas as contas');const giftDays=block(gift,'input');giftDays.type='number';giftDays.min=1;giftDays.max=90;giftDays.value=30;giftDays.style.maxWidth='90px';gift.append(button('Dar dias a todos',()=>{const days=giftDays.valueAsNumber,reason=prompt('Motivo obrigatório');if(reason&&confirm('Dar '+days+' dias de premium a TODAS as contas?'))load('premiumAll',{days,reason})}))
+  const gift=block(area,'div',null,'line');block(gift,'small','Premium para todas as contas');const giftDays=block(gift,'input');giftDays.type='number';giftDays.min=1;giftDays.max=90;giftDays.value=30;giftDays.style.maxWidth='90px';gift.append(button('Dar dias a todos',()=>{const days=giftDays.valueAsNumber,reason=prompt('Motivo obrigatório');if(reason&&confirm('Dar '+days+' dias de premium a TODAS as contas?'))load('premiumAll',{days,reason,...(data.roster?{query:data.roster.query,page:data.roster.page}:{})})}))
   if(!data.roster){block(area,'p','Clique em Buscar para listar os primeiros 50 personagens.');return}
   const {query,page,rows,more}=data.roster
   if(!rows.length)block(area,'p','Nenhum personagem encontrado.')

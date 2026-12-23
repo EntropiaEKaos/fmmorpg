@@ -26,6 +26,7 @@ Use Node.js 24 ou mais recente. As instruções para entrar no mundo estão no [
 - Agenda e coleção: `bosque/agenda.js`, `agenda-ui.js`, `trove.js`, `trove.mjs` e `trove-ui.js`. Sistema novo deve entrar na agenda com `rules.agenda.add`. Resposta de pista fica só em `trove.mjs`. Depois rode `node trove-codice.mjs` e `node trove.test.mjs`.
 - Campo: `bosque/field.js`, `field.mjs` e `field-ui.js`. Depois rode `node field-codice.mjs` e `node field.test.mjs`.
 - Festas e estrada: `bosque/fair.js`, `fair.mjs`, `road.mjs` e `fair-ui.js`. Sala privada nova entra na expressão de `instance-return.mjs`. Depois rode `node fair-codice.mjs` e `node fair.test.mjs`.
+- Caminho: `bosque/calling.js`, `calling.mjs` e `calling-ui.js`. Campo novo que pertence à classe precisa entrar em `rules.second.fields`. Depois rode `node calling-codice.mjs` e `node calling.test.mjs`.
 - Povos: `bosque/folk.js`, `folk.mjs` (casas e prova), `stands.mjs` (loja) e `folk-ui.js`. Depois rode `node folk-codice.mjs` e `node folk.test.mjs`.
 - Coliseu e relógio dos chefes: `bosque/bellara.js`, `bellara.mjs`, `hourly.mjs` e `bellara-ui.js`. Depois rode `node bellara-codice.mjs` e `node bellara.test.mjs`.
 - Pedras: `bosque/geodes.js`, `geodes.mjs` e `geodes-ui.js`. As receitas perdidas são sorteadas por mundo: nunca as envie ao navegador nem as escreva em issue, PR ou captura. Depois rode `node geodes-codice.mjs` e `node geodes.test.mjs`.

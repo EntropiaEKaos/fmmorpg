@@ -4,6 +4,17 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
+## 23/12/2026 · Caminho: segunda classe e padrinho
+
+**Um herói, duas classes. E ninguém precisa começar sozinho.**
+
+![Escolha da segunda classe, as duas classes do herói e a página do padrinho](imagens/caminho.jpg)
+
+- **Segunda classe** a partir do nível 30, no mesmo herói. Cada classe guarda nível, talentos, prova e equipamento vestido; ouro, casa, ofício e coleção são um só.
+- **Padrinho**: veteranos adotam até três novatos. O aprendiz sobe mais rápido, e os dois ganham presentes até a formatura no nível 30.
+
+Números em [Caminho](CAMINHO.md).
+
 ## 23/12/2026 · Festas e estrada
 
 **Uma festa por hora, e um caminho para quem quer arriscar.**

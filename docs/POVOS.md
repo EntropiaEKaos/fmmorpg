@@ -24,7 +24,7 @@ Ficam em **Reino → Casas**, a partir do nível 8. Trocar de casa pede 30 dias,
 | Entregar 1 tinta, em uma cidade | 4 |
 
 - As entregas valem até 200 pontos por dia.
-- **Placar justo**: a soma dos pontos é dividida pela raiz do número de participantes, então a casa menor também pode vencer. Cada herói conta até 2000 pontos.
+- **Placar justo**: cada herói conta até 2000 pontos; os cinco primeiros têm peso igual e os seguintes têm peso progressivamente menor. Nenhum participante derruba a pontuação de sua casa.
 - Na virada da semana, quem fez 100 pontos ganha selos: 12 na casa vencedora, 5 na outra.
 - A casa vencedora ganha +5% de ouro dos abates na semana seguinte.
 

@@ -14,6 +14,8 @@ Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra qu
 - **Prova de classe**, em Jornada → Prova, nos níveis 20, 40 e 60: tarefas da sua função e um duelo contra o mestre da sua classe. Quem vence ganha título, manto e um pouco mais de dano.
 - **Loja na praça**, em Bolsa ou Equipamento → Minha loja: sente-se na cidade, escreva a placa e venda peças, materiais e geodos pelo preço que quiser.
 
+Revisão de integração: sair do duelo e do Coliseu funciona mesmo após nocaute; retornar não recupera vida, mana ou recargas gratuitamente. Placar das casas é monotônico, e a loja revalida a localização do vendedor.
+
 Números em [Povos](POVOS.md).
 
 ## 23/12/2026 · Coliseu de Bellara e relógio dos chefes
@@ -25,7 +27,9 @@ Números em [Povos](POVOS.md).
 - **Coliseu de Bellara**, em Reino → Coliseu: uma partida por hora, aos 15 minutos. Quatro salas matam criaturas ao mesmo tempo, com o placar das quatro na tela. Duas avançam, depois uma, e a última fecha o placar.
 - **Dá para ir sozinho**: quem não tem grupo é reunido com outros, e equipes do reino ocupam as salas vazias.
 - **A coroa da semana** deixa o líder da guilda campeã escolher as criaturas da semana seguinte.
-- **Relógio dos chefes**, em Reino → Chefes: um chefe a cada 30 minutos, com lugar e hora marcados. Todos que lutam ganham ouro e geodos.
+- **Relógio dos chefes**, em Reino → Chefes: um chefe a cada 30 minutos, com lugar e hora marcados. Participantes elegíveis perto do chefe ganham ouro e geodos.
+
+Revisão: a janela dos chefes mantém o horário após reinício; liquidação e prêmios são gravados juntos, apenas uma vez; bônus de maior dano pertence a um combatente elegível.
 
 Números em [Coliseu e chefes](COLISEU-E-CHEFES.md).
 
@@ -35,7 +39,7 @@ Números em [Coliseu e chefes](COLISEU-E-CHEFES.md).
 
 ![Armas refinadas, geodos e refino](imagens/pedras.jpg)
 
-- **Geodos** de oito tipos caem de qualquer monstro. Três iguais viram um melhor.
+- **Geodos** de oito tipos podem cair de monstros com saque normal. Três iguais viram um melhor.
 - **Refino até +18.** Até +9 continua certo. De +10 em diante pode falhar e descer um nível, mas a peça nunca quebra, e cada falha aumenta a próxima chance. Peças antigas mantêm o nível.
 - **Armas brilham** a partir de +10, e a cor mostra até onde você foi.
 - **Misturas**: um bônus em cada peça. Seis receitas estão perdidas, e o jogo só diz o quanto você chegou perto.

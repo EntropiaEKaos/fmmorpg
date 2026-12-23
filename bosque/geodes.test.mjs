@@ -6,7 +6,7 @@ import {DatabaseSync} from 'node:sqlite'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 for(const f of ['rules','awakening','rites','attributes','lands','isles','jade','terra','umbra','mountains','deep','sky','wings','wild','evolution','captures','taming','geodes'])await import('./'+f+'.js')
-const {geodes,geoStrike,geoGuard}=await import('./geodes.mjs'),{publicHero}=await import('./hero-view.mjs'),G=rules.geo
+const {geodes,geoStrike,geoGuard,geoLeech}=await import('./geodes.mjs'),{publicHero}=await import('./hero-view.mjs'),G=rules.geo
 assert.equal(G.kinds.length,8);assert.equal(G.chance.length,G.top-G.safe);assert.equal(G.stones.length,G.top-G.safe);for(const q of G.mixes)assert(q.lost?!q.cost:q.cost,q.key+': receita perdida não pode ter custo no arquivo do navegador');for(let r=0;r<1;r+=.01)for(const tier of [1,5,12]){const k=G.pick(tier,r);assert(k>=0&&k<8)}assert(G.pick(1,.999)<=1)
 let t=1e12;const piece=(o={})=>({id:'e'+(o.slot||0),slot:0,rank:2,set:0,kind:0,plus:9,affix:0,roll:1,sockets:[],...o}),make=(o={})=>({id:'a',name:'Ana',room:0,x:-300,y:0,level:20,job:0,race:0,hits:0,kills:0,hp:100,mp:50,gold:1e6,xp:0,mount:-1,talents:[0,0,0],bag:Array(22).fill(0),pack:[piece()],worn:['e0',null,null,null,null,null],discipline:[],practice:Array(9).fill(0),geo:Array(8).fill(500),last:t,...o})
 function world(p,data={},rolls=[]){const news=[],w=geodes({data,messages:news,earn:(p,n)=>p.xp+=n,save(){},persist(){},random:()=>rolls.length?rolls.shift():.5});w.prepare(p);return Object.assign(w,{news,data,rolls})}
@@ -26,7 +26,7 @@ const go=(w,p,op,o={})=>w.action(p,{op,...o},t),foe=(o={})=>({tier:1,h:1000,...o
 // ---- Misturas: uma por peça, somam e não valem no PvP.
 {
  const p=make({pack:[piece(),piece({slot:2,plus:0})],worn:['e0',null,'e2',null,null,null]}),w=world(p),hp=rules.stats(p).hp;assert.match(go(w,p,'geoMix',{id:'e0',key:'gume'}),/aplicada/);assert.equal(p.geo[1],497);assert.match(go(w,p,'geoMix',{id:'e0',key:'gume'}),/já tem/);assert.equal(geoStrike(p,foe(),1000,t),1020);p.x=400;p.y=0;assert.equal(geoStrike(p,foe(),1000,t),1000);p.x=-300;go(w,p,'geoMix',{id:'e2',key:'casca'});assert.equal(rules.stats(p).hp,Math.round(hp*1.02));go(w,p,'geoMix',{id:'e2',key:'couro'});assert.equal(rules.stats(p).hp,hp);assert.equal(geoGuard(p,1000),985);assert.match(go(w,p,'geoMix',{id:'e0',key:'constructor'}),/desconhecida/);assert.match(go(w,p,'geoMix',{id:'e0',key:'perdida1'}),/não descobriu/)
- p.worn[0]=null;t+=2000;w.step(p,t);assert.equal(geoStrike(p,foe(),1000,t),1000,'peça guardada ainda valia')
+ p.worn[0]=null;assert.equal(geoStrike(p,foe(),1000,t),1000,'peça guardada ainda valia');p.worn[0]='e0';assert.equal(geoStrike(p,foe(),1000,t),1020);p.pack[0].mix='perdida4';p.hp=10;geoStrike(p,foe(),1000,t);assert.equal(p.hp,10);geoLeech(p,foe(),100);assert.equal(p.hp,11);geoLeech(p,foe(),0);assert.equal(p.hp,11)
 }
 // ---- Receitas perdidas: dica honesta, gasto e sigilo.
 {

@@ -1,13 +1,14 @@
 // Casas e prova de classe no servidor: pontos da semana, entregas, virada, tarefas da função e duelo com o mestre.
 import {randomUUID} from 'node:crypto'
 import './rules.js'
+import {enterTraining,leaveTraining} from './instance-return.mjs'
 const num=v=>Number.isFinite(v)?Math.max(0,Math.floor(v)):0,obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{},d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),pvp=p=>rules.evolution?.pvp(p)??true
 export const gradeStrike=(p,damage)=>{const n=p.grade;return n&&damage>0&&!pvp(p)?Math.round(damage*(1+n*rules.grades.bonus/100)):damage}
 export function folk({data,players,mobs,messages,earn,stop,save,persist,down}){
  const F=rules.folk,G=rules.grades,kept=obj(data.folk),keys=F.houses.map(h=>h.key),note=(p,text)=>{p.folkNote={text,at:Date.now()}}
  const world=data.folk={week:Number.isInteger(kept.week)?kept.week:null,points:Object.fromEntries(keys.map(k=>[k,Object.fromEntries(Object.entries(obj(kept.points?.[k])).filter(([,q])=>num(q?.n)&&typeof q.name==='string').map(([id,q])=>[id,{name:q.name,n:num(q.n)}]))])),winner:keys.includes(kept.winner)?kept.winner:'',due:Object.fromEntries(Object.entries(obj(kept.due)).filter(([,n])=>num(n)))}
  const checked=new WeakSet(),duels=new Map(),streak=new WeakMap(),byId=id=>{for(const a of players.values())if(a.id===id)return a}
- const total=k=>{const q=Object.values(world.points[k]);return {sum:q.reduce((n,r)=>n+Math.min(F.cap,r.n),0),n:q.length}}
+ const total=k=>{const scores=Object.values(world.points[k]).map(r=>Math.min(F.cap,r.n));return {sum:scores.reduce((n,r)=>n+r,0),n:scores.length,scores}}
  function prepare(p){
   if(!checked.has(p)){
    checked.add(p);for(const k of ['folkNote','kin'])delete p[k]
@@ -38,14 +39,14 @@ export function folk({data,players,mobs,messages,earn,stop,save,persist,down}){
   const n=G.next(p);if(n==null)return 'Você já é uma lenda da sua classe.'
   if(!G.ready(p))return 'Termine as tarefas da prova primeiro.';if((p.duelAt||0)>t)return 'O mestre espera você em '+Math.ceil((p.duelAt-t)/1000)+' s.'
   if(!rules.feud.free(p))return 'Chame o mestre de um lugar seguro.'
-  const id='mestre-'+randomUUID(),Q=G.duel,s=rules.stats(p),home={room:p.room||0,x:p.x,y:p.y};Object.assign(p,{match:id,team:0,room:14,queue:0,out:false,summon:null,hot:null,root:0,guard:t+2500,x:-70,y:0});delete p.aloft;delete p.emote;p.cool?.fill(0);p.cd?.fill(0);p.hp=s.hp;p.mp=s.mp;stop(p)
+  const id='mestre-'+randomUUID(),Q=G.duel,s=rules.stats(p),home=enterTraining(p);Object.assign(p,{match:id,team:0,room:14,queue:0,out:false,summon:null,hot:null,root:0,guard:t+2500,x:-70,y:0});delete p.aloft;delete p.emote;p.cool?.fill(0);p.cd?.fill(0);p.hp=s.hp;p.mp=s.mp;stop(p)
   const m={id:'mst'+id.slice(-8),room:14,match:id,x:70,y:0,tier:1,reach:0,scripted:true,respawn:Infinity,elite:true,master:n,label:G.masters[p.job],face:{job:p.job,race:(p.job+1)%2,skin:p.job%4,hair:(p.job+2)%5,color:(p.job+3)%7,grade:3}};m.h=m.max=Math.ceil(s.atk*Q.hp[n]);mobs.push(m);duels.set(p.id,{id,m,n,home,end:t+Q.ms,next:t+2600,hit:0});return G.masters[p.job]+': “Mostre o que aprendeu.”'
  }
  function close(p,q,t,won){
   duels.delete(p?.id);const i=mobs.indexOf(q.m);if(i>=0)mobs.splice(i,1);if(!p||p.match!==q.id)return
-  Object.assign(p,{match:null,out:false,down:0,...q.home,hot:null,summon:null,root:0,guard:0});stop(p)
+  if(!leaveTraining(p)){Object.assign(p,{match:null,out:false,down:0,room:q.home.room,x:q.home.x,y:q.home.y,hot:null,summon:null,root:0,guard:0});stop(p)}
   if(won){p.grade=q.n+1;delete p.gradeTask;delete p.duelAt;const [k,n]=G.gift[q.n];p.geo=rules.geo.have(p);p.geo[k]+=n;note(p,'Você agora é '+G.titles[p.grade]+'! Ganhou o manto e '+n+' geodos '+rules.geo.kinds[k].name+'.');messages.push('✪ '+p.name+' venceu '+G.masters[p.job]+' e se tornou '+G.titles[p.grade]+'.')}else{p.duelAt=t+G.duel.rest;note(p,G.masters[p.job]+': “Ainda não. Volte quando recuperar o fôlego.”')}
-  const s=rules.stats(p);p.hp=s.hp;p.mp=s.mp;save(p)
+  save(p)
  }
  function fight(p,q,t){
   const Q=G.duel,m=q.m,n=q.n,rage=m.h<m.max*.5

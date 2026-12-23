@@ -29,7 +29,7 @@ function geoPanel(){
  current=32;popup.hidden=false;popup.dataset.view=32;popup.replaceChildren();const close=node(popup,'button','✕');close.type='button';close.onclick=closePanel;close.setAttribute('aria-label','Fechar');node(popup,'b','Pedras');node(popup,'hr')
  const tabs=add('div',null,'palActions');['Geodos e orbe','Refino','Misturas'].forEach((s,i)=>{const b=button(tabs,s,()=>{geoTab=i;geoPanel()});if(i===geoTab)b.className='on'})
  if(geoTab===0){
-  add('p','Geodos caem de qualquer monstro: '+G.find.common+'% dos comuns, '+G.find.elite+'% dos elites, sempre dos chefes. Monstro mais forte alcança pedra melhor.');const grid=add('div',null,'geoGrid')
+  add('p','Geodos aparecem no saque normal: '+G.find.common+'% dos comuns, '+G.find.elite+'% dos elites, dois dos chefes com saque normal. Monstro mais forte alcança pedra melhor.');const grid=add('div',null,'geoGrid')
   for(const q of G.kinds){const d=node(grid,'div',null,'geoCard');geoIcon(d,q.i,44);node(d,'b',q.name);node(d,'em','×'+have[q.i]);if(q.i<7)button(d,'Juntar '+G.find.merge,()=>send('geoMerge',{k:q.i}),have[q.i]<G.find.merge).title='Vira 1 '+G.kinds[q.i+1].name;button(d,'Orbe +'+G.orb.power(q.i)+'%',()=>send('orbUse',{k:q.i}),!have[q.i]||G.orb.on(p,t)?.k>q.i)}
   add('p','Orbe de força: gasta 1 geodo e aumenta seu dano em monstros por 5 minutos. Guarde os bons para um chefe.');return
  }

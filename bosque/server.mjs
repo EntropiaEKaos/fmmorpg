@@ -69,13 +69,14 @@ import './destiny.js'
 import {destiny,isDestiny,fateStrike} from './destiny.mjs'
 import {primer,isPrimer} from './primer.mjs'
 import './geodes.js'
-import {geodes,isGeo,geoStrike} from './geodes.mjs'
+import {geodes,isGeo,geoStrike,geoLeech} from './geodes.mjs'
 import './bellara.js'
 import {bellara,isBella} from './bellara.mjs'
 import {hourly} from './hourly.mjs'
 import './folk.js'
 import {folk,isFolk,gradeStrike} from './folk.mjs'
 import {stands,isStand} from './stands.mjs'
+import {recoverTraining} from './instance-return.mjs'
 import {wardrobe,isWardrobe} from './wardrobe.mjs'
 import {homes as homesOf,isHome} from './home.mjs'
 import {captures,isCapture,strikeBoost} from './captures.mjs'
@@ -296,7 +297,7 @@ function act(p,k,extra,finished=false){
  const restore=n=>p.hp=Math.min(s.hp,p.hp+n)
  if(heal){
  if(k===3){p.guard=t+skill.guardMs;guardSpecialty(p,t)}
- restore(skill.heal);if(k===3)kinship.healed(p,t);return
+ const before=p.hp;restore(skill.heal);if(k===3&&p.hp>before)kinship.healed(p,t);return
  }
  if(!servant&&!targets[0].dummy){p.hits++;p.practice[k===0?rules.loadout(p).weapon:4]++}
  let appliedHits=0
@@ -333,8 +334,8 @@ function act(p,k,extra,finished=false){
  }
  if(a.runBoss&&a.phase===1&&a.h-damage<=a.max*.7){damage=a.h-Math.floor(a.max*.7);a.shield=true}
  if(!servant)p.strikes.push([a.x,a.y,damage,a.h<=damage,result]);const applied=Math.max(0,Math.min(a.h,damage));a.h-=damage;if(a.air)air.hit(p,a)
- if(applied>0)appliedHits++;specialtyHit(p,a,k,applied,t)
- if(a.hourly)clockwork.hit(p,a,applied)
+ if(applied>0){appliedHits++;geoLeech(p,a,applied)}specialtyHit(p,a,k,applied,t)
+ if(a.hourly){clockwork.hit(p,a,applied);continue}
  if(a.siege||a.fort||a.mimic||a.bella!=null||a.master!=null)continue
  if(a.eco){ecos.hit(p,a,t,applied);continue}
  if(a.cryptBoss){crypt.hit(p,a,t);continue}
@@ -386,7 +387,7 @@ const worldTimer=setInterval(()=>{
 function tickWorld(t){
  patrol(t);lands.tick(t);ecos.tick(t)
  if(t>=marketTick){marketTick=t+1000;const marketExpired=world.market.expire(t),workExpired=world.orders.expire(t);if(marketExpired||workExpired)world.persist()}
- community.tick(t);world.tick(t);expansion.tick(t);adventures.tick(t);battle.tickMobs(t);caravan.tick(t);farol.tick(t);crypt.tick(t);isles.tick(t);fauna.tick(t);wilds.tick(t);hunts.tick(t);walks.tick(t);homes.tick(t);fest.tick(t);climb.tick(t);legion.tick(t);guildhall.tick(t);enigmas.tick(t);bond.tick(t);clans.tick(t);clockwork.tick(t);coliseum.tick(t);kinship.tick(t);if(t%1000<50)plaza.tick(t);ground.tick(t)
+ community.tick(t);world.tick(t);expansion.tick(t);adventures.tick(t);battle.tickMobs(t);caravan.tick(t);farol.tick(t);crypt.tick(t);isles.tick(t);fauna.tick(t);wilds.tick(t);hunts.tick(t);walks.tick(t);homes.tick(t);fest.tick(t);climb.tick(t);legion.tick(t);guildhall.tick(t);enigmas.tick(t);bond.tick(t);clans.tick(t);clockwork.tick(t);coliseum.tick(t);kinship.tick(t);plaza.tick(t);ground.tick(t)
  for(const m of mobs)if(m.sigil?.until<=t)clearMark(m)
  for(let m of mobs)if(!m.disabled&&m.h<=0&&t>m.respawn){
  m.h=m.max
@@ -520,7 +521,7 @@ async function syncHero(req,res,body){
  if(ban||login&&world.data.desk.bans.some(a=>a.account===login&&a.until>Date.now()))return res.end(JSON.stringify({note:'Acesso suspenso pela equipe.'}))
  if(!p&&typeof token==='string'){
  const row=db.prepare('SELECT data FROM heroes WHERE token=?').get(token)
- if(row){p=JSON.parse(row.data);if(adventures.banned(p,token))return res.end(JSON.stringify({note:'Acesso suspenso pela equipe.'}));p.queue=0;if(p.match){p.match=null;p.out=false;home(p)}p.talents??=[0,0,0];stop(p);clearMark(p);players.set(token,p)}
+ if(row){p=JSON.parse(row.data);if(adventures.banned(p,token))return res.end(JSON.stringify({note:'Acesso suspenso pela equipe.'}));p.queue=0;if(p.match&&!recoverTraining(p)){p.match=null;p.out=false;home(p)}p.talents??=[0,0,0];stop(p);clearMark(p);players.set(token,p)}
  }
  if(!p){
  if(!create)return res.end('{}')
@@ -535,6 +536,11 @@ async function syncHero(req,res,body){
  heroTokens.set(p,token)
  p.cool??=Array(6).fill(0);farol.recover(p);crypt.recover(p);quest.recover(p);note=world.prepare(p);prepareLife(p);prepare(p);adventures.init(p);p.last=now();pals.prepare(p);hunts.prepare(p,p.last);strikes.prepare(p);looks.prepare(p);homes.prepare(p);walks.prepare(p);guide.prepare(p);air.prepare(p);core.prepare(p);bond.prepare(p);omens.prepare(p);stones.prepare(p);clockwork.prepare(p);coliseum.prepare(p);kinship.prepare(p);plaza.prepare(p);clans.prepare(p);ground.prepare(p);fest.prepare(p,p.last);note=guildhall.prepare(p)||note;enigmas.prepare(p);rules.resetDaily(p,p.last)
  if(!limit('sync'+token,60,1000)){res.writeHead(429);return res.end()}
+ // Saídas explícitas são as únicas ações de instância aceitas também para nocauteados.
+ if(p.match&&((action?.op==='bellaLeave'&&coliseum.playing(p))||(action?.op==='duelLeave'&&kinship.live(p,p.last)))){
+  breakCast(p,'Conjuração cancelada.');note=action.op==='bellaLeave'?coliseum.action(p,action,p.last):kinship.action(p,action,p.last)
+  action=null;x=y=focus=recipe=rite=k=talent=shot=null;recall=false
+ }
  if(p.down||p.out){
  if(release===true&&p.down&&!p.match){if(rules.atSea(p.room))home(p);else if(p.room>=CRYPT_START)crypt.action(p,'cryptLeave',p.last);else if(p.room>=1000)farol.action(p,'farolLeave',p.last);else home(p)}
  x=y=action=focus=recipe=rite=k=talent=null;recall=false

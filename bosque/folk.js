@@ -7,8 +7,8 @@ const houses=[{key:'tempera',name:'Casa da Têmpera',icon:'⚒',color:'#e0884a',
 const goods={minerio:1,erva:1,madeira:1,peixe:1,lingote:4,tinta:4}
 const F=rules.folk={houses,goods,level:8,rest:30*DAY,get:k=>houses.find(q=>q.key===k)||null,of:p=>F.get(p.folk?.side),
  week:t=>rules.seasons.week(t),kill:1,elite:4,boss:15,cap:2000,gifts:200,least:100,
- // O placar divide pelo tamanho da casa, para a menor também poder vencer.
- score:q=>Math.round(q.sum/Math.sqrt(Math.max(5,q.n))),
+ // Contribuições adicionais valem progressivamente menos, sem reduzir o placar.
+ score:q=>Math.round([...q.scores].sort((a,b)=>b-a).reduce((sum,n,i)=>sum+n/Math.sqrt(Math.max(5,i+1)),0)),
  seals:p=>Math.max(0,Math.floor(p.folkSeals)||0),won:12,lost:5,bonus:5,
  got:p=>Array.isArray(p.folkGot)?p.folkGot:[],
  shop:[{id:'cobre',side:'tempera',price:15,name:'Tinta Cobre da Têmpera',tint:true},{id:'lunar',side:'luar',price:15,name:'Tinta Véu do Luar',tint:true},{id:'pacote',price:4,name:'4 geodos Rubro',geo:[2,4]},{id:'safiras',price:8,name:'3 geodos Safira',geo:[4,3]}]}

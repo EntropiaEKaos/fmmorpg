@@ -1,6 +1,8 @@
 // Coliseu de Bellara no servidor: inscrição, salas, ondas, placar, avanço, prêmios e coroa da semana.
 import {randomUUID} from 'node:crypto'
 import './rules.js'
+import {enterTraining,leaveTraining} from './instance-return.mjs'
+import {breakCast} from './casting.mjs'
 const num=v=>Number.isFinite(v)?Math.max(0,Math.floor(v)):0,obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{},d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
 export function bellara({data,players,mobs,messages,earn,stop,save,persist,down,random=Math.random}){
  const B=rules.bella,kept=obj(data.bella),guild=n=>(data.guilds||[]).find(g=>g.name===n),row=q=>q&&typeof q.name==='string'&&num(q.score)?[{name:q.name,score:num(q.score),guild:typeof q.guild==='string'?q.guild:'',ids:(Array.isArray(q.ids)?q.ids:[]).filter(v=>typeof v==='string')}]:[]
@@ -32,9 +34,9 @@ export function bellara({data,players,mobs,messages,earn,stop,save,persist,down,
   runs.set(run.id,run);for(const [i,q] of teams.entries())for(const p of q)enter(run,run.halls[i],p,t);messages.push('◈ O Coliseu de Bellara começou com '+teams.length+(teams.length>1?' equipes.':' equipe.'))
  }
  const title=q=>{const g=q[0].guild;return q.length>1&&g&&q.every(p=>p.guild===g)?g:q.length>1?'Equipe de '+q[0].name:q[0].name}
- function enter(run,h,p,t){run.homes.set(p.id,{room:p.room||0,x:p.x,y:p.y});Object.assign(p,{match:h.match,team:0,room:B.room,queue:0,out:false,summon:null,hot:null,root:0,guard:t+3000});delete p.aloft;delete p.emote;p.cool?.fill(0);p.cd?.fill(0);fresh(h,p,t)}
- function fresh(h,p,t){const m=rules.stats(p),n=h.ids.indexOf(p.id);p.hp=m.hp;p.mp=m.mp;p.out=false;p.guard=t+2000;p.x=(n%2?-1:1)*24;p.y=(n>1?-1:1)*18;stop(p)}
- function release(run,p){const q=run.homes.get(p.id)||{room:0,x:0,y:0};run.homes.delete(p.id);Object.assign(p,{match:null,out:false,down:0,room:q.room,x:q.x,y:q.y,hot:null,summon:null,root:0,guard:0});stop(p);const m=rules.stats(p);p.hp=m.hp;p.mp=m.mp}
+ function enter(run,h,p,t){run.homes.set(p.id,enterTraining(p));Object.assign(p,{match:h.match,team:0,room:B.room,queue:0,out:false,summon:null,hot:null,root:0,guard:t+3000});delete p.aloft;delete p.emote;p.cool?.fill(0);p.cd?.fill(0);fresh(h,p,t)}
+ function fresh(h,p,t){breakCast(p,'Conjuração interrompida.');const m=rules.stats(p),n=h.ids.indexOf(p.id);p.hp=m.hp;p.mp=m.mp;p.out=false;p.guard=t+2000;p.x=(n%2?-1:1)*24;p.y=(n>1?-1:1)*18;stop(p)}
+ function release(run,p){const q=run.homes.get(p.id)||{room:0,x:0,y:0};run.homes.delete(p.id);if(!leaveTraining(p)){Object.assign(p,{match:null,out:false,down:0,room:q.room,x:q.x,y:q.y,hot:null,summon:null,root:0,guard:0});stop(p)}}
  const clear=h=>{for(const m of h.mobs||[]){const i=mobs.indexOf(m);if(i>=0)mobs.splice(i,1)}if(h.mobs)h.mobs=[]},people=h=>(h.ids||[]).map(byId).filter(p=>p?.match===h.match)
  // ---- Ondas.
  function spawn(run,h,t,big){
@@ -42,9 +44,10 @@ export function bellara({data,players,mobs,messages,earn,stop,save,persist,down,
   const m={id:'bel'+Math.random().toString(36).slice(2,10),room:B.room,match:h.match,x:Math.round(205*Math.cos(a)),y:Math.round(112*Math.sin(a)),tier:1,reach:0,scripted:true,respawn:Infinity,bella:v,show:q.z,label:big?'Campeão de '+q.name:rules.provinces[q.z].fauna[v].name,...(big?{elite:true}:{})};m.h=m.max=Math.ceil(atk*k.hp*S.hp*B.share(h.ids.length));h.mobs.push(m);mobs.push(m)
  }
  function hall(run,h,t){
-  const S=B.stages[run.stage],team=people(h).filter(p=>!p.out),since=t-run.from
+  const S=B.stages[run.stage],since=t-run.from
   for(const p of people(h))if(!online(p,t)){h.ids=h.ids.filter(id=>id!==p.id);release(run,p);save(p)}
   if(!h.ids.length){clear(h);h.in=false;return}
+  const team=people(h).filter(p=>!p.out)
   for(const m of h.mobs.filter(m=>m.h<=0)){const pts=(m.bella===3?B.boss:B.kinds[m.bella]).points;h.combo=t-h.at<B.combo.ms?Math.min(B.combo.most,h.combo+1):0;h.at=t;h.score+=Math.round(pts*(1+h.combo*B.combo.step));h.mobs=h.mobs.filter(o=>o!==m);const i=mobs.indexOf(m);if(i>=0)mobs.splice(i,1)}
   if(!team.length)return
   if(t>=(h.next||0)&&h.mobs.length<B.crowd(h.ids.length)){h.next=t+S.gap/Math.sqrt(h.ids.length);spawn(run,h,t)}
@@ -74,9 +77,10 @@ export function bellara({data,players,mobs,messages,earn,stop,save,persist,down,
  function pay(run,h,stage,t){
   if(h.ghost)return;const q=B.prize[stage],day=Math.floor(t/86400000);record(h)
   for(const p of people(h)){release(run,p);if(p.bellaDay?.day!==day)p.bellaDay={day,n:0};const text=(stage===2?'Campeões do Coliseu! ':'Fim da etapa '+(stage+1)+'. ')+h.score+' pontos'
-   if(p.bellaDay.n<B.paid){p.bellaDay.n++;p.gold+=q.gold;earn(p,q.xp*p.level);p.laurels=B.laurels(p)+q.laurels;note(p,text+': +'+q.gold+' ouro e '+q.laurels+(q.laurels>1?' louros.':' louro.'))}else note(p,text+'. Os prêmios de hoje já acabaram.');if(h.score>num(p.bellaBest))p.bellaBest=h.score;save(p)}
+   if(p.bellaDay.n<B.paid){p.bellaDay.n++;p.gold+=q.gold;earn(p,q.xp*p.level);p.laurels=B.laurels(p)+q.laurels;note(p,text+': +'+q.gold+' ouro e '+q.laurels+(q.laurels>1?' louros.':' louro.'))}else note(p,text+'. Os prêmios de hoje já acabaram.');if(h.score>num(p.bellaBest))p.bellaBest=h.score}
+  persist()
  }
- function record(h){const team=people(h),g=team.length>=B.crownSize&&team[0].guild&&team.every(p=>p.guild===team[0].guild)?team[0].guild:'',r={name:h.name,score:h.score,guild:g,ids:team.map(p=>p.id)};if(!r.score||!team.length)return;const old=world.board.find(q=>q.name===r.name);if(old){if(old.score<r.score)Object.assign(old,r)}else world.board.push(r);world.board.sort((a,b)=>b.score-a.score);world.board.length=Math.min(60,world.board.length);if(r.score>(world.best?.score||0))world.best=r;persist()}
+ function record(h){const team=people(h),g=team.length>=B.crownSize&&team[0].guild&&team.every(p=>p.guild===team[0].guild)?team[0].guild:'',r={name:h.name,score:h.score,guild:g,ids:team.map(p=>p.id)};if(!r.score||!team.length)return;const key=q=>q.guild?'guild:'+q.guild:'team:'+q.ids.slice().sort().join(',');const old=world.board.find(q=>key(q)===key(r));if(old){if(old.score<r.score)Object.assign(old,r)}else world.board.push(r);world.board.sort((a,b)=>b.score-a.score);world.board.length=Math.min(60,world.board.length);if(r.score>(world.best?.score||0))world.best=r}
  function finish(run,win,t){for(const h of run.halls){clear(h);for(const p of people(h)){release(run,p);save(p)}}runs.delete(run.id);messages.push('◈ '+win.name+' venceu o Coliseu com '+win.score+' pontos.')}
  // Virada da semana: a melhor equipe ganha louros; a melhor guilda leva a coroa e escolhe as criaturas.
  function turn(t){

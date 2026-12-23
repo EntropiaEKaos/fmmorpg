@@ -14,7 +14,7 @@ Tudo fica em **Bolsa ou Equipamento → ◆ Pedras**.
 
 ## Geodos
 
-Monstro comum tem 9% de chance de soltar um, e elite, 35%. Colosso e chefe sempre soltam dois. Quanto mais forte o monstro, melhor a pedra que pode sair.
+Monstro comum tem 9% de chance de soltar um, e elite, 35%. Colossos e chefes que usam o saque normal soltam dois; encontros roteirizados e os chefes do relógio têm recompensas próprias. Quanto mais forte o monstro, melhor a pedra que pode sair.
 
 | Geodo | Orbe de força |
 | --- | --- |

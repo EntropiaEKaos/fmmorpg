@@ -17,7 +17,7 @@ export function stands({players,stop,persist}){
   stop(p);p.stand={t:S.clean(title)||'Loja de '+p.name};open.set(p,{list,x:p.x,y:p.y});return 'Loja aberta. Andar ou lutar fecha a loja.'
  }
  function buy(p,{id,item,n},t){
-  const a=[...open.keys()].find(q=>q.id===id);if(!a||a===p||t-a.last>6000)return 'Esta loja fechou.';if(!rules.sameSpace(p,a)||d(p,a)>S.range)return 'Chegue perto da loja.'
+  const a=[...open.keys()].find(q=>q.id===id);if(!a||a===p||t-a.last>6000)return 'Esta loja fechou.';step(a);if(!open.has(a))return 'Esta loja fechou.';if(!rules.sameSpace(p,a)||d(p,a)>S.range)return 'Chegue perto da loja.'
   const o=open.get(a),q=o.list.find(q=>q.id===item);if(!q)return 'Este item já saiu.';const k=q.kind==='piece'?1:n;if(!Number.isInteger(k)||k<1||k>q.n)return 'Quantidade inválida.'
   if(S.has(a,q)<k){o.list=o.list.filter(v=>v!==q);if(!o.list.length)shut(a,'Sua loja fechou.');return 'Este item já saiu.'}
   const cost=q.price*k;if(p.gold<cost)return 'Custa '+cost+' de ouro.';if(q.kind==='piece'&&p.pack.length>=36)return 'Sua bolsa está cheia.'
@@ -28,10 +28,11 @@ export function stands({players,stop,persist}){
  }
  function action(p,a,t,muted){if(a.op==='standOpen')return start(p,a,muted);if(a.op==='standClose')return shut(p)?'Loja fechada.':'Sua loja não está aberta.';return buy(p,a,t)}
  function step(p){const o=open.get(p);if(o&&(d(p,o)>3||!S.place(p)||p.down||p.out||p.lift||p.aloft))shut(p,'Sua loja fechou.')}
- function tick(t){for(const p of open.keys())if(![...players.values()].includes(p)||t-p.last>12000)shut(p)}
+ let next=0
+ function tick(t){if(t<next)return;next=t+1000;const active=new Set(players.values());for(const p of open.keys())if(!active.has(p)||t-p.last>12000)shut(p);else step(p)}
  const show=(a,q)=>({id:q.id,kind:q.kind,ref:q.ref,n:q.n,price:q.price,...(q.kind==='piece'?{piece:a.pack.find(o=>o.id===q.ref)}:{})})
  // Só quem está perto recebe a lista de cada loja.
- const view=p=>open.size?[...open].filter(([a])=>a===p||rules.sameSpace(p,a)&&d(p,a)<=S.range+20).slice(0,6).map(([a,o])=>({id:a.id,name:a.name,t:a.stand.t,items:o.list.filter(q=>S.has(a,q)).map(q=>show(a,q))})):undefined
+ const view=p=>open.size?[...open].filter(([a,o])=>S.place(a)&&!a.down&&!a.out&&!a.aloft&&!a.lift&&d(a,o)<=3&&(a===p||rules.sameSpace(p,a)&&d(p,a)<=S.range+20)).slice(0,6).map(([a,o])=>({id:a.id,name:a.name,t:a.stand.t,items:o.list.filter(q=>S.has(a,q)).map(q=>show(a,q))})):undefined
  return {prepare,action,step,tick,view,shut,open}
 }
 export const isStand=op=>['standOpen','standClose','standBuy'].includes(op)

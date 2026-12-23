@@ -1,32 +1,30 @@
 // Pedras no servidor: achado, junção, refino, misturas perdidas e orbe.
 import {randomInt} from 'node:crypto'
 import './rules.js'
-const live=new WeakMap(),pvp=p=>rules.evolution?.pvp(p)??true
+const bonuses=p=>rules.geo&&p.pack?.some(o=>o.mix)?rules.geo.sum(rules.loadout(p).equipped):{},pvp=p=>rules.evolution?.pvp(p)??true
 // Dano que sai contra monstro: orbe e misturas das peças vestidas.
 export function geoStrike(p,m,damage,t){
- if(damage<=0||!rules.geo)return damage;const s=live.get(p),o=rules.geo.orb.on(p,t);if(!s&&!o||pvp(p))return damage
+ if(damage<=0||!rules.geo)return damage;const s=bonuses(p),o=rules.geo.orb.on(p,t);if(pvp(p))return damage
  const k=1+((o?rules.geo.orb.power(o.k):0)+(s?.dano||0)+(m.elite||m.giant||m.colossus||m.name?s?.chefe||0:0))/100,n=k===1?damage:Math.round(damage*k)
- if(s?.sede&&!m.dummy&&p.hp>0)p.hp=Math.min(rules.stats(p).hp,p.hp+Math.ceil(Math.min(n,Math.max(0,m.h))*s.sede/100))
  return n
 }
-export function geoGuard(p,damage){const n=live.get(p)?.guarda;return n&&damage>0&&!pvp(p)?Math.max(1,Math.round(damage*(1-n/100))):damage}
+export function geoLeech(p,m,applied){const n=bonuses(p).sede;if(n&&applied>0&&!m.dummy&&!pvp(p)&&p.hp>0)p.hp=Math.min(rules.stats(p).hp,p.hp+Math.ceil(applied*n/100))}
+export function geoGuard(p,damage){const n=bonuses(p).guarda;return n&&damage>0&&!pvp(p)?Math.max(1,Math.round(damage*(1-n/100))):damage}
 export function geodes({data,messages,earn,save,persist,random=Math.random,roll=randomInt}){
  const G=rules.geo,kept=data.geo&&typeof data.geo==='object'&&!Array.isArray(data.geo)?data.geo:{},num=v=>Number.isFinite(v)?Math.max(0,Math.floor(v)):0
  const okCode=c=>Array.isArray(c)&&c.length===G.slots&&c.every(k=>Number.isInteger(k)&&k>=G.first&&k<G.first+G.span)
  const world=data.geo={codes:Object.fromEntries(G.lost.map(q=>[q.key,okCode(kept.codes?.[q.key])?kept.codes[q.key]:Array.from({length:G.slots},()=>G.first+roll(G.span))])),found:Object.fromEntries(G.lost.filter(q=>typeof kept.found?.[q.key]==='string').map(q=>[q.key,kept.found[q.key]]))}
  const checked=new WeakSet(),note=(p,text)=>{p.geoNote={text,at:Date.now()}}
- const wear=p=>live.set(p,G.sum(rules.loadout(p).equipped))
  function prepare(p){
   if(checked.has(p))return;checked.add(p);delete p.geoNote
   if(p.geo!==undefined)p.geo=Array.from({length:8},(_,i)=>num(p.geo?.[i]))
   if(p.mixes!==undefined)p.mixes=G.known(p).filter(k=>G.get(k)?.lost)
   if(p.orb!==undefined&&!(p.orb&&Number.isInteger(p.orb.k)&&p.orb.k>=0&&p.orb.k<8&&p.orb.until<=Date.now()+G.orb.ms))delete p.orb
   for(const o of p.pack||[]){if(o.mix!==undefined&&!G.get(o.mix))delete o.mix;if(o.luck!==undefined&&!(o.luck=Math.min(19,num(o.luck))))delete o.luck}
-  wear(p)
  }
  const add=(p,k,n)=>{p.geo=G.have(p);p.geo[k]+=n},pay=(p,cost)=>{for(const [k,n] of Object.entries(cost))p.geo[k]-=n}
  function killed(p,m,t){
-  if(pvp(p))return;const s=live.get(p)||{},big=m.giant||m.colossus||m.runBoss||m.name
+  if(pvp(p))return;const s=bonuses(p),big=m.giant||m.colossus||m.runBoss||m.name
   if(s.xp)earn(p,Math.ceil((m.xp??25*m.tier)*s.xp/100));if(s.ouro)p.gold+=Math.ceil((m.gold??5*m.tier)*s.ouro/100)
   const chance=big?100:(m.elite?G.find.elite:G.find.common)*(1+(s.faro||0)/100);if(random()*100>=chance)return
   const k=Math.max(big?1:0,G.pick(m.tier||1,random())),n=big?2:1;add(p,k,n);note(p,'◆ '+(n>1?n+' × ':'')+'Geodo '+G.kinds[k].name)
@@ -43,7 +41,7 @@ export function geodes({data,messages,earn,save,persist,random=Math.random,roll=
   const q=typeof key==='string'&&G.get(key);if(!q)return 'Mistura desconhecida.'
   if(q.lost&&!G.known(p).includes(key))return 'Você ainda não descobriu esta mistura.';if(o.mix===key)return 'A peça já tem esta mistura.'
   const cost=q.lost?count(world.codes[key]):q.cost;if(!G.pays(p,cost))return 'Faltam geodos para '+q.name+'.'
-  pay(p,cost);o.mix=key;wear(p);save(p);return q.name+' aplicada: '+q.text+'.'
+  pay(p,cost);o.mix=key;const stats=rules.stats(p);p.hp=Math.min(p.hp,stats.hp);p.mp=Math.min(p.mp,stats.mp);save(p);return q.name+' aplicada: '+q.text+'.'
  }
  const count=list=>list.reduce((s,k)=>(s[k]=(s[k]||0)+1,s),{})
  // Tentativa: diz quantas pedras estão certas no lugar e quantas estão certas fora dele. Gasta as pedras.
@@ -64,7 +62,7 @@ export function geodes({data,messages,earn,save,persist,random=Math.random,roll=
   return op==='geoAge'?age(p,o,seal===true):mix(p,o,key)
  }
  const seen=new WeakMap()
- function step(p,t){if(t<(seen.get(p)||0))return;seen.set(p,t+1000);wear(p);if(p.orb&&p.orb.until<=t)delete p.orb}
+ function step(p,t){if(t<(seen.get(p)||0))return;seen.set(p,t+1000);if(p.orb&&p.orb.until<=t)delete p.orb}
  // A receita só vai para quem já descobriu.
  const view=p=>({found:world.found,codes:Object.fromEntries(G.known(p).map(k=>[k,world.codes[k]]))})
  return {prepare,action,killed,step,view,world}

@@ -4,6 +4,10 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
+## 23/12/2026 · Guia de classes na criação
+
+- As 12 classes exibem uma explicação do papel, estilo de combate e perfil de jogador no cartão selecionado. No PC, passar o mouse ou navegar com o teclado também abre um tooltip; no celular, tocar em uma classe atualiza o guia persistente abaixo da galeria. Nenhuma habilidade ou atributo foi alterado.
+
 ## 22/12/2026 · Clareiras de caça e Comando do reino
 
 - 303 novas posições de caça: 19 no Bosque, 144 nas 36 províncias nortistas e 140 nos 70 biomas do sul. Rotas, vilas, tutorial, chefes, montanhas, fauna viva e encontros roteirizados preservados.

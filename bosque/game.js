@@ -135,7 +135,47 @@ function landscape(){
  }
 }
 const creationRoles=["Tanque","Magia","À distância","Assassino","Suporte","Drenagem","Invocação","Raio","Natureza","Fúria","Engenharia","Astros"]
+// Guia de escolha: descreve os papéis reais sem prometer habilidades ainda bloqueadas.
+const creationGuides=[
+ ['Defesa e resistência','Guerreiro de linha de frente com muita vida e proteção. Luta de perto, suporta pressão e abre espaço para o grupo.','Ideal para quem prefere sobreviver e proteger.'],
+ ['Dano mágico em área','Conjurador de longo alcance com grande reserva de mana. Explode grupos de inimigos com Meteoro e Supernova, mas tem pouca vida.','Ideal para quem prefere magia e posicionamento.'],
+ ['Ataques à distância','Arqueiro de longo alcance que usa flechas, perfuração e controle. Mantenha distância para explorar sua vantagem.','Ideal para quem prefere mobilidade e precisão.'],
+ ['Dano explosivo corpo a corpo','Especialista em emboscadas e lâminas. Causa dano intenso de perto e depende de posicionamento e evasão.','Ideal para ataques rápidos e oportunistas.'],
+ ['Cura, proteção e combate','Combatente sagrado resistente que usa martelo e magia de cura. Protege aliados com rituais de suporte.','Ideal para quem gosta de lutar e ajudar o grupo.'],
+ ['Drenagem e suporte','Mago de maldições que combina dano, drenagem e recuperação. Pode apoiar aliados com rituais de cura.','Ideal para quem prefere controlar o ritmo da luta.'],
+ ['Invocação e sobrevivência','Mago dos mortos-vivos que usa magia fúnebre, pode invocar um servo espectral e ressuscitar aliados.','Ideal para quem gosta de invocações e utilidade.'],
+ ['Raios e conjuração rápida','Conjurador de tempestades que usa raios e ciclones. Tem conjuração de mira mais rápida e bom alcance.','Ideal para quem prefere magia ofensiva e velocidade.'],
+ ['Natureza, controle e cura','Guardião da natureza que usa espinhos, cipós e floração. Combina controle de inimigos com cura de aliados.','Ideal para quem gosta de suporte versátil.'],
+ ['Fúria e combate próximo','Guerreiro de machado com muita vida e bom dano de perto. Combina golpes fortes, roubo de vida e resistência.','Ideal para quem prefere avançar e manter a pressão.'],
+ ['Engenharia e controle','Combatente de longo alcance com virotes, âncoras e minas. Usa engenhocas para controlar o espaço e atacar com segurança.','Ideal para quem prefere posicionamento tático.'],
+ ['Magia astral e suporte','Conjurador de estrelas com grande reserva de mana. Combina dano mágico em área, proteção e rituais de cura.','Ideal para quem gosta de magia e suporte.']
+]
+const classTooltip=document.getElementById('classTooltip')
+const classGuide=document.getElementById('classGuide')
+let tooltipAnchor=null
+function renderClassGuide(el,i){
+ const [label,description,style]=creationGuides[i]
+ el.replaceChildren()
+ const heading=document.createElement('strong');heading.textContent=classes[i][0]+' · '+label
+ const detail=document.createElement('p');detail.textContent=description
+ const preference=document.createElement('small');preference.textContent=style
+ el.append(heading,detail,preference)
+}
+function hideClassTooltip(){
+ classTooltip.hidden=true;tooltipAnchor=null
+}
+function showClassTooltip(button,i){
+ if(!matchMedia('(hover: hover) and (pointer: fine)').matches||createScreen.hidden)return
+ tooltipAnchor=button;renderClassGuide(classTooltip,i);classTooltip.hidden=false
+ const r=button.getBoundingClientRect(),w=classTooltip.offsetWidth,h=classTooltip.offsetHeight
+ classTooltip.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+(r.width-w)/2))+'px'
+ classTooltip.style.top=Math.max(8,Math.min(innerHeight-h-8,r.top-h-8>=8?r.top-h-8:r.bottom+8))+'px'
+}
+createScreen.addEventListener('scroll',hideClassTooltip,{passive:true})
+window.addEventListener('resize',hideClassTooltip)
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hideClassTooltip()})
 function refresh(){
+ hideClassTooltip()
  let a=choice
  for(let [el,key,list] of [[races,'race',['Humano','Elfo']],[jobs,'job',classes.map(k=>k[0])],[skins,'skin',rules.skin],[hairs,'hair',rules.hair],[colors,'color',rules.colors]]){
  el.replaceChildren()
@@ -148,13 +188,21 @@ function refresh(){
  }else{
   let pic=canvas(34,34);sprite({...a,...(el===jobs?{job:i,color:i}:{race:i})},17,30,1);b.append(pic)
   let name=document.createElement('div');name.textContent=v;b.append(name);b.setAttribute('aria-label',v)
-  if(el===jobs){let type=document.createElement('small');type.textContent=creationRoles[i];b.append(type)}
+  if(el===jobs){
+   let type=document.createElement('small');type.textContent=creationRoles[i];b.append(type)
+   b.setAttribute('aria-description',creationGuides[i].join('. '))
+   b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')showClassTooltip(b,i)})
+   b.addEventListener('pointerleave',()=>{if(tooltipAnchor===b)hideClassTooltip()})
+   b.addEventListener('focus',()=>{if(b.matches(':focus-visible'))showClassTooltip(b,i)})
+   b.addEventListener('blur',()=>{if(tooltipAnchor===b)hideClassTooltip()})
+  }
   b.style.setProperty('--portrait-accent',el===jobs?rules.colors[i]:rules.colors[a.color])
  }
  b.onclick=()=>{a[key]=i;if(el===jobs)a.color=i;refresh();el.querySelector('[data-choice="'+key+'-'+i+'"]')?.focus({preventScroll:true})};el.append(b)
  })
  }
  trait.textContent=a.race?'Afinidade arcana · +20 mana':'Vigor natural · +15 vida'
+ renderClassGuide(classGuide,a.job)
  jobName.textContent=classes[a.job][0]
  role.textContent=['Linha de frente • Defesa prolongada','Magia • Explosões em área','Longo alcance • Imobilização','Corpo a corpo • Dano explosivo','Suporte • Cura e proteção','Suporte • Cura e drenagem','Mortos-vivos • Drenagem de vida','Raio • Mira com conjuração 20% mais rápida','Natureza • Raízes e cura','Machado • Roubo de vida','Engenharia • Alcance e controle','Astros • Cura e dano em área'][a.job]
  let s=rules.stats({...a,level:1,hits:0,talents:[0,0,0],bag:Array(16).fill(0)})

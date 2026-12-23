@@ -171,3 +171,12 @@ button:disabled{opacity:.48;cursor:default}#hero{display:inline-block;max-width:
 #createScreen button:focus-visible{outline:2px solid #c8f1ff;outline-offset:2px}
 @media(max-width:980px){#createScreen .layout{grid-template-columns:1fr 1fr;max-width:770px}#createScreen .stage{grid-row:1;grid-column:1/-1;max-width:430px;width:100%;margin:auto}#createScreen #avatar{width:245px}}
 @media(max-width:535px){#createScreen{padding:16px 10px}#createScreen h1{font-size:32px;margin:13px 0 12px}#createScreen .layout{display:flex;gap:12px}#createScreen #avatar{width:185px}#createScreen .side{padding:12px}#createScreen #jobs canvas{width:56px;height:56px}#createScreen #stats{margin:10px 0}#createScreen .stage h2{font-size:27px}#createScreen .stage p{margin:6px 0;font-size:13px}#quickEnter{margin-top:12px}}
+
+/* Informações de classe: tooltip para mouse/teclado e guia persistente para toque. */
+#createScreen .classGuideHint{margin:8px 0 0;color:#c6d2df;font:12px Arial;line-height:1.4}
+#classGuide,#classTooltip{background:linear-gradient(155deg,#182b40,#0b1523);border:1px solid #b58c50;border-radius:9px;padding:12px;color:#e7ecf2;text-align:left;font:13px/1.5 Arial;text-shadow:none}
+#classGuide{margin-top:12px;min-height:130px}
+#classGuide strong,#classTooltip strong{display:block;color:#ffdb96;font:700 14px/1.35 Georgia}
+#createScreen #classGuide p,#createScreen #classTooltip p{margin:7px 0;color:#e0e8f2;font:13px/1.5 Arial}
+#classGuide small,#classTooltip small{display:block;float:none;color:#9fd8ce;font:12px/1.45 Arial}
+#classTooltip{position:fixed;z-index:30;max-width:calc(100vw - 16px);width:275px;box-shadow:0 8px 24px #000b;pointer-events:none}

@@ -88,7 +88,7 @@ function deepLife(t,far){
  if(z=seen(22)){umbraLamp(z.x,z.y,460,1,0);add(z.x,z.y-8,(u,v)=>{const h=196+5*Math.sin(t/1300);glow(u,v-h,130+8*Math.sin(t/500),'#fff0a0aa');oval(u,v-h,25,25,'#ffe880');oval(u,v-h,19,19,'#fffbe0');for(let i=0;i<9;i++){const a=i*.698+t/3000;c.strokeStyle='#ffe88066';c.lineWidth=5;c.beginPath();c.moveTo(u+31*Math.cos(a),v-h+31*Math.sin(a));c.lineTo(u+52*Math.cos(a),v-h+52*Math.sin(a));c.stroke()}},{wide:220});rise(z,13,(u,v,i)=>{const f=1+Math.abs(Math.sin(t/90+i))*4,x=u+31*Math.sin(t/1500+i),y=v-30+13*Math.cos(t/1100+i*2);box(x-f,y,f,3,['#ff9ac8','#ffd86a','#8ad8ff'][i%3]);box(x+1,y,f,3,['#ff9ac8','#ffd86a','#8ad8ff'][i%3])})}
  return list
 }
-function deepObjects(t){
+function deepObjects(t,npcTime=t){
  const S=rules.deep,list=[],far=(x,y,n=760)=>Math.abs(x-p.x)>n||Math.abs(y-p.y)>n,e=state.isle?.event,[vx,vy]=[S.haven.x,S.haven.y];umbraLamps=[]
  list.push(...deepLife(t,far));for(const z of S.islands)if(!far(z.x,z.y,1050)){umbraLamp(z.x,z.y,z.rx*1.5,z.glow*.75,0);for(const o of deepPropsOf(z))if(!far(o.x,o.y)){list.push(o);if(o.lit)umbraLamp(o.x,o.y,115,.8,32)}}
  for(const f of S.ferries)for(const [q,to] of [[f.from,f.b],[f.to,f.a]])if(!far(...q)){const near=Math.hypot(q[0]-p.x,q[1]-p.y)<=42;umbraLamp(...q,150);list.push({x:q[0],y:q[1],ferry:f.i,service:true,paint:(u,v)=>{const {image,foot}=deepArt.cart();oval(u,v+2,33,8,'#04030877');landScene.paint(image,u,v+3,foot,1.15);glow(u-41,v-23,23,'#ffe07a88');title(u,v-48,(near?'[P] ':'⛏ ')+S.islands[to].name,near?'#89ffbf':'#ffe9b0')}})}
@@ -100,7 +100,7 @@ function deepObjects(t){
   // Fogueira do meio da vila e crianças em volta.
   list.push({x:vx,y:vy+16,service:true,paint:(u,v)=>{oval(u,v,21,8,'#2a2028');for(let i=0;i<8;i++)oval(u+19*Math.cos(i*.785),v+7*Math.sin(i*.785),5,3,i%2?'#7a7078':'#5a5058');for(let i=0;i<9;i++){const h=13+15*Math.abs(Math.sin(t/170+i*1.7))-Math.abs(i-4)*3;box(u-13+i*3,v-3-h,4,h,i%3?'#ff7a2c':'#ffb03a');if(i>2&&i<7)box(u-12+i*3,v-3-h*.55,3,h*.55,'#fff0a0')}glow(u,v-17,105+9*Math.sin(t/190),'#ffb04a66')}})
   if(e?.kind==='feira')for(let i=0;i<3;i++)list.push({x:vx-190+i*30,y:vy+34+i%2*24,service:true,paint:(u,v)=>landScene.paint(landScene.prop(S.islands[3].art,'vagao',i),u,v,8,.8)})
-  list.push(...islesFolk(t))
+  list.push(...islesFolk(npcTime))
  }
  riftGate(list,far,t)
  for(const q of seaLights())if(!far(q.x,q.y)){const near=Math.hypot(q.x-p.x,q.y-p.y)<=40;umbraLamp(q.x,q.y,130);list.push({x:q.x,y:q.y,service:true,paint:(u,v)=>{const {image,foot}=deepArt.rubble();oval(u,v,27,7,'#04030877');landScene.paint(image,u,v,foot);title(u,v-46,near?'[P] Resgatar':'Socorro!',near?'#89ffbf':'#ffd86a')}})}

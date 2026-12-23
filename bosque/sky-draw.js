@@ -62,7 +62,7 @@ function skyLife(t,far){
  if(z=seen(11))for(let i=0;i<34;i++){const a=t/1500+i*.37,r=1.18+(i%5)*.09,x=z.x+z.rx*r*Math.cos(a),y=z.y+z.ry*r*Math.sin(a);add(x,y,(u,v)=>{c.globalAlpha=.5;oval(u,v-20-i%4*17,23+i%3*9,7,i%4?'#c8dcf0':'#7a94b8');c.globalAlpha=1})}
  return list
 }
-function skyObjects(t){
+function skyObjects(t,npcTime=t){
  const S=rules.sky,list=[],far=(x,y,n=760)=>Math.abs(x-p.x)>n||Math.abs(y-p.y)>n,e=state.isle?.event,night=seaNight(t)
  list.push(...skyLife(t,far));for(const z of S.islands)if(!far(z.x,z.y,1050))for(const o of skyPropsOf(z))if(!far(o.x,o.y))list.push(o)
  // Anéis de vento: aros de pé, que se abrem quando alguém passa voando.
@@ -75,7 +75,7 @@ function skyObjects(t){
   // A torre some nas nuvens: um pé de pedra e um risco de luz sem fim.
   const g=S.gates.torreceu;list.push({x:g.x,y:g.y,wide:120,low:420,paint:(u,v)=>{const near=Math.hypot(g.x-p.x,g.y-p.y)<=95,{image,foot}=skyArt.tower();for(let i=0;i<13;i++){const y=v-137-i*31;c.globalAlpha=Math.max(0,.95-i*.075);box(u-31+i*.8,y-31,62-i*1.6,32,i%2?'#ccd2e6':'#d8dcec');box(u-31+i*.8,y-31,5,32,'#f4f6ff');box(u-4,y-23,8,13,'#a8d8ff')}c.globalAlpha=1;oval(u,v,57,13,'#08101f66');landScene.paint(image,u,v,foot);glow(u,v-30,51+6*Math.sin(t/500),'#a8d8ff77');for(let i=0;i<5;i++){c.globalAlpha=.75;oval(u-50+((t/70+i*31)%130),v-250-i*31,31,9,'#ffffff')}c.globalAlpha=1;title(u,v+20,(near?'[P] ':'')+'Torre Sem Topo',near?'#89ffbf':'#e8f4ff')}})
   if(e?.kind==='bazar')for(let i=0;i<3;i++)list.push({x:60+i*48,y:14+i%2*22,service:true,paint:(u,v)=>{const {image,foot}=skyArt.balloon(i);landScene.paint(image,u,v,foot,.9);box(u-15,v-6,31,7,['#c8583a','#4a7a8a','#c8a04a'][i])}})
-  list.push(...islesFolk(t))
+  list.push(...islesFolk(npcTime))
  }
  return list
 }

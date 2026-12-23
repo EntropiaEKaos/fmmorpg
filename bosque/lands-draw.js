@@ -167,7 +167,7 @@ function deathBurst(x,y,type,t){
 }
 
 // ---- Vilas.
-function villageObjects(){
+function villageObjects(t=state.now){
  if(p.room||state.war)return []
  const list=[]
  for(const z of rules.lands){
@@ -186,8 +186,8 @@ function villageObjects(){
   }})
   // Dois moradores passeiam em volta da fogueira.
   for(let i=0;i<2;i++){
-   const k=state.now/9000*(i?1:-1)+i*3,x=v.x+82*Math.cos(k),y=v.y+48*Math.sin(k)
-   list.push({x,y,service:true,paint:(u,w)=>{oval(u,w,10,4,'#08101f66');landScene.walkPerson(v.folk,i+1,x,y,u,w,state.now,'village:'+v.i+':'+i,1.1)}})
+   const k=t/9000+i*Math.PI,x=v.x+82*Math.cos(k),y=v.y+48*Math.sin(k)
+   list.push({x,y,service:true,paint:(u,w)=>{oval(u,w,10,4,'#08101f66');landScene.walkPerson(v.folk,i+1,x,y,u,w,t,'village:'+v.i+':'+i,1.1)}})
   }
   list.push({x:v.x+64,y:v.y+112,paint:(x,y)=>{box(x-2,y-24,4,24,'#6a4630');box(x-28,y-34,57,14,ink);box(x-26,y-32,53,10,'#a8784a');title(x,y-38,v.name,'#ffe9b0')}})
  }
@@ -300,7 +300,7 @@ function capitalPiece(key,make,w,h){
  if(!capitalCache.has(key)){const d=landArt.brush(w,h,10);make(d);capitalCache.set(key,landArt.finish(d,w>150?3:2))}
  return capitalCache.get(key)
 }
-function southCapital(cap){
+function southCapital(cap,npcTime=state.now){
  const f=capitalArt[cap.style],list=[],t=state.now
  const prop=(x,y,paint,service)=>list.push({x,y,paint,service})
  const piece=(image,shadow)=>(x,y)=>{oval(x,y,shadow,Math.round(shadow*.24),'#08101f66');landScene.paint(image,x,y,10)}
@@ -323,8 +323,11 @@ function southCapital(cap){
   const len=Math.hypot(u-x,v-y)
   if(len>120)for(const k of [.34,.68]){const q=i%2?1:-1;prop(x+(u-x)*k-(v-y)/len*(w-2)*q,y+(v-y)*k+(u-x)/len*(w-2)*q,(a,b)=>{box(a-1,b-20,3,20,f.side);box(a-4,b-27,8,8,ink);box(a-2,b-25,5,5,f.light);glow(a,b-22,17,f.light+'99')})}
   if(i%2||len<90)return
-  const k=.5+.42*Math.sin(t/(len*26)+i*2),wx=x+(u-x)*k,wy=y+(v-y)*k
-  prop(wx,wy,(a,b)=>{oval(a,b,10,4,'#08101f66');landScene.walkPerson(f.folk,i>>1,wx,wy,a,b,t,'capital:'+cap.room+':'+i,1.15)},true)
+  const key='south:'+cap.room+':'+i
+  if(!capitalStreets.has(key))capitalStreets.set(key,walkMotion.street(cap.open,x+(u-x)*.08,y+(v-y)*.08,x+(u-x)*.92,y+(v-y)*.92))
+  const route=capitalStreets.get(key);if(!route)return
+  const {x:wx,y:wy}=walkMotion.stroll(route,npcTime,cap.room*79+i*211,14+i%3*2)
+  prop(wx,wy,(a,b)=>{oval(a,b,10,4,'#08101f66');landScene.walkPerson(f.folk,i>>1,wx,wy,a,b,npcTime,key,1.15)},true)
  })
  return list
 }

@@ -209,7 +209,7 @@ const landScene=(()=>{
   for(const q of qs)d.b(q*3-1,y,2,3,'#201828'),d.b(q*3-1,y,1,1,'#fff')
  }
  const feet=(d,f)=>{
-  const steps=folkPose?.moving?walkMotion.gait(folkPose.phase,1).legs:null
+  const steps=folkPose?.moving?walkMotion.gait(folkPose.phase,folkPose.energy).legs:null
   for(const [i,q] of [-1,1].entries()){
    const leg=steps?.[i],x=q*4-2+Math.round((leg?.swing||0)*Math.abs(Math.cos(folkPose?.facing??0))),y=-4+Math.round((leg?.swing||0)*Math.sin(folkPose?.facing??0)*.65)-(leg?.lift||0)
    d.b(x,y,5,4,f)
@@ -224,13 +224,17 @@ const landScene=(()=>{
  }
  const folkCache=new Map(),pedestrians=walkMotion.local()
  function person(kind,k,pose=null){
-  const phase=pose?.moving?Math.floor(pose.phase*4)/4:0
-  const key=kind+':'+k%3+':'+(pose?pose.sector+':'+phase+':'+!!pose.moving:'idle')
+  const phase=pose?.moving?Math.floor(pose.phase*8)/8:0
+  const energy=pose?.moving?Math.ceil(pose.energy*3)/3:0
+  const key=kind+':'+k%3+':'+(pose?pose.sector+':'+phase+':'+energy:'idle')
   if(!folkCache.has(key)){
-   const d=brush(52,52,6);folkPose=pose?{...pose,phase}:null
+   const d=brush(52,52,6);folkPose=pose?{...pose,phase,energy}:null
    try{folk[kind](d,k%3,folkPose);folkCache.set(key,finish(d,2))}finally{folkPose=null}
   }
-  return folkCache.get(key)
+  const image=folkCache.get(key)
+  folkCache.delete(key);folkCache.set(key,image)
+  if(folkCache.size>768)folkCache.delete(folkCache.keys().next().value)
+  return image
  }
  function walkPerson(kind,k,wx,wy,x,y,t,key,scale=1,heading=Math.PI/2){
   const pose=pedestrians.get(p.room+':'+key,wx,wy,t,heading)

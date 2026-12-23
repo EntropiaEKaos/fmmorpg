@@ -76,7 +76,7 @@ function jadeWall(t,far,list){
  for(const q of jadeStones)if(!q.gate&&!far(q.x,q.y))list.push({x:q.x,y:q.y+4,paint:(u,v)=>{const {image,foot}=q.tower&&!S.portals.some(g=>Math.hypot(g.x-q.x,g.y-q.y)<120)?jadeArt.torreao():jadeArt.muro();landScene.paint(image,u,v,foot);if(q.tower&&seaNight(t)>.1)glow(u,v-80,42,'#ffb04a77')}})
  for(const g of S.portals)for(const s of [-1,1]){const x=g.x+g.py*s*56*(g.py?1:0)-0,y=g.y;const X=g.x+s*58,Y=g.y+s*(-g.px/(g.py||1))*58;if(far(X,Y))continue;list.push({x:X,y:Y+5,paint:(u,v)=>{const {image,foot}=jadeArt.torreao();oval(u,v,33,8,'#08101f55');landScene.paint(image,u,v,foot);jadeLantern(u-s*22,v-52+Math.sin(t/700+s)*2,t,5);if(s>0)title(...(()=>{const [a,b]=project(g.x,g.y);return [a,b-88]})(),g.name,'#ffe9b0')}})}
 }
-function jadeObjects(t){
+function jadeObjects(t,npcTime=t){
  const S=rules.jade,list=[],e=state.isle?.event,far=(x,y,n=760)=>Math.abs(x-p.x)>n||Math.abs(y-p.y)>n
  list.push(...jadeLife(t,far));for(const z of S.islands)if(!far(z.x,z.y,1150))for(const o of jadePropsOf(z))if(!far(o.x,o.y))list.push(o)
  jadeWall(t,far,list)
@@ -95,7 +95,7 @@ function jadeObjects(t){
   else for(let i=0;i<4;i++)list.push({x:208+i*27,y:972+i%2*15,service:true,paint:(u,v)=>{const k=(t+i*60)%2400,cut=k<300;oval(u,v,10,3,'#08101f66');landScene.paint(landScene.person('mestre',0),u,v-(cut?2:0),6,1.05);if(cut)for(let j=0;j<8;j++)box(u-18+j*2,v-22+j*2,3,2,'#fff')}})
   // Pipas presas à mão de Yun e de outras crianças.
   if(seaNight(t)<.3)for(let i=0;i<3;i++){const base=i?{x:[0,-70,90][i],y:[0,960,990][i]}:S.folkAt(S.folk.find(n=>n.id==='yun'),t),kx=base.x+85+22*Math.sin(t/1500+i*2),ky=base.y-46+15*Math.cos(t/1900+i);if(i)list.push({x:base.x,y:base.y,service:true,paint:(u,v)=>{oval(u,v,7,3,'#08101f55');landScene.paint(landScene.person('crianca',0),u,v,6,1.05)}});list.push({x:kx,y:ky+90,wide:60,service:true,paint:()=>{const [a,b]=project(base.x,base.y),[m,n]=project(kx,ky),q=n-108+Math.sin(t/420+i)*5;c.strokeStyle='#ffffff99';c.lineWidth=1;c.beginPath();c.moveTo(a+6,b-14);c.quadraticCurveTo((a+m)/2,(b+q)/2+20,m,q);c.stroke();const {image,foot}=jadeArt.kite();c.save();c.translate(m,q);c.rotate(Math.sin(t/600+i)*.25);landScene.paint(image,0,14,foot);for(let j=0;j<6;j++)box(Math.sin(t/200-j)*4-1,17+j*5,4,3,j%2?'#ffd86a':'#e8483a');c.restore()}})}
-  list.push(...islesFolk(t))
+  list.push(...islesFolk(npcTime))
  }
  // Lanternas do festival esperam no chão; as soltas sobem.
  if(e?.kind==='festival')for(const q of S.lightsAt(e.slot)){const got=state.isle.lights.includes(q.i),near=Math.hypot(q.x-p.x,q.y-p.y)<=40;if(!far(q.x,q.y))list.push({x:q.x,y:q.y,service:true,paint:(u,v)=>{if(got)return;oval(u,v,11,4,'#08101f55');glow(u,v-13,34+4*Math.sin(t/300+q.i),'#ffb84a99');box(u-8,v-23,16,19,'#ffd88a');box(u-8,v-23,16,3,'#e8903a');box(u-8,v-7,16,3,'#e8903a');box(u-2,v-12,4,6,'#ff7a3a');if(near)title(u,v-32,'[P] Soltar','#89ffbf')}})}
@@ -114,7 +114,7 @@ function jadeDeckFloor(t){
  const gold2=(p.room-rules.jade.deck)>>1;planked(roomPath('junco',(x,y)=>Math.abs(x)<195&&Math.abs(y)<62-Math.max(0,Math.abs(x)-110)*.35-4),seaPattern(jadeWood,1332),gold2?'#4a5a6a':'#5a2a1c',gold2?'#f0e8d8':'#e8b84a',36)
  c.fillStyle='#c8402c';c.fillRect(-60,-22,70,44);c.strokeStyle='#ffd86a';c.lineWidth=3;c.strokeRect(-56,-18,62,36);c.beginPath();c.arc(-25,0,11,0,7);c.stroke()
 }
-function jadeDeckObjects(t){
+function jadeDeckObjects(t,npcTime=t){
  const i0=(p.room-rules.jade.deck)>>1,v=state.isle?.voyage,k=v?(t-v.start)/(v.end-v.start):0,list=[],sail=i0?'#f8f4ec':'#d04a3a'
  // Montanhas de pedra saem da névoa, como em pintura de nanquim; barcos de pesca cruzam.
  for(let i=0;i<4;i++){const x=640-((t*.04+i*390)%1500),y=(i%2?1:-1)*(225+i*30);list.push({x,y,wide:120,service:true,paint:(u,w)=>{if(i===2){const {image,foot}=isleArt.boat();landScene.paint(image,u,w,foot,1.4);landScene.paint(landScene.person('pescador',0),u,w-7,6,1.1);return jadeLantern(u+24,w-22,t,4)}oval(u,w,48,12,'#e8fffa66');for(const [dx,h,q] of [[-17,74,15],[7,109,19],[27,57,12]]){for(let j=0;j<h;j+=3){const r=q*(1-.35*j/h)+Math.sin(j*.21+i+dx)*3;box(u+dx-r,w-j,r*2,3,j%9?'#5a7a78':'#6a8a86')}oval(u+dx,w-h,q*.8,6,'#4a8a54');oval(u+dx-5,w-h*.55,8,3,'#4a8a54')}c.globalAlpha=.5;for(let j=0;j<4;j++)oval(u-34+j*22+Math.sin(t/2000+j)*6,w-13-j%2*17,20,5,'#e8f4f4');c.globalAlpha=1}})}
@@ -122,7 +122,7 @@ function jadeDeckObjects(t){
  for(const [x,y] of [[-184,-20],[-184,24],[182,-18],[182,18]])list.push({x,y,service:true,paint:(u,w)=>{box(u-1,w-34,3,34,'#5a3424');jadeLantern(u,w-38+Math.sin(t/600+x+y)*2,t,6)}})
  list.push({x:-36,y:3,service:true,paint:(u,w)=>{box(u-13,w-10,27,7,'#8a4a34');box(u-13,w-10,27,2,'#b87050');oval(u-4,w-13,4,3,'#4a8a7a');for(let j=0;j<3;j++){const q=(t/1500+j/3)%1;c.globalAlpha=.5*(1-q);oval(u-4+Math.sin(q*7)*3,w-17-q*18,2+q*2,2,'#fff')}c.globalAlpha=1}})
  const crew=[['barqueiro',i0,-160,2,0,0],['gueixa',2,-62,14,0,0],['pescador',0,96,-42,0,0],['mestre',1,74,24,66,9]],says=['O chá está servido.','Olhe as montanhas!','Silêncio… o peixe ouve.','Vento leste!']
- crew.forEach(([kind,n,x,y,rx,ry],i)=>{const a=t/2700+i*2,wx=x+rx*Math.sin(a),wy=y+ry*Math.cos(a);list.push({x:wx,y:wy,service:true,paint:(u,w)=>{oval(u,w,11,4,'#08101f66');landScene.walkPerson(kind,n,wx,wy,u,w,t,'jade-crew:'+i,1.2);if((t+i*4100)%16000<3200)speech(u,w-48,k>.8&&!i?'O Império de Jade!':says[(i+Math.floor(t/16000))%4])}})})
+ crew.forEach(([kind,n,x,y,rx,ry],i)=>{const a=npcTime/2700+i*2,wx=x+rx*Math.sin(a),wy=y+ry*Math.cos(a);list.push({x:wx,y:wy,service:true,paint:(u,w)=>{oval(u,w,11,4,'#08101f66');landScene.walkPerson(kind,n,wx,wy,u,w,npcTime,'jade-crew:'+i,1.2);if((t+i*4100)%16000<3200)speech(u,w-48,k>.8&&!i?'O Império de Jade!':says[(i+Math.floor(t/16000))%4])}})})
  return list
 }
 // ---- Torre e Céu do Dragão.

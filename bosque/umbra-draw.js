@@ -111,7 +111,7 @@ function umbraPropsOf(z){
  const out=list.map(q=>{const name=z.props[q.k%z.props.length],lit=['candelabro','lampiao','vulcao','braseiro','runa'].includes(name);return {x:q.x,y:q.y,lit,paint(x,y){const t=state.now,sway=['asfodelo','salgueiro','junco','flordeosso','assombrada'].includes(name)&&!calmMotion.matches;c.save();c.translate(x,y);if(sway)c.transform(1,0,Math.sin(t/900+q.x*.02)*.035,1,0,0);landScene.paint(landScene.prop(z.art,name,q.k),0,0,8);c.restore();if(lit)glow(x,y-(name==='candelabro'?56:30),32+4*Math.sin(t/220+q.k),z.accent+'77')}}})
  umbraProps.set(z.i,out);return out
 }
-function umbraObjects(t){
+function umbraObjects(t,npcTime=t){
  const S=rules.umbra,list=[],far=(x,y,n=760)=>Math.abs(x-p.x)>n||Math.abs(y-p.y)>n,e=state.isle?.event,[home]=S.islands,cx=home.x,cy=home.y;umbraLamps=[]
  list.push(...umbraLife(t,far));for(const z of S.islands)for(const o of umbraPropsOf(z))if(!far(o.x,o.y)){list.push(o);if(o.lit)umbraLamp(o.x,o.y,95,.8,34)}
  for(const f of S.ferries)for(const [q,to] of [[f.from,f.b],[f.to,f.a]])if(!far(...q)){const near=Math.hypot(q[0]-p.x,q[1]-p.y)<=42;umbraLamp(...q,125);list.push({x:q[0],y:q[1],ferry:f.i,service:true,paint:(u,v)=>{const {image,foot}=umbraArt.barge(),b=Math.sin(t/650+u)*2;oval(u,v+3,56,10,'#06181c88');landScene.paint(landScene.person('coveirinho',1),u+21,v-12+b,6,1.2);landScene.paint(image,u,v+6+b,foot);glow(u+49,v-51+b,27,'#8affd888');title(u,v-62,(near?'[P] ':'≈ ')+S.islands[to].name,near?'#89ffbf':'#c8fff0')}})}
@@ -127,7 +127,7 @@ function umbraObjects(t){
   for(let i=0;i<4;i++){const k=(t/19000+i/4)%1,[ex,ey]=S.passage.exit,x=ex+(cx-ex)*k+Math.sin(k*9+i)*20,y=ey-26+(cy+48-ey)*k;list.push({x,y,service:true,paint:(u,v)=>{umbraSoul('justa',u,v,t+i*400,.85,Math.min(.8,k*5,(1-k)*5));if(k>.45&&k<.62)speech(u,v-44,['Onde estou?','Que lugar bonito.','Alguém viu meu chapéu?','Já é tarde?'][i])}})}
   {const k=t/2600,x=cx+(130+30*Math.sin(k*.7))*Math.cos(k*.5),y=cy+62+34*Math.sin(k),dir=Math.cos(k*.5+1.57)>0?1:-1;list.push({x,y,service:true,paint:(u,v)=>{const s=Math.round(Math.sin(t/80)*2);oval(u,v,9,3,'#04060f66');box(u-7,v-10,14,6,'#1c1624');box(u+dir*8-3,v-15,7,7,'#1c1624');box(u+dir*8-3,v-18,2,3,'#1c1624');box(u+dir*8+2,v-18,2,3,'#1c1624');box(u+dir*9,v-12,2,2,'#8affd8');box(u-6+s,v-4,2,4,'#1c1624');box(u+4-s,v-4,2,4,'#1c1624');box(u-dir*10,v-17+s,2,9,'#1c1624')}})}
   if(e?.kind==='feira')for(let i=0;i<4;i++)list.push({x:cx+130+i*36,y:cy+30+i%2*22,service:true,paint:(u,v)=>{oval(u,v,15,5,'#04060f66');box(u-15,v-15,30,15,'#5a4636');for(let j=0;j<4;j++){const f=['#8ad0ff','#ff9ac8','#ffe07a','#8affd8'][(i+j)%4];oval(u-10+j*7,v-20-Math.sin(t/300+j+i)*3,3,4,f);glow(u-10+j*7,v-20,10,f+'88')}}})
-  list.push(...islesFolk(t))
+  list.push(...islesFolk(npcTime))
  }
  for(const q of seaLights())if(!far(q.x,q.y)){const near=Math.hypot(q.x-p.x,q.y-p.y)<=40;umbraLamp(q.x,q.y,140);list.push({x:q.x,y:q.y,service:true,paint:(u,v)=>{oval(u,v,11,4,'#04060f66');umbraSoul('alma',u,v,t+q.i*400,.95,.95);glow(u,v-26,36+5*Math.sin(t/240+q.i),'#c8e8ff88');title(u,v-60,near?'[P] Guiar':'?',near?'#89ffbf':'#c8e8ff')}})}
  return list

@@ -21,9 +21,11 @@ const quests=[
 function segments(path,speed,linger,close=false){
  return (close?[...path,path[0]]:path).slice(1).flatMap(([x1,y1],i)=>{
   const [x,y]=path[i], dx=x1-x,dy=y1-y
+  // A brief acceleration/braking ramp without changing the itinerary duration.
   const duration=1000*Math.hypot(dx,dy)/speed
+  const pause=linger*(i%3===0?1.45:i%3===1?.7:.85)
   const move={x,y,dx,dy,duration,facing:Math.atan2(.42*dx+.65*dy,.84*dx-.54*dy)}
-  return [{...move,dx:0,dy:0,duration:linger},move]
+  return [{...move,dx:0,dy:0,duration:pause},move]
  })
 }
 const total=route=>route.reduce((n,a)=>n+a.duration,0)
@@ -34,8 +36,11 @@ function at(route,t,length=total(route)){
  let left=((t%length)+length)%length
  for(const s of route){
   if(left<s.duration){
-   const f=left/s.duration
-   return {x:s.x+f*s.dx,y:s.y+f*s.dy,vx:s.dx/s.duration,vy:s.dy/s.duration,ms:s.duration-left,facing:s.facing,room:s.room,where:s.name,hint:s.hint}
+   const ramp=Math.min(320,s.duration*.15),moving=!!(s.dx||s.dy)
+   const d=moving?s.duration-ramp:1
+   const f=!moving?0:(left<ramp?left*left/(2*ramp):left>s.duration-ramp?d-(s.duration-left)**2/(2*ramp):left-ramp/2)/d
+   const rate=!moving?0:Math.min(1,left/ramp,(s.duration-left)/ramp)/d
+   return {x:s.x+f*s.dx,y:s.y+f*s.dy,vx:s.dx*rate,vy:s.dy*rate,ms:s.duration-left,facing:s.facing,room:s.room,where:s.name,hint:s.hint}
   }
   left-=s.duration
  }

@@ -180,10 +180,10 @@ function islesFolk(t){
   if(talk<3600)speech(x,y-60,n.lines[Math.floor((t+i*3700)/17000)%n.lines.length])
  }}})
 }
-function seaObjects(t){
+function seaObjects(t,npcTime=t){
  const S=rules.isles
- const D=realmArt();if(D)return [...(onDeck()?D.deckObjects:inIsles()?D.objects:D.hallObjects)(t),...realmExit(t)]
- if(onDeck())return deckObjects(t)
+ const D=realmArt();if(D)return [...(onDeck()?D.deckObjects:inIsles()?D.objects:D.hallObjects)(t,npcTime),...realmExit(t)]
+ if(onDeck())return deckObjects(t,npcTime)
  if(!inIsles())return hallObjects(t)
  const list=[...seaLife(t)],e=state.isle?.event,far=(x,y,n=760)=>Math.abs(x-p.x)>n||Math.abs(y-p.y)>n
  for(const z of S.islands)if(!far(z.x,z.y,1050))for(const o of propsOf(z))if(!far(o.x,o.y))list.push(o)
@@ -206,8 +206,8 @@ function seaObjects(t){
   list.push({x:88,y:330,wide:140,service:true,paint:(u,v)=>paintShip('dama',u+118,v+16,t)})
   if(e?.kind==='mercador')list.push({x:-8,y:330,wide:140,service:true,paint:(u,v)=>paintShip('mercante',u-104,v+4,t,{left:true})})
   // Crianças e um cachorro correm na areia; roupa no varal.
-  const k=t/2300;for(let i=0;i<3;i++){const x=-60+95*Math.cos(k*(i===2?1.15:.7)+i),y=150+34*Math.sin(k*(i===2?1.15:.7)+i);if(seaNight(t)<.3)list.push({x,y,service:true,paint:(u,v)=>{oval(u,v,8,3,'#08101f66');if(i<2)landScene.walkPerson('crianca',0,x,y,u,v,t,'corsair-child:'+i,1.1);else{const s=Math.round(Math.sin(t/70)*2),q=-Math.sin(k*1.15+2)*.84-.2*Math.cos(k*1.15+2)>0?1:-1;box(u-7,v-9,14,6,'#c89058');box(u+q*7-3,v-13,6,6,'#c89058');box(u-6+s,v-3,3,3,'#8a5c34');box(u+4-s,v-3,3,3,'#8a5c34');box(u-q*9,v-12+s,2,5,'#c89058')}}})}
-  list.push(...islesFolk(t))
+  const k=npcTime/2300;for(let i=0;i<3;i++){const x=-60+95*Math.cos(k*(i===2?1.15:.7)+i),y=150+34*Math.sin(k*(i===2?1.15:.7)+i);if(seaNight(t)<.3)list.push({x,y,service:true,paint:(u,v)=>{oval(u,v,8,3,'#08101f66');if(i<2)landScene.walkPerson('crianca',0,x,y,u,v,npcTime,'corsair-child:'+i,1.1);else{const s=Math.round(Math.sin(t/70)*2),q=-Math.sin(k*1.15+2)*.84-.2*Math.cos(k*1.15+2)>0?1:-1;box(u-7,v-9,14,6,'#c89058');box(u+q*7-3,v-13,6,6,'#c89058');box(u-6+s,v-3,3,3,'#8a5c34');box(u+4-s,v-3,3,3,'#8a5c34');box(u-q*9,v-12+s,2,5,'#c89058')}}})}
+  list.push(...islesFolk(npcTime))
  }
  if(e?.kind==='abordagem'&&!e.done){const z=S.islands[e.isle],[x,y]=S.shore(z,2.3,1.3);if(!far(x,y,900))list.push({x,y,wide:140,service:true,paint:(u,v)=>paintShip('corsario',u,v,t)})}
  for(const f of S.ferries)for(const [q,to] of [[f.from,f.b],[f.to,f.a]])if(!far(...q)){
@@ -314,7 +314,7 @@ function deckFloor(t){
  planked(roomPath('deck',(x,y)=>Math.abs(x)<205&&Math.abs(y)<(x>120?58-(x-120)*.55:58)-4),seaPattern(seaPlank,1231),ship?'#c08a92':'#6a4028',ship?'#fff0e4':'#e0b050',34)
  c.strokeStyle='#4a302055';c.lineWidth=2;c.strokeRect(62,-20,46,40);for(let i=0;i<5;i++)c.strokeRect(66+i*8,-17,1,34)
 }
-function deckObjects(t){
+function deckObjects(t,npcTime=t){
  const ship=(p.room-rules.isles.deck)>>1,name=ship?'concha':'dama',list=[],v=state.isle?.voyage,k=v?(t-v.start)/(v.end-v.start):0
  // Ilhas e outros navios ficam para trás enquanto o navio avança.
  for(let i=0;i<3;i++){const x=620-((t*.045+i*470)%1400),y=(i%2?1:-1)*(230+i*34);list.push({x,y,wide:120,service:true,paint:(u,w)=>{if(i===1)return paintShip(['corsario','mercante','coroa'][Math.floor((v?.start||0)/7)%3],u,w,t,{k:.8,left:true,moving:true});const z=rules.isles.islands[(i*3+1+Math.floor((v?.start||0)/9))%12];oval(u,w,66,17,'#e8fffa77');oval(u,w-2,58,14,'#e0c890');oval(u,w-5,43,9,z.light);z.props.slice(0,3).forEach((q,j)=>landScene.paint(landScene.prop(z,q,j),u-26+j*26,w-5,8,.75))}})}
@@ -331,7 +331,7 @@ function deckObjects(t){
  const z=rules.isles.islands[0];for(const [n,x,y] of [['barril',150,-22],['barril',140,24],['barril',-110,-42],['bandeira',196,0]])list.push({x,y,service:true,paint:(u,w)=>landScene.paint(landScene.prop(z,n,1),u,w,8,.8)})
  const crew=[['capitao',ship,-184,4,0,0],['marujo',0,60,-34,46,0],['marujo',1,20,36,60,5],['marujo',2,-90,30,18,8]]
  const says=ship?['Vento a favor!','Coral à esquerda!','Segura firme.']:['Terra à vista!','Puxa essa corda!','Olha o golfinho!']
- crew.forEach(([kind,n,x,y,rx,ry],i)=>{const a=t/2600+i*2,u=x+rx*Math.sin(a),w=y+ry*Math.cos(a);list.push({x:u,y:w,service:true,paint:(X,Y)=>{oval(X,Y,11,4,'#08101f66');landScene.walkPerson(kind,n,u,w,X,Y,t,'corsair-crew:'+i,1.2);if((t+i*4100)%15000<3000)speech(X,Y-48,k>.8&&i===1?'Terra à vista!':says[(i+Math.floor(t/15000))%3])}})})
+ crew.forEach(([kind,n,x,y,rx,ry],i)=>{const a=npcTime/2600+i*2,u=x+rx*Math.sin(a),w=y+ry*Math.cos(a);list.push({x:u,y:w,service:true,paint:(X,Y)=>{oval(X,Y,11,4,'#08101f66');landScene.walkPerson(kind,n,u,w,X,Y,npcTime,'corsair-crew:'+i,1.2);if((t+i*4100)%15000<3000)speech(X,Y-48,k>.8&&i===1?'Terra à vista!':says[(i+Math.floor(t/15000))%3])}})})
  return list
 }
 
@@ -446,7 +446,7 @@ function pickSea(u,v){
  for(const R of rules.realms)R.ships.forEach((s,i)=>p.room===s.room&&spots.push([s.x,s.y,62,{type:'ship',r:R.index,i},24,22]))
  for(const R of rules.realms)for(const g of rules.doors(R))if(p.room===g.room)spots.push([g.x,g.y,70,{type:'passage',r:R.index,m:g.i},44,40])
  if(inIsles()){
-  S.folk.forEach((n,k)=>{const a=S.folkAt(n,state.now);spots.push([a.x,a.y,62,k||!S.ships.length?{type:'folk',id:n.id}:{type:'ship',r:S.index,i:null},22,20])})
+  S.folk.forEach((n,k)=>{const a=S.folkAt(n,npcClock.get(performance.now()));spots.push([a.x,a.y,62,k||!S.ships.length?{type:'folk',id:n.id}:{type:'ship',r:S.index,i:null},22,20])})
   for(const f of S.ferries)for(const q of [f.from,f.to])spots.push([...q,42,{type:'ferry',i:f.i},28,14])
   for(const g of rules.doors(S))spots.push([...g.exit,70,{type:'passage',r:S.index,m:g.i},44,40])
   for(const q of seaLights())spots.push([q.x,q.y,40,{type:'light',i:q.i},18,13])

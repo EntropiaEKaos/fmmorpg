@@ -116,3 +116,42 @@ for(const room of [0,3,4]){
 }
 assert(movingFrames>1000);assert.equal(seenWalkers.size,5)
 console.log('NPCs: Cael, Bento, Nara, Ina e Rui; rotas reais e viradas sem ré; moradores regionais por distância')
+
+// Packet cadence must no longer dictate animated regional positions.
+for(const cadence of [55,95,140,230]){
+ const clock=walkMotion.clock();let stamp=0,last=0,steps=0,holds=0
+ clock.ingest(100000,0);last=clock.get(0)
+ for(let t=16;t<=16000;t+=16){
+  if(t-stamp>=cadence){stamp=t;clock.ingest(100000+t,t)}
+  const now=clock.get(t),d=now-last
+  assert(d>=0&&d<=16*1.15+1e-6,'visual time cannot rewind or jump between packets')
+  if(d>0)steps++;else holds++
+  last=now
+ }
+ assert(steps>800,'visual movement must update most display frames')
+ assert(116000-last<400,'visual clock cannot drift far from the server')
+ const freeze=clock.get(17000);assert.equal(clock.get(18000),freeze)
+}
+await import('./rules.js');await import('./lands.js')
+let streets=0,blockedOld=0,frames=0
+for(const cap of rules.capitals){
+ const originals=cap.style?cap.lanes.flatMap(([x,y,u,v],i)=>(i%2||Math.hypot(u-x,v-y)<90)?[]:[[x+(u-x)*.08,y+(v-y)*.08,x+(u-x)*.92,y+(v-y)*.92]]):cap.sites.map(([x,y])=>{const lo=cap.room===17&&x!==0?.52:.24;return [x*lo,y*lo,x*.72,y*.72]})
+ let count=0
+ for(const [x,y,u,v] of originals){
+  if(Array.from({length:101},(_,i)=>i/100).some(f=>!cap.open(x+(u-x)*f,y+(v-y)*f)))blockedOld++
+  const street=walkMotion.street(cap.open,x,y,u,v)
+  if(!street)continue
+  count++;streets++
+  let last=null,pauses=0
+  for(let t=0;t<90000;t+=50){
+   const a=walkMotion.stroll(street,t,cap.room*79+count*211,18)
+   assert(cap.open(a.x,a.y),cap.name+' pedestrian crossed solid ground')
+   if(last){const d=Math.hypot(a.x-last.x,a.y-last.y);assert(d<=.900001,'stroll exceeds speed');if(d<.001)pauses++}
+   last=a;frames++
+  }
+  assert(pauses>0,'resident should actually rest')
+ }
+ assert(count>=3,cap.name+' should retain populated streets')
+}
+assert(blockedOld>0&&streets>20)
+console.log('Moradores: relógio contínuo, '+streets+' trajetos seguros em seis capitais; '+blockedOld+' antigos trajetos cruzavam bloqueios; '+frames+' posições verificadas.')

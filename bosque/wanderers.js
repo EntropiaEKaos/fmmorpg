@@ -1,3 +1,4 @@
+const npcClock=walkMotion.clock()
 let walkingTalk='cael',walkingUi=''
 const walkerMotion=walkMotion.create({strideLength:18,fullSpeed:.023})
 document.addEventListener('visibilitychange',()=>walkerMotion.reset())

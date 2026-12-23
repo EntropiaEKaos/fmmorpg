@@ -15,13 +15,58 @@ globalThis.walkMotion=Object.freeze({
   const theta=norm(i*oct),views=['profile','front-quarter','front','front-quarter','profile','back-quarter','back','back-quarter']
   return {sector:i,facing:theta,view:views[i],back:i>=5,side:i===2||i===6?null:(i>=3&&i<=5?-1:1)}
  },
+ // A continuous visual clock for time-driven NPCs, independent of packet rate.
+ // Keep a short buffer, correct timing gradually and freeze during an outage.
+ clock(){
+  let server=0,received=-Infinity,visual=0,frame=-Infinity
+  return {ingest(t,ms){
+   if(!Number.isFinite(t)||ms<=received)return
+   if(ms-received>600){visual=t-65;frame=ms}
+   server=t;received=ms
+  },get(ms){
+   if(!Number.isFinite(received))return 0
+   if(ms<=frame)return visual
+   const dt=ms-frame,target=server-65+Math.max(0,Math.min(180,ms-received))
+   visual+=Math.max(0,Math.min(dt*1.15,target-visual))
+   frame=ms
+   return visual
+  }}
+ },
+ // A deterministic stroll along the longest safe contiguous portion of a
+ // street. Check ground clearance, not the painted road or roof silhouette.
+ street(open,x,y,u,v){
+  const length=Math.hypot(u-x,v-y),n=Math.max(1,Math.ceil(length/2))
+  let best=null,start=-1
+  const at=k=>[x+(u-x)*k/n,y+(v-y)*k/n]
+  for(let i=0;i<=n+1;i++){
+   const [a,b]=at(i),safe=i<=n&&[[0,0],[4,0],[-4,0],[0,4],[0,-4]].every(([dx,dy])=>open(a+dx,b+dy))
+   if(safe&&start<0)start=i
+   if(!safe&&start>=0){
+    if(!best||i-1-start>best[1]-best[0])best=[start,i-1]
+    start=-1
+   }
+  }
+  if(!best||(best[1]-best[0])*length/n<30)return null
+  return [...at(best[0]),...at(best[1])]
+ },
+ // Walking speed is bounded. Dwell at both ends, then ease into each leg.
+ stroll(route,t,seed=0,speed=18){
+  const [x,y,u,v]=route,len=Math.hypot(u-x,v-y)
+  const ramp=320,travel=len*1000/speed+ramp,rest=1200+seed%1900,cycle=2*(travel+rest)
+  let q=((t+seed*137)%cycle+cycle)%cycle,reverse=q>=travel+rest
+  if(reverse)q-=travel+rest
+  const m=Math.max(0,Math.min(travel,q-rest))
+  const dist=m<ramp?m*m/(2*ramp):m>travel-ramp?travel-ramp-(travel-m)**2/(2*ramp):m-ramp/2
+  const f=reverse?1-dist/(travel-ramp):dist/(travel-ramp)
+  return {x:x+(u-x)*f,y:y+(v-y)*f}
+ },
  // Time-driven decorative NPCs have already-computed world coordinates.
  // Reuse the same orientation/stride rule without changing their path.
  local(){
   const tracks=new Map()
   return {reset(){tracks.clear()},get(id,x,y,t,initialAngle=Math.PI/2){
    let s=tracks.get(id)
-   if(!s||t-s.t>600||Math.hypot(x-s.x,y-s.y)>45){
+   if(!s||t<s.t||t-s.t>600||Math.hypot(x-s.x,y-s.y)>45){
     const o=walkMotion.direction(initialAngle)
     s={x,y,t,phase:0,energy:0,...o,side:o.side??1,moving:false}
     tracks.set(id,s)

@@ -492,6 +492,7 @@ async function sync(){
  if(!data.ecos)data.ecos=state?.ecos
  state=data
  if(current===22&&request.ecoView){ecoUpdate=Date.now();ecosPanel()}
+ npcClock.ingest(data.now,performance.now())
  walkingSnapshot(performance.now())
  data.adventure.balance.forEach((stats,i)=>rules.classes[i].splice(1,4,...stats))
  let old=p;p=data.players.find(a=>a.id===data.id)
@@ -675,7 +676,7 @@ const floors=[westlands(),dungeon(1),dungeon(2),village(3),village(4),village(5)
 scenery.push({x:445,y:0,paint:fortress})
 function draw(frameMs){
  requestAnimationFrame(draw);if(!p)return
- const frameTime=frameMs??performance.now()
+ const frameTime=frameMs??performance.now(),npcTime=npcClock.get(frameTime)
  ridePoses.clear()
  for(const a of [...state.players,...state.mobs]){const pose=(a.tier?null:rideMotion.get(a,frameTime))||footMotion.get(a.id,frameTime);if(pose)ridePoses.set(a.id,pose)}
  const {w,h,fixedRoom}=cameraView.dimensions(world.clientWidth,world.clientHeight,hud.cameraZoom)
@@ -703,7 +704,7 @@ function draw(frameMs){
  areaEffects(now);drawCrypt(now);drawFarolFocus(now);drawAdventure(now);drawSurveyBeacons(now)
  if(pointerMark&&now-pointerMark.time<750)marker(...project(pointerMark.x,pointerMark.y),now,gold)
  let list=[]
- for(let a of [...(state.siege?[]:seaRoom()?seaObjects(now):rules.isCapital(p.room)?capitalObjects():p.room>=15?pillars:p.room>=6?wildObjects():p.room>=3?townObjects():p.room?pillars:scenery),...atlasObjects(),...mountainObjects(now),...villageObjects(),...crossingObjects(),...seaPorts(now),...supplyPosts(),...walkingNPCs(frameTime),...caravanObjects(frameTime),...palObjects(now),...primerObjects(now),...nestObjects(now),...festObjects(),...legionObjects(now),...workObjects(now),...oddObjects(now),...tieObjects(now),...feudObjects(now),...fateObjects(now),...bellaObjects(now),...state.nodes,...state.mobs,...state.players,...(state.story.guide?[{...state.story.guide,paint:drawStoryGuide,service:true}]:[])]){
+ for(let a of [...(state.siege?[]:seaRoom()?seaObjects(now,npcTime):rules.isCapital(p.room)?capitalObjects(npcTime):p.room>=15?pillars:p.room>=6?wildObjects():p.room>=3?townObjects():p.room?pillars:scenery),...atlasObjects(),...mountainObjects(now),...villageObjects(npcTime),...crossingObjects(),...seaPorts(now),...supplyPosts(),...walkingNPCs(frameTime),...caravanObjects(frameTime),...palObjects(now),...primerObjects(now),...nestObjects(now),...festObjects(),...legionObjects(now),...workObjects(now),...oddObjects(now),...tieObjects(now),...feudObjects(now),...fateObjects(now),...bellaObjects(now),...state.nodes,...state.mobs,...state.players,...(state.story.guide?[{...state.story.guide,paint:drawStoryGuide,service:true}]:[])]){
  let [x,y]=riderProjection(a.x,a.y,a)
  const m=a.wide||0
  if(x+ox<-80-m||x+ox>w+80+m||y+oy<-30-(a.low||0)||y+oy>h+115+m)continue

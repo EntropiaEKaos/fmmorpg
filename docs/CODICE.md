@@ -4,6 +4,15 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
+## 23/12/2026 · Passeios naturais dos moradores
+
+- Bento, Nara, Ina, Rui e Cael aceleram e desaceleram nos trechos de caminhada, com pausas variadas nos pontos do percurso. Cael continua viajando entre Cedro, Bosque e Porto, com as mesmas três missões e recompensas.
+- Nas seis capitais, os moradores percorrem trechos seguros das ruas, com pausas entre idas e voltas. O cálculo usa a mesma área transitável dos jogadores e evita casas, canais e bordas das plataformas. Oito percursos antigos apresentavam pontos bloqueados.
+- O relógio visual dos NPCs regionais avança entre mensagens do servidor, sem depender da frequência de atualização da rede; congela se a conexão parar. A interação continua validada pelo servidor.
+- Moradores regionais usam oito fases do ciclo de passos, com amplitude proporcional à velocidade. O cache de poses é limitado para não crescer indefinidamente. Os dois moradores das vilas circulam desencontrados, sem cruzarem entre si na mesma volta.
+
+Validação automatizada: 38 trajetos nas seis capitais e 68.400 posições amostradas sem atravessar bloqueios, relógio visual sob cadências de 55 a 230 ms, viradas e missões de Cael. Não altera as regras de combate, recompensas ou movimentação dos jogadores.
+
 ## 23/12/2026 · Moradores em movimento
 
 - Cael, Bento, Nara, Ina e Rui usam a mesma interpolação e as oito orientações dos heróis; as passadas são menores e proporcionais ao ritmo dos moradores. As missões, rotas, diálogos e distâncias de interação permanecem iguais.

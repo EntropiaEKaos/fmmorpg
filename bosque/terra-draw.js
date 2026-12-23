@@ -90,7 +90,7 @@ function terraPropsOf(z){
  const out=list.map(q=>{const name=z.props[q.k%z.props.length];return {x:q.x,y:q.y,paint(x,y){const t=state.now,sway=['samambaia','palma','acacia','toro','flor'].includes(name)&&!calmMotion.matches;c.save();c.translate(x,y);if(sway)c.transform(1,0,Math.sin(t/900+q.x*.02)*.03,1,0,0);landScene.paint(landScene.prop(z.art,name,q.k),0,0,8);c.restore();if(['vulcao','braseiro','cristal','ametista','runa','presas','cogumelo'].includes(name))glow(x,y-24,26+4*Math.sin(t/420+q.k),z.accent+'44')}}})
  terraProps.set(z.i,out);return out
 }
-function terraObjects(t){
+function terraObjects(t,npcTime=t){
  const S=rules.terra,list=[],far=(x,y,n=760)=>Math.abs(x-p.x)>n||Math.abs(y-p.y)>n,night=seaNight(t),e=state.isle?.event
  list.push(...terraLife(t,far));for(const z of S.islands)if(!far(z.x,z.y,1150))for(const o of terraPropsOf(z))if(!far(o.x,o.y))list.push(o)
  // Aviso na cabeça das pontes vivas.
@@ -105,9 +105,9 @@ function terraObjects(t){
   for(let i=0;i<4;i++){const a=2.2+i*.42,x=92*Math.cos(a),y=730+74*Math.sin(a);list.push({x,y,service:true,paint:(u,v)=>{const k=Math.sin(t/170+i*1.6);oval(u,v,10,3,'#08101f66');landScene.paint(landScene.person('chefe',(i%2)+1),u,v-(k>.4?1:0),6,1.05);box(u+7,v-13,13,13,'#a8583a');oval(u+13,v-13,7,3,'#f0e0c0');box(u+6+(k>0?2:7),v-19-(k>0?0:4),2,7,'#8a5c38');if(k>.93){c.globalAlpha=.6;c.strokeStyle='#ffe0a0';c.beginPath();c.ellipse(u+13,v-15,13,6,0,0,7);c.stroke();c.globalAlpha=1}}})}
   const dancers=night>.15||e?.kind==='nomade'?6:2;for(let i=0;i<dancers;i++){const a=t/1700+i*6.283/dancers,x=66*Math.cos(a),y=730+54*Math.sin(a);list.push({x,y,service:true,paint:(u,v)=>{const h=Math.abs(Math.sin(t/150+i))*6;oval(u,v,9,3,'#08101f55');c.save();c.translate(u,v-h);c.rotate(Math.sin(t/220+i)*.12);landScene.paint(landScene.person(i%3?'chefe':'xama',i%3),0,0,6,1.1);c.restore()}})}
   // Filhotes brincam de pega com as crianças.
-  for(let i=0;i<3;i++){const k=t/(2100+i*200)+i*2.1,x=-60+70*Math.cos(k),y=815+27*Math.sin(k*1.3);list.push({x,y,service:true,paint:(u,v)=>{if(i===1){oval(u,v,7,3,'#08101f55');landScene.walkPerson('crianca',0,x,y,u,v,t,'terra-child:'+i,1.05)}else terraDino(i?'trice':'raptor',u,v,t,-Math.sin(k)>0?-1:1,.42)}})}
+  for(let i=0;i<3;i++){const k=npcTime/(2100+i*200)+i*2.1,x=-60+70*Math.cos(k),y=815+27*Math.sin(k*1.3);list.push({x,y,service:true,paint:(u,v)=>{if(i===1){oval(u,v,7,3,'#08101f55');landScene.walkPerson('crianca',0,x,y,u,v,npcTime,'terra-child:'+i,1.05)}else terraDino(i?'trice':'raptor',u,v,t,-Math.sin(k)>0?-1:1,.42)}})}
   if(e?.kind==='nomade')for(let i=0;i<3;i++)list.push({x:235+i*9,y:735+i*31,service:true,paint:(u,v)=>{terraDino('trice',u,v,t,1,1,false);box(u-3,v-39,21,11,['#c8583a','#4a7a8a','#c8a04a'][i]);box(u,v-45,15,7,'#e8d8b0')}})
-  list.push(...islesFolk(t))
+  list.push(...islesFolk(npcTime))
  }
  for(const q of seaLights())if(!far(q.x,q.y)){const near=Math.hypot(q.x-p.x,q.y-p.y)<=40;list.push({x:q.x,y:q.y,service:true,paint:(u,v)=>{const {image,foot}=terraArt.meteor();landScene.paint(image,u,v,foot);glow(u,v-13,36+5*Math.sin(t/200+q.i),'#ff8a3c88');for(let i=0;i<3;i++){const k=(t/1300+i/3+q.i*.1)%1;c.globalAlpha=.4*(1-k);oval(u+Math.sin(k*5+i)*5,v-21-k*31,4+k*6,3+k*4,'#8a7a80');c.globalAlpha=1}if(near)title(u,v-34,'[P] Recolher','#89ffbf')}})}
  return list

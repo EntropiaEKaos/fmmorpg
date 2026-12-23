@@ -265,12 +265,11 @@ function wildObjects(){
  }})
  return decor
 }
-function adorn(a){
- if(!a.pack)return
- const moving=Math.hypot(a.gx-a.x,a.gy-a.y)>2,step=moving?Math.round(Math.sin(state.now/80)):0
- if(a.facing<-.7&&a.facing> -2.5){
+function adorn(a,pose=null,step=null){
+ if(!pose&&a.facing<-.7&&a.facing> -2.5){
  box(-5,-19,11,8,rules.wardrobe.hue(a,'h')||rules.hair[a.hair]);box(-3,-13,7,2,'#211c38')
  }
+ if(!a.pack)return
  for(const item of rules.loadout(a).equipped){
  const o=a.visual?.[item.slot]?{...item,...a.visual[item.slot]}:item
  if(o.hide)continue
@@ -286,11 +285,11 @@ function adorn(a){
  case 1:box(-6,-23,13,4,color);box(-7,-20,15,1,edge);box(0,-24,2,5,edge);break
  case 2:box(-4,-12,9,5,color);box(-3,-11,7,3,edge);box(0,-12,1,4,gold);break
  case 3:for(let x of [-7,5])box(x,-9,3,3,color);break
- case 4:for(let x of [-5,2])box(x,-3,4,2,color);break
+ case 4:for(let [i,x] of [-5,2].entries()){const leg=step?.legs[i];box(x+Math.round((leg?.swing||0)*(pose?Math.abs(Math.cos(pose.facing)):1)),-3+Math.round((leg?.swing||0)*(pose?Math.sin(pose.facing)*.65:0))-(leg?.lift||0),4,2,color)}break
  case 5:oval(-6,-7,1,1,edge);glow(-6,-7,4,color);break
  }
  }
- if(moving)for(let j of [-1,1])box(j*4-2,-2+j*step,4,2,'#111629')
+
 }
 function beast(a,x,y,t){
  const f=terrain[a.room-6][2],body=terrain[a.room-6][0]

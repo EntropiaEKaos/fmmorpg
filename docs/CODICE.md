@@ -42,6 +42,17 @@ Números em [Campo](CAMPO.md).
 
 Números em [Agenda e coleção](COLECAO.md).
 
+## 23/12/2026 · Caminhada e orientação
+
+**O herói agora caminha de verdade, em vez de saltitar sobre o chão.**
+
+- As passadas avançam conforme a distância efetivamente percorrida, com pernas alternadas, joelhos, botas e manto acompanhando o movimento. A sombra fica sob os pés e os perfis de frente, costas e laterais preservam as cores e a identidade das classes.
+- A direção visual se estabiliza antes de virar. Ao parar, bater em uma parede ou ser imobilizado, o herói retorna à pose neutra; viagens e reaparecimentos não são animados como deslocamentos.
+- WASD solicita a direção ao servidor, não um ponto calculado sobre uma posição antiga. Soltar as teclas pede parada na posição atual; diagonais não dão bônus de velocidade. Nos centros urbanos o teclado não recalcula rotas automáticas a cada passo; clique/toque continua seguindo as rotas existentes.
+- Montarias domadas seguem a energia e a distância da marcha, sem virar de perfil a cada pequena diagonal. Montarias clássicas mantêm sua animação própria.
+
+A mudança é visual e de controle; não altera velocidade base, atributos ou regras de combate. Validado em navegador local com WASD, atraso simulado de 95 ms, quatro direções, paradas e toque em tela móvel emulada. Produção requer publicação da nova revisão e teste presencial.
+
 ## 23/12/2026 · Povos
 
 **Escolha a sua casa, prove a sua classe e abra a sua banca.**

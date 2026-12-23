@@ -1,5 +1,5 @@
 // Cache the walkable grid once per city. Paths stay out of saves and network snapshots.
-const grids=new WeakMap(),paths=new WeakMap()
+const grids=new WeakMap(),paths=new WeakMap(),manual=new WeakSet()
 const point=k=>[(k%125)*10-620,Math.floor(k/125)*10-440]
 export function clearStreet(cap,x,y,u,v){
  const n=Math.ceil(Math.hypot(u-x,v-y)/2)
@@ -60,7 +60,7 @@ export function cityGoal(p){
   p.x=p.y=p.gx=p.gy=0
   paths.delete(p)
  }
- if(p.x===p.gx&&p.y===p.gy)return [p.x,p.y]
+ if(p.x===p.gx&&p.y===p.gy||manual.has(p))return [p.gx,p.gy]
  let path=paths.get(p)
  if(!path||path.room!==p.room||path.u!==p.gx||path.v!==p.gy){
   if(Math.hypot(p.gx-p.x,p.gy-p.y)<24)return [p.gx,p.gy]
@@ -72,4 +72,5 @@ export function cityGoal(p){
  paths.delete(p)
  return [p.gx=p.x,p.gy=p.y]
 }
-export function cancelStreet(p){paths.delete(p)}
+export function cancelStreet(p){paths.delete(p);manual.delete(p)}
+export function steerStreet(p){paths.delete(p);manual.add(p)}

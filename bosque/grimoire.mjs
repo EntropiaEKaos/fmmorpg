@@ -1,4 +1,5 @@
 import {geoGuard} from './geodes.mjs'
+import {cardGuard} from './trove.mjs'
 import {fateGuard} from './destiny.mjs'
 import {strikeGuard} from './captures.mjs'
 import {innerGuard} from './inner.mjs'
@@ -60,7 +61,7 @@ export function tomeAid(caster,shot,people,t){
  return true
 }
 export function wardDamage(p,damage,t){
- damage=geoGuard(p,fateGuard(p,innerGuard(p,strikeGuard(p,walkIn(p,shelter(p,damage,t)),t),t),t))
+ damage=cardGuard(p,geoGuard(p,fateGuard(p,innerGuard(p,strikeGuard(p,walkIn(p,shelter(p,damage,t)),t),t),t)))
  const shield=p.grimWard
  if(!shield||shield.until<=t||shield.room!==p.room||!usableTome(p)||damage<=0)return damage
  delete p.grimWard

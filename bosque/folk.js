@@ -32,5 +32,5 @@ rules.stands={most:8,title:26,gold:999999,range:120,
  place:p=>!p.match&&(p.room===3||p.room===4||rules.isCapital(p.room)),
  goods:Object.fromEntries(Object.entries(rules.post.goods).filter(([,q])=>!q.gold)),
  clean:s=>typeof s==='string'?s.replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069<>]/g,' ').trim().slice(0,26):'',
- has(p,q){if(q.kind==='piece')return p.pack.some(o=>o.id===q.ref)&&!p.worn.includes(q.ref)?1:0;if(q.kind==='geo')return rules.geo.have(p)[q.ref]||0;const g=rules.stands.goods[q.ref];return g?rules.works.has(p,g):0}}
+ has(p,q){if(q.kind==='piece')return p.pack.some(o=>o.id===q.ref)&&!p.worn.includes(q.ref)?1:0;if(q.kind==='geo')return rules.geo.have(p)[q.ref]||0;if(q.kind==='card')return Math.max(0,rules.cards.count(p,q.ref)-(rules.cards.inDeck(p).includes(q.ref)?1:0));const g=rules.stands.goods[q.ref];return g?rules.works.has(p,g):0}}
 }

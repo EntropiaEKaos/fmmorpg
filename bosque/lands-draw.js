@@ -28,12 +28,12 @@ function landBeast(a,x,y,t){
  const z=rules.provinces[a.atlas],hurt=t-a.flash<130,target=a.id===p.target
  const face=p.x*.84-p.y*.54>a.x*.84-a.y*.54?-1:1
  if(a.colossus){
-  const n=rules.colossi[z.colossus],{image,foot}=landArt.colossus(n,t+a.x)
+  const n=rules.colossi[a.hourly?.look??z.colossus],{image,foot}=landArt.colossus(n,t+a.x),big=a.hourly?1.2:1
   oval(x,y,62,15,'#08101f77');glow(x,y-50,80+5*Math.sin(t/500),n.colors[2]+(a.h<a.max*.35?'66':'30'))
-  c.save();c.translate(x,y);c.scale(face,1)
+  c.save();c.translate(x,y);c.scale(face*big,big)
   if(hurt)c.filter='brightness(1.8)'
   landScene.paint(image,0,0,foot);c.restore()
-  title(x,y-146,'♛ '+a.label,n.colors[2]);box(x-46,y-141,92,6,ink);box(x-45,y-140,90*a.h/a.max,4,a.h<a.max*.35?'#ff5a4a':n.colors[2])
+  title(x,y-146,(a.hourly?'⏰ ':'♛ ')+a.label,n.colors[2]);box(x-46,y-141,92,6,ink);box(x-45,y-140,90*a.h/a.max,4,a.h<a.max*.35?'#ff5a4a':n.colors[2])
   return
  }
  const n=z.fauna[a.variant],{image,foot}=landArt.native(n,t+a.x*7)

@@ -122,12 +122,14 @@ function syncRealm(old,request){
 // ---- Painel Reino.
 function realmPanel(){
  const t=state.now;current=28;popup.hidden=false;popup.dataset.view=28;popup.replaceChildren();const close=node(popup,'button','✕');close.type='button';close.onclick=closePanel;close.setAttribute('aria-label','Fechar');node(popup,'b','Reino');node(popup,'hr')
- const tabs=node(popup,'div',null,'palActions');['Estação','General Cinzento','Obras','Ofícios','Enigmas','Guerra'].forEach((s,i)=>{const b=node(tabs,'button',s);b.type='button';if(i===realmTab)b.className='on';b.onclick=()=>{realmTab=i;realmPanel()}})
+ const tabs=node(popup,'div',null,'palActions');['Estação','General Cinzento','Obras','Ofícios','Enigmas','Guerra','Chefes','Coliseu'].forEach((s,i)=>{const b=node(tabs,'button',s);b.type='button';if(i===realmTab)b.className='on';b.onclick=()=>{realmTab=i;realmPanel()}})
  const add=(tag,text,cls)=>node(popup,tag,text,cls),button=(at,text,op,fields,off)=>{const b=node(at,'button',text);b.type='button';b.disabled=!!off;b.onclick=()=>send(op,fields);return b},row=(title,text)=>{const r=add('div',null,'row'),d=node(r,'div',title);if(text)node(d,'small',text);return node(r,'div')},bar=(max,value,label)=>{const m=add('progress');m.max=max;m.value=value;m.style.width='100%';m.setAttribute('aria-label',label)}
  const left=ms=>{const m=Math.max(0,Math.ceil(ms/60000));return m>=1440?Math.floor(m/1440)+' d '+Math.floor(m%1440/60)+' h':m>=60?Math.floor(m/60)+' h '+m%60+' min':m+' min'}
  if(realmTab===3)return mastersPage(popup)
  if(realmTab===4)return riddlesPage(popup)
  if(realmTab===5)return feudPage(popup)
+ if(realmTab===6)return hourPage(popup)
+ if(realmTab===7)return bellaPage(popup)
  if(realmTab===0){
   const S=rules.seasons,i=seasonNow(),s=S.list[i],here=realmSpot()===0&&p.room===S.room,coins=S.coins(p),v=state.season||{}
   const h=add('h3',s.icon+' '+s.name,'story-title');h.style.color=s.color;add('p',s.text+' Muda em '+left(S.ends(t)-t)+'. Depois vem '+S.list[(i+1)%4].name+'.');const wild=rules.wild.all.filter(q=>q.season===i);add('p','Só aparecem agora: '+wild.map(q=>q.name+' ('+rules.wild.zone(q).name+')').join(' e ')+'.')

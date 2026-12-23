@@ -4,6 +4,19 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
+## 23/12/2026 · Coliseu de Bellara e relógio dos chefes
+
+**Agora há sempre um motivo para olhar o relógio.**
+
+![Coliseu, chefe do relógio e calendário](imagens/coliseu.jpg)
+
+- **Coliseu de Bellara**, em Reino → Coliseu: uma partida por hora, aos 15 minutos. Quatro salas matam criaturas ao mesmo tempo, com o placar das quatro na tela. Duas avançam, depois uma, e a última fecha o placar.
+- **Dá para ir sozinho**: quem não tem grupo é reunido com outros, e equipes do reino ocupam as salas vazias.
+- **A coroa da semana** deixa o líder da guilda campeã escolher as criaturas da semana seguinte.
+- **Relógio dos chefes**, em Reino → Chefes: um chefe a cada 30 minutos, com lugar e hora marcados. Todos que lutam ganham ouro e geodos.
+
+Números em [Coliseu e chefes](COLISEU-E-CHEFES.md).
+
 ## 23/12/2026 · Pedras
 
 **Cada monstro pode deixar uma pedra, e cada pedra é uma escolha.**

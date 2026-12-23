@@ -30,6 +30,7 @@ const C=rules.captures={list,bodies,giants,cooldown:40000,window:45000,cost:4,to
  // De quem é o corpo: uma chave por chefe e o golpe que ele ensina.
  of(m){
   if(!m)return null
+  if(m.hourly)return null
   if(m.atlas!=null&&m.colossus){const c=rules.colossi[rules.provinces[m.atlas]?.colossus];return c?{boss:'sul:'+c.key,name:c.name,key:bodies[c.body]}:null}
   return m.sea&&Object.hasOwn(giants,m.sea)?{boss:m.sea,name:m.label,key:giants[m.sea]}:null
  },

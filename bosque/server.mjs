@@ -1,4 +1,4 @@
-import {cityGoal,clearStreet,cancelStreet} from './city-motion.mjs'
+import {cityGoal,clearStreet,cancelStreet,steerStreet} from './city-motion.mjs'
 import {collectionView,collectionAction} from './collections.mjs'
 import {execFileSync} from 'node:child_process'
 import {lighthouseView,lighthouseAction,reachValley,lighthouseGuardian,strikeGuardian,winLighthouse,lighthousePulse} from './lighthouse.mjs'
@@ -425,7 +425,6 @@ function stepHero(token,p,t){
  let dx=goalX-p.x,dy=goalY-p.y,speed=air.speed(p,t)??bond.speed(p,t)??mountTravel(p,t)??(rules.tame.riding(p)?rules.tame.speed(p.pal):4*footSpeed(p,t)*omens.pace(p)),s=speed/Math.max(speed,Math.hypot(dx,dy))
  const beforeX=p.x,beforeY=p.y
  if(!(p.root>t)){
- if(dx||dy)p.facing=Math.atan2(.42*dx+.65*dy,.84*dx-.54*dy)
  const city=rules.capital(p.room)
  if(city&&clearStreet(city,p.x,p.y,p.x+dx*s,p.y+dy*s)){p.x+=dx*s;p.y+=dy*s}
  else{
@@ -436,6 +435,8 @@ function stepHero(token,p,t){
  if(open(p,p.x,p.y+dy*s))p.y+=dy*s
  }
  }
+ const movedX=p.x-beforeX,movedY=p.y-beforeY
+ if(Math.hypot(movedX,movedY)>.01)p.facing=Math.atan2(.42*movedX+.65*movedY,.84*movedX-.54*movedY)
  pals.step(p,t)
  if(rideStep(p,t,Math.hypot(p.x-beforeX,p.y-beforeY),beforeX))mountDirty.add(p)
  const pulse=lighthousePulse(p,t)
@@ -511,7 +512,7 @@ function fail(res,where,error){
  res.end()
 }
 async function syncHero(req,res,body){
- let {seen,ecoView,cancelCast,shot,rite,ally,release,focus,action,token,x,y,k,msg,auto,create,recipe,recall,talent,community:communityRequest,market}=parse(body),p=players.get(token),note
+ let {seen,ecoView,cancelCast,shot,rite,ally,release,focus,action,token,x,y,walk,k,msg,auto,create,recipe,recall,talent,community:communityRequest,market}=parse(body),p=players.get(token),note
  const did=!!(action||talent!=null),newlyLoaded=!p
  const login=user(req),owns=owner(token)
  if(owns&&owns!==login)return res.end(JSON.stringify({note:'Entre na conta do personagem.'}))
@@ -539,11 +540,11 @@ async function syncHero(req,res,body){
  // Saídas explícitas são as únicas ações de instância aceitas também para nocauteados.
  if(p.match&&((action?.op==='bellaLeave'&&coliseum.playing(p))||(action?.op==='duelLeave'&&kinship.live(p,p.last)))){
   breakCast(p,'Conjuração cancelada.');note=action.op==='bellaLeave'?coliseum.action(p,action,p.last):kinship.action(p,action,p.last)
-  action=null;x=y=focus=recipe=rite=k=talent=shot=null;recall=false
+  action=null;x=y=walk=focus=recipe=rite=k=talent=shot=null;recall=false
  }
  if(p.down||p.out){
  if(release===true&&p.down&&!p.match){if(rules.atSea(p.room))home(p);else if(p.room>=CRYPT_START)crypt.action(p,'cryptLeave',p.last);else if(p.room>=1000)farol.action(p,'farolLeave',p.last);else home(p)}
- x=y=action=focus=recipe=rite=k=talent=null;recall=false
+ x=y=walk=action=focus=recipe=rite=k=talent=null;recall=false
  }
  if((action||recipe!=null||talent!=null||recall)&&!limit('act'+token,15,1000)){action=null;recipe=talent=null;recall=false;note='Aguarde um instante.'}
  if(action&&isIsle(action.op)){
@@ -595,7 +596,14 @@ async function syncHero(req,res,body){
  p.talents??=[0,0,0]
  if(Number.isInteger(talent)&&talent>=0&&talent<3&&rules.points(p)>0)p.talents[talent]++
  if(cancelCast===true)breakCast(p,'Conjuração cancelada.')
- if(Number.isFinite(x)&&Number.isFinite(y)){bond.moved(p);if(Math.hypot(x-p.x,y-p.y)>1||auto)breakCast(p,'Conjuração interrompida ao se mover.');cancelStreet(p);p.gx=rules.isCapital(p.room)?Math.max(-619,Math.min(x,619)):rules.atSea(p.room)?Math.max(-1799,Math.min(x,1799)):Math.max(-9499,Math.min(x,579));p.gy=Math.max(-4489,Math.min(rules.south.end-1,y));p.target=p.auto=typeof auto==='string'?auto:null}
+ // Teclado: direção em eixos da tela, não um destino baseado em uma posição antiga.
+ // O limite de 28 unidades impede seguir andando indefinidamente se a conexão cair.
+ if(Array.isArray(walk)&&walk.length===2&&walk.every(v=>Number.isInteger(v)&&Math.abs(v)<=1)){
+  const [u,v]=walk,dx=(.65*u+.54*v)/.7728,dy=(-.42*u+.84*v)/.7728,n=Math.hypot(dx,dy)
+  if(n){x=p.x+28*dx/n;y=p.y+28*dy/n;auto=null}
+  else{stop(p);x=y=null;auto=null}
+ }
+ if(Number.isFinite(x)&&Number.isFinite(y)){bond.moved(p);if(Math.hypot(x-p.x,y-p.y)>1||auto)breakCast(p,'Conjuração interrompida ao se mover.');cancelStreet(p);if(Array.isArray(walk)&&walk.length===2&&walk.every(v=>Number.isInteger(v)&&Math.abs(v)<=1))steerStreet(p);p.gx=rules.isCapital(p.room)?Math.max(-619,Math.min(x,619)):rules.atSea(p.room)?Math.max(-1799,Math.min(x,1799)):Math.max(-9499,Math.min(x,579));p.gy=Math.max(-4489,Math.min(rules.south.end-1,y));p.target=p.auto=typeof auto==='string'?auto:null}
  if(msg!=null){note=community.send(p,msg,p.last,team.role(owns),team.muted(p));if(!note&&msg?.channel==='local')enigmas.heard(p,msg.text,p.last)}
  if(communityRequest?.action){
  const result=community.action(p,communityRequest.action,p.last)

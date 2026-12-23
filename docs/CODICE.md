@@ -4,6 +4,18 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
+## 23/12/2026 · Campo: horta, cozinha e pesca
+
+**Plante antes de sair, pesque no caminho e sirva o banquete na volta.**
+
+![Horta na casa, pesca no bosque e o álbum de peixes](imagens/campo.jpg)
+
+- **Horta** na sua casa, com dez plantas que levam de 20 minutos a 8 horas. Quem ainda não tem casa usa os canteiros comuns das cidades e vilas. Visitas podem regar a horta dos amigos.
+- **Cozinha** com dez pratos e três banquetes, que alimentam todo mundo em volta.
+- **Pesca** com linha e boia: 36 peixes por água, hora e estação, recorde de tamanho do reino e peixe da semana.
+
+Números em [Campo](CAMPO.md).
+
 ## 23/12/2026 · Agenda e coleção
 
 **Uma tela diz o que fazer hoje. Todo bicho agora guarda uma carta.**

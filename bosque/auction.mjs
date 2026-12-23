@@ -86,5 +86,13 @@ export function auction(data,items,clamp){
    bid:o.bid?.amount||null,min:price(o),leading:o.bid?.who===p.id
   }))
  }
- return {expire,collect,handle,view}
+ function staffCancel(id,t){
+  const o=data.orders.find(o=>o.id===id&&ends(o)>t)
+  if(!o)throw Error('Oferta encerrada.')
+  // Refund the escrow to the bidder and return the item to the seller.
+  if(o.bid)credit(o.bid.who,o.bid.amount)
+  settle(o)
+  return o.name+' · '+o.qty+' × '+items[o.item]
+ }
+ return {expire,collect,handle,view,staffCancel}
 }

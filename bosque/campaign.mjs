@@ -1,7 +1,7 @@
 import {randomUUID} from 'node:crypto'
 import {groupBoard,inRecruitment,isMural} from './group-board.mjs'
 import {templates,edit,running,prize} from './content.mjs'
-import {owner} from './storage.mjs'
+import {db,owner} from './storage.mjs'
 import {drop} from './frontier.mjs'
 import {prepareGrimoire,findTome,usableTome,grimoireView,grimoireAction,tomeAid} from './grimoire.mjs'
 import {beginCast,casting} from './casting.mjs'
@@ -249,8 +249,9 @@ export function campaign({players,mobs,world,messages,earn,home,stop,act,same,li
  if(rank!=='admin')throw Error('Apenas administrador.')
  desk.bans=desk.bans.filter(b=>b.id!==id);return id
  }
- const pair=[...players].find(([,a])=>a.id===id)
- if(!pair)throw Error('Personagem desconectado.')
+ let pair=[...players].find(([,a])=>a.id===id)
+ if(!pair&&rank==='admin'&&['warn','ban'].includes(op)&&typeof id==='string'&&id.length<=100){const row=db.prepare("SELECT token,data FROM heroes WHERE json_extract(data,'$.id')=? LIMIT 1").get(id);if(row)pair=[row.token,JSON.parse(row.data)]}
+ if(!pair)throw Error('Personagem desconectado ou inexistente.')
  const [key,q]=pair
  if(op==='goto'){
  const gm=[...players].find(([k,a])=>owner(k)===actor&&a.id===req.hero)?.[1]

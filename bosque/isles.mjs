@@ -57,7 +57,7 @@ export function islesWorld({players,mobs,nodes,messages,stop,save,earn,expeditio
   for(const m of around){
    const firm=m.air?R.air:solid,reach=p=>!!m.air===!!p.aloft
    if(m.h<=0){
-    if(m.respawn===Infinity&&m.event==null){m.respawn=t+m.back;[m.x,m.y]=m.home;m.goal=null;m.prey=null}
+    if(m.respawn===Infinity&&m.event==null){m.respawn=t+(m.giant?rules.respawn.colossus:rules.respawn.sea);[m.x,m.y]=m.home;m.goal=null;m.prey=null}
     continue
    }
    if(m.root>t||m.blast)continue

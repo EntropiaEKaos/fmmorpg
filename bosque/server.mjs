@@ -156,6 +156,8 @@ for(let i=0;i<12;i++){
  nodes.push({id:'amber'+i,x:x-32,y:y+36,type:i%2,ready:0})
 }
 import {atlas,populate} from './atlas.mjs'
+import {fillForest,fillRegions} from './habitat.mjs'
+fillForest(mobs,nodes,walk)
 import {createEcos} from "./ecos.mjs"
 const world=realm(db,players,mobs,messages,earn,stop,save,craft)
 const caravan=caravans({players,earn,saveHero,announce:line=>messages.push(line),damage(p,n,t){
@@ -170,6 +172,7 @@ for(const m of mobs)if(m.id==='m2'||/^wild(6|7|8|9|10|11|12|13)-3$/.test(m.id)){
 const ecos=createEcos(world.data,players)
 const lands=atlas(world.data,players,stop)
 const patrol=populate(mobs,nodes)
+fillRegions(mobs)
 const quest=expeditions({onWin:(p,boss,t)=>strikes.offer(p,boss,t),onFloor:(p,n,t)=>climb.floor(p,n,t),players,mobs,stop,save:saveHero,earn,messages,leader:p=>adventures.groupLeader(p),damage(p,amount,t,element){
  p.hp-=wardDamage(p,receivedDamage(p,rules.resisted(Math.ceil(amount*(p.guard>t?.35:1)),rules.battleStats(p),element??0),t,players.values()),t)
  p.flash=t
@@ -227,7 +230,7 @@ const now=()=>Date.now()
 function stop(p){cancelStreet(p);p.auto=null;p.gx=p.x;p.gy=p.y}
 function home(p){delete p.aloft;if(p.ecos)delete p.ecos.race;rideStep(p,now(),0);delete p.grimWard;clearMark(p);breakCast(p,'Conjuração interrompida.');clearSpecialty(p);p.down=0;delete p.deathLoss;p.hot=null;p.summon=null;if(rules.atSea(p.room))isles.wake(p);else{p.room=0;p.x=0;p.y=0}stop(p);p.hp=rules.stats(p).hp;p.root=0}
 function earn(p,xp){
- if(rules.progression.gain(p,fest.xp(xp,now())))p.hp=rules.stats(p).hp
+ if(rules.progression.gain(p,Math.round(fest.xp(xp,now())*rules.adminTuning.xpRate/100)))p.hp=rules.stats(p).hp
 }
 function craft(p,i){
  if(!Number.isInteger(i)||!recipes[i])return

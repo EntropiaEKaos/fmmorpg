@@ -34,7 +34,7 @@ delete env.PGHOST;delete env.DATABASE_URL;delete env.SECURE_COOKIE
 let server
 async function boot(){
  server=spawn(process.execPath,['server.mjs'],{env,stdio:'inherit'})
- await wait(550);assert.equal(server.exitCode,null)
+ for(let i=0;i<100;i++){assert.equal(server.exitCode,null);try{if((await fetch('http://127.0.0.1:'+PORT+'/ready')).ok)return}catch{}await wait(100)}throw Error('Servidor não ficou pronto')
 }
 async function stop(){
  const done=once(server,'exit')

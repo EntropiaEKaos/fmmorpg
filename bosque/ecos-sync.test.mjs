@@ -8,8 +8,7 @@ const DB=mkdtempSync(tmpdir()+'/eco-')+'/hero.sqlite',PORT=3798
 let server,token
 async function boot(){
  server=spawn(process.execPath,['server.mjs'],{env:{...process.env,DB,PORT},stdio:'inherit'})
- await wait(600)
- assert.equal(server.exitCode,null)
+ for(let i=0;i<100;i++){assert.equal(server.exitCode,null);try{if((await fetch('http://127.0.0.1:'+PORT+'/ready')).ok)return}catch{}await wait(100)}throw Error('Servidor não ficou pronto')
 }
 async function stop(){
  const done=once(server,'exit')
@@ -27,7 +26,9 @@ try{
  token=d.token
  assert.ok(d.ecos.some(a=>a.tab==='Reinos'))
  await sync({action:{op:'ecos',key:'spec0'}})
- const wolf=d.mobs.find(a=>a.kind==='raro')
+ let wolf=d.mobs.find(a=>a.kind==='raro')
+ for(let i=0;i<30&&!wolf;i++){await wait(100);wolf=(await sync()).mobs.find(a=>a.kind==='raro')}
+ assert.ok(wolf,'Lobo Alfa nasce após o primeiro ciclo do mundo')
  await sync({x:wolf.x,y:wolf.y,auto:wolf.id})
  let hit=false
  for(let i=0;i<40;i++){

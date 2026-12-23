@@ -4,6 +4,13 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
+## 22/12/2026 · Clareiras de caça e Comando do reino
+
+- 303 novas posições de caça: 19 no Bosque, 144 nas 36 províncias nortistas e 140 nos 70 biomas do sul. Rotas, vilas, tutorial, chefes, montanhas, fauna viva e encontros roteirizados preservados.
+- O painel da equipe ganhou visão geral, mapa de criaturas, densidade extra global/local, configuração em tempo real de XP, respawn, dano, recuperação e penalidade de morte. O ajuste de densidade só incide sobre as novas clareiras.
+- Pesquisa de personagens offline, ajustes de XP/ouro/materiais auditados, advertências/banimentos offline, controle de guildas e cancelamento de leilões com devolução integral. O Editor existente mantém classes, criaturas, equipamentos especiais, mistérios, raids, eventos, selos e magias.
+- Consulte [Clareiras de caça](HABITATS.md) e [Comando do reino](ADMIN-REALM.md). O acesso é restrito à equipe; scripts específicos do motor permanecem no código.
+
 ## 22/12/2026 · Progressão infinita e repovoamento
 
 - O nível continua sem teto. Até o 10, XP mantém a fórmula anterior; depois a exigência cresce progressivamente e acelera após o 60. Jornada → Evolução mostra o grau de Legado, a cada 10 níveis acima do 60; os limites de cada estrela de Ascensão permanecem para preservar o balanceamento.

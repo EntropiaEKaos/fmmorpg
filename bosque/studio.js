@@ -119,3 +119,84 @@ function tickets(area,admin){
  block(area,'hr');block(area,'h3','Banimentos ativos')
  for(const ban of data.bans)entry(area,ban.name+' · '+ban.text,new Date(ban.until).toLocaleString('pt-BR'),admin?button('Revogar',()=>load('unban',{id:ban.id})):null)
 }
+// Administrator controls use textContent, bounded fields and server-side permission checks.
+function manageCenter(area,tab){
+ const c=data.control;if(!c)return
+ area.className='card'
+ if(tab===7){
+  block(area,'h2','Observatório de Valdora')
+  block(area,'p','Estado atual do reino. Utilize as abas para ajustar regras, personagens, conteúdo, economia e equipe.')
+  const grid=block(area,'div',null,'metrics')
+  for(const [key,label,icon] of [['accounts','Contas','♙'],['heroes','Heróis','⚔'],['online','Online','●'],['creatures','Criaturas no mapa','♞'],['guilds','Guildas','⚑'],['listings','Leilões','◈']]){
+   const tile=block(grid,'div',null,'metric');block(tile,'span',icon);block(tile,'b',String(c.metrics[key]));block(tile,'small',label)
+  }
+  block(area,'h3','Central de operação')
+  const actions=block(area,'div',null,'manageLinks')
+  for(const [i,title,desc] of [[8,'Mundo e equilíbrio','XP, respawn, PvE, recuperação e morte'],[9,'Personagens','Pesquisa offline, ouro, XP, materiais e moderação'],[10,'Economia e guildas','Leilões com devolução, abertura e fechamento'],[6,'Editor de conteúdo','Classes, criaturas, itens, selos, agenda, mistérios, raids e skillshots'],[0,'Chefes','Vida, dano, respawn, suspensão e invocação'],[4,'Atendimento','Chamados e banimentos'],[5,'Equipe','Conceder ou revogar GMs'],[2,'Avisos','Comunicado global']]){
+   const b=button(title,()=>{tabIndex(i)});block(b,'small',desc);actions.append(b)
+  }
+ }else if(tab===8){
+  block(area,'h2','Ajuste global do mundo')
+  block(area,'p','Aplicado ao servidor sem reiniciar. XP afeta ganhos novos; respawn afeta as próximas mortes de criaturas comuns. Eventos roteirizados e chefes configurados individualmente conservam seus tempos. A densidade das clareiras adicionais pode ser reduzida sem afetar as criaturas originais; essa alteração é imediata. A proteção inicial, PvP e instâncias continuam preservados.')
+  const grid=block(area,'div',null,'fields'),inputs={}
+  for(const [key,[label,base,min,max]] of Object.entries(c.fields)){
+   const row=block(grid,'label',label)
+   const input=block(row,'input');input.type='number';input.required=true;input.min=min;input.max=max;input.step=1;input.value=c.config[key];inputs[key]=input
+   block(row,'small','Padrão: '+base+' · Limites: '+min+'–'+max)
+  }
+  const row=block(area,'div',null,'line')
+  row.append(button('Salvar regras no servidor',()=>{const values={};for(const [key,input] of Object.entries(inputs)){if(!input.reportValidity())return;values[key]=input.valueAsNumber}if(confirm('Publicar estas regras para todos os jogadores?'))load('worldConfig',{record:values})},'primary'),button('Restaurar padrões',()=>{if(confirm('Restaurar o equilíbrio padrão do alpha?'))load('worldReset')},'warn'))
+  block(area,'hr');block(area,'h3','Distribuição das criaturas');block(area,'p','Contagem de criaturas fixas por mapa/região, excluindo instâncias e eventos temporários.')
+  const filter=block(area,'input');filter.placeholder='Filtrar por nome, sala ou região'
+  const table=block(area,'div',null,'controlScroll')
+  const draw=()=>{table.replaceChildren();const q=filter.value.trim().toLowerCase();for(const r of c.regions.filter(r=>!q||r.name.toLowerCase().includes(q)||String(r.room).includes(q)||String(r.region).includes(q))){
+   const actions=block(document.createElement('div'),'div',null,'line')
+   actions.append(button('Visualizar mapa',()=>load('mapRead',{room:r.room,region:r.region})))
+   if(r.ambient&&r.habitat!==null)actions.append(button('Regular clareiras',()=>{const value=prompt('Percentual ativo de 0 a 100 para '+r.name+' (vazio = regra global)',r.override??'');if(value===null)return;const reason=prompt('Motivo obrigatório');if(reason)load('habitatConfig',{region:r.habitat,rate:value.trim()===''?null:Number(value),reason})}))
+   entry(table,r.name+' · sala '+r.room,r.alive+' ativas / '+r.total+' · '+r.elite+' elites/chefes · '+r.ambient+' extras'+(r.override!=null?' · Densidade '+r.override+'%':''),actions)
+  }}
+  filter.oninput=draw;draw()
+  if(data.map){
+   const map=data.map,reg=c.regions.find(r=>r.room===map.room&&r.region===map.region)
+   block(area,'hr');block(area,'h3','Mapa de distribuição · '+(reg?.name||'Região'))
+   block(area,'p','Pontos: azul = comuns; ouro = elites; verde = clareiras novas; cinza = inativas. Coordenadas reais do servidor.')
+   const canvas=block(area,'canvas',null,'adminMap');canvas.width=800;canvas.height=410
+   const ctx=canvas.getContext('2d');ctx.fillStyle='#0b1d29';ctx.fillRect(0,0,800,410);ctx.strokeStyle='#31505c';for(let x=0;x<800;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,410);ctx.stroke()}for(let y=0;y<410;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(800,y);ctx.stroke()}
+   if(map.points.length){const xs=map.points.map(p=>p.x),ys=map.points.map(p=>p.y),minX=Math.min(...xs)-50,minY=Math.min(...ys)-50,maxX=Math.max(...xs)+50,maxY=Math.max(...ys)+50,scale=Math.min(760/(maxX-minX),370/(maxY-minY));for(const p of map.points){ctx.fillStyle=!p.alive?'#586674':({ambient:'#78dcbc',common:'#78a8df',elite:'#ffce79',off:'#586674'})[p.type];ctx.beginPath();ctx.arc(20+(p.x-minX)*scale,20+(p.y-minY)*scale,p.type==='elite'?5:3,0,Math.PI*2);ctx.fill()}}
+  }
+ }else if(tab===9){
+  block(area,'h2','Personagens e contas')
+  block(area,'p','Pesquise heróis online ou offline. Ajustes exigem motivo e são registrados; senhas, chaves e tokens nunca aparecem aqui.')
+  const search=block(area,'div',null,'line');const inp=block(search,'input');inp.placeholder='Nome do personagem ou usuário';inp.value=data.roster?.query||'';inp.style.flex='1'
+  const run=page=>load('heroSearch',{query:inp.value,page})
+  search.append(button('Buscar',()=>run(0),'primary'));inp.onkeydown=e=>{if(e.key==='Enter')run(0)}
+  if(!data.roster){block(area,'p','Clique em Buscar para listar os primeiros 50 personagens.');return}
+  const {query,page,rows,more}=data.roster
+  if(!rows.length)block(area,'p','Nenhum personagem encontrado.')
+  for(const p of rows){
+   const card=block(area,'div',null,'entry')
+   block(card,'h3',p.name+' · Nv. '+p.level)
+   block(card,'small',(c.classes[p.job]||'Classe')+' · '+(p.account||'Sem conta')+' · '+(p.online?'Online':'Offline')+' · XP '+p.xp+' · Ouro '+p.gold+(p.role?' · Equipe':''))
+   if(p.role)continue
+   const row=block(card,'div',null,'line')
+   const sel=block(row,'select');sel.style.maxWidth='180px'
+   for(const [k,t] of [['gold','Ouro (+ ou −)'],['xp','Conceder XP'],['material','Materiais (+ ou −)']])sel.add(new Option(t,k))
+   const item=block(row,'select');item.hidden=true;item.style.maxWidth='200px';for(const o of c.materials)item.add(new Option(o.label,o.id));sel.onchange=()=>{item.hidden=sel.value!=='material'}
+   const qty=block(row,'input');qty.type='number';qty.placeholder='Quantidade';qty.style.maxWidth='130px';qty.step=1
+   row.append(button('Aplicar ajuste',()=>{const amount=qty.valueAsNumber;if(!Number.isSafeInteger(amount)||amount===0)return notify('Informe uma quantidade válida.');const reason=prompt('Motivo obrigatório do ajuste para '+p.name);if(reason&&confirm('Aplicar '+amount+' a '+p.name+'?'))load('heroAdjust',{id:p.id,kind:sel.value,item:Number(item.value),amount,reason,query,page})},'primary'))
+   row.append(button('Advertir',()=>{const text=prompt('Mensagem da advertência a '+p.name);if(text)load('warn',{id:p.id,text,query,page})}))
+   row.append(button('Banir',()=>{const hours=Number(prompt('Duração em horas: 1, 24, 168 ou 720','24'));const text=hours&&prompt('Motivo do banimento');if(text&&confirm('Suspender acesso de '+p.name+'?'))load('ban',{id:p.id,text,hours,query,page})},'warn'))
+  }
+  const nav=block(area,'div',null,'line');if(page>0)nav.append(button('Anterior',()=>run(page-1)));block(nav,'small','Página '+(page+1));if(more)nav.append(button('Próxima',()=>run(page+1)))
+ }else if(tab===10){
+  block(area,'h2','Economia e guildas')
+  block(area,'p','Cancelamento administrativo devolve o lote ao vendedor e o ouro reservado ao maior licitante. Não confisca os recursos. O histórico registra o motivo.')
+  block(area,'h3','Ofertas da Casa de Leilões')
+  if(!c.orders.length)block(area,'p','Sem ofertas ativas.')
+  for(const o of c.orders)entry(area,o.qty+' × '+o.item+' · '+o.name,'Preço '+o.price+' ouro'+(o.bid?' · Lance reservado '+o.bid:''),button('Cancelar e devolver',()=>{const reason=prompt('Motivo do cancelamento');if(reason&&confirm('Devolver o lote e todo ouro reservado?'))load('marketCancel',{id:o.id,reason})},'warn'))
+  block(area,'hr');block(area,'h3','Guildas')
+  for(const g of c.guilds)entry(area,g.name,g.members+' membros · '+(g.leader||'Líder não registrado')+' · '+(g.closed?'Fechada':'Aberta'),button(g.closed?'Reabrir inscrições':'Fechar inscrições',()=>{const reason=prompt('Motivo da alteração');if(reason)load('guildGate',{id:g.name,closed:!g.closed,reason})}))
+  if(!c.guilds.length)block(area,'p','Nenhuma guilda.')
+ }
+}
+function tabIndex(i){tab=i;render()}

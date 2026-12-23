@@ -56,12 +56,13 @@ const folder=mkdtempSync(tmpdir()+'/valdora-rede-')
 // Iniciado de outra pasta de propósito: os arquivos não dependem do diretório atual.
 const start=()=>spawn(process.execPath,[import.meta.dirname+'/server.mjs'],{cwd:folder,env:{...process.env,DB:folder+'/t.sqlite',PORT,TRUST_PROXY:'1'},stdio:'inherit'})
 let server=start()
+async function ready(){for(let i=0;i<100;i++){assert.equal(server.exitCode,null);try{if((await fetch(home+'/ready')).ok)return}catch{}await wait(100)}throw Error('Servidor não ficou pronto')}
 const post=(url,body,headers)=>fetch(home+url,{method:'POST',headers,body:JSON.stringify(body)})
 const sync=async(token,args={})=>(await post('/sync',{token,...args})).json()
 const make=async name=>(await sync(null,{create:{name,job:2,race:1,skin:0,hair:1,color:2}})).token
 const sorted=d=>({...d,...Object.fromEntries(['players','mobs','nodes'].map(k=>[k,[...d[k]].sort((a,b)=>a.id<b.id?-1:1)]))})
 try{
- await wait(700)
+ await ready()
  for(const url of ['/','/?ref=convite','/game.js?v=2','/delta.js','/walk-motion.js'])assert.equal((await fetch(home+url)).status,200,url)
  assert.equal((await fetch(home+'/server.mjs')).status,404)
 
@@ -100,7 +101,7 @@ try{
  const db=new DatabaseSync(folder+'/t.sqlite')
  const place=(token,x)=>db.prepare("UPDATE heroes SET data=json_set(data,'$.x',?,'$.gx',?,'$.y',0,'$.gy',0) WHERE token=?").run(x,x,token)
  place(a,-700);place(b,335);place(c,-690);db.close()
- server=start();await wait(700)
+ server=start();await ready()
  for(const t of [a,b,c])await sync(t)
  const near=stateDelta.client();near.read(await sync(a,{seen:0}))
  const look=async()=>{const d=near.read(await sync(a,{seen:near.seen}));return order(d)}

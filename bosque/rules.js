@@ -42,16 +42,17 @@ rules.progression=Object.freeze({
   return p.level-from
  }
 })
+rules.adminTuning={xpRate:100,respawnRate:100,monsterDamage:120,manaRest:3,lifeRest:2,deathXP:5}
 // Caça old-school: pressão de combate e perda de XP só no PvE aberto.
 rules.challenge=Object.freeze({
  open(p){const room=p.room||0;return !p.match&&!p.rowing&&!rules.villageAt?.(p)&&!(rules.evolution?.pvp?.(p)??rules.zone(p))&&(!room||room>=6&&room<=9||room>=11&&room<=13||rules.inRealm?.(room))},
  hard:p=>p.level>=5&&rules.challenge.open(p),
- damage:(p,n)=>rules.challenge.hard(p)&&n>0?Math.ceil(n*1.2):n,
- mana:p=>rules.challenge.hard(p)?3:5,
- life:p=>rules.challenge.hard(p)?2:4,
+ damage:(p,n)=>rules.challenge.hard(p)&&n>0?Math.ceil(n*rules.adminTuning.monsterDamage/100):n,
+ mana:p=>rules.challenge.hard(p)?rules.adminTuning.manaRest:5,
+ life:p=>rules.challenge.hard(p)?rules.adminTuning.lifeRest:4,
  lose(p){
   if(p.level<10||!rules.challenge.open(p)||!Number.isFinite(p.xp))return 0
-  let left=Math.ceil(rules.progression.need(p.level)*.05),lost=0
+  let left=Math.ceil(rules.progression.need(p.level)*rules.adminTuning.deathXP/100),lost=0
   while(left>0){
    const take=Math.min(left,p.xp);p.xp-=take;left-=take;lost+=take
    if(!left||p.level<=10)break
@@ -63,9 +64,10 @@ rules.challenge=Object.freeze({
 // Tempos de reposição das criaturas do mundo, em ms; instâncias, chefes de evento,
 // invocações e configurações explícitas não passam por este relógio.
 rules.respawn=Object.freeze({
- ordinary:30000,elite:60000,regional:60000,regionalElite:120000,legacyDungeon:180000,
- sea:75000,colossus:300000,wild:60000,wildRemote:75000,hunt:90000,tamed:120000,
- bossWorld:240,bossRoom:120,
+ get ordinary(){return 300*rules.adminTuning.respawnRate},get elite(){return 600*rules.adminTuning.respawnRate},
+ get regional(){return 600*rules.adminTuning.respawnRate},get regionalElite(){return 1200*rules.adminTuning.respawnRate},get legacyDungeon(){return 1800*rules.adminTuning.respawnRate},
+ get sea(){return 750*rules.adminTuning.respawnRate},get colossus(){return 3000*rules.adminTuning.respawnRate},get wild(){return 600*rules.adminTuning.respawnRate},get wildRemote(){return 750*rules.adminTuning.respawnRate},get hunt(){return 900*rules.adminTuning.respawnRate},get tamed(){return 1200*rules.adminTuning.respawnRate},
+ get bossWorld(){return Math.round(240*rules.adminTuning.respawnRate/100)},get bossRoom(){return Math.round(120*rules.adminTuning.respawnRate/100)},
  base:m=>m.elite?rules.respawn.elite:rules.respawn.ordinary,
  region:m=>m.room>=11?rules.respawn.legacyDungeon:m.elite?rules.respawn.regionalElite:rules.respawn.regional,
  boss:m=>m.room?rules.respawn.bossRoom:rules.respawn.bossWorld

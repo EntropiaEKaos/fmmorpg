@@ -12,7 +12,7 @@ const PORT=3398,DB=mkdtempSync(tmpdir()+'/valdora-test-')+'/data'
 let server
 async function boot(){
  server=spawn(process.execPath,['server.mjs'],{env:{...process.env,DB,PORT},stdio:'inherit'})
- await wait(600);assert.equal(server.exitCode,null)
+ for(let i=0;i<100;i++){assert.equal(server.exitCode,null);try{if((await fetch('http://127.0.0.1:'+PORT+'/ready')).ok)return}catch{}await wait(100)}throw Error('Servidor não ficou pronto')
 }
 async function shutdown(){
  const done=once(server,'exit');server.kill();await done

@@ -35,3 +35,13 @@ assert.equal(a.gold,305);assert.equal(d.gold,205)
 assert.equal(a.bag[0]+b.bag[0]+c.bag[0]+d.bag[0],40)
 assert.equal(a.gold+b.gold+c.gold+d.gold,800)
 console.log('Escrow e reembolso, taxa de castelo, vencimento exato e conservação de ouro/itens OK')
+// GM cancellation is an administrative refund, not a sale or confiscation.
+const before=[a.gold,b.gold,a.bag[0],b.bag[0]]
+id=sell();assert.match(m.handle(b,{op:'bid',amount:55,id},t),/registrado/)
+assert.equal(b.gold,before[1]-55)
+assert.match(m.staffCancel(id,t),/Minério/)
+assert.throws(()=>m.staffCancel(id,t),/encerrada/)
+m.collect(a);m.collect(b)
+assert.deepEqual([a.gold,b.gold,a.bag[0],b.bag[0]],before)
+assert.equal(a.gold+b.gold+c.gold+d.gold,800)
+console.log('Cancelamento administrativo: lote e lance devolvidos integralmente, sem duplicação.')

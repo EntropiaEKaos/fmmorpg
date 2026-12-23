@@ -1,6 +1,6 @@
 const main=document.querySelector('#main')
-let tab=0, data, timer, busy=false
-const labels={save:'Salvou',remove:'Removeu',warn:'Advertiu',ban:'Baniu',unban:'Revogou banimento',goto:'Teleportou',reply:'Respondeu',spawn:'Invocou',pause:'Suspendeu',config:'Configurou',grant:'Promoveu a GM',revoke:'Revogou GM',mute:'Silenciou',unmute:'Liberou o chat',announce:'Anunciou',bootstrap:'Ativou administração'}
+let tab=7, data, timer, busy=false
+const labels={save:'Salvou',remove:'Removeu',warn:'Advertiu',ban:'Baniu',unban:'Revogou banimento',goto:'Teleportou',reply:'Respondeu',spawn:'Invocou',pause:'Suspendeu',config:'Configurou',grant:'Promoveu a GM',revoke:'Revogou GM',mute:'Silenciou',unmute:'Liberou o chat',announce:'Anunciou',bootstrap:'Ativou administração',worldConfig:'Alterou regras mundiais',worldReset:'Restaurou regras mundiais',habitatConfig:'Ajustou densidade regional',heroAdjust:'Acertou personagem',guildGate:'Moderou guilda',marketCancel:'Cancelou leilão'}
 function notify(s){notice.textContent=s;clearTimeout(timer);timer=setTimeout(()=>notice.textContent='',3600)}
 async function post(path,body){
  const res=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-Valdora':'staff'},body:JSON.stringify(body)})
@@ -36,9 +36,11 @@ async function load(op='read',params={}){
  }else notify(next.error)
  return
  }
+ if(data?.roster&&!next.roster)next.roster=data.roster
+ if(data?.map&&!next.map&&!['worldReset','worldConfig','habitatConfig'].includes(op))next.map=data.map
  data=next;logout.hidden=false
  if(op==='save'||op==='remove')selectedId=''
- if(op!=='read')notify('Ação registrada.')
+ if(op!=='read'&&op!=='heroSearch'&&op!=='mapRead')notify('Ação registrada.')
  render()
  }catch{notify('Conexão indisponível. Tente novamente.')}
  finally{busy=false}
@@ -63,13 +65,14 @@ function portrait(a,b){
 function render(){
  const admin=data.rank==='admin'
  identity.textContent=data.actor+' · '+(admin?'Administrador':'Mestre de jogo')
- const names=['Chefes','Jogadores','Avisos','Histórico','Atendimento',...(admin?['Equipe','Editor']:[])]
+ const names=['Chefes','Jogadores','Avisos','Histórico','Atendimento',...(admin?['Equipe','Editor','Painel geral','Mundo e equilíbrio','Personagens','Economia e guildas']:[])]
  if(tab>=names.length)tab=0
  main.innerHTML='<div class=line><h1>Comando do reino</h1><span class=stat>'+data.players.length+' ONLINE</span></div><nav></nav><div id=bodyPanel></div>'
  const area=document.querySelector('#bodyPanel')
  names.forEach((name,i)=>main.querySelector('nav').append(button(name,()=>{tab=i;render()},i===tab?'active':'')))
  main.querySelector('nav').append(button('↻ Atualizar',()=>load()))
  if(tab===6)return studio(area)
+ if(tab>=7)return manageCenter(area,tab)
  if(tab===0){
  area.className='grid'
  for(const m of data.bosses){
@@ -101,7 +104,7 @@ function render(){
  area.innerHTML='<h2>Aviso global</h2><p>A mensagem aparecerá no chat do reino com seu nome de conta.</p><input maxlength=160 placeholder="Mensagem para os jogadores">'
  area.append(button('Publicar aviso',()=>load('announce',{text:area.querySelector('input').value}),'primary'))
  }
- if(tab===3)for(const event of data.log)entry(area,labels[event.op]+' · '+event.detail,event.actor+' · '+new Date(event.at).toLocaleString('pt-BR'))
+ if(tab===3)for(const event of data.log)entry(area,(labels[event.op]||event.op)+' · '+event.detail,event.actor+' · '+new Date(event.at).toLocaleString('pt-BR'))
  if(tab===4)tickets(area,admin)
  if(tab===5){
  area.innerHTML='<h2>Mestres de jogo</h2><p>GMs podem iniciar e suspender encontros, publicar avisos, consultar o histórico e moderar o chat.</p><input placeholder="Usuário da conta cadastrada">'

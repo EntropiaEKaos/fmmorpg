@@ -49,6 +49,6 @@ export function running(e,t){
 }
 export function prize(p,item){
  if(!item)return
- if(p.pack.length>=36){p.gold+=6;return}
+ if(p.pack.length>=rules.packRoom(p)){p.gold+=6;return}
  p.pack.push({...item,id:randomUUID(),kind:[0,1,2,4][item.kind],plus:0,sockets:[]})
 }

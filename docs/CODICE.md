@@ -4,6 +4,19 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
+## 23/12/2026 · Conta premium, sem venda por enquanto
+
+**Conforto, espaço e aparência. Nunca força.**
+
+![Situação da conta, tabela do que muda e pelagens](imagens/premium.jpg)
+
+- **Quem joga de graça joga tudo**: mapas, chefes, classes e festas são iguais, e os números de combate também.
+- **Com premium**: bolsa, horta, loja da praça e conjuntos de roupa maiores, XP de descanso na primeira hora de caça do dia e estudo de ofício enquanto você está fora.
+- **Presente do mês**: uma tinta, um móvel e uma pelagem de montaria, para sempre.
+- **Quando acaba, nada some.** Nesta fase não há venda: a equipe concede os dias em /admin.
+
+Números em [Conta premium](PREMIUM.md).
+
 ## 23/12/2026 · Caminho: segunda classe e padrinho
 
 **Um herói, duas classes. E ninguém precisa começar sozinho.**

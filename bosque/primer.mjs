@@ -22,7 +22,7 @@ export function primer({save,earn}){
   if(op==='primerGift'){
    const s=G.gift(p);if(!s)return 'Nenhum presente por enquanto.'
    if(s.gift.piece){
-    if(p.pack.length>=36)return 'Libere espaço na mochila.'
+    if(p.pack.length>=rules.packRoom(p))return 'Libere espaço na mochila.'
     p.pack.push({id:randomUUID(),slot:0,rank:1,set:0,kind:{1:4,2:2,5:4,6:4,7:4,8:4,9:1,11:4}[p.job]??0,plus:1,affix:0,roll:2,sockets:[]})
    }
    give(p,s.gift);p.primer.got.push(s.key);save(p);return s.gift.text

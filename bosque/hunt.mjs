@@ -127,7 +127,7 @@ export function hunting({players,mobs,herds,fauna,earn,save,messages,open=()=>tr
    const v=p.weekly,from=old===true?v.kept?.tiers:v.taken?null:H.tiers(p),n=Number.isInteger(i)&&i>=0&&i<3?from?.[i]:0
    if(!from)return old===true?'Não há prêmio da semana passada.':'O baú desta semana já foi aberto.'
    if(!n)return 'Esta opção ainda está fechada.'
-   if(i===1&&p.pack.length+(n>2?2:1)>36)return 'Abra espaço na mochila antes.'
+   if(i===1&&p.pack.length+(n>2?2:1)>rules.packRoom(p))return 'Abra espaço na mochila antes.'
    if(i===0){p.gold+=[150,320,600][n-1];p.bag[2]+=[4,8,14][n-1]}
    if(i===1)for(let j=0;j<(n>2?2:1);j++)drop(p,n>1?8:5)
    if(i===2){const m=[8,16,28][n-1];p.bag[0]+=m;p.stock[1]+=m;for(let j=0;j<[1,2,4][n-1];j++)p.bag[7+j%3]++}

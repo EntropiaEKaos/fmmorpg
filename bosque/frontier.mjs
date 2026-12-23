@@ -9,7 +9,7 @@ export function prepare(p){
  if(p.room===14&&!p.match){p.room=0;p.x=p.y=p.gx=p.gy=0}
 }
 export function drop(p,tier,slot=rnd(6)){
- if(p.pack.length>=36){p.gold+=6;return}
+ if(p.pack.length>=rules.packRoom(p)){p.gold+=6;return}
  const rank=Math.min(5,Math.max(0,Math.floor(-Math.log(Math.max(.00001,Math.random()))*.88+tier*.28)))
  const affix=rnd(3)
  const o={id:randomUUID(),slot,rank,set:rnd(3),kind:[0,1,2,4][rnd(4)],plus:0,affix,roll:(1+rnd(2+rank))*(affix?3:1),sockets:[]}
@@ -126,7 +126,7 @@ export function frontier(players,mobs,nodes,world,messages,stop,home,earn){
  }
  if(op==='forge'){
  if(!Number.isInteger(i)||i<0||i>5||!Number.isInteger(n)||n<0||n>2)return
- if(p.pack.length>=36||p.stock[1]<2||p.bag[0]<2||p.stock[0]<1)return 'Requer 2 madeiras, 1 peixe, 2 minérios e espaço.'
+ if(p.pack.length>=rules.packRoom(p)||p.stock[1]<2||p.bag[0]<2||p.stock[0]<1)return 'Requer 2 madeiras, 1 peixe, 2 minérios e espaço.'
  p.stock[1]-=2;p.stock[0]--;p.bag[0]-=2
  drop(p,rules.craftLevel(p),i);p.pack.at(-1).set=n;p.crafts++;earn(p,10);return 'Peça forjada.'
  }

@@ -11,7 +11,7 @@ export function field({data,players,nodes,messages,earn,stop,save,persist,random
  function prepare(p){
   if(!checked.has(p)){
    checked.add(p);delete p.fieldNote;delete p.rod;const good=k=>F.get(k)||A.get(k)
-   if(p.farm!==undefined)p.farm=F.beds(p).slice(0,F.most).map(q=>q&&F.get(q.k)&&Number.isFinite(q.at)&&Number.isFinite(q.end)?{k:q.k,at:q.at,end:Math.min(q.end,q.at+F.get(q.k).ms),...(q.w?{w:1}:{})}:null)
+   if(p.farm!==undefined)p.farm=F.beds(p).slice(0,F.most+F.extra).map(q=>q&&F.get(q.k)&&Number.isFinite(q.at)&&Number.isFinite(q.end)?{k:q.k,at:q.at,end:Math.min(q.end,q.at+F.get(q.k).ms),...(q.w?{w:1}:{})}:null)
    if(p.pantry!==undefined)p.pantry=stock(p.pantry,good);if(p.larder!==undefined)p.larder=stock(p.larder,K.get);if(p.angler!==undefined)p.angler=Object.fromEntries(Object.entries(obj(p.angler)).filter(([k,n])=>A.get(k)&&num(n)).map(([k,n])=>[k,Math.min(A.get(k).max,num(n))]))
    if(p.chef!==undefined)p.chef=K.chef(p);if(p.dishes!==undefined)p.dishes=K.dishes.map(q=>q.key).filter(k=>Array.isArray(p.dishes)&&p.dishes.includes(k));if(p.fed!==undefined&&!(K.get(p.fed?.k)&&p.fed.until<=Date.now()+K.get(p.fed.k).ms*60000))delete p.fed
   }
@@ -92,7 +92,7 @@ export function field({data,players,nodes,messages,earn,stop,save,persist,random
   if(op==='farmPlant')return plant(p,i,id,t);if(op==='farmWater')return water(p,t);if(op==='farmPick')return harvest(p,t);if(op==='farmHelp')return help(p,t);if(op==='cook')return cook(p,id,n);if(op==='eat')return eat(p,id,t);if(op==='fieldSell')return sell(p,id,n);if(op==='rodCast')return cast(p,t);return pull(p,t)
  }
  const view=p=>world.week==null?undefined:{key:A.star(world.week).key,mine:world.board[p.id]?.cm||0,top:Object.values(world.board).sort((a,b)=>b.cm-a.cm).slice(0,8),best:world.best,last:world.last}
- const look=p=>F.beds(p).filter(Boolean).length?F.beds(p).slice(0,F.most).map(q=>q&&{k:q.k,at:q.at,end:q.end,w:q.w}):undefined
+ const look=p=>F.beds(p).filter(Boolean).length?F.beds(p).slice(0,F.most+F.extra).map(q=>q&&{k:q.k,at:q.at,end:q.end,w:q.w}):undefined
  return {prepare,action,step:pace,killed,tick,view,look,off,world,lines}
 }
 export const isField=op=>['farmPlant','farmWater','farmPick','farmHelp','cook','eat','fieldSell','rodCast','rodPull'].includes(op)

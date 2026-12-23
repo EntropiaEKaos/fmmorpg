@@ -43,6 +43,18 @@ arcoflores|Arco de flores|0|=arcoflores|||festival|0
 potevagalume|Pote de vagalumes|0|=potevagalume|||festival|1
 mesacolheita|Mesa da colheita|0|=mesacolheita|||festival|2
 boneconeve|Boneco de neve|0|=boneconeve|||festival|3
+vitralaurora|Vitral da aurora|0|vitral|#2a5a6a,#5ae0c0,#c8a0ff||patrono|1|0
+lanternafolia|Lanterna de folia|0|lanterna|#a03a8a,#ffc0f0,#ffe06a||patrono|1|1
+cerejeiraoutono|Árvore de outono|0|cerejeira|#5a3a24,#e07a2c,#ffc05a||patrono|1|2
+estatuaperola|Estátua de pérola|0|estatua|#b8b0c8,#e8e0f4,#ffffff||patrono|1|3
+floresrosas|Canteiro de rosas|0|flor|#3a6a3c,#6aa05a,#e86a8a||patrono|1|4
+candelabrofesta|Candelabro de junho|0|candelabro|#5a2a18,#c86a2c,#ffd05a||patrono|1|5
+cristalgelo|Cristal de geada|0|cristalao|#3a6a9a,#9ad8ff,#f0fcff||patrono|1|6
+ipe|Ipê-amarelo|0|cerejeira|#6a4a30,#ffd42a,#fff0a0||patrono|1|7
+bambuflorido|Bambu florido|0|bambu|#4a8a4c,#a0e078,#ffd0e8||patrono|1|8
+cogumeloassombro|Cogumelo assombrado|0|cogumelao|#2c1a40,#8a4ad8,#c8ff6a||patrono|1|9
+orbenoturno|Diamante noturno|0|diamante|#1c2668,#5a78f0,#e0e8ff||patrono|1|10
+harpadourada|Harpa dourada|0|harpa|#8a5a14,#ffcf4a,#fff8d8||patrono|1|11
 `.trim().split('\n').map(l=>{const [key,name,price,art,colors,flat,need,n,k]=l.split('|');return {key,name,price:+price,art,colors:colors?.includes('#')?colors.split(','):null,flat:colors==='1'||flat==='1',need:need||undefined,n:+n||0,k}})
 const floors=[['tabua','Tábuas',0],['pedra','Pedra clara',120],['xadrez','Xadrez',180],['tatame','Tatame',200],['musgo','Musgo',160],['marmore','Mármore',360],['noite','Céu noturno',500]].map(([key,name,price])=>({key,name,price}))
 const rugs=[['rubro','Rubro',0],['nenhum','Sem tapete',0],['azul','Azul real',90],['verde','Verde folha',90],['ouro','Dourado',150],['roxo','Violeta',150]].map(([key,name,price])=>({key,name,price}))

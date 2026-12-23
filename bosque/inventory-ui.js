@@ -183,14 +183,14 @@ function syncBag(force=false){
  const focusedEquip=bagSelection.contains(focus)&&focus.hasAttribute('data-bag-equip')
  const top=bagBody.scrollTop
  document.querySelectorAll('[data-bag-tab]').forEach(el=>el.setAttribute('aria-pressed',String(kitTab===el.dataset.bagTab)))
- document.getElementById('bagCapacity').textContent=p.pack.length+' / 36 peças'
+ document.getElementById('bagCapacity').textContent=p.pack.length+' / '+rules.packRoom(p)+' peças'
  document.getElementById('bagGold').textContent=p.gold+' ouro'
  bagBody.replaceChildren();bagSelection.replaceChildren();bagSelection.hidden=kitTab!=='gear'
  if(kitTab==='gear'){
   const free=p.pack.filter(o=>!p.worn.includes(o.id)),worn=p.pack.length-free.length
   kitNode(bagBody,'p',free.length+' na bolsa · '+worn+' equipadas','kit-hint')
   const grid=kitNode(bagBody,'div','','kit-bag-grid')
-  for(let i=0;i<36-worn;i++)kitTile(grid,free[i],free[i]?.slot??-1,{interactive:!!free[i]})
+  for(let i=0;i<Math.max(rules.packRoom(p)-worn,free.length);i++)kitTile(grid,free[i],free[i]?.slot??-1,{interactive:!!free[i]})
   const item=p.pack.find(o=>o.id===selected)
   const detail=kitNode(bagSelection,'div','','kit-detail')
   if(item){

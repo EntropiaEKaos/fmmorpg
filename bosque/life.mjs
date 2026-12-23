@@ -46,7 +46,7 @@ export function life(p,a,earn,stop,players=[]){
  if(piece){
  if(q!==null)return 'Pedestal ocupado.'
  if(piece.trophy===TROPHY_LANTERN){p.gallery[i]=null;return 'Lanterna guardada na coleção.'}
- if(p.pack.length>=36)return 'Libere espaço na mochila.'
+ if(p.pack.length>=rules.packRoom(p))return 'Libere espaço na mochila.'
  p.pack.push(piece);p.gallery[i]=null
  return 'Peça devolvida à mochila.'
  }

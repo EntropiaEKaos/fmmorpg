@@ -15,8 +15,8 @@ cogumelo|Cogumelo-lume|26|200|4|22|#7a5ac8|#c8a8ff|3
 uva|Uva|30|300|5|26|#6a2a8a|#b46ae0|2
 sonho|Flor-do-sonho|60|480|2|35|#3a6ad8|#a8d0ff|0
 `.trim().split('\n').map(l=>{const [key,name,price,mins,crop,level,color,light,season]=l.split('|');return {key,name,price:+price,ms:mins*MIN,crop:+crop,level:+level,color,light,season:+season}})
-const F=rules.farm={crops,get:k=>crops.find(q=>q.key===k)||null,most:10,water:.25,help:.1,helpGold:15,helps:5,giant:.08,town:2,
- plots:p=>p.house?Math.min(F.most,4+Math.floor(p.level/8)):F.town,
+const F=rules.farm={crops,get:k=>crops.find(q=>q.key===k)||null,most:10,extra:4,water:.25,help:.1,helpGold:15,helps:5,giant:.08,town:2,
+ plots:p=>p.house?Math.min(F.most,4+Math.floor(p.level/8))+(p.premium?F.extra:0):F.town,
  // Com casa, a horta fica nela. Sem casa, há dois canteiros comuns em qualquer cidade ou vila.
  place:p=>!p.match&&(p.house?p.room===5&&!p.visiting:rules.isTown(p.room)||!p.room&&!!rules.villageAt?.(p)),
  beds:p=>Array.isArray(p.farm)?p.farm:[],ripe:(q,t)=>!!q&&t>=q.end,stage:(q,t)=>!q?0:t>=q.end?3:t>=q.at+(q.end-q.at)*.55?2:1,

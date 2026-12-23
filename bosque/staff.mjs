@@ -41,7 +41,7 @@ export function staff(world,mobs,players,messages,adventures){
  const rank=role(actor)
  if(!rank)return reply({setup:!ops.admin,error:'Sem permissão para o painel.'},403)
  let detail='',mapData
- const controlOps=['worldConfig','worldReset','habitatConfig','heroAdjust','guildGate','marketCancel']
+ const controlOps=['worldConfig','worldReset','habitatConfig','heroAdjust','guildGate','marketCancel','premiumGrant','premiumAll']
  if(['grant','revoke','config','heroSearch','mapRead',...controlOps].includes(op)&&rank!=='admin')return fail('Apenas administrador.',403)
  if(op==='mapRead'){try{mapData=control.map(request)}catch(e){return fail(e.message)}}
  else if(controlOps.includes(op)){

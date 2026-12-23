@@ -1,6 +1,6 @@
 const main=document.querySelector('#main')
 let tab=7, data, timer, busy=false
-const labels={save:'Salvou',remove:'Removeu',warn:'Advertiu',ban:'Baniu',unban:'Revogou banimento',goto:'Teleportou',reply:'Respondeu',spawn:'Invocou',pause:'Suspendeu',config:'Configurou',grant:'Promoveu a GM',revoke:'Revogou GM',mute:'Silenciou',unmute:'Liberou o chat',announce:'Anunciou',bootstrap:'Ativou administração',worldConfig:'Alterou regras mundiais',worldReset:'Restaurou regras mundiais',habitatConfig:'Ajustou densidade regional',heroAdjust:'Acertou personagem',guildGate:'Moderou guilda',marketCancel:'Cancelou leilão'}
+const labels={save:'Salvou',remove:'Removeu',warn:'Advertiu',ban:'Baniu',unban:'Revogou banimento',goto:'Teleportou',reply:'Respondeu',spawn:'Invocou',pause:'Suspendeu',config:'Configurou',grant:'Promoveu a GM',revoke:'Revogou GM',mute:'Silenciou',unmute:'Liberou o chat',announce:'Anunciou',bootstrap:'Ativou administração',worldConfig:'Alterou regras mundiais',worldReset:'Restaurou regras mundiais',habitatConfig:'Ajustou densidade regional',heroAdjust:'Acertou personagem',guildGate:'Moderou guilda',marketCancel:'Cancelou leilão',premiumGrant:'Ajustou premium',premiumAll:'Deu premium a todos'}
 function notify(s){notice.textContent=s;clearTimeout(timer);timer=setTimeout(()=>notice.textContent='',3600)}
 async function post(path,body){
  const res=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-Valdora':'staff'},body:JSON.stringify(body)})

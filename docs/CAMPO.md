@@ -8,7 +8,7 @@ Tudo fica em **Agenda → Campo**.
 
 ## Horta
 
-- Com casa: de 4 a 10 canteiros, um a mais a cada 8 níveis. Sem casa: 2 canteiros comuns em qualquer cidade ou vila.
+- Com casa: de 4 a 10 canteiros, um a mais a cada 8 níveis (4 extras com premium). Sem casa: 2 canteiros comuns em qualquer cidade ou vila.
 - Regar uma vez corta 25% do tempo que falta. Nada murcha.
 - Na estação certa, a planta rende 1 a mais e a chance de nascer gigante dobra (8% para 16%). Gigante rende o triplo.
 - Visitando uma casa, regue a horta de quem mora lá: 15 de ouro por casa, até 5 por dia.

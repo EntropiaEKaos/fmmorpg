@@ -184,5 +184,5 @@ export async function account(req,res,body){
  }
  if(op!=='status')await checkpoint()
  const heroes=current?db.prepare('SELECT heroes.token AS token,heroes.data AS data FROM owners JOIN heroes USING(token) WHERE owners.name=?').all(current).map(h=>({token:h.token,name:JSON.parse(h.data).name})):[]
- reply({user:current,heroes,recovery})
+ reply({user:current,heroes,recovery,accountsOnly:process.env.ACCOUNTS_ONLY==='1'})
 }

@@ -125,3 +125,14 @@ button:disabled{opacity:.48;cursor:default}#hero{display:inline-block;max-width:
 .seaChart{display:block;width:100%;height:auto;border:2px solid #a78a52;border-radius:4px;margin:8px 0}
 @media(max-width:900px){#seaHud{left:8px;top:118px;width:min(256px,calc(100vw - 160px));padding:7px 10px 8px;font-size:12px}}
 #popup .row.isleRow{display:block}
+/* Online alpha: authentication is an explicit prerequisite to character creation. */
+#accountGate{margin:0 auto 18px;color:#ffe0a0;background:#172a31e8;border:1px solid #ae956a;border-radius:8px;padding:10px 15px;max-width:520px}
+#popup[data-view="account"]{width:min(460px,94vw);max-height:88dvh;overflow:auto}
+#popup[data-view="account"] input{display:block;width:100%;margin:6px 0 13px;padding:12px;box-sizing:border-box;color:#eee;background:#0b1725;border:1px solid #a99062;border-radius:6px;user-select:text}
+#popup[data-view="account"] label{display:block;margin-top:12px;color:#ffe4a4;font-weight:600}
+#popup[data-view="account"] .accountIntro{line-height:1.45}
+#popup[data-view="account"] .accountActions{display:grid;gap:8px;grid-template-columns:1fr 1.4fr}
+#popup[data-view="account"] .accountActions button{float:none;min-height:44px;margin:0}
+#popup[data-view="account"] #registerAccount{background:#a1783c;color:white}
+#popup[data-view="account"] #loginError{color:#ffbd9b;min-height:1.3em}
+#popup[data-view="account"] details{margin-top:10px;color:#d7d6bd}

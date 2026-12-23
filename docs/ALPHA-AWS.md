@@ -51,3 +51,11 @@ Antes de atualizar: fazer backup, guardar SHA saudável, parar/atualizar somente
 ## Limites do alpha
 - Não habilitar transações com dinheiro real. Não validar capacidade de centenas de jogadores pela suíte local.
 - PostgreSQL durável multi-instância, separação de regiões, WebSocket, testes de carga e balanceamento real permanecem trabalho de produção.
+
+## Publicação confirmada
+
+O alpha está online em [mmorpg.forgedconvergence.com.br](https://mmorpg.forgedconvergence.com.br/). DNS exato e HTTPS verificados. Contas e personagens do Valdora são **independentes do FORGED**: na primeira visita cadastre uma conta (usuário 3–24 caracteres, senha mínima 10); guarde o código de recuperação e crie o herói. Na próxima visita use Entrar e selecione o herói salvo.
+
+O formulário de conta abre automaticamente quando o servidor exige login; sair e voltar foi testado em Chromium desktop (1366 × 768) e mobile emulado (420 × 840). O primeiro teste externo HTTPS confirmou criação de conta, cookie seguro, herói, movimento, logout e retorno.
+
+O serviço roda com volume próprio; a cópia local é diária, a primeira cópia externa em S3 privado criptografado foi confirmada e a cópia externa diária foi programada. O FORGED oficial respondeu normalmente antes e depois da alteração isolada do proxy. A capacidade real de raids e guildas em carga ainda não foi certificada.

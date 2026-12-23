@@ -159,7 +159,7 @@ function refresh(){
 }
 function randomName(){nickname.value=['Aren','Lys','Nym','Eld','Val','Syr'][R(6)]+['ora','iel','ion','aris','en','wyn'][R(6)]}
 landscape();refresh();randomName()
-start.onclick=()=>{cmd.create={...choice,name:nickname.value};start.disabled=true}
+start.onclick=()=>{if(accountRequired&&!accountName){showAccount();return}errorText.textContent='';cmd.create={...choice,name:nickname.value};start.disabled=true}
 let timer
 function tell(s){toast.textContent=s;clearTimeout(timer);timer=setTimeout(()=>toast.textContent='',2100)}
 const shortcuts='1234567890-'
@@ -370,6 +370,8 @@ function roster(){
 roster()
 const wire=stateDelta.client()
 async function sync(){
+ // No alpha online, não faça dezenas de pedidos sem sessão. A tela continua interativa.
+ if(accountRequired&&!accountName&&!p){createScreen.hidden=false;start.disabled=false;setTimeout(sync,250);return}
  if(p){
  let dx=(keys.d||0)-(keys.a||0),dy=(keys.s||0)-(keys.w||0)
  if(dx||dy){let [x,y]=inverse(dx*9,dy*9);Object.assign(cmd,{x:p.x+x,y:p.y+y,auto:null})}
@@ -379,6 +381,7 @@ async function sync(){
  try{
  let data=wire.read(await (await fetch('/sync',{method:'POST',body})).json())
  if(!data.id){
+ if(data.loginRequired){accountRequired=true;accountName='';syncAccountGate();if(popup.hidden)showAccount()}
  if(p){localStorage.removeItem('valdora');location.reload();return}
  start.disabled=false;if(data.note)errorText.textContent=data.note;createScreen.hidden=false
  if(request.token===token&&token){localStorage.removeItem('valdora');token=null;roster()}
@@ -452,7 +455,7 @@ async function sync(){
  buttons[i].lastChild.textContent=t>data.now?Math.ceil((t-data.now)/1000):''
  if(i>=4)buttons[i].querySelector('u').textContent=p.bag[i===4?6:runes[i-5]]
  })
- }catch(err){console.error(err);online.textContent='Reconectando…'}
+ }catch(err){console.error(err);online.textContent='Reconectando…';if(!p){start.disabled=false;errorText.textContent='Não foi possível entrar agora. Confira sua conexão e tente novamente.'}}
  setTimeout(sync,55)
 }
 function mini(a,x,y,z){

@@ -4,6 +4,12 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
+## 22/12/2026 · Valdora alpha online
+
+- Jogue em [mmorpg.forgedconvergence.com.br](https://mmorpg.forgedconvergence.com.br/). Cadastre uma conta nova do Valdora, separada do FORGED, guarde o código de recuperação e crie seu herói.
+- O formulário de login agora abre automaticamente antes de criar um personagem. O fluxo de cadastro, criação, saída e reconexão passou em desktop e celular emulado. O servidor usa HTTPS e volume próprio, com backup diário local e cópia externa programada.
+- Versão alpha: ainda é preciso medir a carga real e balancear as atividades em grupo.
+
 ## 22/12/2026 · Preparação do alpha online
 
 - Perfil isolado de hospedagem com HTTPS, contas obrigatórias e banco local persistente em disco. Teste de encerramento abrupto e backup consistente. As regras e os conteúdos do jogador não mudaram; publicação só será confirmada após verificar o endereço e o acesso.

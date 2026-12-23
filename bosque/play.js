@@ -1,38 +1,65 @@
 rooms.push(...rules.places)
-let accountName='',accountHeroes=[],journeyTab=0,selected
-const guestList=()=>JSON.parse(localStorage.heroes||'[]')
+let accountName='',accountHeroes=[],journeyTab=0,selected,accountRequired=false,authBusy=false
+const guestList=()=>{try{const list=JSON.parse(localStorage.heroes||'[]');return Array.isArray(list)?list:[]}catch{return []}}
+function syncAccountGate(){
+ const needs=accountRequired&&!accountName
+ accountBtn.textContent=accountName||(needs?'Entrar / Cadastrar':'Minha conta')
+ accountGate.hidden=!needs
+ start.textContent=needs?'Entrar ou cadastrar →':'Entrar no mundo　➜'
+}
 async function accountCall(op,extra={}){
- const res=await fetch('/account',{method:'POST',body:JSON.stringify({op,...extra})})
+ const res=await fetch('/account',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,...extra})})
+ if(!res.ok)throw Error('Servidor de contas temporariamente indisponível. Tente novamente.')
  const data=await res.json()
  if(!data.error){
- accountName=data.user||'';accountHeroes=data.heroes
- accountBtn.textContent=accountName||'Minha conta'
+ accountRequired=!!data.accountsOnly
+ accountName=data.user||'';accountHeroes=Array.isArray(data.heroes)?data.heroes:[]
  archive=accountName?accountHeroes:guestList()
+ if(accountRequired&&token&&(!accountName||!accountHeroes.some(h=>h.token===token))){token=null;localStorage.removeItem('valdora')}
+ syncAccountGate()
+ if(accountName)errorText.textContent=''
  roster()
  }
  return data
 }
 async function boot(){
- try{await accountCall('status')}catch{tell('Não foi possível consultar a conta.')}
+ try{await accountCall('status')}catch{errorText.textContent='Não foi possível consultar a conta. Tente novamente em Minha conta.'}
+ if(accountRequired&&!accountName){createScreen.hidden=false;showAccount()}
  sync();draw()
 }
 function showAccount(){
- popup.hidden=false;current=20
- popup.innerHTML='<button onclick="closePanel()">✕</button><b>Conta de Valdora</b><hr>'
+ popup.hidden=false;current=-2;popup.dataset.view='account'
+ popup.innerHTML='<button type="button" onclick="closePanel()" aria-label="Fechar conta">✕</button><b>Conta de Valdora</b><hr>'
  if(accountName){
- popup.innerHTML+='Conectado como <em>'+accountName+'</em><p>Escolha um personagem na tela de criação.</p><button onclick="authenticate(\'logout\')">Sair da conta</button>'
- for(const h of guestList().filter(h=>!accountHeroes.some(o=>o.token===h.token))){
+ const title=document.createElement('p');title.textContent='Conectado como '+accountName+'. Escolha um personagem ou crie um novo.';popup.append(title)
+ const logout=document.createElement('button');logout.textContent='Sair da conta';logout.onclick=()=>authenticate('logout');popup.append(logout)
+ if(!accountRequired)for(const h of guestList().filter(h=>!accountHeroes.some(o=>o.token===h.token))){
  const b=document.createElement('button');b.textContent='Vincular '+h.name
  b.onclick=async()=>{await accountCall('claim',{token:h.token});showAccount()};popup.append(b)
  }
- }else popup.innerHTML+='<input id=loginName placeholder="Usuário"><input type=password id=loginPass placeholder="Senha ou nova senha · mínimo 10 caracteres"><button onclick="authenticate(\'login\')">Entrar</button><button onclick="authenticate(\'register\')">Cadastrar</button><hr><input id=loginCode placeholder="Código de recuperação"><button onclick="authenticate(\'recover\')">Redefinir senha</button><p id=loginError></p>'
+ }else {
+ popup.insertAdjacentHTML('beforeend', '<p class="accountIntro">Primeira vez? Cadastre uma conta nova do Valdora. A conta do FORGED não é compartilhada.</p><form id="accountForm"><label for="loginName">Usuário</label><input id="loginName" autocomplete="username" maxlength="24" placeholder="3 a 24 letras, números, _ ou -"><label for="loginPass">Senha</label><input type="password" id="loginPass" autocomplete="current-password" maxlength="128" placeholder="Mínimo de 10 caracteres"><div class="accountActions"><button type="submit">Entrar</button><button type="button" id="registerAccount" onclick="authenticate(\'register\')">Cadastrar nova conta</button></div><p id="loginError" role="status" aria-live="polite"></p><details><summary>Esqueci minha senha</summary><input id="loginCode" autocomplete="off" placeholder="Código de recuperação"><button type="button" onclick="authenticate(\'recover\')">Redefinir senha</button></details></form>')
+ document.getElementById('accountForm').onsubmit=e=>{e.preventDefault();authenticate('login')}
+ document.getElementById('loginName').focus()
+ }
 }
 async function authenticate(op){
- const a=await accountCall(op,op==='logout'?{}:{name:loginName.value,password:loginPass.value,code:loginCode.value})
- if(a.error){loginError.textContent=a.error;return}
+ if(authBusy)return
+ authBusy=true
+ const form=document.getElementById('accountForm'),label=document.getElementById('loginError')
+ const buttons=form?[...form.querySelectorAll('button')]:[]
+ for(const b of buttons)b.disabled=true
+ if(label)label.textContent='Conectando…'
+ try{
+ const a=await accountCall(op,op==='logout'?{}:{name:document.getElementById('loginName')?.value,password:document.getElementById('loginPass')?.value,code:document.getElementById('loginCode')?.value})
+ if(a.error){if(label)label.textContent=a.error;else tell(a.error);return}
  if(a.recovery){
- popup.innerHTML='<b>Guarde seu código de recuperação</b><p>Ele substitui o anterior. Guarde-o fora do jogo para poder redefinir sua senha.</p><input readonly value="'+a.recovery+'" onclick="this.select()"><button onclick="closePanel()">Concluir</button>'
- }else closePanel()
+ popup.innerHTML='<b>Conta criada ou recuperada com sucesso!</b><hr><p>Guarde o código de recuperação fora do jogo. Ele é necessário caso esqueça sua senha.</p><input id="recoveryCode" readonly><button type="button" onclick="closePanel()">Concluir e criar personagem</button>'
+ document.getElementById('recoveryCode').value=a.recovery;document.getElementById('recoveryCode').onclick=function(){this.select()}
+ }else if(op==='logout'&&accountRequired)showAccount()
+ else closePanel()
+ }catch(e){if(label)label.textContent=e.message||'Não foi possível autenticar. Tente novamente.';else tell('Não foi possível autenticar. Tente novamente.')}
+ finally{authBusy=false;for(const b of buttons)b.disabled=false}
 }
 const weaponNames=['Espada','Machado','Arco','','Cajado']
 const pieceName=o=>o.name||(o.slot?rules.slots[o.slot]:weaponNames[o.kind])+' de '+rules.sets[o.set]

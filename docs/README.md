@@ -25,6 +25,7 @@
 | [Ofícios e mistérios](OFICIOS-E-MISTERIOS.md) | Seis ofícios que dependem uns dos outros, Praça e enigmas | 1 |
 | [Agenda e coleção](COLECAO.md) | Agenda do dia, cartas de monstro, caça ao tesouro e diário | 1 |
 | [Campo](CAMPO.md) | Horta, cozinha, banquetes e pesca com placar | 1 |
+| [Festas e estrada](FESTAS-E-ESTRADA.md) | Último de pé, esconde-esconde, pedras malignas e comércio entre vilas | 5 e 10 |
 | [Povos](POVOS.md) | Casas, prova de classe e loja na praça | 8 e 20 |
 | [Coliseu e chefes](COLISEU-E-CHEFES.md) | Placar entre quatro salas e um chefe a cada 30 minutos | 10 |
 | [Pedras](PEDRAS.md) | Geodos, refino com risco, misturas e orbe de força | 1 |
@@ -53,6 +54,7 @@ Estes arquivos saem do próprio código do jogo. Não edite à mão: mude os dad
 | `node isles-codice.mjs` | ARQUIPELAGO.md, IMPERIO-DE-JADE.md, TERRA-PARTIDA.md, SUBMUNDO.md, PROFUNDEZAS.md e CEU-DE-ELDOR.md |
 | `node trove-codice.mjs` | COLECAO.md |
 | `node field-codice.mjs` | CAMPO.md |
+| `node fair-codice.mjs` | FESTAS-E-ESTRADA.md |
 | `node folk-codice.mjs` | POVOS.md |
 | `node bellara-codice.mjs` | COLISEU-E-CHEFES.md |
 | `node geodes-codice.mjs` | PEDRAS.md |

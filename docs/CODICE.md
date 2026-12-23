@@ -4,6 +4,19 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
+## 23/12/2026 · Festas e estrada
+
+**Uma festa por hora, e um caminho para quem quer arriscar.**
+
+![Último de pé, esconde-esconde e a mula do mercador](imagens/festas.jpg)
+
+- **Último de Pé**: doze encapuzados iguais em um chão que encolhe. Nível e equipamento não contam.
+- **Esconde-esconde**: vire um barril, um arbusto ou uma pedra. Quem é achado passa a procurar.
+- **Pedras Malignas**: seis pedras caem em uma região e soltam feras. As duas casas disputam quem quebra mais.
+- **Mercador, caçador e ladrão**: leve carga entre as 14 vilas pela estrada segura ou pela perigosa, escolte ou assalte. Quem não escolhe um papel nunca é atacado.
+
+Números em [Festas e estrada](FESTAS-E-ESTRADA.md).
+
 ## 23/12/2026 · Campo: horta, cozinha e pesca
 
 **Plante antes de sair, pesque no caminho e sirva o banquete na volta.**

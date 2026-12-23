@@ -15,4 +15,4 @@ export function leaveTraining(p){
  p.target=null;p.auto=null;p.gx=p.x;p.gy=p.y
  return true
 }
-export const recoverTraining=p=>typeof p.match==='string'&&/^(bella|mestre)-/.test(p.match)&&leaveTraining(p)
+export const recoverTraining=p=>typeof p.match==='string'&&/^(bella|mestre|capuz|esconde)-/.test(p.match)&&leaveTraining(p)

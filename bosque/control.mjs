@@ -1,4 +1,5 @@
 import {db,owner} from './storage.mjs'
+import {premiumBook,premiumKey} from './premium.mjs'
 // Explicit allowlist: no arbitrary JSON or code execution in the staff console.
 export const controlFields=Object.freeze({
  xpRate:['Experiência global (%)',100,25,250],
@@ -23,6 +24,7 @@ const count=table=>db.prepare('SELECT count(*) AS n FROM '+table).get().n
 const cleanReason=value=>typeof value==='string'&&value.trim().length>=4&&value.trim().length<=160
 const safeInt=(n,min,max)=>Number.isSafeInteger(n)&&n>=min&&n<=max
 export function controlCenter(world,players,mobs,ops,role){
+ const premium=premiumBook(world.data),dated=t=>new Date(t).toISOString().slice(0,10)
  const config=ops.worldRules??={...defaults()}
  // Restore only recognized settings; old saves were written before this schema.
  const loaded=defaults()
@@ -44,7 +46,7 @@ export function controlCenter(world,players,mobs,ops,role){
  const roster=db.prepare("SELECT h.token,h.data,o.name AS account FROM heroes h LEFT JOIN owners o ON h.token=o.token WHERE lower(json_extract(h.data,'$.name')) LIKE ? ESCAPE '\\' OR lower(coalesce(o.name,'')) LIKE ? ESCAPE '\\' ORDER BY lower(json_extract(h.data,'$.name')),h.token LIMIT 51 OFFSET ?")
  const find=db.prepare("SELECT token,data FROM heroes WHERE json_extract(data,'$.id')=? LIMIT 1")
  const write=db.prepare('UPDATE heroes SET data=? WHERE token=?')
- const safeHero=(token,p,account=owner(token))=>({id:p.id,name:p.name,account:account||null,level:p.level,xp:p.xp,gold:p.gold,job:p.job,room:p.room||0,online:players.has(token)&&Date.now()-(p.last||0)<15000,role:role(account)})
+ const safeHero=(token,p,account=owner(token))=>({id:p.id,name:p.name,account:account||null,level:p.level,xp:p.xp,gold:p.gold,job:p.job,room:p.room||0,online:players.has(token)&&Date.now()-(p.last||0)<15000,role:role(account),premium:Math.max(0,premium.until(premiumKey(account,p.id)))})
  function findHero(id){
   if(typeof id!=='string'||id.length>100)throw Error('Personagem inválido.')
   const live=[...players].find(([,p])=>p.id===id)
@@ -84,6 +86,17 @@ export function controlCenter(world,players,mobs,ops,role){
    }else throw Error('Ajuste desconhecido.')
    if(!live)write.run(JSON.stringify(p),token)
    return p.name+' · '+kind+(kind==='material'?' '+rules.items[item]:'')+' '+(amount>0?'+':'')+amount+' · '+reason.trim()
+  }
+  // Dias de premium: por conta, com motivo e histórico. Não há pagamento.
+  if(op==='premiumGrant'){
+   if(!cleanReason(reason))throw Error('Informe o motivo (4 a 160 caracteres).')
+   const {token,p}=findHero(id),account=owner(token),until=premium.grant(premiumKey(account,p.id),req.days,reason.trim(),Date.now())
+   return (account||p.name)+' · '+(req.days>0?'+':'')+req.days+' dias · até '+dated(until)+' · '+reason.trim()
+  }
+  if(op==='premiumAll'){
+   if(!cleanReason(reason)||!safeInt(req.days,1,90))throw Error('Use de 1 a 90 dias e informe o motivo.')
+   const names=db.prepare('SELECT name FROM accounts').all();for(const {name} of names)premium.grant(name,req.days,reason.trim(),Date.now())
+   return names.length+' contas · +'+req.days+' dias · '+reason.trim()
   }
   if(op==='guildGate'){
    const g=world.data.guilds.find(g=>g.name===id)

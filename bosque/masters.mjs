@@ -19,7 +19,7 @@ export function masters({data,players,messages,earn,save,persist}){
   if(!fair.due[p.id])return null
   const d=due(p.id),report=[];if(d.gold){p.gold+=d.gold;report.push('+'+d.gold+' ouro');d.gold=0}
   for(const [k,n] of Object.entries(d.goods)){const q=Object.hasOwn(M.goods,k)?Math.min(num(n),room(p,k)):0;if(q){add(p,k,q);report.push('+'+q+' '+M.goods[k].name);d.goods[k]-=q}if(!Object.hasOwn(M.goods,k)||!d.goods[k])delete d.goods[k]}
-  while(d.pieces.length&&p.pack.length<36){const o=d.pieces.shift();p.pack.push(o);report.push(o.name)}
+  while(d.pieces.length&&p.pack.length<rules.packRoom(p)){const o=d.pieces.shift();p.pack.push(o);report.push(o.name)}
   if(!d.gold&&!Object.keys(d.goods).length&&!d.pieces.length)delete fair.due[p.id]
   if(!report.length)return null
   save(p);persist();return 'Praça dos Ofícios · '+report.join(' · ')
@@ -37,7 +37,7 @@ export function masters({data,players,messages,earn,save,persist}){
   else{
    if(!Number.isInteger(n)||!rules.sets[n])return 'Escolha o conjunto.'
    if(to!=null&&to!==p.id){who=[...players.values()].find(a=>a.id===to&&p.squad&&a.squad===p.squad&&rules.sameSpace(p,a)&&Math.hypot(a.x-p.x,a.y-p.y)<=M.near);if(!who)return 'O colega precisa estar no seu grupo e por perto.'}
-   if(who.pack.length>=36)return (who===p?'Sua mochila':'A mochila de '+who.name)+' está cheia.'
+   if(who.pack.length>=rules.packRoom(who))return (who===p?'Sua mochila':'A mochila de '+who.name)+' está cheia.'
   }
   for(const [k,m] of Object.entries(w.needs))take(p,k,m)
   learn(p,M.workXp);renown(p,who===p?1:4);earn(p,60*g);p.crafts++
@@ -92,7 +92,7 @@ export function masters({data,players,messages,earn,save,persist}){
   if(op==='plazaBuy'){
    if(o.seller===p.id)return 'Este anúncio é seu.'
    if(p.gold<o.price)return 'Você tem '+p.gold+' moedas.'
-   if(o.piece?p.pack.length>=36:room(p,o.good)<o.qty)return 'Libere espaço antes de comprar.'
+   if(o.piece?p.pack.length>=rules.packRoom(p):room(p,o.good)<o.qty)return 'Libere espaço antes de comprar.'
    p.gold-=o.price;gone();due(o.seller).gold+=o.price;give(p.id)
    const seller=[...players.values()].find(a=>a.id===o.seller);if(o.piece&&o.piece.byId===o.seller){if(seller)renown(seller,5);else if(board[o.seller])board[o.seller].fame+=5}
    if(seller)collect(seller);const text=collect(p);save(p);persist();return text||'Compra guardada na Praça.'
@@ -100,7 +100,7 @@ export function masters({data,players,messages,earn,save,persist}){
  }
  function expire(t){let dirty=false;for(const o of [...fair.list])if(o.ends<=t){fair.list.splice(fair.list.indexOf(o),1);const d=due(o.seller);if(o.piece)d.pieces.push(o.piece);else d.goods[o.good]=num(d.goods[o.good])+o.qty;dirty=true}if(dirty)persist()}
  let last=0
- return {prepare,action,killed,collect,tick(t){if(t-last<5000)return;last=t;expire(t);for(const p of players.values())syncFame(p)},
+ return {prepare,action,killed,collect,learn,tick(t){if(t-last<5000)return;last=t;expire(t);for(const p of players.values())syncFame(p)},
   view:(p,t)=>({list:fair.list.filter(o=>o.ends>t).map(o=>({id:o.id,name:o.name,price:o.price,ends:o.ends,mine:o.seller===p.id,...(o.piece?{piece:o.piece}:{good:o.good,qty:o.qty})})),top:Object.values(board).filter(q=>q.fame).sort((a,b)=>b.fame-a.fame).slice(0,10),due:!!fair.due[p.id]})}
 }
 export const isMaster=op=>['masterJob','masterPart','masterWork','elixir','cotaBuy','cotaSell','plazaSell','plazaBuy','plazaCancel'].includes(op)

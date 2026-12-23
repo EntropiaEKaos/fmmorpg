@@ -170,6 +170,7 @@ function manageCenter(area,tab){
   const search=block(area,'div',null,'line');const inp=block(search,'input');inp.placeholder='Nome do personagem ou usuário';inp.value=data.roster?.query||'';inp.style.flex='1'
   const run=page=>load('heroSearch',{query:inp.value,page})
   search.append(button('Buscar',()=>run(0),'primary'));inp.onkeydown=e=>{if(e.key==='Enter')run(0)}
+  const gift=block(area,'div',null,'line');block(gift,'small','Premium para todas as contas');const giftDays=block(gift,'input');giftDays.type='number';giftDays.min=1;giftDays.max=90;giftDays.value=30;giftDays.style.maxWidth='90px';gift.append(button('Dar dias a todos',()=>{const days=giftDays.valueAsNumber,reason=prompt('Motivo obrigatório');if(reason&&confirm('Dar '+days+' dias de premium a TODAS as contas?'))load('premiumAll',{days,reason,...(data.roster?{query:data.roster.query,page:data.roster.page}:{})})}))
   if(!data.roster){block(area,'p','Clique em Buscar para listar os primeiros 50 personagens.');return}
   const {query,page,rows,more}=data.roster
   if(!rows.length)block(area,'p','Nenhum personagem encontrado.')
@@ -177,6 +178,7 @@ function manageCenter(area,tab){
    const card=block(area,'div',null,'entry')
    block(card,'h3',p.name+' · Nv. '+p.level)
    block(card,'small',(c.classes[p.job]||'Classe')+' · '+(p.account||'Sem conta')+' · '+(p.online?'Online':'Offline')+' · XP '+p.xp+' · Ouro '+p.gold+(p.role?' · Equipe':''))
+   const pr=block(card,'div',null,'line');block(pr,'small',p.premium>data.now?'❂ Premium até '+new Date(p.premium).toLocaleDateString('pt-BR'):'Sem premium');const days=block(pr,'input');days.type='number';days.placeholder='Dias (+ ou −)';days.style.maxWidth='130px';days.step=1;pr.append(button('Aplicar premium',()=>{const n=days.valueAsNumber;if(!Number.isSafeInteger(n)||!n)return notify('Informe os dias.');const reason=prompt('Motivo obrigatório do premium para a conta de '+p.name);if(reason&&confirm('Aplicar '+n+' dias à conta '+(p.account||p.name)+'?'))load('premiumGrant',{id:p.id,days:n,reason,query,page})}))
    if(p.role)continue
    const row=block(card,'div',null,'line')
    const sel=block(row,'select');sel.style.maxWidth='180px'

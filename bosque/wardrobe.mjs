@@ -35,7 +35,7 @@ export function wardrobe({save}){
    ;(p.tint??={})[id]=i;save(p);return q.name+': '+W.tints[i].name+'.'
   }
   if(!Number.isInteger(i)||i<0||i>=W.outfits)return 'Conjunto desconhecido.'
-  if(op==='outfitSave'){p.outfits=Array.from({length:W.outfits},(_,n)=>n===i?{visual:visual(p.visual),tint:tint(p.tint)}:p.outfits?.[n]||null);save(p);return 'Conjunto '+(i+1)+' salvo.'}
+  if(op==='outfitSave'){if(i>=W.room(p))return 'Sua conta guarda '+W.room(p)+' conjuntos.';p.outfits=Array.from({length:W.outfits},(_,n)=>n===i?{visual:visual(p.visual),tint:tint(p.tint)}:p.outfits?.[n]||null);save(p);return 'Conjunto '+(i+1)+' salvo.'}
   const o=p.outfits?.[i];if(!o)return 'Este conjunto está vazio.'
   p.visual=visual(o.visual);p.tint=tint(o.tint);save(p);return 'Conjunto '+(i+1)+' vestido.'
  }

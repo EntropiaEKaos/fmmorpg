@@ -96,6 +96,8 @@ rules.buffs=[
  {name:'Quebra-gelo',gear:[11],combo:6,keys:[1],power:35}
 ]
 // Room 5 is a private copy per player, even when two players view the same gallery.
+// Lugares na bolsa. Só o servidor escreve p.premium.
+rules.packRoom=p=>p.premium?48:36
 rules.sameSpace=(p,a)=>{
  const room=p.room??0
  if(room!==(a.room??0)||(p.match??null)!==(a.match??null))return false

@@ -60,7 +60,7 @@ function paintMount(a,x,y,t,moving,preview=false,pose=null){
  const seat=-mounts[id][3]-(pose?Math.round(lift[beat]*pose.energy):moving?lift[beat]:0)
  const bounce=pose?Math.round(Math.sin(pose.phase*Math.PI/3)*1.5*pose.energy):moving?Math.round(Math.sin((beat+1)*Math.PI/3)*1.4):Math.round(Math.sin(t/480)*.7)
  const res=preview?2:1
- const art=mountFrame(id,frame,res)
+ const art=a.coat!=null?coatFrame(mountFrame(id,frame,res),a.coat):mountFrame(id,frame,res)
  c.save()
  c.translate(x,y);c.scale(dir,1)
  oval(0,-1,moving?32:28,7,'#050e1a55')

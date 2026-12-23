@@ -28,9 +28,9 @@ rules.grades={roles,masters,levels:[20,40,60],titles:['','Veterano','Mestre','Le
  duel:{ms:120000,rest:45000,hp:[48,62,78],hit:[.026,.032,.038],blast:[.18,.21,.24],every:[3400,3000,2600],wind:[1300,1150,1000],speed:3.2},
  gift:[[3,3],[5,3],[7,2]]}
 // ---- Loja na praça: só em cidade, com o dono sentado.
-rules.stands={most:8,title:26,gold:999999,range:120,
+rules.stands={most:8,room:p=>p.premium?14:8,title:26,gold:999999,range:120,
  place:p=>!p.match&&(p.room===3||p.room===4||rules.isCapital(p.room)),
  goods:Object.fromEntries(Object.entries(rules.post.goods).filter(([,q])=>!q.gold)),
  clean:s=>typeof s==='string'?s.replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069<>]/g,' ').trim().slice(0,26):'',
- has(p,q){if(q.kind==='piece')return p.pack.some(o=>o.id===q.ref)&&!p.worn.includes(q.ref)?1:0;if(q.kind==='geo')return rules.geo.have(p)[q.ref]||0;const g=rules.stands.goods[q.ref];return g?rules.works.has(p,g):0}}
+ has(p,q){if(q.kind==='piece')return p.pack.some(o=>o.id===q.ref)&&!p.worn.includes(q.ref)?1:0;if(q.kind==='geo')return rules.geo.have(p)[q.ref]||0;if(q.kind==='card')return Math.max(0,rules.cards.count(p,q.ref)-(rules.cards.inDeck(p).includes(q.ref)?1:0));const g=rules.stands.goods[q.ref];return g?rules.works.has(p,g):0}}
 }

@@ -12,7 +12,7 @@ Fica em **Jornada (I) → Visual**. Toda peça que passa pela mochila entra na c
 
 - Troque a aparência de cada peça, ou esconda uma peça.
 - Pinte manto, detalhes e cabelo, cada um com a sua cor.
-- Salve até 4 conjuntos.
+- Salve até 4 conjuntos (10 com premium).
 
 | Tinta | Como liberar |
 | --- | --- |
@@ -47,6 +47,42 @@ Fica em **Jornada (I) → Visual**. Toda peça que passa pela mochila entra na c
 | Abóbora | Troque lembranças no festival da Colheita |
 | Primeira Neve | Troque lembranças no festival da Geada |
 | Segredo | Resolva 3 mistérios |
+| Poeira de Pista | Troque 3 medalhas de corrida |
+| Faixa do Vencedor | Troque 8 medalhas de corrida |
+| Estandarte | Troque 12 marcas de guerra |
+| Aço de Cerco | Troque 25 marcas de guerra |
+| Poeira de Estrela | Acenda 20 estrelas |
+| Meia-Noite Acesa | Acenda 40 estrelas |
+| Areia do Coliseu | Troque 10 louros do Coliseu |
+| Louro | Troque 25 louros do Coliseu |
+| Cobre da Têmpera | Troque 15 selos da sua casa |
+| Véu do Luar | Troque 15 selos da sua casa |
+| Mapa Antigo | Abra 3 tesouros |
+| Dobrão | Abra 12 tesouros |
+| Verso de Carta | Complete 5 conjuntos de cartas |
+| Folha de Ouro | Complete 25 conjuntos de cartas |
+| Escama | Pesque 10 espécies de peixe |
+| Fundo de Lagoa | Pesque 28 espécies de peixe |
+| Páprica | Prepare 20 pratos |
+| Massa Dourada | Prepare 80 pratos |
+| Capuz | Vença 3 festas |
+| Confete | Vença 15 festas |
+| Lona de Mercador | Complete 10 trabalhos na estrada |
+| Moeda Gasta | Complete 50 trabalhos na estrada |
+| Broto | Forme 1 aprendiz |
+| Carvalho | Forme 5 aprendizes |
+| Aurora de Janeiro | Presente premium de janeiro |
+| Serpentina | Presente premium de fevereiro |
+| Folha Seca | Presente premium de março |
+| Pérola | Presente premium de abril |
+| Rosa Antiga | Presente premium de maio |
+| Brasa de Junho | Presente premium de junho |
+| Geada Azul | Presente premium de julho |
+| Ipê-amarelo | Presente premium de agosto |
+| Broto de Setembro | Presente premium de setembro |
+| Assombro | Presente premium de outubro |
+| Noite de Novembro | Presente premium de novembro |
+| Ouro de Dezembro | Presente premium de dezembro |
 
 ## Casa
 
@@ -94,6 +130,18 @@ Dentro de casa, toque em **Decorar**. Compre o móvel, toque no chão e pronto. 
 | Pote de vagalumes | — | Barraca do festival da Estio |
 | Mesa da colheita | — | Barraca do festival da Colheita |
 | Boneco de neve | — | Barraca do festival da Geada |
+| Vitral da aurora | — | Presente premium de janeiro |
+| Lanterna de folia | — | Presente premium de fevereiro |
+| Árvore de outono | — | Presente premium de março |
+| Estátua de pérola | — | Presente premium de abril |
+| Canteiro de rosas | — | Presente premium de maio |
+| Candelabro de junho | — | Presente premium de junho |
+| Cristal de geada | — | Presente premium de julho |
+| Ipê-amarelo | — | Presente premium de agosto |
+| Bambu florido | — | Presente premium de setembro |
+| Cogumelo assombrado | — | Presente premium de outubro |
+| Diamante noturno | — | Presente premium de novembro |
+| Harpa dourada | — | Presente premium de dezembro |
 
 | Piso | Preço |
 | --- | --- |

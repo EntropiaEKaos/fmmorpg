@@ -23,5 +23,8 @@ Pesquise por nome de herói ou conta, online ou offline, 50 registros por págin
 
 A administração pode cancelar um anúncio do leilão devolvendo o lote ao vendedor e o lance reservado ao licitante, sem criar ouro ou realizar venda; devoluções chegam ao personagem pela rotina normal. Pode abrir/fechar inscrições de guildas. Não exclui guildas nem personagens. Registro de ações guarda os últimos 100 eventos, com autor, data, tipo e motivo; conteúdo do painel é restrito à equipe.
 
+## Premium
+Na aba Personagens, o administrador concede ou retira dias de premium por conta, com motivo, ou soma dias a todas as contas. Não há pagamento. Regras em [Conta premium](PREMIUM.md).
+
 ## Editor já existente
 Classes (vida/mana/alcance/ataque), selos, equipamentos especiais, criaturas personalizadas, mistérios, eventos/agendas, raids e skillshots; chefes mundiais e de instâncias antigas, avisos, atendimento e equipe. Mapas/arte, código de combate, missões roteirizadas, condições específicas de sistemas como talentos, montarias, guerras e profissões continuam definidos pelo motor. Esta edição amplia a gestão operacional, não transforma todo script ou regra interna em campo editável.

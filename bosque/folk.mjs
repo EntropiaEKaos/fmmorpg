@@ -90,6 +90,6 @@ export function folk({data,players,mobs,messages,earn,stop,save,persist,down}){
  }
  const live=(p,t)=>{const q=duels.get(p.id);return q?{end:q.end,name:q.m.label,n:q.n}:undefined}
  const view=p=>({score:keys.map(k=>F.score(total(k))),people:keys.map(k=>total(k).n),mine:p.folk?world.points[p.folk.side][p.id]?.n||0:0,winner:world.winner,top:p.folk?Object.values(world.points[p.folk.side]).sort((a,b)=>b.n-a.n).slice(0,8):[],left:F.gifts-(p.folkDay?.day===Math.floor(Date.now()/86400000)?p.folkDay.n:0)})
- return {prepare,killed,healed,action,tick,live,view,world,duels}
+ return {prepare,killed,healed,action,tick,live,view,world,duels,score}
 }
 export const isFolk=op=>['folkJoin','folkGive','folkBuy','duelCall','duelLeave','cloak'].includes(op)

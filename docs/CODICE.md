@@ -4,6 +4,19 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
+## 23/12/2026 · Agenda e coleção
+
+**Uma tela diz o que fazer hoje. Todo bicho agora guarda uma carta.**
+
+![Agenda do dia, álbum de cartas e diário de coleção](imagens/colecao.jpg)
+
+- **Agenda**, no botão ☰ ou na tecla \\: o que acontece agora, o que falta hoje e o que vem logo, com um botão que leva até lá.
+- **326 cartas de monstro**, uma por espécie. Monte um baralho de três, complete conjuntos por região e venda as repetidas na sua loja da praça.
+- **Caça ao tesouro** em seis graus: mapas, letras fora de ordem, gestos, quente ou frio e charadas de caçada.
+- **Diário de coleção**: cartas, espécies, golpes, aparências, tintas, mistérios e vilas em um lugar só, com sete prêmios.
+
+Números em [Agenda e coleção](COLECAO.md).
+
 ## 23/12/2026 · Povos
 
 **Escolha a sua casa, prove a sua classe e abra a sua banca.**

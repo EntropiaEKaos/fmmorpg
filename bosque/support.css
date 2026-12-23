@@ -157,3 +157,9 @@
 .cloaks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.cloaks div{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border:1px solid #ffffff20;border-radius:8px;opacity:.6}.cloaks .on{opacity:1;border-color:#ffd86a}#popup .cloaks canvas{width:92px;height:104px}
 .standBuy{display:flex;gap:5px;align-items:center;justify-content:flex-end;flex-wrap:wrap}#popup .standBuy input{width:72px;min-height:34px;padding:5px 7px;margin:0;background:#0a151e;border:1px solid #a78a52;border-radius:6px;color:#fff6dc;font:13px Arial;box-sizing:border-box}
 @media(max-width:535px){#folkBox{left:auto;right:6px;transform:none;top:126px}}
+/* Agenda e coleção. */
+#track #agendaButton{border-color:#d8b060;color:#ffe9b0}#track #agendaButton.ready{color:#baffab;border-color:#80e48a}
+.agendaSub{padding-left:10px;border-left:3px solid #a78a52;margin-top:7px}
+.cardGrid{display:flex;flex-wrap:wrap;gap:8px;margin:7px 0}.cardGrid>div{width:112px;text-align:center}#popup .cardGrid canvas{width:112px;display:block;image-rendering:auto}#popup .cardGrid button{float:none;width:100%;margin-top:4px;min-height:32px;font-size:12px}
+.cardSet{padding:8px 10px;margin:9px 0;border:1px solid #ffffff24;border-radius:8px}.cardSet.on{border-color:#ffd86a;background:#2a220c66}.cardTop{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.cardTop strong{flex:1;letter-spacing:0;font:bold 14px Georgia}.cardTop span{color:#a8bcc4;font-size:12px}#popup .cardTop button{float:none;font-size:12px}
+@media(max-width:535px){.cardGrid>div,#popup .cardGrid canvas{width:98px}}

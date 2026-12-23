@@ -4,7 +4,14 @@ import {promisify} from 'node:util'
 import {isIP} from 'node:net'
 const derive=promisify(scrypt)
 const hash=s=>createHash('sha256').update(s).digest('hex')
-export const db=new DatabaseSync(process.env.DATABASE_URL||process.env.PGHOST?':memory:':process.env.DB||'valdora.sqlite')
+export const durableLocal=process.env.VALDORA_DURABLE_LOCAL==='1'
+const pgEnabled=!!(process.env.DATABASE_URL||process.env.PGHOST)
+if(durableLocal&&(pgEnabled||!process.env.DB?.startsWith('/')))throw Error('O perfil alpha exige um arquivo SQLite absoluto e exclusivo, sem PostgreSQL.')
+export const db=new DatabaseSync(pgEnabled?':memory:':process.env.DB||'valdora.sqlite')
+if(durableLocal){
+ db.exec('PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA busy_timeout=5000')
+ if(db.prepare('PRAGMA quick_check').all().some(x=>x.quick_check!=='ok'))throw Error('Banco local não passou na verificação de integridade.')
+}
 db.exec(`CREATE TABLE IF NOT EXISTS heroes(token TEXT PRIMARY KEY,data TEXT);
 CREATE TABLE IF NOT EXISTS realm(id INTEGER PRIMARY KEY,data TEXT);
 CREATE TABLE IF NOT EXISTS accounts(name TEXT PRIMARY KEY,salt TEXT,secret TEXT,recovery TEXT);

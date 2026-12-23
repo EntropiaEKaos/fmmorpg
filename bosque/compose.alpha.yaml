@@ -1,0 +1,38 @@
+# Standalone, single-instance alpha. Do not combine with compose.yaml.
+services:
+  game:
+    build: .
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 12s
+    cpus: 1.0
+    mem_limit: 1g
+    mem_reservation: 256m
+    pids_limit: 256
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      VALDORA_DURABLE_LOCAL: "1"
+      DB: /data/valdora.sqlite
+      ADMIN_FILE: /data/valdora.admin-key
+      VALDORA_RELEASE_SHA: ${VALDORA_RELEASE_SHA:?Defina o SHA da versão}
+      ACCOUNTS_ONLY: "1"
+      SECURE_COOKIE: "1"
+      TRUST_PROXY: "1"
+    volumes:
+      - alpha_data:/data
+    ports:
+      - "127.0.0.1:${VALDORA_PORT:-3012}:3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/ready').then(r=>{if(!r.ok)process.exit(1)})"]
+      interval: 15s
+      timeout: 4s
+      retries: 5
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "3"
+volumes:
+  alpha_data:

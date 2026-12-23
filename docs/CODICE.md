@@ -4,6 +4,11 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
+## 22/12/2026 · Preparação do alpha online
+
+- Perfil isolado de hospedagem com HTTPS, contas obrigatórias e banco local persistente em disco. Teste de encerramento abrupto e backup consistente. As regras e os conteúdos do jogador não mudaram; publicação só será confirmada após verificar o endereço e o acesso.
+- Consulte [Alpha AWS](ALPHA-AWS.md) para os passos operacionais.
+
 ## 22/12/2026 · Revisão dos PRs 34–37
 
 - A primeira centelha também nasce de dano recebido, e explosões em ondas não atravessam mudanças de camada. Curas e proteções da Força interior e de Alvorada respeitam tanto a camada quanto a fronteira PvP do destinatário.

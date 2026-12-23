@@ -13,7 +13,7 @@ import http from 'node:http'
 import fs from 'node:fs'
 import {randomUUID} from 'node:crypto'
 import path from 'node:path'
-import {db,account,checkpoint,flush,address,owner,user,bind,limit} from './storage.mjs'
+import {db,account,checkpoint,flush,address,owner,user,bind,limit,durableLocal} from './storage.mjs'
 import {views} from './hero-view.mjs'
 import './delta.js'
 import {prepare,drop,frontier} from './frontier.mjs'
@@ -361,7 +361,9 @@ function act(p,k,extra,finished=false){
  if(!servant&&direct[0]?.tier&&!direct[0].dummy)core.gain(p,appliedHits,t)
  if(!servant&&stormReady(p,hitTargets.filter(a=>a.tier).length))hero.storm(p,t)
 }
+let alphaEpoch=0,alphaSaved=-1,alphaFailed=false
 const worldTimer=setInterval(()=>{
+ alphaEpoch++
  try{tickWorld(now())}catch(error){report('ciclo do mundo',error)}
  sight.touch();roamers=dwellers=null
 },50)
@@ -434,7 +436,15 @@ function stepHero(token,p,t){
  if(p.hp<=0){if(p.room===10)p.bag[2]-=Math.ceil(p.bag[2]/4);battle.down(p,t)}}
 }
 function persistAll(){saveMountProgress();world.persist()}
-const saveTimer=setInterval(()=>{try{persistAll()}catch(error){report('gravação',error)}checkpoint()},2000)
+// No alpha em disco, grave todo o reino uma vez por ciclo antes de responder.
+// Comandos que alteram estado exigem uma nova transação antes do sucesso.
+function alphaCommit(force=false){
+ if(!durableLocal)return
+ if(alphaFailed)throw Error('Gravação local indisponível')
+ if(!force&&alphaSaved===alphaEpoch)return
+ try{persistAll();alphaSaved=alphaEpoch}catch(error){alphaFailed=true;report('persistência alpha',error);setTimeout(()=>process.exit(1),50);throw error}
+}
+const saveTimer=setInterval(()=>{try{if(durableLocal)alphaCommit(true);else persistAll()}catch(error){report('gravação',error)}checkpoint()},2000)
 // Desligamento: recusa pedidos novos, para o mundo, espera os pedidos já aceitos e
 // só então grava. Assim, nada confirmado ao jogador fica de fora da última cópia.
 const SHUTDOWN_LIMIT=8000
@@ -469,8 +479,8 @@ function unavailable(res){res.writeHead(503,{'Retry-After':'5',Connection:'close
 process.on('SIGTERM',shutdown)
 process.on('SIGINT',shutdown)
 const root=import.meta.dirname
-let revision=null
-try{revision=execFileSync('git',['rev-parse','--short','HEAD'],{cwd:root,encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim()}catch{}
+let revision=/^[a-f0-9]{7,40}$/.test(process.env.VALDORA_RELEASE_SHA||'')?process.env.VALDORA_RELEASE_SHA:null
+try{if(!revision)revision=execFileSync('git',['rev-parse','--short','HEAD'],{cwd:root,encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim()}catch{}
 function parse(body){
  const data=JSON.parse(body)
  if(!data||typeof data!=='object')throw new SyntaxError('Pedido inválido')
@@ -485,7 +495,7 @@ function fail(res,where,error){
 }
 async function syncHero(req,res,body){
  let {seen,ecoView,cancelCast,shot,rite,ally,release,focus,action,token,x,y,k,msg,auto,create,recipe,recall,talent,community:communityRequest,market}=parse(body),p=players.get(token),note
- const did=!!(action||talent!=null)
+ const did=!!(action||talent!=null),newlyLoaded=!p
  const login=user(req),owns=owner(token)
  if(owns&&owns!==login)return res.end(JSON.stringify({note:'Entre na conta do personagem.'}))
  if(process.env.ACCOUNTS_ONLY==='1'&&(!login||token&&!owns))return res.end(JSON.stringify({note:'Entre na sua conta.'}))
@@ -632,12 +642,14 @@ async function syncHero(req,res,body){
  // Um comando muda o mundo no meio do ciclo. Só andar pode reaproveitar a vista.
  const acted=!!(create||shot||rite!=null||k!=null||did||recipe!=null||talent!=null||release||recall||communityRequest||note)
  if(acted||!bases.has(p)){sight.touch();roamers=dwellers=null}
+ alphaCommit(acted||newlyLoaded)
  const calm=steady(p,seen,p.last,acted),slow=make=>calm?stateDelta.keep:make()
  reply(res,p,{token,id:p.id,war:lands.view(p),echoMap:ecos.markers(p),ecos:ecoView===true?ecos.menu(p,p.last).cards:undefined,estate,collection:slow(()=>collectionView(p)),note:note||castingNote,casting:casting(p),walkers:walkerView(p,p.last),story:slow(()=>storyView(p)),survey:slow(()=>surveyView(p)),lighthouse:slow(()=>lighthouseView(p)),crypt:crypt.view(p,p.last),isle:isles.view(p,p.last),nature:wilds.view(p,p.last),ward:slow(()=>homes.view(p)),season:slow(()=>fest.view(p.last)),legion:legion.view(),works:slow(()=>builds.view(p)),plaza:slow(()=>guildhall.view(p,p.last)),odd:enigmas.view(p,p.last),tie:bond.live(p,p.last),ties:slow(()=>bond.view(p,p.last)),siege:clans.live(p,p.last),call:clans.calls(p,p.last),feud:slow(()=>clans.view(p,p.last)),yard:ground.view(p,p.last),tower:p.room===rules.sky.room?slow(()=>climb.view(p)):undefined,enigmas:slow(()=>enigmas.book(p,p.last)),farol:farol.view(p,p.last),caravan:caravan.view(p,p.last),adventure:slow(()=>adventures.view(p,p.last)),wanted:slow(()=>[...players.values()].filter(a=>a.bounty).map(a=>[a.name,a.bounty])),players:[...players.values()].filter(a=>a===p||same(p,a)&&(p.room||dist(p,a)<HERO_SIGHT||p.squad&&a.squad===p.squad)).map(a=>a===p?a:sight.hero(a,p.last)).concat(quest.allies(p).map(a=>({...sight.hero(a,p.last),maxHp:a.full,ally:a.role}))),front:slow(()=>expansion.view(p,now())),nodes:[...(rules.inRealm(p.room)?isleNodes.filter(a=>same(p,a)&&dist(a,p)<900):freeNodes.filter(a=>same(p,a))),...nearby(p,veins)],mobs:localMobs(p),messages,now:now(),realm:world.view(p,p.last,market!==false),...(communityRequest||msg!=null?{community:community.view(p,p.last,communityRequest?.find)}:{})},seen)
 }
 http.createServer(async(req,res)=>{
- if(closing)return unavailable(res)
+ if(closing||alphaFailed)return unavailable(res)
  const url=req.url.split('?')[0]
+ if(url==='/ready'){if(durableLocal)try{alphaCommit(true)}catch{return unavailable(res)};res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});return res.end(JSON.stringify({ready:true}))}
  if(url==='/version'){res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});return res.end(JSON.stringify({build:'playtest-integrado-1',revision,classes:rules.classes.length,routes:rules.routes.length/2}))}
  if(req.method==='POST'&&req.headers['sec-fetch-site']==='cross-site'){res.writeHead(403);return res.end()}
  if(url==='/staff')return accept(req,res,url,8000,body=>team.endpoint(req,res,body))

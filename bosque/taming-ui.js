@@ -21,8 +21,8 @@ function palObjects(t){
 }
 function palSpark(x,y,t,k=1){for(let i=0;i<4;i++){const q=(t/1300+i/4)%1,a=i*1.9;c.globalAlpha=Math.sin(q*Math.PI);box(x+Math.cos(a)*20*k-1,y-14*k-q*26,3,1,'#fff6b0');box(x+Math.cos(a)*20*k,y-14*k-q*26-1,1,3,'#fff6b0')}c.globalAlpha=1}
 // Desenha o companheiro embaixo do herói e devolve a altura da sela.
-function paintRide(a,x,y,t,walking){
- const b=a.pal,f=palFrames(b),k=rules.tame.size(b)*1.12,{image,foot}=f[walking?Math.floor(t/95)%4:Math.floor(t/420)%4],face=Math.cos(a.facing||0)<0?1:-1,bob=walking?Math.abs(Math.sin(t/110))*3:0
+function paintRide(a,x,y,t,walking,pose=null){
+ const b=a.pal,f=palFrames(b),k=rules.tame.size(b)*1.12,{image,foot}=f[walking?Math.floor((pose?.phase??t/380)*4)%4:0],face=-(pose?.side??(Math.cos(a.facing||0)<0?-1:1)),bob=walking?Math.abs(Math.sin((pose?.phase??t/690)*Math.PI*2))*1.5*(pose?.energy??1):0
  oval(x,y,26*k,8*k,'#08101f88');c.save();c.translate(x,y-bob);c.scale(face*k,k);landScene.paint(image,0,0,foot);c.restore();if(b.rare)palSpark(x,y,t,k)
  return Math.round((/perna/.test(rules.wild.get(b.key).spec)?31:24)*k*1.05+bob)
 }

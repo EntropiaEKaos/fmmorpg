@@ -71,9 +71,10 @@ function icon(i){
 c=ground.getContext("2d");trees.push([-95,-57,66],[89,-55,72],[116,-49,55],[-163,92,72],[-136,111,65],[179,100,76],[156,118,57])
 const {classes,items,recipes,runes,effects}=rules
 let choice={job:0,race:0,skin:0,hair:1,color:0},p,state,keys={},cmd={},token=localStorage.valdora,buttons=[],current=-1
-function sprite(a,x,y,z,seated=false){
+function sprite(a,x,y,z,seated=false,pose=null){
  let accent=rules.colors[a.color],skin=rules.skin[a.skin],hair=rules.hair[a.hair]
- c.save();c.translate(x,y);c.scale(a.facing!=null&&Math.cos(a.facing)<0?-z:z,z)
+ const step=seated?null:pose?walkMotion.gait(pose.phase,pose.energy):a.stride?walkMotion.gait(a.stride>0?.25:.75,.65):null
+ c.save();c.translate(x,y-(step?.bob||0)*z);c.scale((pose?.side??(a.facing!=null&&Math.cos(a.facing)<0?-1:1))*z,z)
  if(a.bag?.[18])accent='#9a60dc'
  if(a.dye!=null)accent=rules.colors[a.dye]
  const tint=rules.wardrobe.hue;accent=tint(a,'a')||accent;hair=tint(a,'h')||hair
@@ -81,14 +82,26 @@ function sprite(a,x,y,z,seated=false){
   const tint=rules.colors[a.familiar]
   oval(-16,-4,5,4,tint);box(-20,-10,2,4,tint);box(-15,-10,2,4,tint);box(-16,-6,1,1,'white')
  }
- if(a.grade&&!a.cloakOff)paintCloak(a,seated)
+ if(a.grade&&!a.cloakOff)paintCloak(a,seated,pose)
  let pal={k:'#0b1224',a:accent,s:skin,g:tint(a,'g')||'#ffc562',l:'#fff0ab',h:hair,b:'#344061',w:'#f4fbff',v:'#93b5d6',d:'#18233f'}
  function art(rows,x,y,feet=false){rows.forEach((line,j)=>[...line].forEach((ch,i)=>{
   if(!pal[ch])return
-  const lift=feet&&a.stride&&j>=20?Math.max(0,(i<8?1:-1)*a.stride):0
-  box(x+i,y+j-lift,1,1,pal[ch])
+  const leg=feet&&j>=17?step?.legs[i<8?0:1]:null
+  const weight=leg?Math.min(1,(j-16)/5):0
+  const shift=leg?Math.round(leg.swing*weight*(pose?Math.abs(Math.cos(pose.facing)):1)):0
+  const sweep=leg&&pose?Math.round(leg.swing*weight*Math.sin(pose.facing)*.65):0
+  const lift=leg?Math.round(leg.lift*weight):0
+  box(x+i+shift,y+j+sweep-lift,1,1,pal[ch])
  }))}
- art(['     kkkkkkk','   kkhhhhhhhkk','  khhhllhhhhhhk','  khhhhhhhhhhhk',' khhhhhhsshhhhhkk',' khhhsssss shhhk'.replace(' ',' ').replace('s s','sss'),' khhskkssskkshhk','  khswkssswkshk','  khssssssssshk','  kkhssssssshkk','  kggkaaaaakggk',' kgllgkgggkgllgk','kvvvvgkalakgvvvvk','kbbbkavvgvvakbbbk',' kddkaavvvaakddk',' kggkggglgggkggk',' ksskdddgdddkssk',' kkkkvvvkvvvkkkk',' kabkbbbkbbbkbak','kadkgggkkkgggkdak','kakkdddkkkdddkkak','kkkbbbbkkkbbbbkkk','  kkkkk   kkkkk'], -8,-23,true)
+ // Perfil de três quartos e nuca desenhada à mão, na mesma paleta do herói.
+ const frontHead=['     kkkkkkk','   kkhhhhhhhkk','  khhhllhhhhhhk','  khhhhhhhhhhhk',' khhhhhhsshhhhhkk',' khhhssssssshhhk',' khhskkssskkshhk','  khswkssswkshk','  khssssssssshk','  kkhssssssshkk']
+ const profileHead=['     kkkkkkk','   kkhhhhhhhkk','  khhhllhhhhhhk','  khhhhhhhhhhhk',' khhhhhhhhsshhkk',' khhhhhhhssssshk',' khhhhhshsskkskk','  khhhsshssswssk','  khhhhhssssssk','   kkhhssssskk']
+ const backHead=['     kkkkkkk','   kkhhhhhhhkk','  khhllhhhhhhhk','  khhhhhhhhhhhk',' khhlhhhhhhhhhhk',' khhhhhhhhhhhhhk',' khhhhhhhhhhhhhk','  khhhhhhhhhhhk','  khhhkhkhhhhhk','   kkhhssshkk']
+ const head=pose?.view==='back'&&!seated?backHead:pose?.view==='profile'&&!seated?profileHead:frontHead
+ art([...head,'  kggkaaaaakggk',' kgllgkgggkgllgk','kvvvvgkalakgvvvvk','kbbbkavvgvvakbbbk',' kddkaavvvaakddk',' kggkggglgggkggk',' ksskdddgdddkssk',' kkkkvvvkvvvkkkk',' kabkbbbkbbbkbak','kadkgggkkkgggkdak','kakkdddkkkdddkkak','kkkbbbbkkkbbbbkkk','  kkkkk   kkkkk'], -8,-23,true)
+ if(pose?.view==='back'&&!seated){
+  art([' kkkkkkkkk',' kvvaaaavk',' kvaaavavk',' kvvaaavvk','  kgggggk'],-5,-12)
+ }
  if(seated){
  // Three-quarter profile and a bent arm on the near side of the saddle.
  art(['hhhhhsssssshh','hhhhskssswksh','hhhhskssssksk','khhhssssssss ',' khhhssssssk '],-6,-18)
@@ -120,7 +133,7 @@ function sprite(a,x,y,z,seated=false){
  glow(9,-18,6,'#41ffb4aa')
  }
  if(a.job>=8)atlasHero(a,art,accent)
- adorn(a)
+ adorn(a,pose,step)
  c.restore()
 }
 function landscape(){
@@ -448,12 +461,14 @@ function roster(){
 }
 roster()
 const wire=stateDelta.client()
+let keyboardWalking=false
 async function sync(){
  // No alpha online, não faça dezenas de pedidos sem sessão. A tela continua interativa.
  if(accountRequired&&!accountName&&!p){createScreen.hidden=false;start.disabled=false;setTimeout(sync,250);return}
  if(p){
  let dx=(keys.d||0)-(keys.a||0),dy=(keys.s||0)-(keys.w||0)
- if(dx||dy){let [x,y]=inverse(dx*9,dy*9);Object.assign(cmd,{x:p.x+x,y:p.y+y,auto:null})}
+ if(dx||dy){cmd.walk=[dx,dy];delete cmd.x;delete cmd.y;delete cmd.auto;keyboardWalking=true}
+ else if(keyboardWalking){if(cmd.x==null&&cmd.y==null)cmd.walk=[0,0];keyboardWalking=false}
  }
  let request={...cmd,token,seen:wire.seen,ecoView:current===22&&(!state?.ecos||cmd.action||Date.now()-ecoUpdate>1500)?true:undefined};communityRequest(request)
  let body=JSON.stringify(request),lastSecond=Math.floor(state?.now/1000);cmd={}
@@ -474,7 +489,7 @@ async function sync(){
  let old=p;p=data.players.find(a=>a.id===data.id)
  if(old?.room!==p.room||request.recall){rideMotion.reset();footMotion.reset();ridePoses.clear()}
  rideMotion.ingest(data.players,performance.now(),data.now)
- footMotion.ingest([...data.players,...data.mobs],performance.now())
+ footMotion.ingest([...data.players,...data.mobs],performance.now(),data.now)
  huntUpdate(old,request,lastSecond);syncAdventure(old,request)
  if(!old){
  token=localStorage.valdora=data.token
@@ -534,7 +549,7 @@ async function sync(){
  buttons[i].lastChild.textContent=t>data.now?Math.ceil((t-data.now)/1000):''
  if(i>=4)buttons[i].querySelector('u').textContent=p.bag[i===4?6:runes[i-5]]
  })
- }catch(err){console.error(err);online.textContent='Reconectando…';if(!p){creatingHero=false;start.disabled=false;quickEnter.disabled=false;errorText.textContent='Não foi possível entrar agora. Confira sua conexão e tente novamente.'}}
+ }catch(err){if(request.walk)keyboardWalking=true;console.error(err);online.textContent='Reconectando…';if(!p){creatingHero=false;start.disabled=false;quickEnter.disabled=false;errorText.textContent='Não foi possível entrar agora. Confira sua conexão e tente novamente.'}}
  setTimeout(sync,55)
 }
 function mini(a,x,y,z){
@@ -721,18 +736,18 @@ function draw(frameMs){
  if(a.rowing?.fly){y-=flightLift(a,x,y,now);if(p.room===rules.sky.room)skyWhale(x,y+17,now,1,a.rowing.u<a.rowing.x)}
  const aloft=flightWings(a,x,y,now);y-=aloft
  companions(a,x,y,now);drawOmen(a,x,y,now)
- const walking=Math.hypot(a.x-a.gx,a.y-a.gy)>2
- const pose=mountedHeight(a)&&ridePoses.get(a.id)?.phase!=null?ridePoses.get(a.id):undefined
+ const visual=ridePoses.get(a.id),walking=visual?.moving??false
+ const pose=mountedHeight(a)&&visual?.gait!=null?visual:undefined
  if(mountedHeight(a)&&mountSheet.naturalWidth){
   y-=paintMount(a,x,y,frameTime,pose?pose.gait>0:riderMoving(a),false,pose)
-  drawPillion(a,x,y,now);if(a.amberBanner)paintAmberBanner(a,x,y)
+  drawPillion(pose?{...a,facing:pose.facing}:a,x,y,now);if(a.amberBanner)paintAmberBanner(a,x,y)
  }
- else if(rules.tame.riding(a)){y-=paintRide(a,x,y,now,walking);drawPillion(a,x,y,now);sprite(a,x,y,1.6,true)}
+ else if(rules.tame.riding(a)){y-=paintRide(a,x,y,frameTime,walking,visual);const rider=visual?{...a,facing:visual.facing}:a;drawPillion(rider,x,y,now);sprite(rider,x,y,1.6,true,visual)}
  else if(a.stand)drawStand(a,x,y,now)
  else if(!aloft&&drawGesture(a,x,y,now)){}
  else{
- if(!aloft)oval(x+Math.round(Math.cos(now/90000)*9),y,17,6,'#101b2999')
- sprite(a,x,y+(walking&&!aloft?Math.round(Math.sin(now/65)*2):0),1.6)
+ if(!aloft)oval(x,y,17,6,'#101b2999')
+ sprite(a,x,y,1.6,false,!aloft&&!a.rowing?visual:null)
  }
  const champion=a.guild&&state.realm.guilds.some(g=>g.name===a.guild&&g.vigiliaWins>0)
  drawPower(a,x,y,now);drawStrike(a,x,y,now);drawInner(a,x,y,now);drawKnot(a,x,y,now);drawOpening(a,x,y,now);drawFate(a,x,y,now);drawOrb(a,x,y,now)

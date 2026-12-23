@@ -134,6 +134,7 @@ function cityGarden(x,y,moon,f,i){
   for(let k=0;k<4;k++)box(u+(i+7*k)%20-11,v-6+k*2,4,3,moon?'#ffb6ef':'#ffb253')
  }
 }
+const capitalPedestrians=walkMotion.local()
 function capitalObjects(){
  const cap=rules.capital(p.room)
  if(cap.style)return southCapital(cap)
@@ -200,7 +201,8 @@ function capitalObjects(){
   const [x,y]=cap.sites[i],wave=Math.sin(state.now/5900+i*2)
   // Keep the merchants on the stretch beyond the four central stalls.
   const s=!moon&&x!==0 ? .62+.10*wave:.48+.24*wave
-  prop(x*s,y*s,(u,v)=>sprite({job:(i*3+cap.room)%12,color:i,hair:i%5,skin:i%4,race:i%2,stride:Math.floor(state.now/200)%2},u,v,1.2))
+  const pose=capitalPedestrians.get(cap.room+':'+i,x*s,y*s,state.now)
+  prop(pose.x,pose.y,(u,v)=>{oval(u,v,11,4,'#08101f66');sprite({job:(i*3+cap.room)%12,color:i,hair:i%5,skin:i%4,race:i%2},u,v,1.2,false,pose)})
  }
  return list
 }

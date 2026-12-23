@@ -42,3 +42,77 @@ assert(sides.every(v=>v===1),'vertical path cannot flip the character each snaps
 sides=[];segment(-5,0,8)
 assert.equal(sides.at(-1),-1);assert(sides.filter((v,i)=>i&&v!==sides[i-1]).length<=1)
 console.log('Caminhada: passos por distância, parada, latência, curvas estáveis, teleporte e imobilização OK')
+
+// Regression: at 140 ms between snapshots the old 65 ms turn debounce
+// rendered five backwards frames on a 180° reversal. Check every moving
+// frame, including the very first one, across all eight screen headings.
+for(const interval of [55,95,140,230]){
+ const track=walkMotion.create()
+ let u=0,v=0,ms=0,last=null,frames=0
+ track.ingest([screen(u,v)],ms)
+ const sectors=[0,4,2,6,1,5,3,7,0,6,2,4]
+ for(const sector of sectors){
+  const a=sector*Math.PI/4
+  for(let n=0;n<5;n++){
+   u+=Math.cos(a)*6;v+=Math.sin(a)*6;ms+=interval
+   track.ingest([screen(u,v)],ms)
+   for(let step=0;step<interval;step+=10){
+    const pose=track.get('hero',ms+step)
+    if(last){
+     const dx=.84*(pose.x-last.x)-.54*(pose.y-last.y),dy=.42*(pose.x-last.x)+.65*(pose.y-last.y),len=Math.hypot(dx,dy)
+     if(len>.025){
+      const dot=(Math.cos(pose.facing)*dx+Math.sin(pose.facing)*dy)/len
+      assert(dot>=Math.cos(Math.PI*30/180)-1e-6,`wrong heading at ${interval} ms: ${dot}`)
+      if(Math.abs(dx)>Math.abs(dy)*1.2)assert.equal(pose.side,Math.sign(dx),'profile cannot point opposite horizontal travel')
+      if(dy< -Math.abs(dx)*1.2)assert(pose.back,'upward travel must show the back')
+      if(dy> Math.abs(dx)*1.2)assert(!pose.back,'downward travel must show the face')
+      frames++
+     }
+    }
+    last=pose
+   }
+  }
+ }
+ assert(frames>100)
+}
+assert.equal(walkMotion.direction(0).view,'profile')
+assert.equal(walkMotion.direction(Math.PI/4).view,'front-quarter')
+assert.equal(walkMotion.direction(Math.PI/2).view,'front')
+assert.equal(walkMotion.direction(-Math.PI/4).view,'back-quarter')
+assert.equal(walkMotion.direction(-Math.PI/2).view,'back')
+assert.equal(walkMotion.direction(Math.PI).side,-1)
+assert.equal(walkMotion.direction(25*Math.PI/180,0).sector,0,'small boundary changes do not flicker')
+assert.equal(walkMotion.direction(Math.PI,0).sector,4,'an intentional reverse is immediate')
+console.log('Direção: oito sentidos, inversão imediata, 55/95/140/230 ms entre amostras, nenhum quadro andando de ré')
+
+// Shared NPC routes and decorative regional inhabitants use the same heading
+// rule, with shorter steps appropriate for their slower pace.
+const locals=walkMotion.local()
+let prior=null
+for(let i=0;i<80;i++){
+ const u=i<40?i*.5:20-(i-40)*.5,v=0,a=screen(u,v),s=locals.get('merchant',a.x,a.y,i*60)
+ if(prior){const dx=.84*(s.x-prior.x)-.54*(s.y-prior.y);if(Math.abs(dx)>.01)assert.equal(s.side,Math.sign(dx),'decorative NPC reversal must be immediate')}
+ prior=s
+}
+for(let i=80;i<100;i++){const a=screen(.5,0);locals.get('merchant',a.x,a.y,i*60)}
+assert.equal(locals.get('merchant',screen(.5,0).x,screen(.5,0).y,6000).moving,false)
+const {walkerView}=await import('./wanderers.mjs')
+let movingFrames=0,seenWalkers=new Set()
+for(const room of [0,3,4]){
+ const visual=walkMotion.create({strideLength:18,fullSpeed:.023}),last=new Map()
+ for(let t=1;t<160000;t+=140){
+  const actors=walkerView({room,x:0,y:0},t).npcs
+  visual.ingest(actors,t,t)
+  for(let j=0;j<140;j+=14)for(const actor of actors){
+   const q=visual.get(actor.id,t+j),old=last.get(actor.id)
+   if(old){
+    const dx=.84*(q.x-old.x)-.54*(q.y-old.y),dy=.42*(q.x-old.x)+.65*(q.y-old.y),len=Math.hypot(dx,dy)
+    if(len>.025&&len<4){const dot=(Math.cos(q.facing)*dx+Math.sin(q.facing)*dy)/len;assert(dot>=Math.cos(Math.PI/6)-1e-5,actor.id+' caminhar ao contrário');movingFrames++;seenWalkers.add(actor.id)}
+   }
+   last.set(actor.id,q)
+  }
+  const active=new Set(actors.map(a=>a.id));for(const id of last.keys())if(!active.has(id))last.delete(id)
+ }
+}
+assert(movingFrames>1000);assert.equal(seenWalkers.size,5)
+console.log('NPCs: Cael, Bento, Nara, Ina e Rui; rotas reais e viradas sem ré; moradores regionais por distância')

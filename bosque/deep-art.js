@@ -122,7 +122,12 @@ const deepArt=(()=>{
  Object.assign(landScene.folk,{
   mineira(d,k){robe(d,k?'#4a5a6a':'#8a5a34',k?'#c8b08a':'#ffd86a');face(d,k?'#c8986a':'#e0b088');if(k)for(let i=0;i<4;i++)d.l(-5+i*3,-17,-6+i*4,-10,3,'#e8e4dc');else{d.l(-8,-24,-11,-14,3,'#5a2c1c');d.l(8,-24,11,-14,3,'#5a2c1c')}d.o(0,-28,9,5,'#e0a83a');d.b(-11,-28,22,2,'#a87420');d.o(0,-30,3,3,'#fff8d0');d.l(14,-2,14,-27,2,'#7a5434');d.l(7,-25,21,-25,3,'#c8d0dc',2,0,-4)},
   ana(d,k){robe(d,k?'#6a4a6a':'#5a4a44',k?'#d8c8e0':'#ff9a4a');d.b(-9,-13,18,9,k?'#8a6a8a':'#7a4a2c');face(d,'#d8a884');for(const q of [-1,1])for(let i=0;i<4;i++)d.o(q*(9+i*.6),-21+i*4,3,3,k?'#e8e8ec':'#c8602c');d.o(0,-28,9,4,k?'#e8e8ec':'#c8602c');if(!k){d.b(11,-15,4,14,'#6a4a30');d.b(6,-21,14,8,'#7a7a88')}else{d.l(14,0,13,-23,3,'#8a6a48');d.o(13,-24,3,3,'#ffd86a')}},
-  koboldinha(d,k){const a=k?'#7a9a5a':'#c07a4a';d.l(5,-6,15,-3,4,a,2,2,4);for(const q of [-1,1])d.b(q*4-2,-4,5,4,dark(a,.2));d.p([[-8,-17],[8,-17],[10,-3],[-10,-3]],k?'#c84a5a':'#5a4a8a');d.o(-1,-22,8,6,a);d.p([[-5,-24],[-15,-20],[-14,-17],[-3,-17]],a);for(const q of [-1,6])d.p([[q,-25],[q+8,-33],[q+5,-21]],a);d.eye(-4,-23,1,'#ffd86a');d.b(-13,-18,7,1,'#4a1820');if(!k){d.o(11,-15,8,9,'#8a6a40');d.b(6,-24,10,3,'#ffd86a')}else{d.o(1,-28,7,3,'#e0a83a')}}
+  koboldinha(d,k,pose){const a=k?'#7a9a5a':'#c07a4a',flip=pose?1:-1;d.l(-flip*5,-6,-flip*15,-3,4,a,2,-flip*2,4);if(pose)landScene.wear.feet(d,dark(a,.2));else for(const q of [-1,1])d.b(q*4-2,-4,5,4,dark(a,.2));d.p([[-8,-17],[8,-17],[10,-3],[-10,-3]],k?'#c84a5a':'#5a4a8a');d.o(flip,-22,8,6,a);
+   if(pose?.back){d.o(0,-22,7,6,dark(a,.2));d.b(-1,-24,2,6,a)}
+   else if(pose&&pose.view!=='profile'){d.o(0,-20,7,4,a);d.eye(-3,-23,1,'#ffd86a');d.eye(3,-23,1,'#ffd86a');d.b(-3,-18,6,1,'#4a1820')}
+   else{d.p([[flip*5,-24],[flip*15,-20],[flip*14,-17],[flip*3,-17]],a);d.eye(flip*4,-23,1,'#ffd86a');d.b(flip>0?6:-13,-18,7,1,'#4a1820')}
+   for(const q of [-1,6])d.p([[flip*q,-25],[flip*(q+8),-33],[flip*(q+5),-21]],a);if(!k){d.o(-flip*11,-15,8,9,'#8a6a40');d.b(flip>0?-16:6,-24,10,3,'#ffd86a')}else{d.o(-flip,-28,7,3,'#e0a83a')}}
+
  })
  // ---- Prédios.
  const wall=(d,w,h,f='#6a5c50')=>{d.b(-w,-h,w*2,h,f);for(let j=0;j<h;j+=8)for(let k=0;k<w*2;k+=13)d.b(-w+k+(j%16?5:0),-h+j,Math.min(11,w*2-k-(j%16?5:0)),6,(j+k)%3?pale(f,.08):dark(f,.14))}

@@ -172,8 +172,8 @@ function speech(x,y,text){
 function islesFolk(t){
  const S=seaRealm()
  return S.folk.map((n,i)=>{const at=S.folkAt(n,t);return {...at,n,service:true,paint(x,y){
-  const step=at.moving?Math.abs(Math.round(Math.sin(t/110+i)*2)):Math.sin(t/520+i*2)>.6?1:0,left=.84*at.dx-.54*at.dy<0
-  oval(x,y,11,4,'#08101f77');c.save();c.translate(x,y-step);c.scale(at.moving&&left?-1:1,1);landScene.paint(landScene.person(n.kind,n.k),0,0,6,1.25);c.restore()
+  const heading=at.moving?Math.atan2(.42*at.dx+.65*at.dy,.84*at.dx-.54*at.dy):Math.PI/2
+  oval(x,y,11,4,'#08101f77');landScene.walkPerson(n.kind,n.k,at.x,at.y,x,y,t,'realm-folk:'+n.id,1.25,heading)
   if(!at.isDay&&i%2===0){glow(x+13,y-14,26,'#ffc85a77');box(x+12,y-17,4,6,'#ffd86a')}
   const talk=(t+i*3700)%17000,near=Math.hypot(at.x-p.x,at.y-p.y)<62
   if(near)title(x,y-49,'[P] '+n.name,'#89ffbf');else title(x,y-49,n.name,'#ffe9b0')
@@ -206,7 +206,7 @@ function seaObjects(t){
   list.push({x:88,y:330,wide:140,service:true,paint:(u,v)=>paintShip('dama',u+118,v+16,t)})
   if(e?.kind==='mercador')list.push({x:-8,y:330,wide:140,service:true,paint:(u,v)=>paintShip('mercante',u-104,v+4,t,{left:true})})
   // Crianças e um cachorro correm na areia; roupa no varal.
-  const k=t/2300;for(let i=0;i<3;i++){const x=-60+95*Math.cos(k*(i===2?1.15:.7)+i),y=150+34*Math.sin(k*(i===2?1.15:.7)+i);if(seaNight(t)<.3)list.push({x,y,service:true,paint:(u,v)=>{oval(u,v,8,3,'#08101f66');if(i<2)landScene.paint(landScene.person('crianca',0),u,v-Math.abs(Math.round(Math.sin(t/90+i)*3)),6,1.1);else{const s=Math.round(Math.sin(t/70)*2),q=-Math.sin(k*1.15+2)*.84-.2*Math.cos(k*1.15+2)>0?1:-1;box(u-7,v-9,14,6,'#c89058');box(u+q*7-3,v-13,6,6,'#c89058');box(u-6+s,v-3,3,3,'#8a5c34');box(u+4-s,v-3,3,3,'#8a5c34');box(u-q*9,v-12+s,2,5,'#c89058')}}})}
+  const k=t/2300;for(let i=0;i<3;i++){const x=-60+95*Math.cos(k*(i===2?1.15:.7)+i),y=150+34*Math.sin(k*(i===2?1.15:.7)+i);if(seaNight(t)<.3)list.push({x,y,service:true,paint:(u,v)=>{oval(u,v,8,3,'#08101f66');if(i<2)landScene.walkPerson('crianca',0,x,y,u,v,t,'corsair-child:'+i,1.1);else{const s=Math.round(Math.sin(t/70)*2),q=-Math.sin(k*1.15+2)*.84-.2*Math.cos(k*1.15+2)>0?1:-1;box(u-7,v-9,14,6,'#c89058');box(u+q*7-3,v-13,6,6,'#c89058');box(u-6+s,v-3,3,3,'#8a5c34');box(u+4-s,v-3,3,3,'#8a5c34');box(u-q*9,v-12+s,2,5,'#c89058')}}})}
   list.push(...islesFolk(t))
  }
  if(e?.kind==='abordagem'&&!e.done){const z=S.islands[e.isle],[x,y]=S.shore(z,2.3,1.3);if(!far(x,y,900))list.push({x,y,wide:140,service:true,paint:(u,v)=>paintShip('corsario',u,v,t)})}
@@ -331,7 +331,7 @@ function deckObjects(t){
  const z=rules.isles.islands[0];for(const [n,x,y] of [['barril',150,-22],['barril',140,24],['barril',-110,-42],['bandeira',196,0]])list.push({x,y,service:true,paint:(u,w)=>landScene.paint(landScene.prop(z,n,1),u,w,8,.8)})
  const crew=[['capitao',ship,-184,4,0,0],['marujo',0,60,-34,46,0],['marujo',1,20,36,60,5],['marujo',2,-90,30,18,8]]
  const says=ship?['Vento a favor!','Coral à esquerda!','Segura firme.']:['Terra à vista!','Puxa essa corda!','Olha o golfinho!']
- crew.forEach(([kind,n,x,y,rx,ry],i)=>{const a=t/2600+i*2,u=x+rx*Math.sin(a),w=y+ry*Math.cos(a);list.push({x:u,y:w,service:true,paint:(X,Y)=>{oval(X,Y,11,4,'#08101f66');c.save();c.translate(X,Y-(rx?Math.abs(Math.round(Math.sin(t/110+i)*2)):0));c.scale(rx&&Math.cos(a)<0?-1:1,1);landScene.paint(landScene.person(kind,n),0,0,6,1.2);c.restore();if((t+i*4100)%15000<3000)speech(X,Y-48,k>.8&&i===1?'Terra à vista!':says[(i+Math.floor(t/15000))%3])}})})
+ crew.forEach(([kind,n,x,y,rx,ry],i)=>{const a=t/2600+i*2,u=x+rx*Math.sin(a),w=y+ry*Math.cos(a);list.push({x:u,y:w,service:true,paint:(X,Y)=>{oval(X,Y,11,4,'#08101f66');landScene.walkPerson(kind,n,u,w,X,Y,t,'corsair-crew:'+i,1.2);if((t+i*4100)%15000<3000)speech(X,Y-48,k>.8&&i===1?'Terra à vista!':says[(i+Math.floor(t/15000))%3])}})})
  return list
 }
 

@@ -4,6 +4,24 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
+## 23/12/2026 · Moradores em movimento
+
+- Cael, Bento, Nara, Ina e Rui usam a mesma interpolação e as oito orientações dos heróis; as passadas são menores e proporcionais ao ritmo dos moradores. As missões, rotas, diálogos e distâncias de interação permanecem iguais.
+- Moradores ambulantes das capitais, vilas e ilhas, dos reinos marítimos, profundezas e Céu usam pose de deslocamento real, sem girar para o lado anterior em uma virada.
+- Os 32 modelos regionais mantêm o desenho próprio: robes, chapéus, instrumentos, ferramentas e silhuetas. A vista de costas evita olhos e adornos de rosto. Personagens flutuantes, dançarinos, comerciantes fixos e criaturas com animação específica preservam suas ações próprias.
+
+Testes da rota real de Cael e dos quatro moradores das cidades, capitais norte e sul no navegador, e renderização dos 32 modelos regionais em diferentes orientações. O movimento é visual; o servidor continua sendo a autoridade das posições e missões.
+
+## 23/12/2026 · Correção de orientação em oito sentidos
+
+O playtest da revisão publicada revelou que a confirmação de virada por 65 ms podia mostrar o perfil anterior durante os primeiros quadros de uma inversão. O personagem andava na direção correta, mas parecia andar de ré.
+
+- **Virada no primeiro quadro:** a direção vem do deslocamento interpolado real, quantizado em oito sentidos da tela. A tolerância angular de 29° só atua junto à fronteira entre sentidos; uma inversão verdadeira nunca espera um temporizador.
+- **Identidade preservada:** frente, perfil lateral, costas e vistas em três quartos, com armadura dorsal, escudo traseiro, capacete do Necromante sem a máscara frontal quando visto de costas, e manto atrás do corpo.
+- **Validação:** regressão com intervalos de 55, 95, 140 e 230 ms entre mensagens; o navegador local registrou 303 quadros em movimento nas oito direções com latência simulada de 140 ms e nenhum deles apontava para o sentido oposto.
+
+Não há mudanças na velocidade, posição autoritativa, colisões ou regras de combate. A correção afeta apenas a pose visual e o desenho do jogador.
+
 ## 23/12/2026 · Caminhada e orientação
 
 **O herói agora caminha de verdade, em vez de saltitar sobre o chão.**

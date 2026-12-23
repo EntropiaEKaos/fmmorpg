@@ -122,7 +122,7 @@ function jadeDeckObjects(t){
  for(const [x,y] of [[-184,-20],[-184,24],[182,-18],[182,18]])list.push({x,y,service:true,paint:(u,w)=>{box(u-1,w-34,3,34,'#5a3424');jadeLantern(u,w-38+Math.sin(t/600+x+y)*2,t,6)}})
  list.push({x:-36,y:3,service:true,paint:(u,w)=>{box(u-13,w-10,27,7,'#8a4a34');box(u-13,w-10,27,2,'#b87050');oval(u-4,w-13,4,3,'#4a8a7a');for(let j=0;j<3;j++){const q=(t/1500+j/3)%1;c.globalAlpha=.5*(1-q);oval(u-4+Math.sin(q*7)*3,w-17-q*18,2+q*2,2,'#fff')}c.globalAlpha=1}})
  const crew=[['barqueiro',i0,-160,2,0,0],['gueixa',2,-62,14,0,0],['pescador',0,96,-42,0,0],['mestre',1,74,24,66,9]],says=['O chá está servido.','Olhe as montanhas!','Silêncio… o peixe ouve.','Vento leste!']
- crew.forEach(([kind,n,x,y,rx,ry],i)=>{const a=t/2700+i*2;list.push({x:x+rx*Math.sin(a),y:y+ry*Math.cos(a),service:true,paint:(u,w)=>{oval(u,w,11,4,'#08101f66');c.save();c.translate(u,w-(rx?Math.abs(Math.round(Math.sin(t/110)*2)):0));c.scale(rx&&Math.cos(a)<0?-1:1,1);landScene.paint(landScene.person(kind,n),0,0,6,1.2);c.restore();if((t+i*4100)%16000<3200)speech(u,w-48,k>.8&&!i?'O Império de Jade!':says[(i+Math.floor(t/16000))%4])}})})
+ crew.forEach(([kind,n,x,y,rx,ry],i)=>{const a=t/2700+i*2,wx=x+rx*Math.sin(a),wy=y+ry*Math.cos(a);list.push({x:wx,y:wy,service:true,paint:(u,w)=>{oval(u,w,11,4,'#08101f66');landScene.walkPerson(kind,n,wx,wy,u,w,t,'jade-crew:'+i,1.2);if((t+i*4100)%16000<3200)speech(u,w-48,k>.8&&!i?'O Império de Jade!':says[(i+Math.floor(t/16000))%4])}})})
  return list
 }
 // ---- Torre e Céu do Dragão.

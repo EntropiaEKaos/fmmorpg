@@ -187,7 +187,7 @@ function villageObjects(){
   // Dois moradores passeiam em volta da fogueira.
   for(let i=0;i<2;i++){
    const k=state.now/9000*(i?1:-1)+i*3,x=v.x+82*Math.cos(k),y=v.y+48*Math.sin(k)
-   list.push({x,y,service:true,paint:(u,w)=>{oval(u,w,10,4,'#08101f66');landScene.paint(landScene.person(v.folk,i+1),u,w-Math.abs(Math.round(Math.sin(state.now/130)*2)),6,1.1)}})
+   list.push({x,y,service:true,paint:(u,w)=>{oval(u,w,10,4,'#08101f66');landScene.walkPerson(v.folk,i+1,x,y,u,w,state.now,'village:'+v.i+':'+i,1.1)}})
   }
   list.push({x:v.x+64,y:v.y+112,paint:(x,y)=>{box(x-2,y-24,4,24,'#6a4630');box(x-28,y-34,57,14,ink);box(x-26,y-32,53,10,'#a8784a');title(x,y-38,v.name,'#ffe9b0')}})
  }
@@ -323,8 +323,8 @@ function southCapital(cap){
   const len=Math.hypot(u-x,v-y)
   if(len>120)for(const k of [.34,.68]){const q=i%2?1:-1;prop(x+(u-x)*k-(v-y)/len*(w-2)*q,y+(v-y)*k+(u-x)/len*(w-2)*q,(a,b)=>{box(a-1,b-20,3,20,f.side);box(a-4,b-27,8,8,ink);box(a-2,b-25,5,5,f.light);glow(a,b-22,17,f.light+'99')})}
   if(i%2||len<90)return
-  const k=.5+.42*Math.sin(t/(len*26)+i*2)
-  prop(x+(u-x)*k,y+(v-y)*k,(a,b)=>{oval(a,b,10,4,'#08101f66');landScene.paint(landScene.person(f.folk,i>>1),a,b-Math.abs(Math.round(Math.sin(t/120+i)*2)),6,1.15)},true)
+  const k=.5+.42*Math.sin(t/(len*26)+i*2),wx=x+(u-x)*k,wy=y+(v-y)*k
+  prop(wx,wy,(a,b)=>{oval(a,b,10,4,'#08101f66');landScene.walkPerson(f.folk,i>>1,wx,wy,a,b,t,'capital:'+cap.room+':'+i,1.15)},true)
  })
  return list
 }

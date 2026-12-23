@@ -283,10 +283,10 @@ function adorn(a,pose=null,step=null){
  if(o.kind===4)oval(9,-21,3,3,edge)}
  if(o.plus>0)glow(9,-17,8,color+'aa');refineGlow(o.plus);break
  case 1:box(-6,-23,13,4,color);box(-7,-20,15,1,edge);box(0,-24,2,5,edge);break
- case 2:box(-4,-12,9,5,color);box(-3,-11,7,3,edge);box(0,-12,1,4,gold);break
+ case 2:box(-4,-12,9,5,color);if(pose?.back){box(-3,-11,7,1,edge);box(0,-10,1,3,ink)}else{box(-3,-11,7,3,edge);box(0,-12,1,4,gold)}break
  case 3:for(let x of [-7,5])box(x,-9,3,3,color);break
  case 4:for(let [i,x] of [-5,2].entries()){const leg=step?.legs[i];box(x+Math.round((leg?.swing||0)*(pose?Math.abs(Math.cos(pose.facing)):1)),-3+Math.round((leg?.swing||0)*(pose?Math.sin(pose.facing)*.65:0))-(leg?.lift||0),4,2,color)}break
- case 5:oval(-6,-7,1,1,edge);glow(-6,-7,4,color);break
+ case 5:if(!pose?.back){oval(-6,-7,1,1,edge);glow(-6,-7,4,color)}break
  }
  }
 

@@ -1,15 +1,14 @@
-let walkingTalk='cael',walkingSeen=0,walkingUi=''
-function walkingSnapshot(now){walkingSeen=now}
-function walkingNPCs(){
- const age=Math.max(0,performance.now()-walkingSeen)
+let walkingTalk='cael',walkingUi=''
+const walkerMotion=walkMotion.create({strideLength:18,fullSpeed:.023})
+document.addEventListener('visibilitychange',()=>walkerMotion.reset())
+function walkingSnapshot(now){walkerMotion.ingest(state.walkers?.npcs||[],now,state.now)}
+function walkingNPCs(frameTime=performance.now()){
  return (state.walkers?.npcs||[]).map(a=>{
-  const elapsed=Math.min(200,age,a.ms)
-  const [job,color,skin,hair]=a.look
-  return {...a,x:a.x+a.vx*elapsed,y:a.y+a.vy*elapsed,service:true,
+  const pose=walkerMotion.get(a.id,frameTime),[job,color,skin,hair]=a.look
+  return {...a,x:pose?.x??a.x,y:pose?.y??a.y,service:true,
    paint(x,y){
-    const step=a.vx||a.vy?Math.round(Math.sin((state.now+elapsed)/99)):0
     oval(x,y,13,4,'#101b2999')
-    sprite({job,color,skin,hair,race:a.id==='cael'?1:0,facing:a.facing,stride:step},x,y-Math.abs(step),1.35)
+    sprite({job,color,skin,hair,race:a.id==='cael'?1:0,facing:a.facing},x,y,1.35,false,pose)
     title(x,y-36,a.name,a.id==='cael'?'#ffdf98':'#e9ebdc')
     if(a.id==='cael'&&!state.walkers.quest.complete)title(x,y-49,state.walkers.quest.ready?'◆':'◇','#ffd667')
    }}

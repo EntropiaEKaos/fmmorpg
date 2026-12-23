@@ -74,6 +74,7 @@ let choice={job:0,race:0,skin:0,hair:1,color:0},p,state,keys={},cmd={},token=loc
 function sprite(a,x,y,z,seated=false,pose=null){
  let accent=rules.colors[a.color],skin=rules.skin[a.skin],hair=rules.hair[a.hair]
  const step=seated?null:pose?walkMotion.gait(pose.phase,pose.energy):a.stride?walkMotion.gait(a.stride>0?.25:.75,.65):null
+ const view=seated?'front':pose?.view??'front',rear=view==='back'||view==='back-quarter',profile=view==='profile',quarter=view.endsWith('-quarter')
  c.save();c.translate(x,y-(step?.bob||0)*z);c.scale((pose?.side??(a.facing!=null&&Math.cos(a.facing)<0?-1:1))*z,z)
  if(a.bag?.[18])accent='#9a60dc'
  if(a.dye!=null)accent=rules.colors[a.dye]
@@ -82,7 +83,7 @@ function sprite(a,x,y,z,seated=false,pose=null){
   const tint=rules.colors[a.familiar]
   oval(-16,-4,5,4,tint);box(-20,-10,2,4,tint);box(-15,-10,2,4,tint);box(-16,-6,1,1,'white')
  }
- if(a.grade&&!a.cloakOff)paintCloak(a,seated,pose)
+ if(a.grade&&!a.cloakOff&&!rear)paintCloak(a,seated,pose)
  let pal={k:'#0b1224',a:accent,s:skin,g:tint(a,'g')||'#ffc562',l:'#fff0ab',h:hair,b:'#344061',w:'#f4fbff',v:'#93b5d6',d:'#18233f'}
  function art(rows,x,y,feet=false){rows.forEach((line,j)=>[...line].forEach((ch,i)=>{
   if(!pal[ch])return
@@ -95,12 +96,20 @@ function sprite(a,x,y,z,seated=false,pose=null){
  }))}
  // Perfil de três quartos e nuca desenhada à mão, na mesma paleta do herói.
  const frontHead=['     kkkkkkk','   kkhhhhhhhkk','  khhhllhhhhhhk','  khhhhhhhhhhhk',' khhhhhhsshhhhhkk',' khhhssssssshhhk',' khhskkssskkshhk','  khswkssswkshk','  khssssssssshk','  kkhssssssshkk']
- const profileHead=['     kkkkkkk','   kkhhhhhhhkk','  khhhllhhhhhhk','  khhhhhhhhhhhk',' khhhhhhhhsshhkk',' khhhhhhhssssshk',' khhhhhshsskkskk','  khhhsshssswssk','  khhhhhssssssk','   kkhhssssskk']
- const backHead=['     kkkkkkk','   kkhhhhhhhkk','  khhllhhhhhhhk','  khhhhhhhhhhhk',' khhlhhhhhhhhhhk',' khhhhhhhhhhhhhk',' khhhhhhhhhhhhhk','  khhhhhhhhhhhk','  khhhkhkhhhhhk','   kkhhssshkk']
- const head=pose?.view==='back'&&!seated?backHead:pose?.view==='profile'&&!seated?profileHead:frontHead
- art([...head,'  kggkaaaaakggk',' kgllgkgggkgllgk','kvvvvgkalakgvvvvk','kbbbkavvgvvakbbbk',' kddkaavvvaakddk',' kggkggglgggkggk',' ksskdddgdddkssk',' kkkkvvvkvvvkkkk',' kabkbbbkbbbkbak','kadkgggkkkgggkdak','kakkdddkkkdddkkak','kkkbbbbkkkbbbbkkk','  kkkkk   kkkkk'], -8,-23,true)
- if(pose?.view==='back'&&!seated){
-  art([' kkkkkkkkk',' kvvaaaavk',' kvaaavavk',' kvvaaavvk','  kgggggk'],-5,-12)
+ // A silhueta do nariz aponta para +x local. Espelhar o perfil troca
+ // esquerda/direita; não se reaproveita um rosto frontal para andar de lado.
+ const profileHead=['     kkkkkkk','   kkhhhhhhhkk','  khhhllhhhhhhk','  khhhhhhhhhhhk',' khhhhhhhhhsshhk',' khhhhhhhsssssk',' khhhhhskhsskskk','  khhhssksswsssk','  khhhhhssssssskk','   kkhhssssskkk']
+ const frontQuarter=['     kkkkkkk','   kkhhhhhhhkk','  khhhllhhhhhhk','  khhhhhhhhhhhk',' khhhhhhhsshhhhk',' khhhsssssssshhk',' khhhskksskkssk','  khhswssswsssk','  khhsssssssssk','   kkhssssskkk']
+ const backHead=['     kkkkkkk','   kkhhhhhhhkk','  khhllhhhhhhhk','  khhhhhhhhhhhk',' khhlhhhhhhhhhhk',' khhhhhhhhhhhhhk',' khhhhhhhhhhhhhk','  khhhhhhhhhhhk','  khhdhdhhhhhhk','   kkhhssshkk']
+ const backQuarter=['     kkkkkkk','   kkhhhhhhhkk','  khhllhhhhhhhk','  khhhhhhhhhhhk',' khhlhhhhhhhhhhk',' khhhhhhhhhhhshk',' khhhhhhhhhhhssk','  khhhhhhhhhhsk','  khhdhdhhhhhhk','   kkhhssshkk']
+ const head=view==='back'?backHead:view==='back-quarter'?backQuarter:view==='front-quarter'?frontQuarter:profile?profileHead:frontHead
+ const lower=['  kggkaaaaakggk',' kgllgkgggkgllgk','kvvvvgkalakgvvvvk','kbbbkavvgvvakbbbk',' kddkaavvvaakddk',' kggkggglgggkggk',' ksskdddgdddkssk',' kkkkvvvkvvvkkkk',' kabkbbbkbbbkbak','kadkgggkkkgggkdak','kakkdddkkkdddkkak','kkkbbbbkkkbbbbkkk','  kkkkk   kkkkk']
+ art([...head,...lower],-8,-23,true)
+ if(rear){
+  // Placa dorsal com costura central e rebites, sem peitoral frontal.
+  art([' kkkkkkkkk',' kvvaaaavk',' kvaaavavk',' kvvavavvk',' kvvaaaavk','  kgggggk'],-5,-12)
+ }else if(profile||quarter){
+  art(['  kgggk',' kvvaak',' kvaaak',' kgggak','  kkkk'], -2,-12)
  }
  if(seated){
  // Three-quarter profile and a bent arm on the near side of the saddle.
@@ -109,8 +118,8 @@ function sprite(a,x,y,z,seated=false,pose=null){
  }
  if(a.race){art(['ksk',' kssk','  kgk'],-10,-18);art(['  ksk',' kssk',' kgk'],6,-18)}
  if([1,5,6].includes(a.job))art(['      kk','    kkagk','   kaaaak','  kaagaaak',' kaggkggaak','kagk   kggak'],-6,-26)
- if(a.job===3)art(['kaaaaaaaaak',' kdaaaaadk'],-5,-15)
- if(a.job===0||a.job===4)art(['   kgggk','  kglllgk',' kgvaaavgk',' kgvaaavgk','  kgvavkg','   kgggk','     g'],-12,-12)
+ if(a.job===3&&!rear)art(['kaaaaaaaaak',' kdaaaaadk'],-5,-15)
+ if(a.job===0||a.job===4)art(rear?['   kgggk','  kgvvvgk',' kgvdddvgk',' kgvdgdvgk','  kgdvdgk','   kgggk','     g']:['   kgggk','  kglllgk',' kgvaaavgk',' kgvaaavgk','  kgvavkg','   kgggk','     g'],-12,-12)
  if(!a.worn?.[0]&&a.job===2)art(['   g','  gw',' gw','gw','gw','gw','gw',' gw','  gw','   g'],-11,-15)
  if(!a.worn?.[0]&&[1,5,4,6,7].includes(a.job))art(['   g','  gag',' gaway'.replace('y','g'),'  gag',' ggggg','   g','   g','   g','   g','   g','   g','   g','   g','   g','   g','   g','   g','   g','   g'],6,-20)
  else if(!a.worn?.[0]&&a.job!==2)art(['   w','  wv','  wv','  wv','  wv','  wv','  wv','gglgg','  g'],6,a.job===3?-13:-15)
@@ -121,7 +130,7 @@ function sprite(a,x,y,z,seated=false,pose=null){
  else if([1,4,5].includes(a.job))oval(9,-18,2,2,f)
  else box(9,-17,1,8,f)
  }
- if(a.bag?.[13]||a.bag?.[19])oval(0,-10,1,1,a.bag[19]?gold:'#40ffdf')
+ if(!rear&&(a.bag?.[13]||a.bag?.[19]))oval(0,-10,1,1,a.bag[19]?gold:'#40ffdf')
  if(a.bag?.[12])for(let i of [-1,1])box(i*6-1,-12,4,2,gold)
  if(a.job===7){
  art(['w    g    w','vw  glg  wv',' vgggwgggv','  bbbgbbb','    wew'.replace('e','l')],-5,-25)
@@ -129,11 +138,12 @@ function sprite(a,x,y,z,seated=false,pose=null){
  art(['  wv',' wv','www',' v','v'],7,-21)
  }
  if(a.job===6){
- art(['  g       g','  ag     ga','  kagaaagak',' kaaaaaaaaak','kaddwwwwwddak','kadvwwwwwvdak','kadvkkwkkvdak','kadwkawakwdak','kadwwwkwwwdak',' kadwkwkwdak','  kdwwwwwdk','   kdaaadk'],-6,-26)
+ art(rear?['  g       g','  ag     ga','  kagaaagak',' kaaaaaaaaak','kaddaaaaaddak','kadadaaadadak','kadadaaadadak','kadadddddadak','kadaddaddadak',' kadaaaadak','  kdaaaadk','   kdaaadk']:profile?['  g       g','  ag     ga','  kagaaagak',' kaaaaaaaaak','kaddddwwwddak','kaddddwwwvdak','kadddkwwkvdak','kadddwwawwdak','kadddwwwwvdak',' kadwwwwvdak','  kdwwwwdk','   kdaaadk']:['  g       g','  ag     ga','  kagaaagak',' kaaaaaaaaak','kaddwwwwwddak','kadvwwwwwvdak','kadvkkwkkvdak','kadwkawakwdak','kadwwwkwwwdak',' kadwkwkwdak','  kdwwwwwdk','   kdaaadk'],-6,-26)
  glow(9,-18,6,'#41ffb4aa')
  }
  if(a.job>=8)atlasHero(a,art,accent)
  adorn(a,pose,step)
+ if(rear&&a.grade&&!a.cloakOff)paintCloak(a,seated,pose)
  c.restore()
 }
 function landscape(){
@@ -693,7 +703,7 @@ function draw(frameMs){
  areaEffects(now);drawCrypt(now);drawFarolFocus(now);drawAdventure(now);drawSurveyBeacons(now)
  if(pointerMark&&now-pointerMark.time<750)marker(...project(pointerMark.x,pointerMark.y),now,gold)
  let list=[]
- for(let a of [...(state.siege?[]:seaRoom()?seaObjects(now):rules.isCapital(p.room)?capitalObjects():p.room>=15?pillars:p.room>=6?wildObjects():p.room>=3?townObjects():p.room?pillars:scenery),...atlasObjects(),...mountainObjects(now),...villageObjects(),...crossingObjects(),...seaPorts(now),...supplyPosts(),...walkingNPCs(),...caravanObjects(frameTime),...palObjects(now),...primerObjects(now),...nestObjects(now),...festObjects(),...legionObjects(now),...workObjects(now),...oddObjects(now),...tieObjects(now),...feudObjects(now),...fateObjects(now),...bellaObjects(now),...state.nodes,...state.mobs,...state.players,...(state.story.guide?[{...state.story.guide,paint:drawStoryGuide,service:true}]:[])]){
+ for(let a of [...(state.siege?[]:seaRoom()?seaObjects(now):rules.isCapital(p.room)?capitalObjects():p.room>=15?pillars:p.room>=6?wildObjects():p.room>=3?townObjects():p.room?pillars:scenery),...atlasObjects(),...mountainObjects(now),...villageObjects(),...crossingObjects(),...seaPorts(now),...supplyPosts(),...walkingNPCs(frameTime),...caravanObjects(frameTime),...palObjects(now),...primerObjects(now),...nestObjects(now),...festObjects(),...legionObjects(now),...workObjects(now),...oddObjects(now),...tieObjects(now),...feudObjects(now),...fateObjects(now),...bellaObjects(now),...state.nodes,...state.mobs,...state.players,...(state.story.guide?[{...state.story.guide,paint:drawStoryGuide,service:true}]:[])]){
  let [x,y]=riderProjection(a.x,a.y,a)
  const m=a.wide||0
  if(x+ox<-80-m||x+ox>w+80+m||y+oy<-30-(a.low||0)||y+oy>h+115+m)continue

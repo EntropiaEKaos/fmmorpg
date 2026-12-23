@@ -196,22 +196,52 @@ const landScene=(()=>{
   escriba(d,k){robe(d,['#5a3a6a','#3a5a7a','#7a4a3a'][k],'#e0c070');face(d,'#e8bc94');d.p([[-9,-24],[0,-34],[9,-24],[8,-15],[5,-24],[-5,-24],[-8,-15]],['#5a3a6a','#3a5a7a','#7a4a3a'][k]);d.p([[5,-15],[17,-17],[17,-5],[5,-3]],'#fff4dc');d.b(8,-13,6,1,'#7a6a5a');d.b(8,-10,6,1,'#7a6a5a');d.l(5,-14,3,-26,1,'#fff')},
   confeiteiro(d,k){robe(d,'#fff8f4',['#ff8ab0','#8ad0f0','#f0d06a'][k]);face(d,'#e8b48c');for(const x of [-5,0,5])d.o(x,-33,5,5,'#ffffff');d.b(-6,-31,13,6,'#ffffff');d.b(-7,-26,15,2,'#ff8ab0');d.o(11,-9,5,3,'#c08040');d.o(11,-12,3,3,'#fff4f4')},
   aereo(d,k){for(const q of [-1,1])d.p([[q*5,-18],[q*21,-31],[q*22,-14],[q*14,-6],[q*6,-9]],'#f4f8ff'),d.l(q*9,-17,q*19,-23,1,'#a8b8d8');robe(d,['#8aa0d0','#d0b070','#a08ac0'][k],'#fff4d0');face(d,'#f0d0b0');for(let j=0;j<4;j++)d.l(-1,-27,-7+j*5,-35-j%2*2,3,'#f0d070',1)},
-  anao(d,k){d.b(-7,-5,5,5,'#4a3a3a');d.b(3,-5,5,5,'#4a3a3a');d.p([[-11,-17],[11,-17],[10,-4],[-10,-4]],['#7a3a34','#4a5a6a','#6a5a3a'][k]);d.b(-10,-9,21,3,'#d0a040');d.o(0,-20,7,6,'#d89a74');for(let j=0;j<5;j++)d.l(-6+j*3,-17,-5+j*2.6,-6-j%2,4,['#d06a34','#e8e0d0','#4a3430'][k],2);d.o(0,-24,8,4,'#6a7480');for(const q of [-1,1])d.l(q*7,-25,q*12,-32,3,'#f0e4c8',1);eyes(d,-20);d.l(13,-23,13,-2,3,'#8a5c3c');d.b(8,-28,11,7,'#8a949c')},
+  anao(d,k){feet(d,'#4a3a3a');d.p([[-11,-17],[11,-17],[10,-4],[-10,-4]],['#7a3a34','#4a5a6a','#6a5a3a'][k]);d.b(-10,-9,21,3,'#d0a040');d.o(0,-20,7,6,'#d89a74');for(let j=0;j<5;j++)d.l(-6+j*3,-17,-5+j*2.6,-6-j%2,4,['#d06a34','#e8e0d0','#4a3430'][k],2);d.o(0,-24,8,4,'#6a7480');for(const q of [-1,1])d.l(q*7,-25,q*12,-32,3,'#f0e4c8',1);eyes(d,-20);d.l(13,-23,13,-2,3,'#8a5c3c');d.b(8,-28,11,7,'#8a949c')},
   marinho(d,k){for(const q of [-1,1])d.o(q*4+q*2,-1,5,2,'#3a9a9a');robe(d,['#3a6a9a','#a04a7a','#3a8a7a'][k],'#f0d8a0');face(d,'#5ac0b8');for(const q of [-1,1])d.p([[q*6,-24],[q*15,-29],[q*13,-20],[q*7,-18]],'#f08a7a');for(let j=0;j<4;j++)d.p([[-5+j*3,-27],[-3+j*3,-35-j%2*3],[0+j*3,-27]],'#f08a7a');d.l(12,-31,12,0,2,'#e0c060');[-3,0,3].forEach(x=>d.l(12+x,-37,12+x,-31,1,'#e0c060'))},
   silvano(d,k){robe(d,['#5a8a3c','#8a6a34','#4a7a6a'][k],'#c8e07a');face(d,'#a07a50');for(let j=0;j<7;j++)d.o(-7+j*2.4,-28-(j%2)*2,3,3,['#6ab04c','#e0883a','#5ac09a'][k]);for(const q of [-1,1])d.l(q*4,-29,q*9,-39,2,'#7a5a3c',1),d.l(q*7,-34,q*12,-35,1,'#7a5a3c');d.l(11,-28,11,0,2,'#7a5a3c');d.o(11,-29,3,3,'#c8ff8a')}
  }
- const eyes=(d,y=-21)=>{for(const q of [-1,1])d.b(q*3-1,y,2,3,'#201828'),d.b(q*3-1,y,1,1,'#fff')}
- const robe=(d,f,trim)=>{for(const q of [-1,1])d.b(q*4-2,-4,5,4,'#4a3434');d.p([[-7,-16],[7,-16],[10,-3],[-10,-3]],f);d.b(-9,-5,19,2,trim);d.b(-1,-15,3,11,trim);for(const q of [-1,1])d.l(q*7,-15,q*11,-8,4,f,4),d.o(q*11,-7,2,2,'#e8b890')}
- const face=(d,skin)=>{d.o(0,-21,7,7,skin);eyes(d)}
- const folkCache=new Map()
- function person(kind,k){
-  const key=kind+k%3
-  if(!folkCache.has(key)){const d=brush(52,52,6);folk[kind](d,k%3);folkCache.set(key,finish(d,2))}
+ // A direção e a fase são parte da chave do sprite regional. As roupas e
+ // acessórios continuam a ser desenhados pelas artes específicas de cada povo.
+ let folkPose=null
+ const eyes=(d,y=-21)=>{
+  if(folkPose?.back)return
+  const qs=folkPose?.view==='profile'?[1]:[-1,1]
+  for(const q of qs)d.b(q*3-1,y,2,3,'#201828'),d.b(q*3-1,y,1,1,'#fff')
+ }
+ const feet=(d,f)=>{
+  const steps=folkPose?.moving?walkMotion.gait(folkPose.phase,1).legs:null
+  for(const [i,q] of [-1,1].entries()){
+   const leg=steps?.[i],x=q*4-2+Math.round((leg?.swing||0)*Math.abs(Math.cos(folkPose?.facing??0))),y=-4+Math.round((leg?.swing||0)*Math.sin(folkPose?.facing??0)*.65)-(leg?.lift||0)
+   d.b(x,y,5,4,f)
+  }
+ }
+ const robe=(d,f,trim)=>{feet(d,'#4a3434');d.p([[-7,-16],[7,-16],[10,-3],[-10,-3]],f);d.b(-9,-5,19,2,trim);if(folkPose?.back)d.b(0,-15,1,10,dark(f,.25));else d.b(-1,-15,3,11,trim);for(const q of [-1,1])d.l(q*7,-15,q*11,-8,4,f,4),d.o(q*11,-7,2,2,'#e8b890')}
+ const face=(d,skin)=>{
+  if(folkPose?.back){d.o(0,-21,7,7,dark(skin,.38));d.b(-3,-16,6,2,skin);return}
+  d.o(0,-21,7,7,skin)
+  if(folkPose?.view==='profile')d.b(5,-21,4,3,skin)
+  eyes(d)
+ }
+ const folkCache=new Map(),pedestrians=walkMotion.local()
+ function person(kind,k,pose=null){
+  const phase=pose?.moving?Math.floor(pose.phase*4)/4:0
+  const key=kind+':'+k%3+':'+(pose?pose.sector+':'+phase+':'+!!pose.moving:'idle')
+  if(!folkCache.has(key)){
+   const d=brush(52,52,6);folkPose=pose?{...pose,phase}:null
+   try{folk[kind](d,k%3,folkPose);folkCache.set(key,finish(d,2))}finally{folkPose=null}
+  }
   return folkCache.get(key)
+ }
+ function walkPerson(kind,k,wx,wy,x,y,t,key,scale=1,heading=Math.PI/2){
+  const pose=pedestrians.get(p.room+':'+key,wx,wy,t,heading)
+  c.save();c.translate(x,y);c.scale(pose.side,1)
+  paint(person(kind,k,pose),0,0,6,scale)
+  c.restore()
+  return pose
  }
  const paint=(image,x,y,foot,scale=1)=>{
   const w=image.width*scale,h=image.height*scale
   c.drawImage(image,Math.round(x-w/2),Math.round(y-h+foot*scale),w,h)
  }
- return {tile,prop,props,home,homes,person,folk,paint,random,wear:{robe,face,eyes},door,pane}
+ return {tile,prop,props,home,homes,person,walkPerson,folk,paint,random,wear:{robe,face,eyes,feet},door,pane}
 })()

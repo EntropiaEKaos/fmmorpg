@@ -137,3 +137,12 @@
 @media(max-width:535px){#fateButton{right:156px;bottom:222px;width:44px;height:44px}.fateGrid{grid-template-columns:1fr}}
 /* Keep the new combat row visible when the mobile taming and location notices appear. */
 @media(max-width:535px){#tameButton{bottom:282px}#toast{bottom:340px;max-width:80vw}}
+/* Pedras. */
+#popup .geoCard canvas{width:44px;height:44px}#popup .geoCost canvas{width:22px;height:22px}#popup .geoLast canvas{width:24px;height:24px}#popup .geoSlots canvas{width:40px;height:40px}#popup .geoAge input{width:18px;height:18px;min-height:0;display:inline-block;vertical-align:middle;margin:0 6px 0 0}
+#orbChip{position:absolute;left:388px;top:127px;z-index:3;display:flex;align-items:center;gap:6px;padding:4px 10px 4px 6px;border:1px solid #a78a52;border-radius:20px;background:#101824e8;color:#fff6dc;font:bold 13px Arial;font-variant-numeric:tabular-nums}#orbChip[hidden]{display:none}
+.geoGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.geoCard{display:flex;flex-direction:column;align-items:center;gap:5px;padding:9px 5px;border:1px solid #ffffff20;border-radius:8px;background:#0a151ecc}.geoCard em{font-style:normal;color:#ffe9b0}.geoCard button{width:100%;padding:5px 2px;font-size:12px}
+#popup .geoPick{width:100%;min-height:40px;margin:6px 0 10px;padding:7px 10px;background:#0a151e;border:1px solid #a78a52;border-radius:6px;color:#fff6dc;font:14px Arial}
+.geoAge{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px;border:1px solid #a78a5266;border-radius:9px;text-align:center}.geoAge strong{font:bold 24px Georgia;color:#ffe9b0}.geoAge>b{font-size:20px}.geoAge progress{width:80%;height:10px;accent-color:#ffb03a}.geoAge label{font-size:13px}.geoAge button{min-width:150px}
+.geoCost{display:inline-flex;flex-wrap:wrap;gap:9px;align-items:center;margin-top:4px}.geoCost span{display:inline-flex;align-items:center;gap:3px}.geoCost .short b{color:#ff9a8a}
+.geoSlots{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:10px 0}#popup .geoSlots button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 2px}.geoLast{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin:9px 0}
+@media(max-width:535px){.geoGrid{grid-template-columns:repeat(2,1fr)}#orbChip{left:172px;top:158px}}

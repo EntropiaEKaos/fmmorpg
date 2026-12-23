@@ -72,7 +72,7 @@ for(let slot=0;slot<6;slot++){
  drop(player,0,slot);let item=player.pack.at(-1);item.set=1
  f.act(player,{op:'equip',id:item.id})
  for(let i=0;i<16;i++)f.act(player,{op:'refine',id:item.id})
- assert.equal(item.plus,15)
+ assert.equal(item.plus,9)
 }
 assert.equal(rules.loadout(player).sets[1],6)
 f.act(player,{op:'war',id:'Sol'})

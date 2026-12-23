@@ -20,7 +20,7 @@ rules.loadout=(p,alternative)=>{
  if(!i)weapon=piece.kind
  sets[piece.set]++
  let key=[0,2,1,0,1,2][i]
- v[key]+=(1+piece.rank+piece.plus)*(key?3:1)
+ v[key]+=(1+piece.rank+(rules.geo?.weight(piece.plus)??piece.plus))*(key?3:1)
  v[piece.affix]+=piece.roll
  if(piece.charm!=null)v[piece.charm]+=piece.charm?15:5
  for(const rune of piece.sockets)v[rune]+=rune?9:3
@@ -34,8 +34,8 @@ rules.loadout=(p,alternative)=>{
 }
 const baseStats=rules.stats,baseSkill=rules.skill
 rules.stats=function(p){
- const s=baseStats.call(this,p),{v,weapon}=this.loadout(p)
- s.atk+=v[0];s.hp+=v[1];s.mp+=v[2]
+ const s=baseStats.call(this,p),{v,weapon,equipped}=this.loadout(p)
+ s.atk+=v[0];s.hp+=v[1];s.mp+=v[2];rules.geo?.fold(s,equipped)
  if(p.worn?.[0])s.range=[63,57,195,0,164][weapon]
  return s
 }

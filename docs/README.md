@@ -23,6 +23,7 @@
 | [Casa, bairro e guarda-roupa](CASA-E-VISUAL.md) | Móveis, vizinhos, mutirão, aparências e tintas | 1 |
 | [Mundo vivo](MUNDO-VIVO.md) | Estações, General Cinzento e obras do reino | 1 |
 | [Ofícios e mistérios](OFICIOS-E-MISTERIOS.md) | Seis ofícios que dependem uns dos outros, Praça e enigmas | 1 |
+| [Pedras](PEDRAS.md) | Geodos, refino com risco, misturas e orbe de força | 1 |
 | [Destino](DESTINO.md) | Luz ou Sombra e mapa das estrelas | 1 e 40 |
 | [Disputas](DISPUTAS.md) | Guerra pelo mapa, baú na arena e bonecos de treino | 10 |
 | [Laços](LACOS.md) | Casamento, irmandade, carona, corrida, gestos e correio | 1 |
@@ -46,6 +47,7 @@ Estes arquivos saem do próprio código do jogo. Não edite à mão: mude os dad
 | --- | --- |
 | `node terras-codice.mjs` | TERRAS-DO-SUL.md |
 | `node isles-codice.mjs` | ARQUIPELAGO.md, IMPERIO-DE-JADE.md, TERRA-PARTIDA.md, SUBMUNDO.md, PROFUNDEZAS.md e CEU-DE-ELDOR.md |
+| `node geodes-codice.mjs` | PEDRAS.md |
 | `node destiny-codice.mjs` | DESTINO.md |
 | `node feud-codice.mjs` | DISPUTAS.md |
 | `node ties-codice.mjs` | LACOS.md |

@@ -4,6 +4,20 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
+## 23/12/2026 · Pedras
+
+**Cada monstro pode deixar uma pedra, e cada pedra é uma escolha.**
+
+![Armas refinadas, geodos e refino](imagens/pedras.jpg)
+
+- **Geodos** de oito tipos caem de qualquer monstro. Três iguais viram um melhor.
+- **Refino até +18.** Até +9 continua certo. De +10 em diante pode falhar e descer um nível, mas a peça nunca quebra, e cada falha aumenta a próxima chance. Peças antigas mantêm o nível.
+- **Armas brilham** a partir de +10, e a cor mostra até onde você foi.
+- **Misturas**: um bônus em cada peça. Seis receitas estão perdidas, e o jogo só diz o quanto você chegou perto.
+- **Orbe de força**: esmague uma pedra e bata mais forte por 5 minutos.
+
+Números em [Pedras](PEDRAS.md).
+
 ## 23/12/2026 · Guia de classes na criação
 
 - As 12 classes exibem uma explicação do papel, estilo de combate e perfil de jogador no cartão selecionado. No PC, passar o mouse ou navegar com o teclado também abre um tooltip; no celular, tocar em uma classe atualiza o guia persistente abaixo da galeria. Nenhuma habilidade ou atributo foi alterado.

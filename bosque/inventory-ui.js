@@ -120,6 +120,7 @@ function kitTile(parent,o,i,{equipped=false,interactive=false}={}){
  }
  return button
 }
+const geoShortcut=id=>{const b=document.createElement('button');b.type='button';b.textContent='Refinar com geodos';b.onclick=()=>{geoTab=1;geoPiece=id;panel(32)};return b}
 function selectKit(id){
  selected=id
  if(!bagWindow.hidden)syncBag(true)
@@ -152,6 +153,7 @@ function renderEquipped(parent,{workshop=false}={}){
  kitNode(parent,'p',active.some(n=>n)?'Conjuntos: '+active.map((n,i)=>n?rules.sets[i]+' '+n+'/6':'').filter(Boolean).join(' · '):'Nenhuma peça de conjunto equipada.','kit-hint')
  const buttons=kitNode(parent,'div','','kit-actions')
  kitButton(buttons,'Abrir bolsa [F2]',()=>showBag(true))
+ kitButton(buttons,'◆ Pedras',()=>{geoTab=0;panel(32)})
  if(!workshop){
   kitButton(buttons,'Atributos e talentos',()=>panel(1,true))
   kitButton(buttons,'Forja de conjuntos',()=>panel(9))
@@ -162,7 +164,7 @@ function renderEquipped(parent,{workshop=false}={}){
   kitNode(detail,'p',pieceName(item)+(item.plus?' +'+item.plus:'')+' · '+rules.rarity[item.rank])
   const equip=kitButton(detail,p.worn.includes(item.id)?'Desequipar':'Equipar',()=>invoke('equip',0,item.id));equip.dataset.kitEquip=''
   if(workshop){
-   detail.append(control('Refinar · '+((item.plus+1)*5)+' ouro + 1 minério','refine',0,item.id),control('Reciclar','recycle',0,item.id))
+   detail.append(item.plus>=9?geoShortcut(item.id):control('Refinar · '+((item.plus+1)*5)+' ouro + 1 minério','refine',0,item.id),control('Reciclar','recycle',0,item.id))
    kitNode(detail,'p','Substituir encanto · 3 essências')
    rules.affixes.forEach((v,i)=>detail.append(control(v,'enchant',i,item.id)))
    kitNode(detail,'p','Gravar runa permanente · consome 1 carga')

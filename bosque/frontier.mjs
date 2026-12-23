@@ -138,7 +138,8 @@ export function frontier(players,mobs,nodes,world,messages,stop,home,earn){
  p.pack.splice(p.pack.indexOf(o),1);p.bag[0]+=1+o.rank
  }else if(op==='refine'){
  const cost=5*(o.plus+1)
- if(o.plus>=15||p.gold<cost||!p.bag[0])return 'Confira o limite e os materiais.'
+ if(o.plus>=9)return 'De +10 em diante o refino usa geodos, no painel Pedras.'
+ if(p.gold<cost||!p.bag[0])return 'Confira o limite e os materiais.'
  p.gold-=cost;p.bag[0]--;o.plus++
  }else if(op==='enchant'&&[0,1,2].includes(i)){
  if(p.bag[2]<3)return 'Requer 3 essências.'

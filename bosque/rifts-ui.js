@@ -1,7 +1,11 @@
 // Fendas na tela: painel de graus, escolha de aliados e o desenho dos salões.
 // Dados em rifts.js. A arte de cada tema vem do salão correspondente das Profundezas.
 seaGates.fenda={name:'Fenda Sem Fundo',kind:'Caverna com graus · 1 a 5 heróis · até 12 minutos',text:'A corda desce e não acha o fim. Cada dia a fenda leva a um lugar diferente, e cada grau vencido abre o próximo.'}
-let riftGrade=0
+let riftGrade=0,coopMode=false
+function riftMode(){
+ const row=node(popup,'div',null,'palActions');row.setAttribute('role','group');row.setAttribute('aria-label','Modalidade da expedição')
+ for(const [active,label] of [[false,'Fenda por graus'],[true,'Prova cooperativa']]){const b=node(row,'button',label);b.type='button';b.className=active===coopMode?'on':'';b.setAttribute('aria-pressed',String(active===coopMode));b.onclick=()=>{coopMode=active;seaPanel();popup.scrollTop=0}}
+}
 function riftBlock(){
  const G=rules.rifts,open=G.open(p),t=state.now;riftGrade=Math.max(1,Math.min(open,riftGrade||open))
  const row=node(popup,'div',null,'palActions');row.setAttribute('role','group');row.setAttribute('aria-label','Grau')
@@ -10,6 +14,20 @@ function riftBlock(){
  node(popup,'p','Grau '+riftGrade+' · hoje: '+z.name+' · chefe '+rules.deep.giants[z.boss][0]+'. Prêmio: '+q.gold+' ouro, '+q.xp+' XP e uma peça.')
  for(const a of list)node(popup,'p',a.name+': '+a.text)
  if(riftGrade>G.best(p))node(popup,'p','Um grau novo sempre paga o prêmio inteiro.')
+}
+function coopBlock(){
+ const C=rules.coopExpedition,t=state.now,day=C.day(t),prize=C.prize,info=state.adventure,v=state.isle,
+  wins=v?.done?.concordia||0,claimed=C.rewarded({sea:v?.done},t),remaining=Math.max(0,C.next({sea:v?.done})-t),
+  count=info?.party?.length||0,leader=info?.leader===p.id
+ node(popup,'hr');node(popup,'h3',C.name,'story-title')
+ node(popup,'p','2 a 3 heróis reais · nível 8+ · 12 minutos · sem aliados contratados')
+ node(popup,'p','Hoje: '+day.theme.name+' · '+rules.deep.giants[day.theme.boss][0]+'.')
+ node(popup,'p',day.task.name+': '+day.task.text)
+ node(popup,'p',day.twist.name+': '+day.twist.text)
+ node(popup,'p','Primeira vitória do dia: '+prize.gold+' ouro, '+prize.xp+' XP e uma peça (se houver vaga). Vitórias: '+wins+'. '+(claimed?'Prêmio diário já recebido; você ainda pode ajudar amigos.':'Abates não dão espólio; completem a prova juntos.'))
+ if(remaining)node(popup,'p','Nova entrada em '+Math.ceil(remaining/1000)+' s.')
+ if(!p.squad||count<2)seaRow('Encontrar companheiros','Mural · escolha Prova da Concórdia para recrutar','Abrir mural',()=>panel(19))
+ seaRow('Iniciar Prova da Concórdia','Líder e 1–2 companheiros vivos, perto da entrada. Todos os 2–3 integrantes sincronizam os selos.','Entrar',()=>{send('expStart',{id:'concordia'});closePanel()},p.level<C.minLevel||!leader||count<2||count>3||remaining>0)
 }
 function allyBlock(){
  const A=rules.allies,team=A.hired(p);node(popup,'h3','Aliados','story-title');node(popup,'p','Complete o grupo com até dois. Eles entram quando há menos de '+A.team+' no time e pedem '+A.wage(p)+' moedas cada, por expedição.')
@@ -32,6 +50,12 @@ function allyBlock(){
    for(const q of r?.props||[])if(q.kind==='mineiro')list.push({x:q.x,y:q.y,service:true,paint:(u,v)=>{
     if(q.on){landScene.paint(landScene.person('mineira',1),u,v-(Math.sin(t/160)>0?3:0),6,1.2);title(u,v-54,'Obrigado!','#89ffbf');return}
     const {image,foot}=deepArt.rubble();oval(u,v,27,7,'#04030877');landScene.paint(image,u,v,foot);title(u,v-50,'Socorro!','#ffd86a');box(u-20,v-44,40,5,ink);box(u-19,v-43,38*q.k,3,'#89ffbf');c.strokeStyle='#ffd86a88';c.lineWidth=2;c.beginPath();c.ellipse(u,v,34,14,0,0,7);c.stroke()}})
+   for(const q of r?.props||[])if(q.kind==='concordia')list.push({x:q.x,y:q.y,service:true,paint:(u,v)=>{
+    const hue=q.on?'#89ffbf':'#ffd86a';oval(u,v,35,13,'#080711bc');glow(u,v,34,hue+'50')
+    c.strokeStyle=hue;c.lineWidth=3;c.beginPath();c.ellipse(u,v,30,11,0,0,Math.PI*2);c.stroke()
+    box(u-9,v-4,18,7,q.on?'#639f8f':'#85714c');box(u-20,v-38,40,5,ink);box(u-19,v-37,38*q.k,3,hue)
+    title(u,v-46,q.on?'Em sintonia':'Selo',hue)
+   }})
    return list
   },
   sky(w,h,t){if(inRift())landSky(w,h,t,zone());else sky(w,h,t)},

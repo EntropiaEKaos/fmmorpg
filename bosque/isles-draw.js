@@ -497,7 +497,9 @@ function seaPanel(){
  }
  const S=seaRealm(),T=seaText[S.key]
  if(q.type==='gate'){
-  const g=seaGates[q.id];node(popup,'b',g.name);node(popup,'p',g.kind);node(popup,'hr');node(popup,'p',g.text)
+  const g=seaGates[q.id];node(popup,'b',g.name)
+  if(q.id==='fenda'){riftMode();if(coopMode){coopBlock();if(v.last)node(popup,'p',v.last);return}}
+  node(popup,'p',g.kind);node(popup,'hr');node(popup,'p',g.text)
   if(q.id!=='torreceu')node(popup,'p','Cada grupo recebe a própria sala. O primeiro prêmio do dia vale integral; os seguintes, 35%. Vitórias: '+(v.done[q.id]||0)+'.')
   if(g.need&&!v.done[g.need[0]])node(popup,'p',g.need[1])
   if(q.id==='fenda')riftBlock()
@@ -580,7 +582,7 @@ function syncIsles(old,request){
    const bars=run.won?[]:run.pair||(run.boss?[run.boss]:[])
    if(!bars.length)node(seaHud,'b',run.name)
    for(const q of bars){node(seaHud,'b',q.label+(q.shield?' · protegido':''));const m=node(seaHud,'progress');m.max=q.max;m.value=q.h;m.className='boss';m.setAttribute('aria-label','Vida de '+q.label)}
-   node(seaHud,'span',run.text);const s=Math.max(0,Math.ceil((run.end-state.now)/1000));if(run.prize)node(seaHud,'span','+'+run.prize.gold+' ouro · +'+run.prize.xp+' XP'+(run.prize.first?' · 1 peça':''))
+   node(seaHud,'span',run.text);const s=Math.max(0,Math.ceil((run.end-state.now)/1000));if(run.prize)node(seaHud,'span',run.coop&&!run.prize.first?'Sem prêmio nesta prova (diário recebido ou participação insuficiente).':'+'+run.prize.gold+' ouro · +'+run.prize.xp+' XP'+((run.coop?run.prize.piece:run.prize.first)?' · 1 peça':''))
    const b=node(seaHud,'button',(run.won?'Sair':'Desistir')+' · '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0'));b.onclick=()=>send('expLeave')
   }
  }

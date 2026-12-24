@@ -58,7 +58,7 @@ O lugar troca todo dia e é diferente em graus vizinhos.
 
 ## Aliados
 
-São personagens do jogo que completam o grupo em **qualquer** masmorra ou raid dos reinos. Escolha até dois no painel da entrada. Eles entram enquanto o time tiver menos de 3, contam para o mínimo de heróis e pedem salário na entrada: 20 moedas mais 2 por nível do líder, cada um.
+São personagens do jogo que completam o grupo nas masmorras e raids dos reinos, exceto na Prova da Concórdia. Escolha até dois no painel da entrada. Eles entram enquanto o time tiver menos de 3, contam para o mínimo de heróis e pedem salário na entrada: 20 moedas mais 2 por nível do líder, cada um.
 
 | Aliado | Papel | Classe | Jeito |
 | --- | --- | --- | --- |
@@ -74,6 +74,10 @@ São personagens do jogo que completam o grupo em **qualquer** masmorra ou raid 
 - Cada vitória juntos aumenta o laço do líder com eles. Com 3, 8, 16, 30, 50 vitórias o laço sobe um ponto, e cada ponto dá +6% de força.
 - Eles não resolvem tarefas nem mecânicas de chefe por você, e a expedição acaba se todos os jogadores caírem.
 - Cada aliado aumenta a vida dos inimigos em 12%. Um jogador a mais aumenta em 60%.
+
+## Prova da Concórdia
+
+Veja [Expedições cooperativas](EXPEDICOES-COOPERATIVAS.md). Entrada compartilhada com a Fenda em Vila Candeia; apenas 2–3 heróis reais do grupo, sem aliados contratados.
 
 ## Para quem mexe no código
 

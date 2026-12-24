@@ -347,6 +347,7 @@ function act(p,k,extra,finished=false){
  else if(winLighthouse(p,a))saveHero(p)
  continue
  }
+ if(a.h<=0&&a.cooperative){clearMark(a);a.respawn=Infinity;continue}
  if(a.h<=0){clearMark(a);rules.creditKill(p,a,t);a.respawn=t+rules.respawn.base(a);p.kills++
  adventures.distribute(p,a);killBonus(p,t);pals.killed(p);wilds.killed(p,a,t);hunts.killed(p,a,t);strikes.killed(a,t);core.killed(p,a);bond.killed(p,a);omens.killed(p,a,t);stones.killed(p,a,t);kinship.killed(p,a,t);walks.killed(p,a);guildhall.killed(p,a)
  if(Number.isInteger(a.atlas)&&(a.elite||Math.random()<.12)){

@@ -28,6 +28,17 @@ const R=rules.rifts={top:TOP,themes,twists,limit:12*60000,
  foe:g=>({hp:Math.round(220*1.2**(g-1)),boss:Math.round(5200*1.23**(g-1)),power:Math.round(15+4.4*(g-1)),hit:Math.round(22+5*(g-1))}),
  prize:g=>({gold:70+36*(g-1),xp:Math.round(210*1.31**(g-1)),rank:Math.min(8,2+Math.floor(g/2))})
 }
+// Prova da Concórdia: um contrato por dia, sem depender de grau da Fenda.
+const coopTasks=[
+ {key:'selos',name:'Selos em sintonia',text:'Mantenham um herói diferente em cada selo por 3 segundos, ao mesmo tempo.'},
+ {key:'nucleos',name:'Núcleos instáveis',text:'Quebrem os três núcleos pulsantes; depois sincronizem os selos.'}
+]
+const C=rules.coopExpedition={
+ name:'Prova da Concórdia',minLevel:8,limit:12*60000,cooldown:5*60000,hold:3000,prize:{gold:180,xp:520,rank:4},
+ next:p=>Math.max(0,Number(p.sea?.concordiaNext)||0),
+ rewarded:(p,t)=>p.sea?.concordiaDay===Math.floor(t/DAY),
+ day(t){const n=Math.floor(t/DAY);return {theme:themes[n%themes.length],task:coopTasks[Math.floor(n/4)%coopTasks.length],twist:twists[n%twists.length]}}
+}
 // ---- Aliados. O nível é o do líder; o laço cresce com vitórias juntos.
 const list=[
  {key:'brasa',name:'Brasa',role:'escudo',job:0,race:0,skin:1,hair:3,color:1,text:'Vai na frente e chama a atenção dos inimigos.'},

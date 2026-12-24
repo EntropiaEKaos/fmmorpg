@@ -2,7 +2,8 @@ import './rules.js'
 const activities=Object.freeze({
  farol:{name:'Farol em modo Desafio',eligible:p=>p.lighthouse?.stage===4},
  veteran:{name:'Farol Veterano',eligible:p=>p.lighthouse?.stage===4&&!!p.farolRecord?.best&&Object.values(p.farolRecord.best).some(Number.isFinite)},
- crypt:{name:'Cripta das Raízes',eligible:p=>p.level>=3}
+ crypt:{name:'Cripta das Raízes',eligible:p=>p.level>=3},
+ concordia:{name:'Prova da Concórdia · Vila Candeia',eligible:p=>p.level>=8}
 })
 const roles=Object.freeze(['Qualquer papel','Vanguarda','Cura','Dano'])
 const POST=10*60_000,REQUEST=2*60_000,INVITE=60_000,READY=45_000

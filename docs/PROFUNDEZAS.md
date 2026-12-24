@@ -176,6 +176,7 @@ Um por vez, a cada 8 minutos, com até 4 de duração.
 | Expedição | Heróis | Ouro | XP | Entrada |
 | --- | --- | --- | --- | --- |
 | Fenda Sem Fundo | 1 a 5 | 70 | 210 | Vila Candeia |
+| Prova da Concórdia | 2 a 3 | 180 | 520 | Vila Candeia |
 
 ## Missões
 

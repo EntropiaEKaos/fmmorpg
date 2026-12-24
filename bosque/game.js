@@ -467,8 +467,8 @@ function panel(i,details=false,npc){
   rules.attributeCatalog.forEach(([name,info],i)=>{
    popup.innerHTML+='<div class=row><div>'+name+' · '+ranks[i]+'<small>'+info+'</small></div><button aria-label="Investir em '+name+'" '+(points&&ranks[i]<rules.attributeCap?'':'disabled')+' onclick="spendAttribute('+i+')">+</button></div>'
   })
-  if(p.job>=7){
-   const profile=rules.aimedSkill(p,state.adventure.signature).classMastery
+  {
+   const profile=rules.aimedSkill(p,state.adventure?.signature||rules.signature(p.job)).classMastery
    if(profile){
     const allowed=points>0&&profile.rank<rules.specializationMasteryCap
     popup.innerHTML+='<div class="row"><div>Maestria de Especialização · '+profile.rank+'/'+rules.specializationMasteryCap+'<small>'+rules.specializationMasteryText(profile)+' Cada ponto custa 1 ponto de atributo.</small></div><button aria-label="Investir em Maestria de Especialização" '+(allowed?'':'disabled')+' onclick="send(&quot;mastery&quot;)">+</button></div>'

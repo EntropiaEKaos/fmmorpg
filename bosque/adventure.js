@@ -66,10 +66,10 @@ function adventure(j=adventureTab){
  }
  }else if(j===3){
  node(popup,'p','Escolha um disparo, aponte e clique no chão. Esc ou botão direito cancela. Inimigos podem desviar durante a preparação.')
- const unique=info.signature
- const special=card('O · '+unique.name,classes[p.job][0]+' · '+rules.elementNames[unique.element]+' · '+(unique.shape?'Círculo':'Linha')+' · alcance '+unique.reach)
+ const unique=info.signature,preview=rules.aimedSkill(p,unique)
+ const special=card('O · '+unique.name,classes[p.job][0]+' · '+rules.elementNames[unique.element]+' · '+(unique.shape?'Círculo':'Linha')+' · alcance '+preview.reach)
  node(special,'small',spellTip(unique))
- const mastery=rules.aimedSkill(p,unique).classMastery
+ const mastery=preview.classMastery
  if(mastery)node(special,'p',rules.specializationMasteryText(mastery))
  btn(special,'Mirar',()=>beginAim(-1))
  info.spells.forEach((s,i)=>{
@@ -105,11 +105,12 @@ function adventure(j=adventureTab){
  for(const e of info.events)node(popup,'p','✦ Evento ativo · '+e)
 }
 function beginAim(i){
- const s=i===-1?state.adventure.signature:state.adventure.spells[i]
- if(!s||p.down||p.out)return
+ const raw=i===-1?state.adventure.signature:state.adventure.spells[i]
+ if(!raw||p.down||p.out)return
+ const s=rules.aimedSkill(p,raw)
  if(p.mp<s.cost)return tell('Mana insuficiente.')
  if(p.shotCD[s.id]>state.now)return tell('Magia em recarga.')
- closePanel();aim=rules.aimedSkill(p,s);world.style.cursor='crosshair'
+ closePanel();aim=s;world.style.cursor='crosshair'
  tell(s.name+' · '+(matchMedia('(pointer: coarse)').matches?'Toque no chão para disparar':'Clique para disparar'))
  syncTouchActions()
 }

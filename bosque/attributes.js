@@ -14,9 +14,26 @@ rules.attributeRanks=p=>rules.attributeCatalog.map((_,i)=>{
  const n=p.attributes?.[i]
  return Number.isInteger(n)?Math.min(rules.attributeCap,Math.max(0,n)):0
 })
-// This pilot has its own rank, but consumes the existing attribute budget.
+// A maestria da subclasse tem grau próprio, mas consome o orçamento de atributos.
 rules.specializationMasteryCap=10
-rules.canUseSpecializationMastery=p=>p.job>=7&&p.level>=2&&[0,1].includes(p.path)
+rules.canUseSpecializationMastery=p=>Number.isInteger(p.job)&&p.job>=0&&p.job<rules.classes.length&&p.level>=2&&[0,1].includes(p.path)
+// Sete classes veteranas: cada subclasse modifica apenas a sua assinatura (O).
+// Percentuais por grau, multiplicativos após atributos, selo e talentos.
+rules.specializationMasteryCatalog=[
+ [['Muralha de impacto','radius',2.5],['Quebra-escudos','damage',2]],
+ [['Fluxo oracular','cost',-2],['Erupção ardente','damage',2]],
+ [['Trilha do vento','cast',-2],['Olho de falcão','reach',1.5]],
+ [['Passo do eclipse','cast',-2],['Cadência letal','cd',-1]],
+ [['Luz abundante','cost',-2.5],['Veredito solar','damage',2]],
+ [['Véu do ocaso','radius',2],['Colheita sombria','damage',2]],
+ [['Ossário expansivo','radius',2],['Legião incansável','cd',-1]]
+]
+const masteryFields={
+ radius:['Raio',''],damage:['Dano',''],cost:['Mana',' PM'],
+ cast:['Conjuração',' ms'],reach:['Alcance',''],cd:['Recarga',' ms']
+}
+const masteryPercent=n=>(n<0?'−':'+')+Math.abs(n).toLocaleString('pt-BR')+'%'
+const masteryValue=(n,unit)=>unit===' ms'?(n/1000).toLocaleString('pt-BR',{maximumFractionDigits:3})+' s':n.toLocaleString('pt-BR')+unit
 rules.specializationMasteryRank=p=>rules.canUseSpecializationMastery(p)&&Number.isInteger(p.specializationMastery)?
  Math.min(rules.specializationMasteryCap,Math.max(0,p.specializationMastery)):0
 rules.attributePoints=p=>Math.max(0,2*(p.level-1)-rules.attributeRanks(p).reduce((sum,n)=>sum+n,0)-rules.specializationMasteryRank(p))
@@ -31,11 +48,20 @@ rules.investSpecializationMastery=p=>{
 rules.specializationMasteryEffect=(p,skill)=>{
  if(!rules.canUseSpecializationMastery(p)||!skill.signature||skill.id!=='class-'+p.job)return null
  const rank=rules.specializationMasteryRank(p)
+ const spec=rules.specializationMasteryCatalog[p.job]?.[p.path]
+ if(spec){
+  const [name,field,step]=spec,[label,unit]=masteryFields[field]
+  const from=skill[field],pct=step*rank
+  return {rank,path:p.path,modifier:true,name,field,step,label:field==='radius'&&!skill.shape?'Meia largura':label,unit,pct,from,value:Math.max(1,Math.round(from*(1+pct/100)))}
+ }
  if(p.job>=8)return {rank,custom:true,path:p.path}
  return p.path===0?{path:0,rank,markedPct:rank*2,markedDamage:Math.round(skill.damage*(1+rank*.02))}:
  {path:1,rank,echoRange:rank?48+rank*4:0,echoDamage:rank?Math.max(1,Math.round(skill.damage*.35)):0}
 }
-rules.specializationMasteryText=m=>!m?'':m.custom?'Maestria '+m.rank+' · '+(m.path?'−'+m.rank+'% de recarga da assinatura':'+'+m.rank*2+'% de dano da assinatura'):m.path===0?
+rules.specializationMasteryText=m=>!m?'':m.modifier?
+ m.name+' · Maestria '+m.rank+' · '+m.label+' '+masteryPercent(m.step)+' por grau (até '+masteryPercent(m.step*rules.specializationMasteryCap)+'). '+
+ (m.rank?'Atual: '+masteryPercent(m.pct)+' · '+masteryValue(m.from,m.unit)+' → '+masteryValue(m.value,m.unit)+'. ':'Grau 0: sem bônus. ')+
+ 'Apenas assinatura (O), em PvE e PvP com as reduções normais.':m.custom?'Maestria '+m.rank+' · '+(m.path?'−'+m.rank+'% de recarga da assinatura':'+'+m.rank*2+'% de dano da assinatura'):m.path===0?
  'Maestria '+m.rank+' · Alvo com marca de Raio ativa: +'+m.markedPct+'% ('+m.markedDamage+' de dano antes de mitigação e crítico). Só PvE.':
  m.rank?'Maestria '+m.rank+' · 1 salto para outro inimigo fora da linha, até '+m.echoRange+' de distância do primeiro alvo atingido: '+m.echoDamage+' de dano antes de mitigação. Sem crítico nem reação. Só PvE.':
  'Maestria 0 · O primeiro ponto libera um salto de alcance 52 e 35% do dano. Só PvE.'
@@ -164,6 +190,10 @@ rules.aimedSkill=(p,s,details=false)=>{
  if(details)skill.scaling.push({label,from,value:skill[key],unit:['cast','cd'].includes(key)?' ms':'',source:rules.disciplines[p.job][i]+' · '+Math.round((mult-1)*100)+'%'})
  }
  const mastery=rules.specializationMasteryEffect(p,skill)
+ if(mastery?.modifier&&mastery.rank){
+   skill[mastery.field]=mastery.value
+   if(details)skill.scaling.push({label:mastery.label,from:mastery.from,value:mastery.value,unit:mastery.unit,source:mastery.name+' · '+masteryPercent(mastery.pct)+' (Maestria '+mastery.rank+')'})
+ }
  if(mastery)skill.classMastery=mastery
  return skill
 }

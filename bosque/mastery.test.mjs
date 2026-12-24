@@ -22,11 +22,68 @@ assert.equal(arc.classMastery.markedDamage,Math.round(arc.damage*1.1))
 assert.equal(aim(breeze).classMastery.echoRange,56)
 assert.equal(aim(make(7,1,6,10)).classMastery.echoRange,88)
 assert.equal(aim(make(7,1)).classMastery.echoRange,0)
-assert.equal(aim(make(1,0,6,8),rules.signature(1)).classMastery,undefined)
+assert.equal(aim(make(1,0,6,8),rules.signature(1)).classMastery.rank,8)
 assert.equal(aim(lightning,{...signature,signature:false}).classMastery,undefined)
 assert.match(rules.investSpecializationMastery(make(7,-1)),/subclasse/)
 assert.match(rules.investSpecializationMastery(make(7,0,2,2)),/Sem pontos/)
 assert.match(rules.investSpecializationMastery(make(7,0,6,10)),/limite/)
+
+// The seven veteran classes have 14 named bonuses. Compare against the actual
+// profile before investment, not the nominal catalogue, including modifiers.
+const veteranRules=[
+ [['radius',2.5],['damage',2]],
+ [['cost',-2],['damage',2]],
+ [['cast',-2],['reach',1.5]],
+ [['cast',-2],['cd',-1]],
+ [['cost',-2.5],['damage',2]],
+ [['radius',2],['damage',2]],
+ [['radius',2],['cd',-1]]
+]
+const masteryNames=new Set()
+for(let job=0;job<7;job++)for(let path=0;path<2;path++){
+ const p={...make(job,path,30),race:1,attributes:[4,6,8,3,6,5],discipline:[1,0,1]}
+ const def=rules.signature(job)
+ const [field,step]=veteranRules[job][path]
+ const base=aim(p,def)
+ assert.equal(base.classMastery.rank,0)
+ assert.match(rules.specializationMasteryText(base.classMastery),/Grau 0/)
+ const points=rules.attributePoints(p)
+ for(let n=1;n<=10;n++){
+  assert.match(rules.investSpecializationMastery(p),/\+1/)
+  const upgraded=aim(p,def),m=upgraded.classMastery
+  assert.equal(m.rank,n)
+  assert.equal(m.field,field)
+  assert.equal(m.pct,n*step)
+  assert.equal(upgraded[field],Math.max(1,Math.round(base[field]*(1+n*step/100))))
+  assert.equal(upgraded[field],m.value)
+  assert.equal(m.from,base[field])
+  assert.equal(upgraded.scaling.at(-1).source.includes(m.name),true)
+  assert.match(rules.specializationMasteryText(m),/Apenas assinatura/)
+  assert.equal(rules.attributePoints(p),points-n)
+  for(const k of ['radius','damage','cost','cast','reach','cd'])if(k!==field)assert.equal(upgraded[k],base[k])
+  masteryNames.add(m.name)
+ }
+ assert.match(rules.investSpecializationMastery(p),/limite/)
+ assert.equal(aim(p,{...def,signature:false}).classMastery,undefined)
+ assert.equal(aim(p,{...def,id:'class-'+(job+1)}).classMastery,undefined)
+}
+assert.equal(masteryNames.size,14)
+// Preserve the other four classes' existing signature scaling.
+for(let job=8;job<12;job++)for(let path=0;path<2;path++){
+ const base=aim(make(job,path,12,0),rules.signature(job))
+ const mastered=aim(make(job,path,12,10),rules.signature(job))
+ assert.equal(mastered.classMastery.rank,10)
+ assert.equal(mastered.classMastery.custom,true)
+ assert.equal(mastered.damage,path===0?Math.round(base.damage*1.2):base.damage)
+ assert.equal(mastered.cd,path===1?Math.round(base.cd*.9):base.cd)
+}
+for(let job=0;job<12;job++){
+ assert.match(rules.investSpecializationMastery(make(job,-1)),/subclasse/)
+ assert.match(rules.investSpecializationMastery(make(job,0,1)),/subclasse/)
+ assert.equal(rules.specializationMasteryRank(make(job,0,20,99)),10)
+}
+assert.equal(rules.canUseSpecializationMastery(make(-1)),false)
+assert.equal(rules.canUseSpecializationMastery(make(12)),false)
 
 const dummy={tier:1,room:9}
 const roll=()=>.99
@@ -93,12 +150,14 @@ try{
  await boot()
  const f=(await sync(null,{create:{name:'Fulminante',race:0,skin:0,hair:0,color:0,job:7}})).token
  const v=(await sync(null,{create:{name:'Tecelao',race:0,skin:0,hair:0,color:0,job:7}})).token
+ const a=(await sync(null,{create:{name:'Veterano',race:0,skin:0,hair:0,color:0,job:0}})).token
+ const b=(await sync(null,{create:{name:'Oraculo',race:0,skin:0,hair:0,color:0,job:1}})).token
  assert.match((await invest(f)).note,/subclasse/)
  await stop()
 
  const db=new DatabaseSync(DB)
  const heroSet=db.prepare("UPDATE heroes SET data=json_set(data,'$.room',9,'$.x',-149,'$.gx',-149,'$.y',0,'$.gy',0,'$.level',12,'$.hp',5000,'$.mp',250,'$.path',?,'$.bag[14]',3) WHERE token=?")
- heroSet.run(0,f);heroSet.run(1,v)
+ heroSet.run(0,f);heroSet.run(1,v);heroSet.run(1,a);heroSet.run(0,b)
  const book=JSON.parse(db.prepare('SELECT data FROM realm WHERE id=1').get().data)
  for(const [id,x,y,room] of [['boneco',0,0,4],['direto',40,0,4],['salto',0,55,4],['longe',0,65,4],['outro-room',0,42,3]]){
   book.catalog.beast.push({id,name:id,x,y,room,rev:1,hp:1600,power:1,tier:1,boss:1,seconds:10,xp:0,gold:0,item:''})
@@ -137,8 +196,41 @@ try{
  assert.equal(hero(vHit).strikes.filter(a=>a[0]===40&&a[1]===0).length,1)
  assert.equal(mob(vHit,'salto').sigil,undefined)
 
+ // Request spoofed rank: server accepts one paid point, not the client value.
+ for(const token of [a,b]){
+  for(let n=1;n<=10;n++){
+   const d=await invest(token)
+   assert.equal(hero(d).specializationMastery,n)
+   assert.match(d.note,/\+1/)
+  }
+  const d=await invest(token)
+  assert.match(d.note,/limite/)
+  assert.equal(rules.attributePoints(hero(d)),12)
+ }
+ const aState=await sync(a),aProfile=aim(hero(aState),aState.adventure.signature)
+ assert.equal(aProfile.classMastery.name,'Quebra-escudos')
+ assert.equal(aProfile.damage,Math.round(aProfile.classMastery.from*1.2))
+ await sync(a,{shot:{id:aProfile.id,x:80,y:0,damage:99999}})
+ const aHit=await waitImpact(a)
+ const direct=aHit.players.find(p=>p.id===aHit.id).strikes.find(s=>s[0]===0&&s[1]===0)
+ assert.equal(direct[2],rules.resisted(aProfile.damage*(direct[4].combo?1.3:1),rules.defenses({name:'boneco',tier:1,room:9}),0),'o servidor calcula dano e mitigação, ignorando o valor do cliente')
+ const bState=await sync(b),bProfile=aim(hero(bState),bState.adventure.signature)
+ assert.equal(bProfile.classMastery.name,'Fluxo oracular')
+ assert.equal(bProfile.cost,Math.round(bProfile.classMastery.from*.8))
+ const bStart=await sync(b,{shot:{id:bProfile.id,x:1,y:0,cost:0}})
+ assert.equal(bStart.casting.end-bStart.casting.start,bProfile.cast)
+ let bShot
+ for(let n=0;n<35&&!bShot;n++){
+  await wait(35)
+  const d=await sync(b)
+  bShot=d.adventure.shots.find(s=>s.source===d.id)
+ }
+ assert.ok(bShot)
+ assert.equal(bShot.cost,bProfile.cost,'o servidor calcula custo da assinatura')
  await stop();await boot()
+ assert.equal(hero(await sync(a)).specializationMastery,10)
+ assert.equal(hero(await sync(b)).specializationMastery,10)
  assert.equal(hero(await sync(v)).specializationMastery,2)
  assert.equal(hero(await sync(f)).specializationMastery,5)
- console.log('Maestria: pontos, marca ativa/expirada, isolamento, PvP sem bônus, um salto, tooltip e reinício OK')
+ console.log('Maestria: 14 novas especializações, valores, pontos e persistência; marca e salto elétrico PvE preservados; assinatura real do Guardião e Arcanista validada')
 }finally{await stop();rmSync(temp,{recursive:true,force:true})}

@@ -1986,3 +1986,28 @@ As 216 relíquias ocupam um único espaço compartilhado. Trocar a relíquia alt
 | Aljava de Geada · Observatório Polar | Kit | 6 × Runa de gelo · 6 × Minério · 8 × Poção | 194 |
 
 <!-- alforje:fim -->
+
+## Maestrias de especialização para as doze classes
+
+A partir do nível 2, escolha uma subclasse em **Jornada → Treino**. Em **Personagem (B) → Atributos**, invista um ponto de atributo por grau de Maestria, até o grau 10. A reserva continua sendo de dois pontos por nível; atributos comuns, talentos, tomos e especializações anteriormente aprendidos continuam intactos. Heróis existentes começam com grau zero se não tiverem uma Maestria salva.
+
+As sete classes veteranas recebem uma Maestria distinta por subclasse, aplicada exclusivamente à assinatura de mira (O). O percentual é multiplicado após atributos, selo e talentos, com arredondamento para o inteiro mais próximo. No PvE e no PvP, as regras normais de defesa e mitigação continuam valendo. As tooltips de mira e atributos exibem o efeito por grau, o limite e a diferença de valor após a Maestria.
+
+| Classe / assinatura (O) | Subclasse | Maestria | Por grau | Grau 10 |
+| --- | --- | --- | --- | --- |
+| Guardião / Ruptura de escudo | Bastião | Muralha de impacto | +2,5% meia largura | +25% |
+| Guardião / Ruptura de escudo | Gladiador | Quebra-escudos | +2% dano | +20% |
+| Arcanista / Solfatara | Oráculo | Fluxo oracular | −2% mana | −20% |
+| Arcanista / Solfatara | Piromante | Erupção ardente | +2% dano | +20% |
+| Patrulheiro / Flecha polar | Batedor | Trilha do vento | −2% conjuração | −20% |
+| Patrulheiro / Flecha polar | Atirador | Olho de falcão | +1,5% alcance | +15% |
+| Assassino / Punhal do eclipse | Fantasma | Passo do eclipse | −2% conjuração | −20% |
+| Assassino / Punhal do eclipse | Duelista | Cadência letal | −1% recarga | −10% |
+| Templário / Aurora radiante | Hospitalário | Luz abundante | −2,5% mana | −25% |
+| Templário / Aurora radiante | Inquisidor | Veredito solar | +2% dano | +20% |
+| Ocultista / Poço do ocaso | Médium | Véu do ocaso | +2% raio | +20% |
+| Ocultista / Poço do ocaso | Ceifador | Colheita sombria | +2% dano | +20% |
+| Necromante / Estilhaço sepulcral | Guardião das almas | Ossário expansivo | +2% meia largura | +20% |
+| Necromante / Estilhaço sepulcral | Senhor dos mortos | Legião incansável | −1% recarga | −10% |
+
+O Tempestário mantém suas duas Maestrias exclusivas em PvE: Fulminante (+2% de dano por grau sobre alvo com marca ativa de Raio) e Tecelão dos ventos (um salto a partir do primeiro grau para um único alvo adicional, 52–88 unidades e 35% do dano, sem crítico nem reação). Druida, Berserker, Artífice e Oráculo preservam os bônus originais de +2% de dano por grau na primeira especialização e −1% de recarga por grau na segunda, cumulativos com os respectivos bônus de subclasse. Nenhuma Maestria modifica as habilidades iniciais nem os tomos criados; os números são de playtest.

@@ -21,12 +21,24 @@ skin:['#ffd09f','#cb8758','#935541','#64404a'],
 // Índices 0 e 1 são persistidos no mundo desde a primeira versão. Os novos
 // povos têm bônus fixos (não multiplicadores), sem alterar velocidade ou colisão.
 races:[
- {name:'Humano',hp:15,mp:0,trait:'Vigor natural · +15 vida',color:'#d7a470'},
- {name:'Elfo',hp:0,mp:20,trait:'Afinidade arcana · +20 mana',color:'#76d6ac'},
- {name:'Goblin',hp:10,mp:8,trait:'Astúcia das cavernas · +10 vida, +8 mana',color:'#86c54f',skin:['#a6d86b','#77b851','#477b43','#829552'],hair:['#35412b','#cf9b44','#c7d9a6','#ac593a','#273f3a']},
- {name:'Fantasma',hp:-5,mp:25,trait:'Essência etérea · −5 vida, +25 mana',color:'#83e9f7',skin:['#b5f5f4','#91b7ff','#d3baff','#99e8c8'],hair:['#537ca8','#c9f7ff','#f2dcff','#8dcabf','#465ba5']}
+ {name:'Humano',hp:15,mp:0,trait:'Vigor natural · +15 vida',armor:3,color:'#d7a470'},
+ {name:'Elfo',hp:0,mp:20,trait:'Afinidade arcana · +20 mana',cast:4,color:'#76d6ac'},
+ {name:'Goblin',hp:10,mp:8,trait:'Astúcia das cavernas · +10 vida, +8 mana',crit:3,color:'#86c54f',skin:['#a6d86b','#77b851','#477b43','#829552'],hair:['#35412b','#cf9b44','#c7d9a6','#ac593a','#273f3a']},
+ {name:'Fantasma',hp:-5,mp:25,trait:'Essência etérea · −5 vida, +25 mana',ward:3,color:'#83e9f7',skin:['#b5f5f4','#91b7ff','#d3baff','#99e8c8'],hair:['#537ca8','#c9f7ff','#f2dcff','#8dcabf','#465ba5']}
 ],
 raceInfo(i){return this.races[i]||this.races[0]},
+// Só IDs válidos recebem passivas. Monstros e entidades sem povo não são humanos.
+raceCombat(p){const r=Number.isInteger(p.race)?this.races[p.race]:null;return {armor:r?.armor||0,cast:r?.cast||0,crit:r?.crit||0,ward:r?.ward||0}},
+raceBenefits(i){
+ const r=this.raceInfo(i),sign=n=>n>0?'+'+n:String(n).replace('-','−'),rows=[]
+ if(r.hp)rows.push({name:'Vida máxima',value:sign(r.hp)+' PV',detail:'Valor fixo desde o nível 1, somado à vida da classe.'})
+ if(r.mp)rows.push({name:'Mana máxima',value:sign(r.mp)+' PM',detail:'Valor fixo desde o nível 1, somado à mana da classe.'})
+ if(r.armor)rows.push({name:'Tenacidade',value:'+'+r.armor+' pp armadura',detail:'Reduz em '+r.armor+' pontos percentuais o dano físico antes da perfuração. PvE e PvP.'})
+ if(r.cast)rows.push({name:'Sintonia arcana',value:'−'+r.cast+'% conjuração',detail:'Multiplica por '+(1-r.cast/100).toFixed(2).replace('.',',')+' o tempo após Agilidade e Domínio. Habilidades instantâneas e recarga não mudam. PvE e PvP.'})
+ if(r.crit)rows.push({name:'Golpe oportunista',value:'+'+r.crit+' pp crítico',detail:'Soma '+r.crit+' pontos percentuais à chance de crítico dos golpes que podem critar (+50% dano em PvE e +25% em PvP).'})
+ if(r.ward)rows.push({name:'Resistência espectral',value:'+'+r.ward+' pp Égide',detail:'Reduz em '+r.ward+' pontos percentuais o dano elemental sujeito à Égide; não reduz dano físico nem concede imunidade. PvE e PvP.'})
+ return rows
+},
 
 items:['Minério','Erva','Essência','Lingote','Tinta','Pedra lisa','Poção','Runa de fogo','Runa de gelo','Runa vital','Runa do vazio','Arma','Armadura','Amuleto','Runa do trovão','Runa solar','Núcleo ancestral','Lâmina da aurora','Manto abissal','Selo de âmbar','Resina de Âmbar','Estandarte de Âmbar'],
 // produto, quantidade, ingredientes, nível de ofício

@@ -334,11 +334,11 @@ function exhibits(){
 
 function elementTip(k,s){
  if(!s.damage)return ''
- const type=rules.damageType(p,k,s),stats=rules.battleStats(p)
+ const type=rules.damageType(p,k,s),stats=rules.battleStats(p),racial=rules.raceCombat(p)
  const target=[...state.mobs,...state.players].find(o=>o.id===p.target)
  const detail=target?' · Defesa do alvo '+rules.mitigation(rules.defenses(target),type,stats.pen)+'%':''
  const pairs=rules.reactions.filter(([a,b])=>a===type||b===type).map(([a,b,name])=>rules.elementNames[a===type?b:a]+' → '+name)
- return '<div class="bond active"><strong style="color:'+rules.elementColors[type]+'">'+rules.elementNames[type]+'</strong> · Crítico '+stats.crit+'%'+(!type?' · Perfuração '+stats.pen+' pp':'')+detail+
+ return '<div class="bond active"><strong style="color:'+rules.elementColors[type]+'">'+rules.elementNames[type]+'</strong> · Crítico '+stats.crit+'%'+(racial.crit?' (Goblin +'+racial.crit+' pp)':'')+(!type?' · Perfuração '+stats.pen+' pp':'')+detail+
  (k!==0&&k!==12?'<small>Combine em 4 s com outra classe · +30% PvE / +15% PvP<br>'+pairs.join('<br>')+'</small>':'')+'</div>'
 }
 

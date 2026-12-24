@@ -192,3 +192,15 @@ button:disabled{opacity:.48;cursor:default}#hero{display:inline-block;max-width:
 #createScreen #races{grid-template-columns:repeat(4,minmax(0,1fr))}
 #createScreen #races button{font-size:12px;overflow:hidden}
 @media(max-width:535px){#createScreen #races canvas{width:36px;height:36px}#createScreen #races button{font-size:11px}}
+
+/* O resumo é legível no mobile; details funciona com teclado, mouse e toque. */
+.race-preview{font:12px/1.5 Arial;color:#a5e2c6;margin:5px 0}
+.race-details{border:1px solid #677c73;border-radius:7px;background:#12232c;margin:7px 0;text-align:left;color:#e2efe8}
+.race-details summary{cursor:pointer;padding:8px;font:700 12px/1.3 Arial;color:#bcebd5;list-style-position:inside}
+.race-guide{padding:8px 10px;border-top:1px solid #536d68}
+.race-guide>strong,#classTooltip .race-guide>strong{display:block;color:var(--race-accent,#bcebd5);margin:0 0 6px;font:700 13px/1.3 Georgia}
+.race-bonus{display:flex;justify-content:space-between;align-items:baseline;gap:5px;padding:4px 0;color:#f2ebda;font:12px/1.3 Arial}
+.race-bonus b{flex:none;color:var(--race-accent,#bcebd5);text-align:right;font-size:12px}
+.race-guide small,#classTooltip:has(.race-bonus) small{display:block;float:none;clear:both;width:100%;line-height:1.35;color:#abc7bc;margin:0 0 7px}
+#classTooltip .race-bonus{border-top:1px solid #536d6855}
+#trait .race-details{margin:4px 0}

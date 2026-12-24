@@ -250,12 +250,32 @@ function renderClassGuide(el,i){
  const preference=document.createElement('small');preference.textContent=style
  el.append(heading,detail,preference)
 }
+// Um único painel e tooltip servem a criação e o menu Personagem.
+function renderRaceGuide(el,i,{compact=false}={}){
+ const race=rules.raceInfo(i),rows=rules.raceBenefits(i)
+ el.replaceChildren();el.style.setProperty('--race-accent',race.color)
+ const title=document.createElement('strong');title.textContent=race.name+' · Passivas raciais';el.append(title)
+ for(const row of rows){
+  const div=document.createElement('div');div.className='race-bonus'
+  const label=document.createElement('span');label.textContent=row.name
+  const value=document.createElement('b');value.textContent=row.value
+  div.append(label,value);el.append(div)
+  if(!compact){const detail=document.createElement('small');detail.textContent=row.detail;el.append(detail)}
+ }
+ const note=document.createElement('small');note.textContent=compact?'Passe o mouse ou toque para ver os detalhes.':'Sempre ativas · não consomem pontos ou espaço na barra.';el.append(note)
+}
+function raceDetails(parent,i){
+ const details=document.createElement('details');details.className='race-details'
+ const summary=document.createElement('summary');summary.textContent='✦ Bônus raciais · '+rules.raceInfo(i).name
+ summary.title=rules.raceBenefits(i).map(r=>r.name+' '+r.value+': '+r.detail).join('\n')
+ const body=document.createElement('div');body.className='race-guide';renderRaceGuide(body,i);details.append(summary,body);parent.append(details);return details
+}
 function hideClassTooltip(){
  classTooltip.hidden=true;tooltipAnchor=null
 }
-function showClassTooltip(button,i){
+function showClassTooltip(button,i,race=false){
  if(!matchMedia('(hover: hover) and (pointer: fine)').matches||createScreen.hidden)return
- tooltipAnchor=button;renderClassGuide(classTooltip,i);classTooltip.hidden=false
+ tooltipAnchor=button;race?renderRaceGuide(classTooltip,i):renderClassGuide(classTooltip,i);classTooltip.hidden=false
  const r=button.getBoundingClientRect(),w=classTooltip.offsetWidth,h=classTooltip.offsetHeight
  classTooltip.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+(r.width-w)/2))+'px'
  classTooltip.style.top=Math.max(8,Math.min(innerHeight-h-8,r.top-h-8>=8?r.top-h-8:r.bottom+8))+'px'
@@ -286,12 +306,20 @@ function refresh(){
    b.addEventListener('blur',()=>{if(tooltipAnchor===b)hideClassTooltip()})
   }
   b.style.setProperty('--portrait-accent',el===jobs?rules.colors[i]:el===races?rules.races[i].color:rules.colors[a.color])
-  if(el===races){b.title=rules.races[i].trait;b.setAttribute('aria-description',b.title)}
+  if(el===races){
+   b.setAttribute('aria-description',rules.raceBenefits(i).map(r=>r.name+' '+r.value+'. '+r.detail).join(' '))
+   b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')showClassTooltip(b,i,true)})
+   b.addEventListener('pointerleave',()=>{if(tooltipAnchor===b)hideClassTooltip()})
+   b.addEventListener('focus',()=>{if(b.matches(':focus-visible'))showClassTooltip(b,i,true)})
+   b.addEventListener('blur',()=>{if(tooltipAnchor===b)hideClassTooltip()})
+  }
  }
  b.onclick=()=>{a[key]=i;if(el===jobs)a.color=i;refresh();el.querySelector('[data-choice="'+key+'-'+i+'"]')?.focus({preventScroll:true})};el.append(b)
  })
  }
- trait.textContent=rules.raceInfo(a.race).trait
+ trait.replaceChildren();raceDetails(trait,a.race)
+ // A linha curta permanece visível mesmo com o painel recolhido, inclusive por toque.
+ const selected=document.createElement('div');selected.className='race-preview';selected.textContent=rules.raceBenefits(a.race).map(r=>r.value).join(' · ');trait.prepend(selected)
  renderClassGuide(classGuide,a.job)
  jobName.textContent=creationName(a.job)
  role.textContent=['Linha de frente • Defesa prolongada','Magia • Explosões em área','Longo alcance • Imobilização','Corpo a corpo • Dano explosivo','Suporte • Cura e proteção','Suporte • Cura e drenagem','Mortos-vivos • Drenagem de vida','Raio • Mira com conjuração 20% mais rápida','Natureza • Raízes e cura','Machado • Roubo de vida','Engenharia • Alcance e controle','Astros • Cura e dano em área'][a.job]
@@ -434,7 +462,8 @@ function panel(i,details=false,npc){
   const ranks=rules.attributeRanks(p),points=rules.attributePoints(p)
   popup.innerHTML+='<hr><strong>ATRIBUTOS DE COMBATE</strong><p>'+points+' pontos disponíveis · 2 por nível · máximo '+rules.attributeCap+' por atributo</p>'
   const bstats=rules.battleStats(p)
-  popup.innerHTML+='<div class="codexCard">Crítico '+bstats.crit+'% · Perfuração '+bstats.pen+' pp<br>Armadura '+bstats.armor+'% · Égide '+bstats.ward+'%</div>'
+  popup.innerHTML+='<div class="codexCard">Crítico '+bstats.crit+'% · Perfuração '+bstats.pen+' pp<br>Armadura '+bstats.armor+'% · Égide '+bstats.ward+'%</div><div id="raceAttributes"></div>'
+  raceDetails(document.getElementById('raceAttributes'),p.race)
   rules.attributeCatalog.forEach(([name,info],i)=>{
    popup.innerHTML+='<div class=row><div>'+name+' · '+ranks[i]+'<small>'+info+'</small></div><button aria-label="Investir em '+name+'" '+(points&&ranks[i]<rules.attributeCap?'':'disabled')+' onclick="spendAttribute('+i+')">+</button></div>'
   })

@@ -4,6 +4,23 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
+## 24/12/2026 · Passivas raciais
+
+Os quatro povos passam a ter uma passiva mecânica própria, além dos bônus fixos de vida e mana já existentes:
+
+| Povo | Bônus de vida/mana | Passiva permanente |
+| --- | --- | --- |
+| Humano | +15 PV | Tenacidade: +3 pontos percentuais de armadura física, antes da perfuração |
+| Elfo | +20 PM | Sintonia arcana: -4% de tempo de conjuração após Agilidade e Domínio; recarga e instantâneas não mudam |
+| Goblin | +10 PV, +8 PM | Golpe oportunista: +3 pontos percentuais de chance de crítico nos golpes elegíveis; crítico mantém +50% dano PvE / +25% PvP |
+| Fantasma | -5 PV, +25 PM | Resistência espectral: +3 pontos percentuais de Égide contra dano elemental que usa essa defesa, sem imunidade ou redução física |
+
+As passivas funcionam em PvE e PvP, são cumulativas com os atributos e equipamentos correspondentes e não consomem pontos, mana ou espaço em uma barra. Nenhuma raça perde acesso a uma classe. O servidor usa o povo persistido do personagem, não dados enviados pelo cliente para alterar combate. Valores existentes de vida e mana e todos os personagens continuam preservados.
+
+**Onde consultar:** na criação, passe o mouse ou use o teclado sobre a raça; no celular, selecione a raça e toque em **Bônus raciais**. O resumo também aparece em **Personagem (B)** e **Atributos e talentos**. Nas tooltips das habilidades com conjuração, a linha “Conjuração racial” explica o cálculo antes/depois; o crítico racial aparece nos golpes que mostram chance de crítico.
+
+Exemplo: a Supernova básica de um Elfo leva 480 ms em vez de 500 ms. Com atributos que primeiro reduzem o tempo para 375 ms, o bônus racial o reduz para 360 ms. A recarga permanece a mesma.
+
 ## 24/12/2026 · Goblins e Fantasmas
 
 Valdora passa a ter **quatro raças jogáveis**: Humanos, Elfos, Goblins e Fantasmas. Na criação, escolha o povo, a aparência masculina ou feminina e qualquer uma das 12 classes. A combinação não restringe armas, talentos, montarias, missões nem habilidades.

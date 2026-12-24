@@ -149,6 +149,7 @@ function renderEquipped(parent,{workshop=false}={}){
  for(const [name,value] of [['Ataque',s.atk],['Vida',s.hp],['Mana',s.mp],['Armadura',bs.armor+'%']]){
   const chip=kitNode(chips,'div');kitNode(chip,'em',String(value));kitNode(chip,'div',name)
  }
+ raceDetails(parent,p.race)
  const active=rules.loadout(p).sets
  kitNode(parent,'p',active.some(n=>n)?'Conjuntos: '+active.map((n,i)=>n?rules.sets[i]+' '+n+'/6':'').filter(Boolean).join(' · '):'Nenhuma peça de conjunto equipada.','kit-hint')
  const buttons=kitNode(parent,'div','','kit-actions')

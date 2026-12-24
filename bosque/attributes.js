@@ -91,6 +91,12 @@ function attributeProfile(p,base,config,details){
    row('Cura',base.heal,skill.heal,' PV','Intelecto '+int+' × 1,4%'+(config.healCap?' · limite '+config.healCap+' PV':''))
  }else if(base.heal>0)row('Cura',base.heal,base.heal,' PV','Cura fixa · não escala')
  row('Conjuração',cast,skill.cast,' ms',cast?'Agilidade '+agi+' × 0,85% + Domínio '+mastery+' × 0,4% de redução':'Instantânea')
+ const racialCast=rules.raceCombat(p).cast
+ if(skill.cast>0&&racialCast){
+   const from=skill.cast
+   skill.cast=ms(from,1-racialCast/100)
+   row('Conjuração racial',from,skill.cast,' ms',rules.raceInfo(p.race).name+' · −'+racialCast+'% depois dos atributos')
+ }
  row('Recarga',base.cd,skill.cd,' ms',config.fixed?'Consumível · não escala':'Agilidade '+agi+' × 0,75% de redução')
  for(const [prop,label,value,coefficient,unit] of config.effects||[]){
    skill[prop]=unit==='%'?Math.round((value+mastery*coefficient)*10)/10:Math.round(value+mastery*coefficient)
@@ -186,9 +192,9 @@ rules.damageType=(p,k,s={})=>{
 rules.battleStats=p=>{
  const [,,,,,,,crit,pen,ward]=rules.attributeRanks(p)
  const {sets,equipped}=rules.loadout(p)
- const plate=equipped.find(o=>o.slot===2)
- return {crit:crit+(sets[1]>=2?5:0),pen:pen+(sets[2]>=2?5:0),
- armor:(plate?5+2*plate.rank:0)+(p.bag?.[12]?5:0),ward:ward+(sets[0]>=2?5:0)}
+ const plate=equipped.find(o=>o.slot===2),racial=rules.raceCombat(p)
+ return {crit:crit+(sets[1]>=2?5:0)+racial.crit,pen:pen+(sets[2]>=2?5:0),
+ armor:(plate?5+2*plate.rank:0)+(p.bag?.[12]?5:0)+racial.armor,ward:ward+(sets[0]>=2?5:0)+racial.ward}
 }
 rules.affinity=m=>m.atlas!=null?rules.provinces[m.atlas].affinity:m.west?3:({1:1,2:2,6:3,7:1,8:2,9:4,10:1,11:3,12:4,13:5,15:4,16:5})[m.room>=100&&m.room<1000?15+m.room%2:m.room]||0
 rules.defenses=m=>{

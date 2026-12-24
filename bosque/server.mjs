@@ -74,6 +74,7 @@ import './bellara.js'
 import {bellara,isBella} from './bellara.mjs'
 import {hourly} from './hourly.mjs'
 import './folk.js'
+import {racialReputation,isRacialRep} from './racial-reputation.mjs'
 import {folk,isFolk,gradeStrike} from './folk.mjs'
 import {stands,isStand} from './stands.mjs'
 import {recoverTraining} from './instance-return.mjs'
@@ -220,6 +221,7 @@ const stones=geodes({data:world.data,messages,earn,save:saveHero,persist:()=>wor
 const clockwork=hourly({data:world.data,players,mobs,herds,messages,earn,save:saveHero,persist:()=>world.persist()})
 const coliseum=bellara({data:world.data,players,mobs,messages,earn,stop:p=>stop(p),save:saveHero,persist:()=>world.persist(),down:(p,t)=>battle.down(p,t)})
 const kinship=folk({data:world.data,players,mobs,messages,earn,stop:p=>stop(p),save:saveHero,persist:()=>world.persist(),down:(p,t)=>battle.down(p,t)})
+const racialRep=racialReputation({save:saveHero})
 const plaza=stands({players,stop:p=>stop(p),persist:()=>world.persist()})
 const omens=destiny({players,messages,earn,save:saveHero})
 let marketTick=0
@@ -359,7 +361,8 @@ function act(p,k,extra,finished=false){
  else if(a.runBoss||a.ward)a.respawn=Infinity
  else if(a.name)world.loot(a,t)
  else if(a.room&&a.x0==null)a.respawn=Infinity
- if(p.kills%3===0){p.gold+=30;p.bag[6]++}}
+ if(p.kills%3===0){p.gold+=30;p.bag[6]++}
+ racialRep.killed(p,a,t)}
  }else{
  if(!(p.defense?.[a.id]>t)){
  a.defense??={};a.defense[p.id]=t+30000
@@ -416,7 +419,7 @@ function stepHero(token,p,t){
  else p.bag[a.type]+=3+(a.type===0?rules.mastery(p,j):0)+(p.pet===2?1:0)+Math.floor(Math.sqrt(p.gathers/10))
  if(Math.random()*100<rules.evolution.bonus(p,4)+rules.tame.bonus(p,'m')+rules.zodiac.bonus(p,'coleta')){if(a.type>=2)p.stock[a.type-2]++;else p.bag[a.type]++}
  if(fest.gather(a.type,t)){if(a.type>=2)p.stock[a.type-2]++;else p.bag[a.type]++}
- p.gathers++;a.ready=t+(a.garden?7500:15000);earn(p,4);stop(p)}
+ p.gathers++;a.ready=t+(a.garden?7500:15000);earn(p,4);stop(p);racialRep.gathered(p,a,t)}
  else act(p,0)
  }else{p.gx=a.x;p.gy=a.y}
  }
@@ -536,7 +539,7 @@ async function syncHero(req,res,body){
  p.x=p.gx=spawn[0];p.y=p.gy=spawn[1];p.mp=rules.stats(p).mp;players.set(token,p);save.run(token,JSON.stringify(p))
  }
  heroTokens.set(p,token)
- p.cool??=Array(6).fill(0);farol.recover(p);crypt.recover(p);quest.recover(p);note=world.prepare(p);prepareLife(p);prepare(p);adventures.init(p);p.last=now();pals.prepare(p);hunts.prepare(p,p.last);strikes.prepare(p);looks.prepare(p);homes.prepare(p);walks.prepare(p);guide.prepare(p);air.prepare(p);core.prepare(p);bond.prepare(p);omens.prepare(p);stones.prepare(p);clockwork.prepare(p);coliseum.prepare(p);kinship.prepare(p);plaza.prepare(p);clans.prepare(p);ground.prepare(p);fest.prepare(p,p.last);note=guildhall.prepare(p)||note;enigmas.prepare(p);rules.resetDaily(p,p.last)
+ p.cool??=Array(6).fill(0);farol.recover(p);crypt.recover(p);quest.recover(p);note=world.prepare(p);prepareLife(p);prepare(p);adventures.init(p);p.last=now();pals.prepare(p);hunts.prepare(p,p.last);strikes.prepare(p);looks.prepare(p);homes.prepare(p);walks.prepare(p);guide.prepare(p);air.prepare(p);core.prepare(p);bond.prepare(p);omens.prepare(p);stones.prepare(p);clockwork.prepare(p);coliseum.prepare(p);kinship.prepare(p);racialRep.prepare(p,p.last);plaza.prepare(p);clans.prepare(p);ground.prepare(p);fest.prepare(p,p.last);note=guildhall.prepare(p)||note;enigmas.prepare(p);rules.resetDaily(p,p.last)
  if(!limit('sync'+token,60,1000)){res.writeHead(429);return res.end()}
  // Saídas explícitas são as únicas ações de instância aceitas também para nocauteados.
  if(p.match&&((action?.op==='bellaLeave'&&coliseum.playing(p))||(action?.op==='duelLeave'&&kinship.live(p,p.last)))){
@@ -640,6 +643,11 @@ async function syncHero(req,res,body){
  if(isTie(action?.op)){note=casting(p)?'Aguarde o fim da conjuração.':bond.action(p,action,p.last,team.muted(p));if(action.op.startsWith('post'))await checkpoint();action=null}
  if(isBella(action?.op)&&(!p.match||action.op==='bellaLeave')){note=casting(p)?'Aguarde o fim da conjuração.':coliseum.action(p,action,p.last);action=null}
  if(isFolk(action?.op)&&(!p.match||action.op==='duelLeave')){note=casting(p)?'Aguarde o fim da conjuração.':kinship.action(p,action,p.last);action=null}
+ if(isRacialRep(action?.op)){
+  if(casting(p))note='Aguarde o fim da conjuração.'
+  else{const result=racialRep.action(p,action,p.last);note=result.note;if(result.changed)await checkpoint()}
+  action=null
+ }
  if(isStand(action?.op)&&!p.match){note=casting(p)?'Aguarde o fim da conjuração.':plaza.action(p,action,p.last,team.muted(p));if(action.op==='standBuy')await checkpoint();action=null}
  if(isGeo(action?.op)){note=casting(p)?'Aguarde o fim da conjuração.':p.match?'Termine a partida.':stones.action(p,action,p.last);if(action.op!=='orbUse')await checkpoint();action=null}
  if(isDestiny(action?.op)){note=action.op==="fateUse"&&bond.racing(p,p.last)?"Termine a corrida primeiro.":casting(p)?'Aguarde o fim da conjuração.':omens.action(p,action,p.last);action=null}
@@ -691,7 +699,7 @@ http.createServer(async(req,res)=>{
  if(url==='/staff')return accept(req,res,url,8000,body=>team.endpoint(req,res,body))
  if(url==='/account'&&req.method==='POST')return accept(req,res,url,3000,body=>account(req,res,body))
  if(url==='/sync'&&req.method==='POST')return accept(req,res,url,2048,body=>syncHero(req,res,body))
- let file={'/delta.js':'delta.js','/walk-motion.js':'walk-motion.js','/lands.js':'lands.js','/lands-art.js':'lands-art.js','/lands-scene.js':'lands-scene.js','/lands-draw.js':'lands-draw.js','/isles.js':'isles.js','/jade.js':'jade.js','/jade-art.js':'jade-art.js','/jade-draw.js':'jade-draw.js','/terra.js':'terra.js','/terra-art.js':'terra-art.js','/terra-draw.js':'terra-draw.js','/umbra.js':'umbra.js','/umbra-art.js':'umbra-art.js','/umbra-draw.js':'umbra-draw.js','/mountains.js':'mountains.js','/mountains-art.js':'mountains-art.js','/deep.js':'deep.js','/deep-art.js':'deep-art.js','/deep-draw.js':'deep-draw.js','/sky.js':'sky.js','/sky-art.js':'sky-art.js','/sky-draw.js':'sky-draw.js','/wings.js':'wings.js','/wings-ui.js':'wings-ui.js','/inner.js':'inner.js','/ties.js':'ties.js','/feud.js':'feud.js','/destiny.js':'destiny.js','/geodes.js':'geodes.js','/bellara.js':'bellara.js','/folk.js':'folk.js','/folk-ui.js':'folk-ui.js','/bellara-ui.js':'bellara-ui.js','/geodes-ui.js':'geodes-ui.js','/destiny-ui.js':'destiny-ui.js','/feud-ui.js':'feud-ui.js','/ties-ui.js':'ties-ui.js','/inner-ui.js':'inner-ui.js','/wild.js':'wild.js','/evolution.js':'evolution.js','/taming.js':'taming.js','/nature.js':'nature.js','/nature-ui.js':'nature-ui.js','/hunt.js':'hunt.js','/masters.js':'masters.js','/masters-ui.js':'masters-ui.js','/riddles.js':'riddles.js','/realmlife.js':'realmlife.js','/realmlife-ui.js':'realmlife-ui.js','/primer.js':'primer.js','/primer-ui.js':'primer-ui.js','/wardrobe.js':'wardrobe.js','/wardrobe-ui.js':'wardrobe-ui.js','/home.js':'home.js','/home-ui.js':'home-ui.js','/captures.js':'captures.js','/captures-ui.js':'captures-ui.js','/rifts.js':'rifts.js','/rifts-ui.js':'rifts-ui.js','/hunt-ui.js':'hunt-ui.js','/taming-ui.js':'taming-ui.js','/evolution-ui.js':'evolution-ui.js','/wild-art.js':'wild-art.js','/wild-draw.js':'wild-draw.js','/isles-art.js':'isles-art.js','/isles-draw.js':'isles-draw.js','/capitals.js':'capitals.js','/atlas.js':'atlas.js','/crypt-ui.js':'crypt-ui.js','/vigilia-ui.js':'vigilia-ui.js','/caravan-ui.js':'caravan-ui.js','/wanderers.js':'wanderers.js','/ride-motion.js':'ride-motion.js','/inventory-ui.js':'inventory-ui.js','/inventory.css':'inventory.css','/grimoire.js':'grimoire.js','/grimoire-ui.js':'grimoire-ui.js','/grimoire.css':'grimoire.css','/community.js':'community.js','/community.css':'community.css','/mounts.png':'mounts.png','/mounts.js':'mounts.js','/camera.js':'camera.js','/story.js':'story.js','/adventure.js':'adventure.js','/codex.js':'codex.js','/studio.js':'studio.js','/admin':'admin.html','/admin.js':'admin.js','/rites.js':'rites.js','/attributes.js':'attributes.js','/subclasses.js':'subclasses.js','/support.js':'support.js','/support.css':'support.css','/journal.js':'journal.js','/finish.js':'finish.js','/finish.css':'finish.css','/awakening.js':'awakening.js','/play.js':'play.js','/life.js':'life.js','/realm.js':'realm.js','/':'index.html','/game.js':'game.js','/rules.js':'rules.js','/ui.css':'ui.css','/companhias-ui.js':'companhias-ui.js','/collections-ui.js':'collections-ui.js','/mural-ui.js':'mural-ui.js'}[url]
+ let file={'/delta.js':'delta.js','/walk-motion.js':'walk-motion.js','/lands.js':'lands.js','/lands-art.js':'lands-art.js','/lands-scene.js':'lands-scene.js','/lands-draw.js':'lands-draw.js','/isles.js':'isles.js','/jade.js':'jade.js','/jade-art.js':'jade-art.js','/jade-draw.js':'jade-draw.js','/terra.js':'terra.js','/terra-art.js':'terra-art.js','/terra-draw.js':'terra-draw.js','/umbra.js':'umbra.js','/umbra-art.js':'umbra-art.js','/umbra-draw.js':'umbra-draw.js','/mountains.js':'mountains.js','/mountains-art.js':'mountains-art.js','/deep.js':'deep.js','/deep-art.js':'deep-art.js','/deep-draw.js':'deep-draw.js','/sky.js':'sky.js','/sky-art.js':'sky-art.js','/sky-draw.js':'sky-draw.js','/wings.js':'wings.js','/wings-ui.js':'wings-ui.js','/inner.js':'inner.js','/ties.js':'ties.js','/feud.js':'feud.js','/destiny.js':'destiny.js','/geodes.js':'geodes.js','/bellara.js':'bellara.js','/folk.js':'folk.js','/racial-reputation.js':'racial-reputation.js','/racial-reputation-ui.js':'racial-reputation-ui.js','/folk-ui.js':'folk-ui.js','/bellara-ui.js':'bellara-ui.js','/geodes-ui.js':'geodes-ui.js','/destiny-ui.js':'destiny-ui.js','/feud-ui.js':'feud-ui.js','/ties-ui.js':'ties-ui.js','/inner-ui.js':'inner-ui.js','/wild.js':'wild.js','/evolution.js':'evolution.js','/taming.js':'taming.js','/nature.js':'nature.js','/nature-ui.js':'nature-ui.js','/hunt.js':'hunt.js','/masters.js':'masters.js','/masters-ui.js':'masters-ui.js','/riddles.js':'riddles.js','/realmlife.js':'realmlife.js','/realmlife-ui.js':'realmlife-ui.js','/primer.js':'primer.js','/primer-ui.js':'primer-ui.js','/wardrobe.js':'wardrobe.js','/wardrobe-ui.js':'wardrobe-ui.js','/home.js':'home.js','/home-ui.js':'home-ui.js','/captures.js':'captures.js','/captures-ui.js':'captures-ui.js','/rifts.js':'rifts.js','/rifts-ui.js':'rifts-ui.js','/hunt-ui.js':'hunt-ui.js','/taming-ui.js':'taming-ui.js','/evolution-ui.js':'evolution-ui.js','/wild-art.js':'wild-art.js','/wild-draw.js':'wild-draw.js','/isles-art.js':'isles-art.js','/isles-draw.js':'isles-draw.js','/capitals.js':'capitals.js','/atlas.js':'atlas.js','/crypt-ui.js':'crypt-ui.js','/vigilia-ui.js':'vigilia-ui.js','/caravan-ui.js':'caravan-ui.js','/wanderers.js':'wanderers.js','/ride-motion.js':'ride-motion.js','/inventory-ui.js':'inventory-ui.js','/inventory.css':'inventory.css','/grimoire.js':'grimoire.js','/grimoire-ui.js':'grimoire-ui.js','/grimoire.css':'grimoire.css','/community.js':'community.js','/community.css':'community.css','/mounts.png':'mounts.png','/mounts.js':'mounts.js','/camera.js':'camera.js','/story.js':'story.js','/adventure.js':'adventure.js','/codex.js':'codex.js','/studio.js':'studio.js','/admin':'admin.html','/admin.js':'admin.js','/rites.js':'rites.js','/attributes.js':'attributes.js','/subclasses.js':'subclasses.js','/support.js':'support.js','/support.css':'support.css','/journal.js':'journal.js','/finish.js':'finish.js','/finish.css':'finish.css','/awakening.js':'awakening.js','/play.js':'play.js','/life.js':'life.js','/realm.js':'realm.js','/':'index.html','/game.js':'game.js','/rules.js':'rules.js','/ui.css':'ui.css','/companhias-ui.js':'companhias-ui.js','/collections-ui.js':'collections-ui.js','/mural-ui.js':'mural-ui.js'}[url]
  if(!file){res.writeHead(404);res.end();return}
  res.setHeader('Cache-Control','no-cache');res.setHeader('Content-Type',file.endsWith('png')?'image/png':file.endsWith('js')?'text/javascript':file.endsWith('css')?'text/css':'text/html; charset=utf-8');fs.createReadStream(path.join(root,file)).on('error',error=>{report('arquivo '+file,error);if(!res.headersSent)res.writeHead(500);res.end()}).pipe(res)
 }).listen(Number(process.env.PORT)||3000)

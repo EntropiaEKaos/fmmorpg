@@ -4,6 +4,24 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
+## 24/12/2026 · Reputação dos povos
+
+**Jornada → Povos** abre um livro de contratos da própria raça a partir do nível 5. Não existe exclusão de classe, facção PvP ou penalidade por pertencer a outro povo; reputação e recompensas pertencem ao personagem, não à conta.
+
+| Povo | Aliança | Contrato de caça (8 abates) | Contrato de coleta (4 coletas) | Tinta aos 20 pontos | Tinta aos 60 pontos |
+| --- | --- | --- | --- | --- | --- |
+| Humano | Aliança dos Caminhos | Patrulha do Cedro | Madeira para as pontes | Âmbar dos Caminhos | Aço da Aliança |
+| Elfo | Círculo das Folhas | Guardião das trilhas | Herbário da Lua | Folha Lunar | Esmeralda do Círculo |
+| Goblin | Clã dos Túneis | Provisões do clã | Minério das profundezas | Bronze dos Túneis | Oliva da Oficina |
+| Fantasma | Conclave do Véu | Ecos inquietos | Oferendas do rio (pesca) | Bruma do Véu | Luz Espectral |
+
+- Cada contrato entrega **5 de reputação e 12 ouro**, uma única vez por dia UTC; máximo de 10 pontos e 24 ouro por personagem/dia. O último contrato limita a reputação a 120. No grau máximo, não há novas entregas nem ouro repetível. Os 4 graus são Forasteiro (0), Conhecido (20), Respeitado (60) e Exaltado (120); mínimo de 2/6/12 dias para os respectivos três avanços.
+- Complete atividades de caça PvE, fora de vilas e partidas; não valem bonecos de treino, criaturas do editor, invasões, chefes, colossos, eventos, alfas de missão ou rebanhos temporários. Na coleta, contam pontos naturais do tipo correto depois da coleta real, não quantidade de materiais, compra, presente ou cultivo particular. Pode retornar ao mesmo ponto após reposição.
+- Retorne à Vila do Cedro, ao Porto da Lua, a uma capital ou a uma vila/porto regional para entregar. O estado diário e as entregas resetam à meia-noite UTC (21h de Brasília); reputação já entregue é permanente.
+- As **oito tintas** acrescentadas ao guarda-roupa (49 no total) são exclusivas do próprio povo e liberadas automaticamente: abra Jornada → Visual e selecione a parte do traje. São cosméticas, não são itens físicos e não podem ser vendidas, doadas ou negociadas. Não concedem poder, velocidade ou benefícios PvP.
+- O servidor registra cada atividade e, no mesmo registro persistente do herói, marca a entrega e credita o ouro. Nenhum número de progresso, reputação, raça, data ou prêmio do cliente é aceito como fonte de verdade. Personagens antigos não precisam de migração.
+- Interface com contador, barra de progresso, descrição e condição de entrega por contrato, informações de grau e tintas. Validação automatizada cobre abates e coleta reais via /sync, as quatro raças, bloqueio de repetição, virada UTC, dados estranhos, persistência após encerramento abrupto e sigilo do progresso para outros jogadores.
+
 ## 24/12/2026 · Passivas raciais
 
 Os quatro povos passam a ter uma passiva mecânica própria, além dos bônus fixos de vida e mana já existentes:

@@ -180,3 +180,10 @@ button:disabled{opacity:.48;cursor:default}#hero{display:inline-block;max-width:
 #createScreen #classGuide p,#createScreen #classTooltip p{margin:7px 0;color:#e0e8f2;font:13px/1.5 Arial}
 #classGuide small,#classTooltip small{display:block;float:none;color:#9fd8ce;font:12px/1.45 Arial}
 #classTooltip{position:fixed;z-index:30;max-width:calc(100vw - 16px);width:275px;box-shadow:0 8px 24px #000b;pointer-events:none}
+
+/* Seletor de silhueta também fica antes da prévia no celular. */
+#createScreen #genders{display:flex;gap:8px;justify-content:center;margin:0 auto 6px;max-width:340px}
+#createScreen #genders button{display:flex;align-items:center;justify-content:center;gap:5px;flex:1;min-width:0;padding:5px 8px;border-radius:8px;border-color:#637080;background:#142233;font-size:13px}
+#createScreen #genders button.on{border-color:#ffdb93;color:#fff1ce;background:#384052;box-shadow:0 0 0 1px #dca958}
+#createScreen #genders canvas{width:34px;height:34px;margin:0;flex:none}
+@media(max-width:535px){#createScreen #genders button{font-size:12px;padding:4px 6px}}

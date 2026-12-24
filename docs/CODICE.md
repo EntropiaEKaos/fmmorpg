@@ -4,6 +4,17 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
+## 24/12/2026 · Heroínas de Valdora
+
+Na criação, escolha **Masculino** ou **Feminino** antes de entrar no mundo. As 12 classes têm as duas aparências, tanto para humanos quanto para elfos. Os retratos das classes e a prévia central respondem imediatamente à escolha.
+
+- Guardiã, Arcanista, Patrulheira, Assassina, Templária, Ocultista, Necromante, Tempestária, Druida, Berserker, Artífice e Oráculo continuam com os mesmos poderes, atributos e progressão de suas classes.
+- A versão feminina tem silhueta, armadura e cabelos próprios, com tranças, cabelos presos e soltos conforme a classe. Conserva as opções de pele, cor do cabelo e traje, armas, efeitos, equipamentos e adornos do herói.
+- As oito direções de caminhada e a pose montada usam o renderizador do jogo. A escolha acompanha a personagem no mapa, no retrato e para os outros jogadores; fica salva depois de sair ou reiniciar.
+- Personagens já existentes mantêm sua aparência original. Não há mudanças em colisão, dano, velocidade, inventário ou regras de combate. A escolha é visual, não cria uma segunda classe.
+
+A suíte de regressão verifica as 12 classes, os dois povos, a aparência pública, valores inválidos, compatibilidade com personagens anteriores e persistência após reiniciar o servidor.
+
 ## 23/12/2026 · Passeios naturais dos moradores
 
 - Bento, Nara, Ina, Rui e Cael aceleram e desaceleram nos trechos de caminhada, com pausas variadas nos pontos do percurso. Cael continua viajando entre Cedro, Bosque e Porto, com as mesmas três missões e recompensas.

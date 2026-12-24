@@ -1,6 +1,6 @@
 // O que um jogador pode saber sobre outro. É uma lista de permissão: campo novo
 // no herói fica privado até ser incluído aqui de propósito.
-const visible=['id','name','job','race','skin','hair','color','level',
+const visible=['id','name','job','race','gender','skin','hair','color','level',
  'x','y','gx','gy','facing','room','match','team','out','down','hp','root',
  'guild','squad','banner','bounty','mount','pet','transitUntil','cartographerCape','amberBanner',
  'farolAppearance','cryptLantern','dye','familiar','look','aurora','visual','tint',

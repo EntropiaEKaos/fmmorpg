@@ -70,11 +70,12 @@ function icon(i){
 }
 c=ground.getContext("2d");trees.push([-95,-57,66],[89,-55,72],[116,-49,55],[-163,92,72],[-136,111,65],[179,100,76],[156,118,57])
 const {classes,items,recipes,runes,effects}=rules
-let choice={job:0,race:0,skin:0,hair:1,color:0},p,state,keys={},cmd={},token=localStorage.valdora,buttons=[],current=-1
+let choice={job:0,race:0,gender:0,skin:0,hair:1,color:0},p,state,keys={},cmd={},token=localStorage.valdora,buttons=[],current=-1
 function sprite(a,x,y,z,seated=false,pose=null){
  let accent=rules.colors[a.color],skin=rules.skin[a.skin],hair=rules.hair[a.hair]
+ const female=a.gender===1
  const step=seated?null:pose?walkMotion.gait(pose.phase,pose.energy):a.stride?walkMotion.gait(a.stride>0?.25:.75,.65):null
- const view=seated?'front':pose?.view??'front',rear=view==='back'||view==='back-quarter',profile=view==='profile',quarter=view.endsWith('-quarter')
+ const view=seated&&female?'front-quarter':seated?'front':pose?.view??'front',rear=view==='back'||view==='back-quarter',profile=view==='profile',quarter=view.endsWith('-quarter')
  c.save();c.translate(x,y-(step?.bob||0)*z);c.scale((pose?.side??(a.facing!=null&&Math.cos(a.facing)<0?-1:1))*z,z)
  if(a.bag?.[18])accent='#9a60dc'
  if(a.dye!=null)accent=rules.colors[a.dye]
@@ -104,16 +105,42 @@ function sprite(a,x,y,z,seated=false,pose=null){
  const backQuarter=['     kkkkkkk','   kkhhhhhhhkk','  khhllhhhhhhhk','  khhhhhhhhhhhk',' khhlhhhhhhhhhhk',' khhhhhhhhhhhshk',' khhhhhhhhhhhssk','  khhhhhhhhhhsk','  khhdhdhhhhhhk','   kkhhssshkk']
  const head=view==='back'?backHead:view==='back-quarter'?backQuarter:view==='front-quarter'?frontQuarter:profile?profileHead:frontHead
  const lower=['  kggkaaaaakggk',' kgllgkgggkgllgk','kvvvvgkalakgvvvvk','kbbbkavvgvvakbbbk',' kddkaavvvaakddk',' kggkggglgggkggk',' ksskdddgdddkssk',' kkkkvvvkvvvkkkk',' kabkbbbkbbbkbak','kadkgggkkkgggkdak','kakkdddkkkdddkkak','kkkbbbbkkkbbbbkkk','  kkkkk   kkkkk']
- art([...head,...lower],-8,-23,true)
+ // As duas silhuetas usam a mesma escala, ponto dos pés, trilha e armamento.
+ // Cabelos e armadura são pixels do próprio renderizador, não uma sobreposição de retrato.
+ if(female){
+  const style=[0,1,2,2,0,1,1,0,1,2,2,1][a.job]??0
+  const fronts=[
+   ['     kkkkkkk','   kkhhhhhhhkk','  khhlllhhhhhhk',' khhhhhhhhhhhhk',' khhhhhsshhhhhhk',' khhhsssssshhhk',' khhskksskkshhk',' khhswksswkshhk',' khhsssssssshhk',' khhhsssssshhhk'],
+   ['     kkkkkkk','   kkhhhhhhhkk','  khlllhhhhhhhk',' khhhhhhhhhhhhk',' khhhhsssshhhhk',' khhhsssssshhhk',' khhskksskkshhk',' khhswksswkshhk',' khhsssssssshhk',' khhhsssssshhhk'],
+   ['     kkkkkkk','   kkhhhhhhhkk','  khhhllhhhhhhk','  khhhhhhhhhhhk',' khhhhssshhhhhk',' khhhsssssshhhk',' khhskksskkshhk',' khhswksswkshhk','  khssssssssshk','   kkhssssshkk']
+  ]
+  const fq=['     kkkkkkk','   kkhhhhhhhkk','  khhllhhhhhhhk',' khhhhhhhhhhhhk',' khhhhhssshhhhk',' khhhhsssssshhk',' khhhskksskkssk',' khhhsswssswssk',' khhhsssssssssk',' khhhhsssssskk']
+  const prof=['     kkkkkkk','   kkhhhhhhhkk','  khllhhhhhhhhk',' khhhhhhhhhhhhk',' khhhhhhhhhsssk',' khhhhhhhsssssk',' khhhhhkhsskskk',' khhhhhhsswsssk',' khhhhhssssssskk',' khhhhhhsssskk']
+  const bk=['     kkkkkkk','   kkhhhhhhhkk','  khlllhhhhhhhk',' khhlhhhhhhhhhk',' khhhhhhhhhhhhk',' khhhhhhhhhhhhk',' khhhhhhhhhhhhk',' khhhhhhhhhhhhk',' khhhdhdhhhhhhk',' khhhhhhhhhhhhk']
+  const bq=['     kkkkkkk','   kkhhhhhhhkk','  khlllhhhhhhhk',' khhlhhhhhhhhhk',' khhhhhhhhhhhhk',' khhhhhhhhhhhsk',' khhhhhhhhhhhsk',' khhhhhhhhhhhsk',' khhhdhdhhhhssk',' khhhhhhhhhskk']
+  const fh=view==='back'?bk:view==='back-quarter'?bq:profile?prof:quarter?fq:fronts[style]
+  const armor=['   kgkaaaaakgk','  kgllkgggkllgk',' kvvvgkalakgvvvk',' kbbkavvgvvakbbk','  kddkavvakddk','  kggkglgkggk','  kskdddgddksk',' kkkkvvvkvvvkkkk',' kabkbbbkbbbkbak','kadkgggkkkgggkdak','kakkdddkkkdddkkak','kkkbbbbkkkbbbbkkk','  kkkkk   kkkkk']
+  // Trança, cabelo solto ou rabo preso conforme o traje de classe.
+  const tail=style===2?[' khhk',' khhk',' kgk',' khhk',' khhk','  khk','   kk']:style===1?[' khhhk',' khhhk',' khhhk',' khhhk',' khhhk','  khhk','   khk']:[' khhk',' khhk',' kgk',' khhk','  khk','  kgk','   kk']
+  if(profile||quarter||seated)art(tail,-9,-17)
+  else if(!rear){art(tail,-9,-17);if(style===1)art(['khhk','khhk','khhk','khhk',' khk'],5,-17)}
+  else art(tail,-3,-16)
+  art([...fh,...armor],-8,-23,true)
+  if(!rear&&!profile){art(['khk','khk',' khk',' khk','  kk'],-6,-15);if(style===1)art(['khk','khk','khk','khk','kk'],4,-15)}
+ }else art([...head,...lower],-8,-23,true)
  if(rear){
   // Placa dorsal com costura central e rebites, sem peitoral frontal.
   art([' kkkkkkkkk',' kvvaaaavk',' kvaaavavk',' kvvavavvk',' kvvaaaavk','  kgggggk'],-5,-12)
  }else if(profile||quarter){
   art(['  kgggk',' kvvaak',' kvaaak',' kgggak','  kkkk'], -2,-12)
  }
+ if(female&&rear){
+  const backHair=[0,4,7].includes(a.job)?[' khhhk',' khhhk','  kgk','  khk','  kgk','   kk']:['khhhhhhk','khhhhhhk',' khhhhkk','  khhhk','  khhhk','   khk','   kk']
+  art(backHair,-4,-16)
+ }
  if(seated){
  // Three-quarter profile and a bent arm on the near side of the saddle.
- art(['hhhhhsssssshh','hhhhskssswksh','hhhhskssssksk','khhhssssssss ',' khhhssssssk '],-6,-18)
+ if(!female)art(['hhhhhsssssshh','hhhhskssswksh','hhhhskssssksk','khhhssssssss ',' khhhssssssk '],-6,-18)
  art(['kkgggkk    ','kglllgkk   ','kvvvvgvkk  ','kbbbkavvkgk',' kddkkggksk','  kkkk  kk '],-7,-13)
  }
  if(a.race){art(['ksk',' kssk','  kgk'],-10,-18);art(['  ksk',' kssk',' kgk'],6,-18)}
@@ -158,6 +185,8 @@ function landscape(){
  if(R(5)===0){let h=R(40);for(let a=0;a<h;a++)box(x-Math.floor(a/6),y-h+a,1+2*Math.floor(a/6),2,['#254461','#203553','#122b40','#09182b'][j])}
  }
 }
+const feminineNames=['Guardiã','Arcanista','Patrulheira','Assassina','Templária','Ocultista','Necromante','Tempestária','Druida','Berserker','Artífice','Oráculo']
+const creationName=i=>choice.gender===1?feminineNames[i]:classes[i][0]
 const creationRoles=["Tanque","Magia","À distância","Assassino","Suporte","Drenagem","Invocação","Raio","Natureza","Fúria","Engenharia","Astros"]
 // Guia de escolha: descreve os papéis reais sem prometer habilidades ainda bloqueadas.
 const creationGuides=[
@@ -180,7 +209,7 @@ let tooltipAnchor=null
 function renderClassGuide(el,i){
  const [label,description,style]=creationGuides[i]
  el.replaceChildren()
- const heading=document.createElement('strong');heading.textContent=classes[i][0]+' · '+label
+ const heading=document.createElement('strong');heading.textContent=creationName(i)+' · '+label
  const detail=document.createElement('p');detail.textContent=description
  const preference=document.createElement('small');preference.textContent=style
  el.append(heading,detail,preference)
@@ -201,7 +230,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')hideClassTooltip()})
 function refresh(){
  hideClassTooltip()
  let a=choice
- for(let [el,key,list] of [[races,'race',['Humano','Elfo']],[jobs,'job',classes.map(k=>k[0])],[skins,'skin',rules.skin],[hairs,'hair',rules.hair],[colors,'color',rules.colors]]){
+ for(let [el,key,list] of [[genders,'gender',['Masculino','Feminino']],[races,'race',['Humano','Elfo']],[jobs,'job',classes.map((_,i)=>creationName(i))],[skins,'skin',rules.skin],[hairs,'hair',rules.hair],[colors,'color',rules.colors]]){
  el.replaceChildren()
  list.forEach((v,i)=>{
  let b=document.createElement('button');b.type='button';b.className=a[key]===i?'on':'';b.setAttribute('aria-pressed',String(a[key]===i))
@@ -210,7 +239,7 @@ function refresh(){
   b.classList.add('swatch');b.style.setProperty('--swatch',v);b.title=({skin:'Tom de pele',hair:'Cabelo',color:'Traje'}[key])+' '+(i+1);b.setAttribute('aria-label',b.title)
   if(key!=='color'){let pic=canvas(26,24);sprite({...a,[key]:i},13,28,1);b.append(pic)}
  }else{
-  let pic=canvas(34,34);sprite({...a,...(el===jobs?{job:i,color:i}:{race:i})},17,30,1);b.append(pic)
+  let pic=canvas(34,34);sprite({...a,...(el===jobs?{job:i,color:i}:{[key]:i})},17,30,1);b.append(pic)
   let name=document.createElement('div');name.textContent=v;b.append(name);b.setAttribute('aria-label',v)
   if(el===jobs){
    let type=document.createElement('small');type.textContent=creationRoles[i];b.append(type)
@@ -227,7 +256,7 @@ function refresh(){
  }
  trait.textContent=a.race?'Afinidade arcana · +20 mana':'Vigor natural · +15 vida'
  renderClassGuide(classGuide,a.job)
- jobName.textContent=classes[a.job][0]
+ jobName.textContent=creationName(a.job)
  role.textContent=['Linha de frente • Defesa prolongada','Magia • Explosões em área','Longo alcance • Imobilização','Corpo a corpo • Dano explosivo','Suporte • Cura e proteção','Suporte • Cura e drenagem','Mortos-vivos • Drenagem de vida','Raio • Mira com conjuração 20% mais rápida','Natureza • Raízes e cura','Machado • Roubo de vida','Engenharia • Alcance e controle','Astros • Cura e dano em área'][a.job]
  let s=rules.stats({...a,level:1,hits:0,talents:[0,0,0],bag:Array(16).fill(0)})
  classCount.textContent='CLASSE '+(a.job+1)+' DE '+classes.length
@@ -252,7 +281,7 @@ function createSelectedHero(){
  if(creatingHero)return
  const name=nickname.value.trim()
  if(!/^[-\p{L}0-9 ]{2,16}$/u.test(name)){errorText.textContent='Escolha um nome de 2 a 16 letras ou números.';nickname.focus();return}
- errorText.textContent='Criando seu herói…';cmd.create={...choice,name};creatingHero=true;start.disabled=true;quickEnter.disabled=true
+ errorText.textContent='Criando seu personagem…';cmd.create={...choice,name};creatingHero=true;start.disabled=true;quickEnter.disabled=true
 }
 start.onclick=createSelectedHero;quickEnter.onclick=createSelectedHero
 nickname.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();createSelectedHero()}})

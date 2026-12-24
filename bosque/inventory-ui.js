@@ -130,7 +130,7 @@ function selectKit(id){
 function renderEquipped(parent,{workshop=false}={}){
  const head=kitNode(parent,'div','','kit-hero')
  kitNode(head,'strong',p.name)
- kitNode(head,'p',classes[p.job][0]+' · Nível '+p.level)
+ kitNode(head,'p',rules.raceInfo(p.race).name+' · '+classes[p.job][0]+' · Nível '+p.level)
  const grid=kitNode(parent,'div','','kit-paperdoll')
  for(const [side,slots] of [ ['left',[1,2,3]],['right',[0,4,5]] ]){
   const column=kitNode(grid,'div','','kit-side kit-'+side)

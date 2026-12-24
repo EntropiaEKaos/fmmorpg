@@ -187,3 +187,8 @@ button:disabled{opacity:.48;cursor:default}#hero{display:inline-block;max-width:
 #createScreen #genders button.on{border-color:#ffdb93;color:#fff1ce;background:#384052;box-shadow:0 0 0 1px #dca958}
 #createScreen #genders canvas{width:34px;height:34px;margin:0;flex:none}
 @media(max-width:535px){#createScreen #genders button{font-size:12px;padding:4px 6px}}
+
+/* Quatro povos comparáveis em uma linha, com alvo confortável em telas pequenas. */
+#createScreen #races{grid-template-columns:repeat(4,minmax(0,1fr))}
+#createScreen #races button{font-size:12px;overflow:hidden}
+@media(max-width:535px){#createScreen #races canvas{width:36px;height:36px}#createScreen #races button{font-size:11px}}

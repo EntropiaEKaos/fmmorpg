@@ -265,8 +265,8 @@ function wildObjects(){
  }})
  return decor
 }
-function adorn(a,pose=null,step=null){
- if(!pose&&a.facing<-.7&&a.facing> -2.5){
+function adorn(a,pose=null,step=null,seated=false){
+ if(a.race<2&&!pose&&a.facing<-.7&&a.facing> -2.5){
  box(-5,-19,11,8,rules.wardrobe.hue(a,'h')||rules.hair[a.hair]);box(-3,-13,7,2,'#211c38')
  }
  if(!a.pack)return
@@ -285,7 +285,7 @@ function adorn(a,pose=null,step=null){
  case 1:box(-6,-23,13,4,color);box(-7,-20,15,1,edge);box(0,-24,2,5,edge);break
  case 2:box(-4,-12,9,5,color);if(pose?.back){box(-3,-11,7,1,edge);box(0,-10,1,3,ink)}else{box(-3,-11,7,3,edge);box(0,-12,1,4,gold)}break
  case 3:for(let x of [-7,5])box(x,-9,3,3,color);break
- case 4:for(let [i,x] of [-5,2].entries()){const leg=step?.legs[i];box(x+Math.round((leg?.swing||0)*(pose?Math.abs(Math.cos(pose.facing)):1)),-3+Math.round((leg?.swing||0)*(pose?Math.sin(pose.facing)*.65:0))-(leg?.lift||0),4,2,color)}break
+ case 4:if(a.race===3&&!seated){box(-5,-5,2,2,color);box(4,-5,2,2,color);glow(0,-4,6,edge+'66');break}for(let [i,x] of [-5,2].entries()){const leg=step?.legs[i];box(x+Math.round((leg?.swing||0)*(pose?Math.abs(Math.cos(pose.facing)):1)),-3+Math.round((leg?.swing||0)*(pose?Math.sin(pose.facing)*.65:0))-(leg?.lift||0),4,2,color)}break
  case 5:if(!pose?.back){oval(-6,-7,1,1,edge);glow(-6,-7,4,color)}break
  }
  }

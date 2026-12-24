@@ -18,6 +18,16 @@ talents:[
  colors:['#da5340','#9871ff','#36c591','#4694ec','#efa93f','#e855a1'],
 hair:['#483044','#ebad57','#e7e8fc','#ac473c','#233459'],
 skin:['#ffd09f','#cb8758','#935541','#64404a'],
+// Índices 0 e 1 são persistidos no mundo desde a primeira versão. Os novos
+// povos têm bônus fixos (não multiplicadores), sem alterar velocidade ou colisão.
+races:[
+ {name:'Humano',hp:15,mp:0,trait:'Vigor natural · +15 vida',color:'#d7a470'},
+ {name:'Elfo',hp:0,mp:20,trait:'Afinidade arcana · +20 mana',color:'#76d6ac'},
+ {name:'Goblin',hp:10,mp:8,trait:'Astúcia das cavernas · +10 vida, +8 mana',color:'#86c54f',skin:['#a6d86b','#77b851','#477b43','#829552'],hair:['#35412b','#cf9b44','#c7d9a6','#ac593a','#273f3a']},
+ {name:'Fantasma',hp:-5,mp:25,trait:'Essência etérea · −5 vida, +25 mana',color:'#83e9f7',skin:['#b5f5f4','#91b7ff','#d3baff','#99e8c8'],hair:['#537ca8','#c9f7ff','#f2dcff','#8dcabf','#465ba5']}
+],
+raceInfo(i){return this.races[i]||this.races[0]},
+
 items:['Minério','Erva','Essência','Lingote','Tinta','Pedra lisa','Poção','Runa de fogo','Runa de gelo','Runa vital','Runa do vazio','Arma','Armadura','Amuleto','Runa do trovão','Runa solar','Núcleo ancestral','Lâmina da aurora','Manto abissal','Selo de âmbar','Resina de Âmbar','Estandarte de Âmbar'],
 // produto, quantidade, ingredientes, nível de ofício
 recipes:[[3,1,{0:2},1],[4,1,{1:2,2:1},1],[5,3,{0:1,2:1},1],[6,2,{1:2},1],[7,4,{4:1,5:1},1],[8,4,{4:1,5:1},1],[9,4,{1:2,5:1},1],[10,4,{4:2,5:1},2],[11,1,{3:2,2:3},2],[12,1,{3:3,1:2},2],[13,1,{3:2,4:2},3],[14,5,{4:2,5:2},3],[15,6,{4:3,5:2},4],[17,1,{3:3,16:2},3],[18,1,{4:3,16:2},3],[19,1,{5:4,16:2},3],[21,1,{20:3,4:1},1]],
@@ -25,7 +35,7 @@ runes:[7,8,9,10,14,15],
 effects:['Explosão em área','Imobiliza por 2 s','Recupera 60 PV','Rouba vida','Dano alto em um alvo','Dano em área e cura'],
 craftLevel:p=>1+Math.floor(p.crafts/5),
 zone:p=>p.x>310,
-stats(p){let [,hp,mp,range,atk]=this.classes[p.job];return {hp:hp+(p.bag[18]?40:0)+p.talents[1]*(p.job===0||p.job===4?15:10)+(!p.race?15:0)+p.bag[12]*10+p.level*5,mp:mp+(p.bag[19]?40:0)+p.race*20+p.bag[13]*10,range,atk:atk+(p.bag[17]?12:0)+p.talents[0]*(p.job===2||p.job===3?4:3)+p.level*2+p.bag[11]*3+Math.floor(Math.sqrt(p.hits/5))}}
+stats(p){let [,hp,mp,range,atk]=this.classes[p.job];const race=this.raceInfo(p.race);return {hp:hp+(p.bag[18]?40:0)+p.talents[1]*(p.job===0||p.job===4?15:10)+race.hp+p.bag[12]*10+p.level*5,mp:mp+(p.bag[19]?40:0)+race.mp+p.bag[13]*10,range,atk:atk+(p.bag[17]?12:0)+p.talents[0]*(p.job===2||p.job===3?4:3)+p.level*2+p.bag[11]*3+Math.floor(Math.sqrt(p.hits/5))}}
 }
 
 // O nível do herói não tem teto de jogo; XP de cada nível segue uma curva suave.

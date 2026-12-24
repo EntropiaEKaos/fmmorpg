@@ -4,6 +4,23 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
+## 24/12/2026 · Goblins e Fantasmas
+
+Valdora passa a ter **quatro raças jogáveis**: Humanos, Elfos, Goblins e Fantasmas. Na criação, escolha o povo, a aparência masculina ou feminina e qualquer uma das 12 classes. A combinação não restringe armas, talentos, montarias, missões nem habilidades.
+
+| Povo | Traço inicial | Aparência |
+| --- | --- | --- |
+| Humano | Vigor natural: +15 vida | Modelo original |
+| Elfo | Afinidade arcana: +20 mana | Modelo original, orelhas élficas |
+| Goblin | Astúcia das cavernas: +10 vida e +8 mana | Baixa estatura visual, grandes orelhas, presas e quatro tons de pele verde/oliva |
+| Fantasma | Essência etérea: -5 vida e +25 mana | Forma translúcida, olhos brilhantes, cauda espectral e quatro tons etéreos |
+
+Cada um dos dois novos povos recebe 24 aparências (12 classes × 2 versões), com cores próprias de cabelo e pele. Os elementos reconhecíveis de cada classe permanecem: armas, coroas, escudos, máscara fúnebre, efeitos e equipamento. As oito direções e a pose montada também recebem as adaptações.
+
+O flutuar do Fantasma e a estatura do Goblin são visuais. Fantasmas não atravessam paredes, não ganham imunidade nem voo automático; os dois povos continuam sujeitos às mesmas regras de movimento, combate e progressão. Os bônus são fixos, calculados pelo servidor. Humanos, Elfos e seus personagens existentes permanecem intactos.
+
+Validação automatizada: criação das 48 combinações novas, atributos iniciais, rejeição de raça inválida, visibilidade para outros jogadores e persistência depois de reiniciar o servidor.
+
 ## 24/12/2026 · Heroínas de Valdora
 
 Na criação, escolha **Masculino** ou **Feminino** antes de entrar no mundo. As 12 classes têm as duas aparências, tanto para humanos quanto para elfos. Os retratos das classes e a prévia central respondem imediatamente à escolha.

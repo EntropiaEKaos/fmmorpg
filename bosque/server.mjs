@@ -522,14 +522,14 @@ async function syncHero(req,res,body){
  if(ban||login&&world.data.desk.bans.some(a=>a.account===login&&a.until>Date.now()))return res.end(JSON.stringify({note:'Acesso suspenso pela equipe.'}))
  if(!p&&typeof token==='string'){
  const row=db.prepare('SELECT data FROM heroes WHERE token=?').get(token)
- if(row){p=JSON.parse(row.data);p.gender=p.gender===1?1:0;if(adventures.banned(p,token))return res.end(JSON.stringify({note:'Acesso suspenso pela equipe.'}));p.queue=0;if(p.match&&!recoverTraining(p)){p.match=null;p.out=false;home(p)}p.talents??=[0,0,0];stop(p);clearMark(p);players.set(token,p)}
+ if(row){p=JSON.parse(row.data);p.gender=p.gender===1?1:0;if(!Number.isInteger(p.race)||p.race<0||p.race>=rules.races.length)p.race=0;if(adventures.banned(p,token))return res.end(JSON.stringify({note:'Acesso suspenso pela equipe.'}));p.queue=0;if(p.match&&!recoverTraining(p)){p.match=null;p.out=false;home(p)}p.talents??=[0,0,0];stop(p);clearMark(p);players.set(token,p)}
  }
  if(!p){
  if(!create)return res.end('{}')
  if(!limit("create"+address(req),24,60000))return res.end(JSON.stringify({note:"Aguarde antes de criar outro personagem."}))
  let {job,race,skin,hair,color,name,gender=0}=create
  if(gender!==0&&gender!==1)return res.end(JSON.stringify({note:"Aparência inválida. Escolha masculino ou feminino."}))
- if(![job,race,skin,hair,color].every((v,i)=>Number.isInteger(v)&&v>=0&&v<[rules.classes.length,2,4,5,rules.colors.length][i])||typeof name!=='string'||!/^[-\p{L}0-9 ]{2,16}$/u.test(name.trim()))return res.end(JSON.stringify({note:'Use um nome de 2 a 16 letras ou números.'}))
+ if(![job,race,skin,hair,color].every((v,i)=>Number.isInteger(v)&&v>=0&&v<[rules.classes.length,rules.races.length,rules.skin.length,rules.hair.length,rules.colors.length][i])||typeof name!=='string'||!/^[-\p{L}0-9 ]{2,16}$/u.test(name.trim()))return res.end(JSON.stringify({note:'Use um nome de 2 a 16 letras ou números.'}))
  token=randomUUID();p={id:randomUUID(),name:name.trim(),job,race,gender,skin,hair,color,level:1,xp:0,gold:0,kills:0,honor:0,gathers:0,crafts:0,hits:0,talents:[0,0,0],bag:[5,5,4,0,0,0,3,2,2,2,1,0,0,0,0,0],cd:Array(11).fill(0)}
  guide.fresh(p);bind(token,login);home(p)
  const spawn=[[0,0],[-25,-11],[0,26],[22,-25]][players.size%4]

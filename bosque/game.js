@@ -72,11 +72,19 @@ c=ground.getContext("2d");trees.push([-95,-57,66],[89,-55,72],[116,-49,55],[-163
 const {classes,items,recipes,runes,effects}=rules
 let choice={job:0,race:0,gender:0,skin:0,hair:1,color:0},p,state,keys={},cmd={},token=localStorage.valdora,buttons=[],current=-1
 function sprite(a,x,y,z,seated=false,pose=null){
- let accent=rules.colors[a.color],skin=rules.skin[a.skin],hair=rules.hair[a.hair]
+ const ancestry=rules.raceInfo(a.race),goblin=a.race===2,ghost=a.race===3
+ let accent=rules.colors[a.color],skin=(ancestry.skin||rules.skin)[a.skin],hair=(ancestry.hair||rules.hair)[a.hair]
  const female=a.gender===1
  const step=seated?null:pose?walkMotion.gait(pose.phase,pose.energy):a.stride?walkMotion.gait(a.stride>0?.25:.75,.65):null
- const view=seated&&female?'front-quarter':seated?'front':pose?.view??'front',rear=view==='back'||view==='back-quarter',profile=view==='profile',quarter=view.endsWith('-quarter')
- c.save();c.translate(x,y-(step?.bob||0)*z);c.scale((pose?.side??(a.facing!=null&&Math.cos(a.facing)<0?-1:1))*z,z)
+ const view=seated&&(female||goblin||ghost)?'front-quarter':seated?'front':pose?.view??'front',rear=view==='back'||view==='back-quarter',profile=view==='profile',quarter=view.endsWith('-quarter')
+ c.save();c.translate(x,y-(step?.bob||0)*z);c.scale((pose?.side??(a.facing!=null&&Math.cos(a.facing)<0?-1:1))*z,z*(goblin?.84:1))
+ // A flutuação dos fantasmas é só visual: o ponto no chão, a colisão e o
+ // movimento autoritativo continuam exatamente os de qualquer herói.
+ if(ghost){
+  glow(0,-12,18,skin+'55')
+  if(!seated){const bob=pose?.energy?Math.sin(pose.phase*Math.PI*2)*.55:0;c.translate(0,-2+bob)}
+  c.globalAlpha*=.84
+ }
  if(a.bag?.[18])accent='#9a60dc'
  if(a.dye!=null)accent=rules.colors[a.dye]
  const tint=rules.wardrobe.hue;accent=tint(a,'a')||accent;hair=tint(a,'h')||hair
@@ -85,9 +93,9 @@ function sprite(a,x,y,z,seated=false,pose=null){
   oval(-16,-4,5,4,tint);box(-20,-10,2,4,tint);box(-15,-10,2,4,tint);box(-16,-6,1,1,'white')
  }
  if(a.grade&&!a.cloakOff&&!rear)paintCloak(a,seated,pose)
- let pal={k:'#0b1224',a:accent,s:skin,g:tint(a,'g')||'#ffc562',l:'#fff0ab',h:hair,b:'#344061',w:'#f4fbff',v:'#93b5d6',d:'#18233f'}
+ let pal={k:ghost?'#18304c':'#0b1224',a:accent,s:skin,g:tint(a,'g')||(ghost?'#b4effb':'#ffc562'),l:ghost?'#ecfdff':'#fff0ab',h:hair,b:ghost?'#49698c':'#344061',w:'#f4fbff',v:ghost?'#b1dafe':'#93b5d6',d:ghost?'#36517c':'#18233f',e:goblin?'#53683b':ghost?'#e4feff':'#fff0ab',m:goblin?'#4a5841':ghost?'#628fba':hair}
  function art(rows,x,y,feet=false){rows.forEach((line,j)=>[...line].forEach((ch,i)=>{
-  if(!pal[ch])return
+  if(!pal[ch]||ghost&&!seated&&feet&&j>=17)return
   const leg=feet&&j>=17?step?.legs[i<8?0:1]:null
   const weight=leg?Math.min(1,(j-16)/5):0
   const shift=leg?Math.round(leg.swing*weight*(pose?Math.abs(Math.cos(pose.facing)):1)):0
@@ -128,6 +136,34 @@ function sprite(a,x,y,z,seated=false,pose=null){
   art([...fh,...armor],-8,-23,true)
   if(!rear&&!profile){art(['khk','khk',' khk',' khk','  kk'],-6,-15);if(style===1)art(['khk','khk','khk','khk','kk'],4,-15)}
  }else art([...head,...lower],-8,-23,true)
+ // Goblins: cabeça mais larga, nariz anguloso, presas e orelhas próprias.
+ // Fantasmas: rosto etéreo, olhos luminosos e corpo que termina em uma cauda.
+ // O equipamento e as armas continuam sendo desenhados pela classe.
+ if(goblin){
+  const gFront=['    kkkkkkkkk','  kkhhhhhhhhhkk',' khhllhhhhhhhhhk',' khhhhhhhhhhhhhk',' kssssssssssssk',' ksskkssskksssk',' ksswesssewsssk',' ksssssmmsssssk','  kswsmmmmmswsk','   ksssssssskk']
+  const gQuarter=['    kkkkkkkkk','  kkhhhhhhhhhkk',' khhllhhhhhhhhhk',' khhhhhhhhhhhhhk',' khhsssssssssssk',' khsskkssskksssk',' kssswssssewsssk',' kssssssmmsssskk','  kssswmmmmswk','   ksssssssskk']
+  const gProfile=['    kkkkkkkkk','  kkhhhhhhhhhkk',' khhllhhhhhhhhhk',' khhhhhhhhhhhhhk',' khhhhhsssssssk',' khhhhhsskkssssk',' khhhhssswssssk',' khhhhssssssmssk','  khhhsssswsssk','   kkhssssskkk']
+  const gBack=['    kkkkkkkkk','  kkhhhhhhhhhkk',' khhllhhhhhhhhhk',' khhhhhhhhhhhhhk',' khhhhhhhhhhhhhk',' khhhhhhhhhhhhhk',' khhhhhhhhhhhhhk','  khhhhhhhhhhhk','  khhhmhhhhhhhk','   kkhhssshkk']
+  art(rear?gBack:profile?gProfile:quarter||seated?gQuarter:gFront,-8,-23)
+  const ear=['k','kkk','ksskk','kseesk',' ksssk','  ksk']
+  art(ear,-13,-21)
+  if(!profile)art(ear.map(row=>[...row].reverse().join('')).map(row=>row.padStart(6)) ,7,-21)
+  if(female){art(['khk','khk','kgk','khk',' kk'],-7,-15);if(!rear)art(['khk','khk',' khk'],4,-15)}
+ }else if(ghost){
+  const eFront=['     kkkkkkk','   kkhhhhhhhkk','  khhllhhhhhhhk',' khhsssssshhhhk',' khsssssssssssk',' khsseessseessk',' khssmssssmsssk',' khsssssssssssk','  khsssmssshhk','   kkhssssshkk']
+  const eQuarter=['     kkkkkkk','   kkhhhhhhhkk','  khhllhhhhhhhk',' khhhssssshhhhk',' khhhsssssssssk',' khhsseessesssk',' khhssmssmssssk',' khhssssssssssk','  khhssssssshk','   kkhssssshkk']
+  const eProfile=['     kkkkkkk','   kkhhhhhhhkk','  khhllhhhhhhhk',' khhhhhsssssssk',' khhhhhhssssssk',' khhhhhhsseessk',' khhhhhhssmsssk',' khhhhhsssssssk','  khhhsssssskk','   kkhssssshkk']
+  const eBack=['     kkkkkkk','   kkhhhhhhhkk','  khhllhhhhhhhk',' khhhhhhhhhhhhk',' khhhhhhhhhhhhk',' khhhhhhhhhhhhk',' khhhhhhhhhhhhk',' khhhhhhhhhhhhk','  khhhmhhmhhhk','   kkhhhhshkk']
+  art(rear?eBack:profile?eProfile:quarter||seated?eQuarter:eFront,-8,-23)
+  if(female&&!rear){art(['khhk',' khhk','  khk','   kk'],-8,-16);art(['khk','khk',' khk'],5,-16)}
+  if(!seated){
+   const drift=pose?.energy?Math.round(Math.sin(pose.phase*Math.PI*2)*1.5):0
+   art([' kkkkkkkkk',' kvaaavvvk','  kvavvvk','   kvsvk','    kssk','     ksk','      kk'],-5+drift,-7)
+   c.save();c.globalAlpha*=.6
+   box(-8+drift,-3,1,2,pal.s);box(7+drift,-6,1,1,pal.e);box(-2+drift,1,1,1,pal.l)
+   c.restore()
+  }
+ }
  if(rear){
   // Placa dorsal com costura central e rebites, sem peitoral frontal.
   art([' kkkkkkkkk',' kvvaaaavk',' kvaaavavk',' kvvavavvk',' kvvaaaavk','  kgggggk'],-5,-12)
@@ -140,10 +176,10 @@ function sprite(a,x,y,z,seated=false,pose=null){
  }
  if(seated){
  // Three-quarter profile and a bent arm on the near side of the saddle.
- if(!female)art(['hhhhhsssssshh','hhhhskssswksh','hhhhskssssksk','khhhssssssss ',' khhhssssssk '],-6,-18)
+ if(!female&&!goblin&&!ghost)art(['hhhhhsssssshh','hhhhskssswksh','hhhhskssssksk','khhhssssssss ',' khhhssssssk '],-6,-18)
  art(['kkgggkk    ','kglllgkk   ','kvvvvgvkk  ','kbbbkavvkgk',' kddkkggksk','  kkkk  kk '],-7,-13)
  }
- if(a.race){art(['ksk',' kssk','  kgk'],-10,-18);art(['  ksk',' kssk',' kgk'],6,-18)}
+ if(a.race===1){art(['ksk',' kssk','  kgk'],-10,-18);art(['  ksk',' kssk',' kgk'],6,-18)}
  if([1,5,6].includes(a.job))art(['      kk','    kkagk','   kaaaak','  kaagaaak',' kaggkggaak','kagk   kggak'],-6,-26)
  if(a.job===3&&!rear)art(['kaaaaaaaaak',' kdaaaaadk'],-5,-15)
  if(a.job===0||a.job===4)art(rear?['   kgggk','  kgvvvgk',' kgvdddvgk',' kgvdgdvgk','  kgdvdgk','   kgggk','     g']:['   kgggk','  kglllgk',' kgvaaavgk',' kgvaaavgk','  kgvavkg','   kgggk','     g'],-12,-12)
@@ -169,7 +205,7 @@ function sprite(a,x,y,z,seated=false,pose=null){
  glow(9,-18,6,'#41ffb4aa')
  }
  if(a.job>=8)atlasHero(a,art,accent)
- adorn(a,pose,step)
+ adorn(a,pose,step,seated)
  if(rear&&a.grade&&!a.cloakOff)paintCloak(a,seated,pose)
  c.restore()
 }
@@ -230,7 +266,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')hideClassTooltip()})
 function refresh(){
  hideClassTooltip()
  let a=choice
- for(let [el,key,list] of [[genders,'gender',['Masculino','Feminino']],[races,'race',['Humano','Elfo']],[jobs,'job',classes.map((_,i)=>creationName(i))],[skins,'skin',rules.skin],[hairs,'hair',rules.hair],[colors,'color',rules.colors]]){
+ for(let [el,key,list] of [[genders,'gender',['Masculino','Feminino']],[races,'race',rules.races.map(r=>r.name)],[jobs,'job',classes.map((_,i)=>creationName(i))],[skins,'skin',rules.raceInfo(a.race).skin||rules.skin],[hairs,'hair',rules.raceInfo(a.race).hair||rules.hair],[colors,'color',rules.colors]]){
  el.replaceChildren()
  list.forEach((v,i)=>{
  let b=document.createElement('button');b.type='button';b.className=a[key]===i?'on':'';b.setAttribute('aria-pressed',String(a[key]===i))
@@ -249,12 +285,13 @@ function refresh(){
    b.addEventListener('focus',()=>{if(b.matches(':focus-visible'))showClassTooltip(b,i)})
    b.addEventListener('blur',()=>{if(tooltipAnchor===b)hideClassTooltip()})
   }
-  b.style.setProperty('--portrait-accent',el===jobs?rules.colors[i]:rules.colors[a.color])
+  b.style.setProperty('--portrait-accent',el===jobs?rules.colors[i]:el===races?rules.races[i].color:rules.colors[a.color])
+  if(el===races){b.title=rules.races[i].trait;b.setAttribute('aria-description',b.title)}
  }
  b.onclick=()=>{a[key]=i;if(el===jobs)a.color=i;refresh();el.querySelector('[data-choice="'+key+'-'+i+'"]')?.focus({preventScroll:true})};el.append(b)
  })
  }
- trait.textContent=a.race?'Afinidade arcana · +20 mana':'Vigor natural · +15 vida'
+ trait.textContent=rules.raceInfo(a.race).trait
  renderClassGuide(classGuide,a.job)
  jobName.textContent=creationName(a.job)
  role.textContent=['Linha de frente • Defesa prolongada','Magia • Explosões em área','Longo alcance • Imobilização','Corpo a corpo • Dano explosivo','Suporte • Cura e proteção','Suporte • Cura e drenagem','Mortos-vivos • Drenagem de vida','Raio • Mira com conjuração 20% mais rápida','Natureza • Raízes e cura','Machado • Roubo de vida','Engenharia • Alcance e controle','Astros • Cura e dano em área'][a.job]
@@ -393,7 +430,7 @@ function panel(i,details=false,npc){
  popup.insertAdjacentHTML('beforeend','<button type=button class=kit-back aria-label="Voltar para equipamentos" onclick="panel(1)">← Equipamentos</button>')
  let s=rules.stats(p)
  popup.innerHTML+='<strong>EQUIPAMENTO · '+(rules.trades[p.trade]||'Sem profissão')+'</strong><p>'+gearIds.map(j=>gearLabel(j,items[j]+(p.bag[j]?' ◆':' ◇'))).join('　')+'</p><hr>'
- popup.innerHTML+=(p.race?'Elfo':'Humano')+' · '+classes[p.job][0]+' · Nível '+p.level+'<br>XP '+p.xp+' / '+rules.progression.need(p.level)+' · Ataque '+s.atk+' · Ouro '+p.gold+'<br>Abates '+p.kills+' · Honra PvP '+p.honor+'<hr>Domínio de combate +'+Math.floor(Math.sqrt(p.hits/5))+' · Coleta +'+Math.floor(Math.sqrt(p.gathers/10))+' · Ofício '+rules.craftLevel(p)
+ popup.innerHTML+=rules.raceInfo(p.race).name+' · '+classes[p.job][0]+' · Nível '+p.level+'<br>XP '+p.xp+' / '+rules.progression.need(p.level)+' · Ataque '+s.atk+' · Ouro '+p.gold+'<br>Abates '+p.kills+' · Honra PvP '+p.honor+'<hr>Domínio de combate +'+Math.floor(Math.sqrt(p.hits/5))+' · Coleta +'+Math.floor(Math.sqrt(p.gathers/10))+' · Ofício '+rules.craftLevel(p)
   const ranks=rules.attributeRanks(p),points=rules.attributePoints(p)
   popup.innerHTML+='<hr><strong>ATRIBUTOS DE COMBATE</strong><p>'+points+' pontos disponíveis · 2 por nível · máximo '+rules.attributeCap+' por atributo</p>'
   const bstats=rules.battleStats(p)

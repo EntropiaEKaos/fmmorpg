@@ -4,6 +4,10 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
+## 24/12/2026 · Prova da Concórdia
+
+Nova expedição cooperativa de 2–3 heróis reais (nível 8+), acessível pela Fenda Sem Fundo de Vila Candeia, nas Profundezas. O grupo vence duas levas, sincroniza selos (ou destrói núcleos antes dos selos) e enfrenta um dos oito chefes diários com modificador rotativo. Duração máxima 12 minutos; cooldown de 5 minutos por herói. Primeira vitória diária elegível: 180 ouro, 520 XP e uma peça, sem recompensa por abates internos. Leia o [guia completo da Concórdia](EXPEDICOES-COOPERATIVAS.md).
+
 ## 24/12/2026 · Reputação dos povos
 
 **Jornada → Povos** abre um livro de contratos da própria raça a partir do nível 5. Não existe exclusão de classe, facção PvP ou penalidade por pertencer a outro povo; reputação e recompensas pertencem ao personagem, não à conta.

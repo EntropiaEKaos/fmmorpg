@@ -213,7 +213,8 @@ rules.signature=job=>{
  ['Inverno verde',1,2,23,6100,740,72,165,189],
  ['Fissura de lava',0,1,17,4700,350,29,142,210],
  ['Canhão de indução',0,3,20,5600,440,16,260,223],
- ['Eclipse das luas',1,4,24,6800,900,79,180,205]
+ ['Eclipse das luas',1,4,24,6800,900,79,180,205],
+ ['Lâmina do Horizonte',0,3,20,5200,280,19,185,210]
  ][job]
  if(!row)return
  const [name,shape,element,cost,cd,delay,radius,reach,power]=row

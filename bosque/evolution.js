@@ -23,6 +23,7 @@ Casca antiga/Espinho|Broto rápido/Bosque largo|Seiva/Poda|Adubo/Primavera|Raiz-
 Cicatriz/Machado bruto|Fúria curta/Giro amplo|Não caio/Abate|Festim/Embalo|Raiva imortal/Cataclismo
 Placa rebitada/Pólvora fina|Engate rápido/Carga ampla|Válvula de emergência/Desmonte|Sucata útil/Linha de montagem|Caixa-preta/Reação em cadeia
 Manto de estrelas/Presságio|Visão breve/Constelação|Destino adiado/Fim escrito|Eco do cosmo/Alinhamento|Outra linha do tempo/Queda dos astros
+Véu resistente/Fio do vento|Punhal ligeiro/Leque amplo|Reserva de selos/Última lâmina|Eco abundante/Marcha veloz|Véu eterno/Tormenta de lâminas
 `.trim().split('\n').map(l=>l.split('|').map(a=>a.split('/')))
 if(names.length!==rules.classes.length)throw Error('Faltam nomes de evolução.')
 const powers=[

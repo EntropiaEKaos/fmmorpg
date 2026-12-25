@@ -37,6 +37,9 @@ rules.grimoire = [
  ],[
   ['signo-aurora','Signo da aurora','✦',5,1,21,9900,800,60,161,110,'heal',22,'Cura aliados no círculo de luz.',{1:8,2:5,4:2}],
   ['lua-negra','Lua negra','☾',4,1,24,11800,870,70,170,148,'leech',16,'Absorve vida na sombra.',{1:10,2:8,5:4}]
+ ],[
+  ['agulha-vento','Agulha do Vento','ϟ',3,0,16,8200,280,15,185,150,'root',850,'Linha de raio que imobiliza criaturas.',{0:7,2:6,5:2}],
+  ['bruma-selada','Bruma Selada','◇',4,1,22,10400,550,55,150,155,'leech',15,'Pulso de sombra em área, com dreno limitado.',{1:10,2:8,4:3}]
  ]
 ].map(list=>{
  const entries=list.map((r,i)=>{

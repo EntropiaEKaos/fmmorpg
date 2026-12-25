@@ -151,9 +151,9 @@ rules.skill=(p,k,t,details=false)=>{
 }
 rules.rites=(p,details=false)=>baseAttributeRites(p).map((s,i)=>{
  const effects=[]
- if(i===4)effects.push(['guard','Proteção ao levantar',s.guard,15,' ms'])
- if(i===5)effects.push(['leechPct','Dreno do servo',25,.25,'%'])
- return attributeProfile(p,s,{name:s.name,heavy:i===0||i===5,cast:i===0?500:i===4?800:0,fixedHeal:i===1&&!rules.support(p),effects},details)
+ if(p.job!==12&&i===4)effects.push(['guard','Proteção ao levantar',s.guard,15,' ms'])
+ if(p.job!==12&&i===5)effects.push(['leechPct','Dreno do servo',25,.25,'%'])
+ return attributeProfile(p,s,{name:s.name,heavy:i===0||i===5,cast:i===0?500:i===4&&p.job!==12?800:0,fixedHeal:i===1&&!rules.support(p),effects},details)
 })
 rules.aimedSkill=(p,s,details=false)=>{
  const skill=attributeProfile(p,{...s,damage:Math.round(rules.stats(p).atk*s.power/100)},
@@ -171,7 +171,7 @@ rules.aimedSkill=(p,s,details=false)=>{
  if(p.job>=8&&p.level>=2&&[0,1].includes(p.path)){
   const [field,scale]=[
    [['radius',1.25],['cast',.7]],[['damage',1.18],['cost',.65]],
-   [['reach',1.2],['cd',.8]],[['damage',1.15],['radius',1.3]]
+   [['reach',1.2],['cd',.8]],[['damage',1.15],['radius',1.3]],[['cd',.8],['damage',1.15]]
   ][p.job-8][p.path]
   const change=(key,n,source)=>{
    const from=skill[key]
@@ -213,7 +213,7 @@ rules.damageType=(p,k,s={})=>{
  if(k===13)return s.element??(s.shape?1:3)
  if(k===12)return 4
  if(k>=5&&k<=10)return [1,2,0,4,3,5][k-5]
- if(p.job>=8)return [[2,2,5,2],[0,0,1,1],[0,3,1,3],[5,5,4,5]][p.job-8][k===11?3:k]??0
+ if(p.job>=8)return [[2,2,5,2],[0,0,1,1],[0,3,1,3],[5,5,4,5],[0,0,3,3]][p.job-8][k===11?3:k]??0
  if(p.job===7)return 3
  if(k===0)return rules.loadout(p).weapon===4?4:0
  if(k===11)return [0,1,2,4,5,4,4][p.job]
@@ -239,7 +239,7 @@ rules.resisted=(damage,def,type,pen=0)=>Math.max(1,Math.round(damage*(100-rules.
 // Three earned choices, separate from existing specialization points.
 rules.disciplines=[
  ['Muralha partida','Guarda ágil'],['Caldeira','Fluxo astral'],['Inverno longo','Vento norte'],['Lua de sangue','Passo sombrio'],
- ['Sol nascente','Vigília'],['Abismo','Eco noturno'],['Ossuário','Almas errantes'],['Sobrecarga','Vento livre'],['Espinhos','Primavera'],['Devastação','Fôlego'],['Pólvora','Engrenagens'],['Zodíaco','Órbita']
+ ['Sol nascente','Vigília'],['Abismo','Eco noturno'],['Ossuário','Almas errantes'],['Sobrecarga','Vento livre'],['Espinhos','Primavera'],['Devastação','Fôlego'],['Pólvora','Engrenagens'],['Zodíaco','Órbita'],['Vento cortante','Selos do Véu']
 ]
 rules.paths=[
  [['damage','Dano',1.12],['radius','Área',1.18],['damage','Dano',1.16]],

@@ -1,7 +1,7 @@
 let allyId=null
 function riteText(i){
  const s=rules.rites(p,true)[i]
- const effect=[
+ const effect=s.description||[
  s.damage+' de dano em área · raio '+s.radius+'',
  '+'+s.heal+(rules.support(p)?' PV no aliado selecionado ou em você':' PV em você'),
  '+'+s.heal+(s.immediate?' PV agora e a cada segundo, por mais 5 pulsos.':' PV por segundo durante 6 s. Reaplicar renova a duração.'),
@@ -9,7 +9,7 @@ function riteText(i){
  'Reanima um aliado caído com '+s.percent+'% de vida e proteção por '+combatSeconds(s.guard)+'. Indisponível em arenas.',
  s.damage+' de dano a monstros a cada '+(s.interval/1000).toLocaleString('pt-BR')+' s por 12 s. Cura o invocador em '+s.leechPct+'% do dano. Apenas PvE.'
  ][i]
- return '<strong>MAGIA　['+s.key+']</strong><h3>'+s.name+'</h3>'+effect+'<p>'+s.cost+' PM'+(i===0?' · dano antes de proteção/PvP':'')+'</p>'+elementTip(i===5?12:11,s)+skillScaling(s)
+ return '<strong>MAGIA　['+s.key+']</strong><h3>'+s.name+'</h3>'+effect+(s.description&&s.damage?'<p>'+s.damage+' de dano por ataque (antes das defesas) a cada '+combatSeconds(s.interval)+'.</p>':'')+'<p>'+s.cost+' PM'+(i===0?' · dano antes de proteção/PvP':'')+'</p>'+elementTip(i===5||p.job===12&&i===4?12:11,s)+skillScaling(s)
 }
 function castRite(i){
  if(p.down||p.out)return
@@ -58,7 +58,7 @@ function syncSupport(){
  const i=+b.dataset.rite
  const seconds=Math.ceil((p.cool[i]-state.now)/1000)
  b.lastChild.textContent=seconds>0?seconds:''
- b.classList.toggle('empty',!!p.down||!!p.out||spells[i].cost>p.mp||p.match!=null&&i>=4)
+ b.classList.toggle('empty',!!p.down||!!p.out||spells[i].cost>p.mp||p.match!=null&&i>=4||p.job===12&&i>=2&&(!!p.room||rules.zone(p)||!!p.aloft))
  }
  fallen.hidden=!p.down
  if(p.down)revival.textContent='Aguarde ressurreição · '+Math.max(0,Math.ceil((p.down-state.now)/1000))+' s'+(p.deathLoss?.xp?' · Perdidos '+p.deathLoss.xp.toLocaleString('pt-BR')+' XP'+(p.deathLoss.level>p.level?' e 1 nível':''):'')
@@ -113,10 +113,12 @@ function drawAlly(a,x,y,t){
  if(a.hot||t-a.blessed<600)glow(x,y-18,30,'#5dffaa95')
  if(a.summon){
  const tx=x+25,ty=y-24+Math.sin(t/170)*3
+ if(a.summon.ninja){glow(tx,ty,26,"#f5c75fa0");oval(tx,ty,11,7,"#593b34");oval(tx,ty-5,8,8,"#d8a653");box(tx-4,ty-8,2,2,"#fdf7d2");box(tx+3,ty-8,2,2,"#fdf7d2");title(tx,ty-16,a.summon.ninja==="echo"?"Eco":"Dominado","#f7d365")}else{
  glow(tx,ty,22,'#51fac3ab')
  for(let j=0;j<6;j++)box(tx-7+j*3,ty,3,10+Math.round(Math.sin(t/90+j)*3),'#17665c')
  oval(tx,ty-4,8,7,'#132837');oval(tx,ty-5,6,5,'#a6ffe0')
  for(const i of [-4,1])box(tx+i,ty-6,3,4,'#173346')
+ }
  if(t-a.summon.hit<330){
  const [u,v]=project(a.summon.tx,a.summon.ty)
  c.beginPath();c.moveTo(tx,ty);c.lineTo(u,v-10);c.strokeStyle='#83fdda';c.lineWidth=2;c.stroke()
@@ -129,7 +131,7 @@ function drawAlly(a,x,y,t){
 function spellCircle(a,s,f){
  const [x,y]=project(a.rite.x,a.rite.y)
  const job=a.job,hue=s.color,turn=Math.PI*2,r=s.radius
- const count=[8,9,14,9,8,7,8,9,12,10,8,16][job]
+ const count=[8,9,14,9,8,7,8,9,12,10,8,16,10][job]
  const angle=f*(job===3?4:job===5?2:.55)
  c.save();c.translate(x,y)
  c.globalAlpha=Math.min(1,(1-f)*2.5)

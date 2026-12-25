@@ -1,3 +1,4 @@
+import {rememberNinjaKill,heldNinjaMob,releaseNinja,ninjaField} from './ninja.mjs'
 import {cityGoal,clearStreet,cancelStreet,steerStreet} from './city-motion.mjs'
 import {collectionView,collectionAction} from './collections.mjs'
 import {execFileSync} from 'node:child_process'
@@ -230,7 +231,7 @@ const footed=(p,x,y)=>rules.atSea(p.room)?isles.open(p,x,y):rules.isCapital(p.ro
 const firmGround=(p,x,y)=>p.room===rules.sky.room?rules.sky.solid(x,y):footed(p,x,y)&&(!!p.room||!rules.peakAt(x,y))
 const adventures=campaign({players,mobs,world,messages,earn,home,stop,act,same,limit,canFight:(p,t)=>!bond.racing(p,t)})
 const team=staff(world,mobs,players,messages,adventures)
-const battle=encounters({players,mobs,stop,home,same,enemies,act,messages,onHeal:caravan.heal,onDown:saveHero,calm:(p,t)=>bond.calm(p,t)})
+const battle=encounters({players,mobs,stop,home,same,enemies,act,messages,onHeal:caravan.heal,onDown:saveHero,calm:(p,t)=>bond.calm(p,t),open})
 const hero=evolution({players,act,save:saveHero})
 const farol=farolChallenge({players,stop,hub:home,save:saveHero,damage(p,amount,t){
  p.hp-=wardDamage(p,receivedDamage(p,rules.resisted(Math.ceil(amount*(p.guard>t?.35:1)),rules.battleStats(p),3),t,players.values()),t)
@@ -244,7 +245,7 @@ const crypt=cryptRuns({players,stop,hub:home,save:saveHero,damage(p,amount,t){
 }})
 const now=()=>Date.now()
 function stop(p){cancelStreet(p);p.auto=null;p.gx=p.x;p.gy=p.y}
-function home(p){delete p.aloft;if(p.ecos)delete p.ecos.race;rideStep(p,now(),0);delete p.grimWard;clearMark(p);breakCast(p,'Conjuração interrompida.');clearSpecialty(p);p.down=0;delete p.deathLoss;p.hot=null;p.summon=null;if(rules.atSea(p.room))isles.wake(p);else{p.room=0;p.x=0;p.y=0}stop(p);p.hp=rules.stats(p).hp;p.root=0}
+function home(p){releaseNinja(p,now());delete p.aloft;if(p.ecos)delete p.ecos.race;rideStep(p,now(),0);delete p.grimWard;clearMark(p);breakCast(p,'Conjuração interrompida.');clearSpecialty(p);p.down=0;delete p.deathLoss;p.hot=null;p.summon=null;if(rules.atSea(p.room))isles.wake(p);else{p.room=0;p.x=0;p.y=0}stop(p);p.hp=rules.stats(p).hp;p.root=0}
 function earn(p,xp){
  if(rules.progression.gain(p,Math.round(fest.xp(xp,now())*rules.adminTuning.xpRate/100)))p.hp=rules.stats(p).hp
 }
@@ -267,12 +268,13 @@ function localMobs(p){
 }
 // Voando, só se enfrenta quem voa. "any" devolve também quem está na outra camada.
 function enemies(p,any=false){
- const all=[...localMobs(p).filter(a=>a.h>0&&!(a.fort&&a.fort.team===p.team)&&(!a.caravan||caravan.enemies(p,now()).includes(a))),...[...players.values()].filter(a=>a!==p&&!a.down&&!a.out&&same(p,a)&&rules.hostile(p,a))]
+ const all=[...localMobs(p).filter(a=>a.h>0&&!heldNinjaMob(a,now())&&!(a.fort&&a.fort.team===p.team)&&(!a.caravan||caravan.enemies(p,now()).includes(a))),...[...players.values()].filter(a=>a!==p&&!a.down&&!a.out&&same(p,a)&&rules.hostile(p,a))]
  return any?all:all.filter(a=>rules.wings.reach(p,a))
 }
 function act(p,k,extra,finished=false){
  const t=now(),s=rules.stats(p)
  const servant=k===12,shot=k===13
+ if(servant&&p.summon?.ninja&&!ninjaField(p))return
  if(p.out||p.down||!Number.isInteger(k)||k<0||k>13||k>=11&&!extra||p.cd[k]>t||!shot&&!servant&&p.lock>t)return
  if(bond.racing(p,t))return "Termine a corrida primeiro."
  if(!servant){bond.fight(p,t);ground.halt(p);plaza.shut(p,'Sua loja fechou.')}
@@ -282,7 +284,7 @@ function act(p,k,extra,finished=false){
  const item=k===4?6:runes[k-5]
  if(item&&!p.bag[item])return 'Crie mais na oficina'
  const area=[2,5,10,11,13].includes(k)
- let targets=enemies(p).filter(a=>(!skill.grimoire||a.tier)&&!a.shield&&(shot?inside(extra,a):(!servant||a.tier)&&dist(a,p)<(k===0?s.range:skill.radius||195)))
+ let targets=enemies(p).filter(a=>(!skill.grimoire||a.tier)&&!a.shield&&(shot?inside(extra,a):(!servant||a.tier&&(!p.summon?.ninja||!a.name&&!a.elite&&!a.scripted))&&dist(a,p)<(k===0?s.range:skill.radius||195)))
  .sort((a,b)=>(b.id===p.target)-(a.id===p.target)||dist(p,a)-dist(p,b))
  if([1,2].includes(p.room)&&targets.some(a=>a.name)&&mobs.some(a=>same(p,a)&&!a.name&&a.h>0))targets=targets.filter(a=>!a.name)
  const heal=k===3||k===4||k===7
@@ -348,7 +350,7 @@ function act(p,k,extra,finished=false){
  continue
  }
  if(a.h<=0&&a.cooperative){clearMark(a);a.respawn=Infinity;continue}
- if(a.h<=0){clearMark(a);rules.creditKill(p,a,t);a.respawn=t+rules.respawn.base(a);p.kills++
+ if(a.h<=0){if(!servant)rememberNinjaKill(p,a,t);clearMark(a);rules.creditKill(p,a,t);a.respawn=t+rules.respawn.base(a);p.kills++
  adventures.distribute(p,a);killBonus(p,t);pals.killed(p);wilds.killed(p,a,t);hunts.killed(p,a,t);strikes.killed(a,t);core.killed(p,a);bond.killed(p,a);omens.killed(p,a,t);stones.killed(p,a,t);kinship.killed(p,a,t);walks.killed(p,a);guildhall.killed(p,a)
  if(Number.isInteger(a.atlas)&&(a.elite||Math.random()<.12)){
   let id=a.atlas*20+Math.floor(Math.random()*20)
@@ -402,7 +404,7 @@ function tickWorld(t){
 }
 function stepHero(token,p,t){
  if(p.sigil?.until<=t)clearMark(p)
- if(t-p.last>12000){adventures.leave(p);save.run(token,JSON.stringify(p));mountDirty.delete(p);players.delete(token);return}
+ if(t-p.last>12000){releaseNinja(p,t);adventures.leave(p);save.run(token,JSON.stringify(p));mountDirty.delete(p);players.delete(token);return}
  if(p.hp<=0&&!p.down&&!p.out){battle.down(p,t);return}
  tickCast(p,t)
  if(isles.step(p,t)){rideStep(p,t,0);return}
@@ -448,7 +450,7 @@ function stepHero(token,p,t){
  if(t-(p.regen||0)>=1000){p.regen=t
  let stats=rules.stats(p)
  p.mp=Math.min(stats.mp,p.mp+rules.challenge.mana(p)+(p.pet===3?2:0)+p.talents[2]*([1,5].includes(p.job)?2:1))
- let n=bond.calm(p,t)?0:mobs.reduce((v,m)=>v+(same(p,m)&&m.h>0&&rules.wings.reach(p,m)&&!(m.root>t)&&dist(p,m)<(m.reach??(m.name?196:m.west?54:m.x0!=null?41:42+25*m.tier))?(m.name?2:m.tier):0),0)
+ let n=bond.calm(p,t)?0:mobs.reduce((v,m)=>v+(same(p,m)&&m.h>0&&!heldNinjaMob(m,t)&&rules.wings.reach(p,m)&&!(m.root>t)&&dist(p,m)<(m.reach??(m.name?196:m.west?54:m.x0!=null?41:42+25*m.tier))?(m.name?2:m.tier):0),0)
  if(n){p.practice[3]++;p.grimContact=t}
  if(n){
  const contact=receivedDamage(p,rules.resisted(mountContactDamage(p,Math.max(1,rules.challenge.damage(p,n*(p.guard>t?3:9))-rules.mastery(p,3))),rules.battleStats(p),0),t,players.values())

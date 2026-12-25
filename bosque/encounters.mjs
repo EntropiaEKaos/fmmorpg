@@ -1,3 +1,4 @@
+import {castNinja,tickNinja,releaseNinja,heldNinjaMob} from './ninja.mjs'
 import {clearMark} from './elements.mjs'
 import {clearSpecialty,healingSpecialty,receivedDamage} from './subclasses.mjs'
 import {beginCast,casting,breakCast} from './casting.mjs'
@@ -10,11 +11,12 @@ const reach=(p,m)=>globalThis.rules?.wings?rules.wings.reach(p,m):true
 export function defend(p,t){
  return p.guard>t?.35:1
 }
-export function encounters({players,mobs,stop,home,same,enemies,act,messages,onHeal=()=>{},onDown=()=>{},calm=()=>false}){
+export function encounters({players,mobs,stop,home,same,enemies,act,messages,onHeal=()=>{},onDown=()=>{},calm=()=>false,open=()=>false}){
  function restore(a,n,t,p){const before=a.hp;a.hp=Math.min(rules.stats(a).hp,a.hp+n);if(p&&a.hp>before)onHeal(p,a,t,a.hp-before)}
  function down(p,t,byHero=false){
  clearMark(p)
  if(p.down||p.out)return
+ releaseNinja(p,t)
  breakCast(p,'Conjuração interrompida.');clearSpecialty(p);stop(p);p.target=null;p.hp=0;p.hot=null;p.summon=null;p.queue=0;p.root=p.guard=0
  if(p.match){p.out=true;return}
  delete p.grimWard
@@ -34,6 +36,7 @@ export function encounters({players,mobs,stop,home,same,enemies,act,messages,onH
  if(casting(p))return 'Já está conjurando.'
  if(p.lock>t)return 'Aguarde o fim do ataque.'
  if(p.mp<s.cost)return 'Mana insuficiente.'
+ if(p.job===12&&i>=2)return castNinja(p,i,s,t,{mobs,open,stop})
  const friends=[...players.values()].filter(a=>rules.friend(p,a)&&dist(p,a)<=155&&!a.down)
  let target=ally?friends.find(a=>a.id===ally):p
  if(i===0)return act(p,11,s)
@@ -65,6 +68,7 @@ export function encounters({players,mobs,stop,home,same,enemies,act,messages,onH
  p.rite={i,t,x:target.x,y:target.y};stop(p)
  }
  function tickHero(p,t){
+ tickNinja(p,t)
  if(p.down){
  if(p.down<=t)home(p)
  return true
@@ -87,7 +91,7 @@ export function encounters({players,mobs,stop,home,same,enemies,act,messages,onH
  const halls=Map.groupBy([...players.values()].filter(p=>!p.down&&!p.out&&!p.rowing&&!calm(p,t)),p=>p.room??0)
  for(const m of mobs){
  if(m.scripted||m.meek&&!m.blast||!(m.strike||m.name||m.elite||m.variant===2||m.raid||m.x0!=null&&m.tier>=3))continue
- if(m.h<=0||m.shield||m.disabled||m.root>t){m.blast=null;continue}
+ if(m.h<=0||m.shield||m.disabled||m.root>t||heldNinjaMob(m,t)){m.blast=null;continue}
  if(m.blast){
  if(t<m.blast.at)continue
  const b=m.blast

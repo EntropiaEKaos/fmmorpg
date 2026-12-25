@@ -12,7 +12,7 @@ Object.assign(rules,{
  mastery:(p,i)=>Math.floor(Math.sqrt((p.practice?.[i]||0)/3))
 })
 rules.loadout=(p,alternative)=>{
- let v=[0,0,0],sets=[0,0,0],weapon=[0,4,2,0,1,4,4,4,4,1,2,4][p.job],equipped=[]
+ let v=[0,0,0],sets=[0,0,0],weapon=[0,4,2,0,1,4,4,4,4,1,2,4,0][p.job],equipped=[]
  for(let i=0;i<6;i++){
  const piece=alternative?.slot===i?alternative:p.pack?.find(o=>o.id===p.worn[i])
  if(!piece)continue

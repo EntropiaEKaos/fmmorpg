@@ -44,6 +44,7 @@ Abra [localhost:3000](http://localhost:3000), crie seu herói e pressione **K** 
 - **Submundo** (nível 60, por um portal no Bosque de Éldor): 12 círculos no escuro, rio dos mortos com barqueiro, braseiros que ampliam a sua visão, uma masmorra de quatro andares e a raid de Nihil. Veja o [guia](docs/SUBMUNDO.md).
 - **Montanhas e Profundezas** (nível 8, por onze bocas de caverna): 10 serras nas Terras do Sul e, embaixo delas, 24 biomas subterrâneos, 48 criaturas, 10 chefes e vagonetes. Veja o [guia](docs/PROFUNDEZAS.md).
 - **Céu de Éldor**: voe com oito asas sobre rios e serras, lute no ar entre 12 ilhas soltas e suba a Torre Sem Topo, com ranking semanal. Veja [as ilhas](docs/CEU-DE-ELDOR.md) e [o voo e a torre](docs/VOO-E-TORRE.md).
+- **Ninja**: teleporte marcado, retorno, ecos de criaturas caídas e dominação temporária. Veja o [guia](docs/NINJA.md).
 - **Povos**: duas casas em disputa semanal, prova de classe com duelo contra o mestre e loja pessoal na praça. Veja o [guia](docs/POVOS.md).
 - **Coliseu de Bellara e relógio dos chefes**: quatro salas disputam placar a cada hora, e um chefe chega ao mundo a cada 30 minutos. Veja o [guia](docs/COLISEU-E-CHEFES.md).
 - **Pedras**: geodos que caem de monstros, refino com risco até +18, misturas, receitas perdidas para descobrir e orbe de força. Veja o [guia](docs/PEDRAS.md).
@@ -55,7 +56,7 @@ Abra [localhost:3000](http://localhost:3000), crie seu herói e pressione **K** 
 - **Companheiros**: dome qualquer animal adulto, faça-o crescer e monte as espécies grandes. Veja o [guia](docs/COMPANHEIROS.md).
 - **Mundo que reage**: caçar demais esvazia a região e atrai um ataque à vila; protegê-la traz um animal raro. Veja o [guia](docs/MUNDO-QUE-REAGE.md).
 - **Evolução do herói**: escolhas do nível 20 ao 60, poderes dos reinos e ascensão. Veja o [guia](docs/EVOLUCAO.md).
-- **Doze classes**, incluindo Druida, Berserker, Artífice e Oráculo, com subclasses, habilidades de suporte e magias de mira.
+- **Treze classes**, incluindo o Ninja, Druida, Berserker, Artífice e Oráculo, com subclasses, habilidades de suporte e magias de mira.
 - **Exploração e progressão** com biomas, coleta, runas, fabricação, equipamento e bestiário.
 - **Multijogador** com grupos, raids, chefes mundiais, guildas, canais de chat, amigos, leilões e arenas.
 - **Equipe do reino** com painel de administração, editor de conteúdo e moderação por GMs.

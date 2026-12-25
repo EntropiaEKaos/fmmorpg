@@ -21,4 +21,5 @@ rules.specialties.push(
  ['Silvestre · +25% de raio na mira.','Raiz ancestral · −30% de conjuração na mira.'],
  ['Predador · +18% de dano na mira.','Colosso · −35% de mana na mira.'],
  ['Artilheiro · +20% de alcance na mira.','Sabotador · −20% de recarga na mira.'],
- ['Astrólogo · +15% de dano na mira.','Vidente · +30% de raio na mira.'])
+ ['Astrólogo · +15% de dano na mira.','Vidente · +30% de raio na mira.'],
+ ['Corredor do Véu · −20% de recarga na mira.','Tecelão de Selos · +15% de dano na mira.'])

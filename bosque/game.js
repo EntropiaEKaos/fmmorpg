@@ -204,7 +204,14 @@ function sprite(a,x,y,z,seated=false,pose=null){
  art(rear?['  g       g','  ag     ga','  kagaaagak',' kaaaaaaaaak','kaddaaaaaddak','kadadaaadadak','kadadaaadadak','kadadddddadak','kadaddaddadak',' kadaaaadak','  kdaaaadk','   kdaaadk']:profile?['  g       g','  ag     ga','  kagaaagak',' kaaaaaaaaak','kaddddwwwddak','kaddddwwwvdak','kadddkwwkvdak','kadddwwawwdak','kadddwwwwvdak',' kadwwwwvdak','  kdwwwwdk','   kdaaadk']:['  g       g','  ag     ga','  kagaaagak',' kaaaaaaaaak','kaddwwwwwddak','kadvwwwwwvdak','kadvkkwkkvdak','kadwkawakwdak','kadwwwkwwwdak',' kadwkwkwdak','  kdwwwwwdk','   kdaaadk'],-6,-26)
  glow(9,-18,6,'#41ffb4aa')
  }
- if(a.job>=8)atlasHero(a,art,accent)
+ if(a.job>=8&&a.job<12)atlasHero(a,art,accent)
+ if(a.job===12){
+  // Faixa dourada, máscara escura, lenço e lâmina curta, mantendo anatomia e raça.
+  art(rear?[' kgggggk',' kkkkkkk','     gg','     gg']:[' kgggggk','  kgagk','   kkk'], -4,-21)
+  if(!rear)art([' kkkkkk',' kvvvvk','  kkkk'],-3,-14)
+  art([' kggk',' kggk','  kgk','  kkk'],rear?4:-6,-13)
+  if(!a.worn?.[0])art(['  w',' wv','wv',' g',' k'],8,-14)
+ }
  adorn(a,pose,step,seated)
  if(rear&&a.grade&&!a.cloakOff)paintCloak(a,seated,pose)
  c.restore()
@@ -221,9 +228,9 @@ function landscape(){
  if(R(5)===0){let h=R(40);for(let a=0;a<h;a++)box(x-Math.floor(a/6),y-h+a,1+2*Math.floor(a/6),2,['#254461','#203553','#122b40','#09182b'][j])}
  }
 }
-const feminineNames=['Guardiã','Arcanista','Patrulheira','Assassina','Templária','Ocultista','Necromante','Tempestária','Druida','Berserker','Artífice','Oráculo']
+const feminineNames=['Guardiã','Arcanista','Patrulheira','Assassina','Templária','Ocultista','Necromante','Tempestária','Druida','Berserker','Artífice','Oráculo','Ninja']
 const creationName=i=>choice.gender===1?feminineNames[i]:classes[i][0]
-const creationRoles=["Tanque","Magia","À distância","Assassino","Suporte","Drenagem","Invocação","Raio","Natureza","Fúria","Engenharia","Astros"]
+const creationRoles=["Tanque","Magia","À distância","Assassino","Suporte","Drenagem","Invocação","Raio","Natureza","Fúria","Engenharia","Astros","Mobilidade"]
 // Guia de escolha: descreve os papéis reais sem prometer habilidades ainda bloqueadas.
 const creationGuides=[
  ['Defesa e resistência','Guerreiro de linha de frente com muita vida e proteção. Luta de perto, suporta pressão e abre espaço para o grupo.','Ideal para quem prefere sobreviver e proteger.'],
@@ -237,7 +244,8 @@ const creationGuides=[
  ['Natureza, controle e cura','Guardião da natureza que usa espinhos, cipós e floração. Combina controle de inimigos com cura de aliados.','Ideal para quem gosta de suporte versátil.'],
  ['Fúria e combate próximo','Guerreiro de machado com muita vida e bom dano de perto. Combina golpes fortes, roubo de vida e resistência.','Ideal para quem prefere avançar e manter a pressão.'],
  ['Engenharia e controle','Combatente de longo alcance com virotes, âncoras e minas. Usa engenhocas para controlar o espaço e atacar com segurança.','Ideal para quem prefere posicionamento tático.'],
- ['Magia astral e suporte','Conjurador de estrelas com grande reserva de mana. Combina dano mágico em área, proteção e rituais de cura.','Ideal para quem gosta de magia e suporte.']
+ ['Magia astral e suporte','Conjurador de estrelas com grande reserva de mana. Combina dano mágico em área, proteção e rituais de cura.','Ideal para quem gosta de magia e suporte.'],
+ ['Mobilidade e selos','Ninja de Éldor com lâminas, teleporte marcado, ecos de criaturas caídas e dominação temporária de monstros comuns.','Ideal para quem gosta de posicionamento, velocidade e controle.']
 ]
 const classTooltip=document.getElementById('classTooltip')
 const classGuide=document.getElementById('classGuide')
@@ -322,7 +330,7 @@ function refresh(){
  const selected=document.createElement('div');selected.className='race-preview';selected.textContent=rules.raceBenefits(a.race).map(r=>r.value).join(' · ');trait.prepend(selected)
  renderClassGuide(classGuide,a.job)
  jobName.textContent=creationName(a.job)
- role.textContent=['Linha de frente • Defesa prolongada','Magia • Explosões em área','Longo alcance • Imobilização','Corpo a corpo • Dano explosivo','Suporte • Cura e proteção','Suporte • Cura e drenagem','Mortos-vivos • Drenagem de vida','Raio • Mira com conjuração 20% mais rápida','Natureza • Raízes e cura','Machado • Roubo de vida','Engenharia • Alcance e controle','Astros • Cura e dano em área'][a.job]
+ role.textContent=['Linha de frente • Defesa prolongada','Magia • Explosões em área','Longo alcance • Imobilização','Corpo a corpo • Dano explosivo','Suporte • Cura e proteção','Suporte • Cura e drenagem','Mortos-vivos • Drenagem de vida','Raio • Mira com conjuração 20% mais rápida','Natureza • Raízes e cura','Machado • Roubo de vida','Engenharia • Alcance e controle','Astros • Cura e dano em área','Véu • Teleporte e controle'][a.job]
  let s=rules.stats({...a,level:1,hits:0,talents:[0,0,0],bag:Array(16).fill(0)})
  classCount.textContent='CLASSE '+(a.job+1)+' DE '+classes.length
  stats.replaceChildren()
@@ -508,7 +516,7 @@ function panel(i,details=false,npc){
  go.onclick=()=>{closePanel();Object.assign(cmd,{x:-35,y:655,auto:null})}
  }
  }else if(i===3){
- popup.innerHTML+='Clique em um aliado para selecionar ou em você para curar a si. E socorre. R e F são de Templários, Ocultistas, Druidas e Oráculos. Só Necromantes ressuscitam com X. Y e U ativam a mira. O usa a mira da classe. M mostra as rotas. P atravessa uma passagem próxima. N abre as Crônicas. Q atinge inimigos ao redor. O Necromante invoca com Z. Saia das áreas vermelhas antes do impacto.<hr>K　Missões de Éldor<br>L　Diário, bestiário e estatísticas<br>Tab　Alternar alvo · Espaço　Atacar<br>Elites têm coroa, vida dobrada e deixam equipamento. Mantenha os abates em sequência por até 15 s para ganhar ouro adicional.<hr>WASD ou clique para andar. Clique em um inimigo para atacar ou em cristais e plantas para coletar. Atravesse o rio pela ponte.<hr>'+classes[p.job].slice(5).map((v,k)=>(k+1)+'　'+v+' · '+hintText(k)).join('<br>')+'<br>5　Poção<hr>'+runes.map((v,k)=>shortcuts[k+5]+'　'+items[v]+' · '+effects[k]).join('<br>')+'<hr>Shift + R　Montar ou desmontar<br>T　Cidades · V　Mercado · J　Expedições<br>C　Oficina · B　Personagem · M　Mapa · F2　Bolsa<br>Enter　Chat · Esc　Fechar<br>O equipamento criado é aplicado automaticamente. No PvP, vencer rende honra, ouro e experiência. Ao cair fora da arena, aguarde até 30 s por ressurreição ou volte ao bosque.'
+ popup.innerHTML+='Clique em um aliado para selecionar ou em você para curar a si. E socorre. R e F são de Templários, Ocultistas, Druidas e Oráculos. Necromantes ressuscitam aliados com X. Ninjas usam R/F para teleporte e retorno, X/Z para ecos e dominação em PvE. Y e U ativam a mira. O usa a mira da classe. M mostra as rotas. P atravessa uma passagem próxima. N abre as Crônicas. Q atinge inimigos ao redor. O Necromante invoca com Z. Saia das áreas vermelhas antes do impacto.<hr>K　Missões de Éldor<br>L　Diário, bestiário e estatísticas<br>Tab　Alternar alvo · Espaço　Atacar<br>Elites têm coroa, vida dobrada e deixam equipamento. Mantenha os abates em sequência por até 15 s para ganhar ouro adicional.<hr>WASD ou clique para andar. Clique em um inimigo para atacar ou em cristais e plantas para coletar. Atravesse o rio pela ponte.<hr>'+classes[p.job].slice(5).map((v,k)=>(k+1)+'　'+v+' · '+hintText(k)).join('<br>')+'<br>5　Poção<hr>'+runes.map((v,k)=>shortcuts[k+5]+'　'+items[v]+' · '+effects[k]).join('<br>')+'<hr>Shift + R　Montar ou desmontar<br>T　Cidades · V　Mercado · J　Expedições<br>C　Oficina · B　Personagem · M　Mapa · F2　Bolsa<br>Enter　Chat · Esc　Fechar<br>O equipamento criado é aplicado automaticamente. No PvP, vencer rende honra, ouro e experiência. Ao cair fora da arena, aguarde até 30 s por ressurreição ou volte ao bosque.'
  }else popup.innerHTML+='A cada três limos, ganhe 30 moedas e uma poção. Limos azuis ao norte e sul dão o dobro de experiência.<hr>Progresso　'+p.kills%3+' / 3'
 }
 function newHero(){
@@ -796,6 +804,7 @@ function draw(frameMs){
   if(site){const [x,y]=project(...site);glow(x,y,17,'#fed45666');title(x,y-12,'◇ Escavação',gold)}
   if(gate){const [x,y]=project(...gate);marker(x,y,now,'#83ffc6');title(x,y-30,'⚑ Circuito','#83ffc6')}
  }
+ if(p.ninjaSeal?.until>now){const [u,v]=project(p.ninjaSeal.x,p.ninjaSeal.y);marker(u,v,now,'#f7d365');glow(u,v,22,'#e8bd5477');title(u,v-14,'◇ Retorno '+Math.ceil((p.ninjaSeal.until-now)/1000)+' s','#f7d365')}
  areaEffects(now);drawCrypt(now);drawFarolFocus(now);drawAdventure(now);drawSurveyBeacons(now)
  if(pointerMark&&now-pointerMark.time<750)marker(...project(pointerMark.x,pointerMark.y),now,gold)
  let list=[]
@@ -815,6 +824,7 @@ function draw(frameMs){
  if(a.h<=0)continue
  if(a.tier&&a.h<a.max*.35&&(a.elite||a.name||a.x0!=null&&a.tier>=3))glow(x,y-11,29,'#ff374394')
  if(a.id===p.target)marker(x,y,now,'#ffe076')
+ if(a.ninjaHeldUntil>now&&a.tier){marker(x,y,now,'#f7d365');title(x,y-36,'◇ Dominado','#f7d365')}
  if(a.elite&&!a.colossus&&!a.sea)crown(x,y-(p.room?10:0))
  if(a.master!=null){drawMaster(a,x,y,now);continue}
  if(a.bella!=null){drawBella(a,x,y,now);continue}

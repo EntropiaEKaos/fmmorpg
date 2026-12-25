@@ -25,12 +25,14 @@ try{
  // Restart between batches to keep the normal per-IP creation rate limit intact.
  for(const race of [2,3]){
   await stop();await boot()
-  for(const gender of [0,1])for(let job=0;job<12;job++){
+  for(const gender of [0,1]){
+  if(gender){await stop();await boot();for(const a of ids.filter(a=>a.race===race))await sync({token:a.token})}
+  for(let job=0;job<13;job++){
    const r=await sync({create:{...look,race,gender,job,color:job,name:'QA '+race+' '+gender+' '+job}})
    const h=hero(r);assert(r.token);assert.equal(h.race,race);assert.equal(h.gender,gender);assert.equal(h.job,job)
    if(job===0){assert.equal(h.hp-hero(human).hp,rules.races[race].hp-15);assert.equal(h.mp-hero(human).mp,rules.races[race].mp)}
    ids.push({token:r.token,id:r.id,race,gender,job})
-  }
+  }}
   // Other players see race as well as gender. Observer belongs to this batch.
   const view=await sync({token:ids.at(-1).token})
   for(const a of ids.filter(a=>a.race===race)){const h=view.players.find(h=>h.id===a.id);assert(h);assert.equal(h.race,a.race);assert.equal(h.gender,a.gender)}
@@ -38,5 +40,5 @@ try{
  await stop();await boot()
  for(const a of ids){const r=await sync({token:a.token}),h=hero(r);assert.equal(h.race,a.race);assert.equal(h.gender,a.gender);assert.equal(h.job,a.job);assert.equal(h.id,a.id)}
  assert.equal(hero(await sync({token:human.token})).race,0);assert.equal(hero(await sync({token:elf.token})).race,1)
- console.log('Raças: 48 combinações goblin/fantasma, bônus fixos, rejeição inválida, visibilidade pública e reinício OK; humano e elfo preservados.')
+ console.log('Raças: 52 combinações goblin/fantasma, bônus fixos, rejeição inválida, visibilidade pública e reinício OK; humano e elfo preservados.')
 }finally{await stop();rmSync(dir,{recursive:true,force:true})}

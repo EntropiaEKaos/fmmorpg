@@ -8,7 +8,7 @@ import {join} from 'node:path'
 for(const f of ['rules','awakening','rites','attributes','evolution','journal','lands','isles','jade','terra','umbra','mountains','deep','sky','wings','wild','rifts','realmlife','riddles','inner'])await import('./'+f+'.js')
 const {inner,innerStrike,innerGuard}=await import('./inner.mjs'),{publicHero}=await import('./hero-view.mjs'),I=rules.inner,G=rules.spirits
 // ---- Dados.
-assert.equal(I.bursts.length,rules.classes.length);assert.equal(new Set(I.bursts.map(q=>q.name)).size,12);for(const q of I.bursts){assert(q.power&&q.radius&&q.text,q.name);assert(['eu','alvo'].includes(q.at));if(q.guard||q.boost)assert(q.ms);if(q.waves)assert(q.every)}
+assert.equal(I.bursts.length,rules.classes.length);assert.equal(new Set(I.bursts.map(q=>q.name)).size,13);for(const q of I.bursts){assert(q.power&&q.radius&&q.text,q.name);assert(['eu','alvo'].includes(q.at));if(q.guard||q.boost)assert(q.ms);if(q.waves)assert(q.every)}
 assert.equal(G.list.length,6);assert.equal(new Set(G.list.map(q=>q.key)).size,6);for(const q of G.list)assert(!/undefined|NaN/.test(q.text(G.force({},q))),q.name)
 // Nenhuma classe explode muito mais forte que as outras: dano somado das ondas, contando o que mais ela dá.
 {const worth=q=>q.power*(q.waves||1)+(q.heal||0)*(q.group?7:4)+(q.guard||0)*(q.group?6:3)+(q.boost||0)*(q.group?9:5)+(q.mana||0)*2+(q.rootMs||0)/20,list=I.bursts.map(worth);assert(Math.max(...list)/Math.min(...list)<2,'explosões desiguais: '+list.map(Math.round))}

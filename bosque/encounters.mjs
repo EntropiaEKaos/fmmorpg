@@ -1,3 +1,4 @@
+import {martialRite,tickMartial,resetMartial,martialWard} from './martial.mjs'
 import {castNinja,tickNinja,releaseNinja,heldNinjaMob} from './ninja.mjs'
 import {clearMark} from './elements.mjs'
 import {clearSpecialty,healingSpecialty,receivedDamage} from './subclasses.mjs'
@@ -16,7 +17,7 @@ export function encounters({players,mobs,stop,home,same,enemies,act,messages,onH
  function down(p,t,byHero=false){
  clearMark(p)
  if(p.down||p.out)return
- releaseNinja(p,t)
+ releaseNinja(p,t);resetMartial(p)
  breakCast(p,'Conjuração interrompida.');clearSpecialty(p);stop(p);p.target=null;p.hp=0;p.hot=null;p.summon=null;p.queue=0;p.root=p.guard=0
  if(p.match){p.out=true;return}
  delete p.grimWard
@@ -37,6 +38,7 @@ export function encounters({players,mobs,stop,home,same,enemies,act,messages,onH
  if(p.lock>t)return 'Aguarde o fim do ataque.'
  if(p.mp<s.cost)return 'Mana insuficiente.'
  if(p.job===12&&i>=2)return castNinja(p,i,s,t,{mobs,open,stop})
+ if([13,14].includes(p.job)&&i>=2)return martialRite(p,i,s,t,{enemies,stop,restore})
  const friends=[...players.values()].filter(a=>rules.friend(p,a)&&dist(p,a)<=155&&!a.down)
  let target=ally?friends.find(a=>a.id===ally):p
  if(i===0)return act(p,11,s)
@@ -68,7 +70,7 @@ export function encounters({players,mobs,stop,home,same,enemies,act,messages,onH
  p.rite={i,t,x:target.x,y:target.y};stop(p)
  }
  function tickHero(p,t){
- tickNinja(p,t)
+ tickNinja(p,t);tickMartial(p,t)
  if(p.down){
  if(p.down<=t)home(p)
  return true
@@ -97,7 +99,7 @@ export function encounters({players,mobs,stop,home,same,enemies,act,messages,onH
  const b=m.blast
  for(const a of players.values()){
  if(a.down||a.out||!same(a,m)||!reach(a,m)||dist(a,b)>b.radius||calm(a,t))continue
- a.hp-=wardDamage(a,receivedDamage(a,rules.resisted(huntGuard(a,m,Math.ceil(rules.challenge.damage(a,b.damage)*defend(a,t)),t),rules.battleStats(a),rules.affinity(m)),t,players.values()),t);a.flash=t
+ a.hp-=wardDamage(a,receivedDamage(a,martialWard(a,rules.resisted(huntGuard(a,m,Math.ceil(rules.challenge.damage(a,b.damage)*defend(a,t)),t),rules.battleStats(a),rules.affinity(m)),rules.affinity(m),t),t,players.values()),t);a.flash=t
  if(a.hp<=0){if(a.room===10)a.bag[2]-=Math.ceil(a.bag[2]/4);down(a,t)}
  }
  m.impact={...b,at:t};m.blast=null

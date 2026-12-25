@@ -9,7 +9,7 @@ const hero=()=>({id:'n',job:12,level:12,race:0,x:0,y:0,room:0,mp:200,hp:200,bag:
 const m={id:'m',room:0,x:100,y:0,h:20,max:100,tier:1}
 const context={mobs:[m],open:()=>true,stop(){}}
 const cast=(p,i,t,c=context)=>castNinja(p,i,rules.rites(p)[i],t,c)
-assert.equal(rules.classes.length,13)
+assert.equal(rules.classes.length,15)
 for(const race of [0,1,2,3]){const p={...hero(),race};for(let i=0;i<6;i++){assert(rules.allowed(p,i));const s=rules.rites(p,true)[i];assert(Number.isFinite(s.cost));assert(Number.isFinite(s.cd))}assert.equal(rules.signature(p.job).id,'class-12')}
 let p=hero()
 assert.match(cast(p,2,1000,{...context,open:(_,x)=>x<30}),/bloqueado/);assert.equal(p.x,0);assert.equal(p.mp,200)

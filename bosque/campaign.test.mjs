@@ -86,10 +86,10 @@ console.log('Selo com Intelecto, Agilidade, Domínio e conjuração OK')
 // Existing seven-class catalogs retain their tuned values on upgrade.
 const legacy={data:{catalog:{...world.data.catalog,balance:world.data.catalog.balance.slice(0,7)}}}
 campaign({players:new Map(),mobs,world:legacy,messages:[]})
-assert.equal(legacy.data.catalog.balance.length,13)
+assert.equal(legacy.data.catalog.balance.length,15)
 assert.equal(legacy.data.catalog.balance[6].atk,35)
 assert.equal(legacy.data.catalog.balance[7].name,'Tempestário')
-console.log('Migração do catálogo para doze classes OK')
+console.log('Migração do catálogo para quinze classes OK')
 const {cross}=await import('./crossings.mjs')
 for(const route of rules.routes){
  const a={room:route.from,x:route.x+40,y:route.y}
@@ -101,14 +101,14 @@ for(const route of rules.routes){
 const miner={room:11,x:201,y:-94}
 assert.match(cross(miner,'quartzo',[{room:11,h:1}],t,()=>{}),/Derrote/)
 assert.equal(miner.room,11)
-for(let job=0;job<13;job++){
+for(let job=0;job<15;job++){
  const caster={...hero('arco'+job),job,mp:100}
  const registry=new Map([[caster.id,caster]])
  const impacts=[]
  const local=campaign({players:registry,mobs:[],world:{data:{}},messages:[],stop:()=>{},same:rules.sameSpace,act:(_,k,s)=>impacts.push(s)})
  local.init(caster)
  const spell=local.view(caster,t).signature
- local.fire(caster,{id:'class-'+((job+1)%13),x:12,y:7},t)
+ local.fire(caster,{id:'class-'+((job+1)%15),x:12,y:7},t)
  assert(!casting(caster))
  local.fire(caster,{id:spell.id,x:12,y:7},t)
  assert(casting(caster))

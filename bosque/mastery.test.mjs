@@ -69,7 +69,7 @@ for(let job=0;job<7;job++)for(let path=0;path<2;path++){
 }
 assert.equal(masteryNames.size,14)
 // Preserve the other four classes' existing signature scaling.
-for(let job=8;job<13;job++)for(let path=0;path<2;path++){
+for(let job=8;job<15;job++)for(let path=0;path<2;path++){
  const base=aim(make(job,path,12,0),rules.signature(job))
  const mastered=aim(make(job,path,12,10),rules.signature(job))
  assert.equal(mastered.classMastery.rank,10)
@@ -77,13 +77,13 @@ for(let job=8;job<13;job++)for(let path=0;path<2;path++){
  assert.equal(mastered.damage,path===0?Math.round(base.damage*1.2):base.damage)
  assert.equal(mastered.cd,path===1?Math.round(base.cd*.9):base.cd)
 }
-for(let job=0;job<13;job++){
+for(let job=0;job<15;job++){
  assert.match(rules.investSpecializationMastery(make(job,-1)),/subclasse/)
  assert.match(rules.investSpecializationMastery(make(job,0,1)),/subclasse/)
  assert.equal(rules.specializationMasteryRank(make(job,0,20,99)),10)
 }
 assert.equal(rules.canUseSpecializationMastery(make(-1)),false)
-assert.equal(rules.canUseSpecializationMastery(make(13)),false)
+assert.equal(rules.canUseSpecializationMastery(make(15)),false)
 
 const dummy={tier:1,room:9}
 const roll=()=>.99

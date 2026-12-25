@@ -13,7 +13,7 @@ import './evolution.js'
 import {strikeBonus,shelter,killBonus,stormReady,evolution} from './evolution.mjs'
 for(const f of ['journal','grimoire','lands','isles','jade','terra','umbra'])await import('./'+f+'.js')
 const E=rules.evolution,make=(o={})=>({id:'a',name:'a',job:0,race:1,level:60,x:0,y:0,room:0,hp:500,mp:50,xp:0,hits:0,gold:9000,talents:[0,0,0],bag:Array(22).fill(0),pack:[],worn:[],path:-1,depth:0,practice:Array(9).fill(0),discipline:[],book:{},...o})
-// Dados: 13 classes, 5 marcos, 2 nomes, tudo único dentro da classe; cada poder aponta uma raid que existe.
+// Dados: 15 classes, 5 marcos, 2 nomes, tudo único dentro da classe; cada poder aponta uma raid que existe.
 assert.equal(E.names.length,rules.classes.length)
 for(const [j,list] of E.names.entries()){assert.equal(list.length,5,rules.classes[j][0]);for(const two of list)assert.equal(two.length,2);assert.equal(new Set(list.flat()).size,10,rules.classes[j][0])}
 const {kinds}=await import('./expeditions.mjs')

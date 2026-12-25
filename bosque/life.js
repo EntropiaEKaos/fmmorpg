@@ -13,6 +13,8 @@ function hintText(k){
  if(s.rootMs)text+=' · Imobiliza por '+combatSeconds(s.rootMs)+' em PvE e '+combatSeconds(s.rootPvpMs)+' em PvP'
  if(s.restoreHit)text+=' · +'+s.restoreHit+' PV por alvo'
  if([2,5,10].includes(k))text+=' · Área'
+ if(p.job===13&&k===0)text+=' · +1 Chi por acerto real em monstro (máx. 5).'
+ if(p.job===14&&k<=2)text+=' · R marca uma criatura e fortalece os acertos nela.'
  return text
 }
 const combatSeconds=ms=>(ms/1000).toLocaleString('pt-BR',{maximumFractionDigits:3})+' s'
@@ -338,7 +340,7 @@ function elementTip(k,s){
  const target=[...state.mobs,...state.players].find(o=>o.id===p.target)
  const detail=target?' · Defesa do alvo '+rules.mitigation(rules.defenses(target),type,stats.pen)+'%':''
  const pairs=rules.reactions.filter(([a,b])=>a===type||b===type).map(([a,b,name])=>rules.elementNames[a===type?b:a]+' → '+name)
- return '<div class="bond active"><strong style="color:'+rules.elementColors[type]+'">'+rules.elementNames[type]+'</strong> · Crítico '+stats.crit+'%'+(racial.crit?' (Goblin +'+racial.crit+' pp)':'')+(!type?' · Perfuração '+stats.pen+' pp':'')+detail+
+ return '<div class="bond active"><strong style="color:'+rules.elementColors[type]+'">'+rules.elementNames[type]+'</strong> · Crítico '+stats.crit+'%'+(racial.crit?' ('+rules.raceInfo(p.race).name+' +'+racial.crit+' pp)':'')+(!type?' · Perfuração '+stats.pen+' pp':'')+detail+
  (k!==0&&k!==12?'<small>Combine em 4 s com outra classe · +30% PvE / +15% PvP<br>'+pairs.join('<br>')+'</small>':'')+'</div>'
 }
 

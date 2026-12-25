@@ -24,6 +24,8 @@ Cicatriz/Machado bruto|Fúria curta/Giro amplo|Não caio/Abate|Festim/Embalo|Rai
 Placa rebitada/Pólvora fina|Engate rápido/Carga ampla|Válvula de emergência/Desmonte|Sucata útil/Linha de montagem|Caixa-preta/Reação em cadeia
 Manto de estrelas/Presságio|Visão breve/Constelação|Destino adiado/Fim escrito|Eco do cosmo/Alinhamento|Outra linha do tempo/Queda dos astros
 Véu resistente/Fio do vento|Punhal ligeiro/Leque amplo|Reserva de selos/Última lâmina|Eco abundante/Marcha veloz|Véu eterno/Tormenta de lâminas
+Respiração da pedra/Punho de jade|Passo do vento/Roda aberta|Lótus paciente/Palma final|Chi vital/Marcha serena|Corpo eterno/Ventos reunidos
+Manto da vigília/Lâmina solar|Virote ligeiro/Rede radiante|Fé inquebrável/Presa banida|Troféu purificado/Passos noturnos|Sentinela eterna/Aurora final
 `.trim().split('\n').map(l=>l.split('|').map(a=>a.split('/')))
 if(names.length!==rules.classes.length)throw Error('Faltam nomes de evolução.')
 const powers=[

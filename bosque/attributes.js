@@ -140,10 +140,10 @@ rules.skill=(p,k,t,details=false)=>{
  if(k===2)base.radius=115
  if(k===5||k===10)base.radius=195
  const magical=[1,5,6,7,8,11].includes(p.job)
- const physical=k===0?rules.loadout(p).weapon!==4:k<3&&!magical
+ const physical=k===0?rules.loadout(p).weapon!==4:k<3&&!magical&&!(p.job===14&&k>=1)
  const effects=[]
  if(k===3)effects.push(['guardMs','Proteção',p.job===0?5500:3200,p.job===0?27.5:16,' ms'])
- if(k===6||k===1&&[2,8,10].includes(p.job))effects.push(['rootMs','Imobilização (PvE)',2000,25,' ms'],['rootPvpMs','Imobilização (PvP)',2000,10,' ms'])
+ if(k===6||k===1&&[2,8,10].includes(p.job)||p.job===14&&k===2)effects.push(['rootMs','Imobilização (PvE)',2000,25,' ms'],['rootPvpMs','Imobilização (PvP)',2000,10,' ms'])
  if(k===1&&[6,9].includes(p.job))effects.push(['leechPct','Dreno de vida',30,.5,'%'])
  if([8,10].includes(k)||k===1&&p.job===5||k===2&&[4,11].includes(p.job))effects.push(['restoreHit','Cura por acerto',18,.4,' PV'])
  return attributeProfile(p,base,{name:rules.skillName(p,k),physical,heavy:k===1||k===2,cast:k===2&&magical?500:k===1&&p.job===1?400:0,fixed:k===4,
@@ -151,13 +151,14 @@ rules.skill=(p,k,t,details=false)=>{
 }
 rules.rites=(p,details=false)=>baseAttributeRites(p).map((s,i)=>{
  const effects=[]
- if(p.job!==12&&i===4)effects.push(['guard','Proteção ao levantar',s.guard,15,' ms'])
- if(p.job!==12&&i===5)effects.push(['leechPct','Dreno do servo',25,.25,'%'])
- return attributeProfile(p,s,{name:s.name,heavy:i===0||i===5,cast:i===0?500:i===4&&p.job!==12?800:0,fixedHeal:i===1&&!rules.support(p),effects},details)
+ if(p.job===13&&i===2)effects.push(['guardMs','Proteção',s.guardMs,25,' ms'])
+ if(p.job<12&&i===4)effects.push(['guard','Proteção ao levantar',s.guard,15,' ms'])
+ if(p.job<12&&i===5)effects.push(['leechPct','Dreno do servo',25,.25,'%'])
+ return attributeProfile(p,s,{name:s.name,physical:p.job===13&&i===0,heavy:i===0||i===5,cast:i===0&&p.job!==13?500:i===4&&p.job<12?800:0,fixedHeal:i===1&&!rules.support(p),effects},details)
 })
 rules.aimedSkill=(p,s,details=false)=>{
  const skill=attributeProfile(p,{...s,damage:Math.round(rules.stats(p).atk*s.power/100)},
- {name:s.name,physical:s.grimoire&&s.element===0,heavy:true,cast:s.shape?650:350},details)
+ {name:s.name,physical:(s.grimoire||p.job===13&&s.signature)&&s.element===0,heavy:true,cast:s.shape?650:350},details)
  if(p.job===7){
  const boost=(field,label,n,unit,source)=>{
  const from=skill[field]
@@ -171,7 +172,7 @@ rules.aimedSkill=(p,s,details=false)=>{
  if(p.job>=8&&p.level>=2&&[0,1].includes(p.path)){
   const [field,scale]=[
    [['radius',1.25],['cast',.7]],[['damage',1.18],['cost',.65]],
-   [['reach',1.2],['cd',.8]],[['damage',1.15],['radius',1.3]],[['cd',.8],['damage',1.15]]
+   [['reach',1.2],['cd',.8]],[['damage',1.15],['radius',1.3]],[['cd',.8],['damage',1.15]],[['damage',1.18],['cd',.8]],[['reach',1.15],['cost',.8]]
   ][p.job-8][p.path]
   const change=(key,n,source)=>{
    const from=skill[key]
@@ -213,7 +214,7 @@ rules.damageType=(p,k,s={})=>{
  if(k===13)return s.element??(s.shape?1:3)
  if(k===12)return 4
  if(k>=5&&k<=10)return [1,2,0,4,3,5][k-5]
- if(p.job>=8)return [[2,2,5,2],[0,0,1,1],[0,3,1,3],[5,5,4,5],[0,0,3,3]][p.job-8][k===11?3:k]??0
+ if(p.job>=8)return [[2,2,5,2],[0,0,1,1],[0,3,1,3],[5,5,4,5],[0,0,3,3],[0,0,0,0],[0,5,5,5]][p.job-8][k===11?3:k]??0
  if(p.job===7)return 3
  if(k===0)return rules.loadout(p).weapon===4?4:0
  if(k===11)return [0,1,2,4,5,4,4][p.job]
@@ -239,7 +240,7 @@ rules.resisted=(damage,def,type,pen=0)=>Math.max(1,Math.round(damage*(100-rules.
 // Three earned choices, separate from existing specialization points.
 rules.disciplines=[
  ['Muralha partida','Guarda ágil'],['Caldeira','Fluxo astral'],['Inverno longo','Vento norte'],['Lua de sangue','Passo sombrio'],
- ['Sol nascente','Vigília'],['Abismo','Eco noturno'],['Ossuário','Almas errantes'],['Sobrecarga','Vento livre'],['Espinhos','Primavera'],['Devastação','Fôlego'],['Pólvora','Engrenagens'],['Zodíaco','Órbita'],['Vento cortante','Selos do Véu']
+ ['Sol nascente','Vigília'],['Abismo','Eco noturno'],['Ossuário','Almas errantes'],['Sobrecarga','Vento livre'],['Espinhos','Primavera'],['Devastação','Fôlego'],['Pólvora','Engrenagens'],['Zodíaco','Órbita'],['Vento cortante','Selos do Véu'],['Pulso de jade','Lótus eterno'],['Alvorada de prata','Vigília lunar']
 ]
 rules.paths=[
  [['damage','Dano',1.12],['radius','Área',1.18],['damage','Dano',1.16]],

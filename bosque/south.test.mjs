@@ -78,7 +78,7 @@ assert.equal(tick(3600000).last,'Sol')
 assert.equal(tick(5400000).last,'Sol','rodada sem vencedor preserva o estandarte anterior')
 assert.equal(data.guilds[0].vigiliaWins,2,'distintivo fica salvo na guilda, sem repetir em rodada vazia')
 assert.equal(data.guilds[1].vigiliaWins,undefined)
-for(let job=0;job<13;job++){
+for(let job=0;job<15;job++){
  const p={job,level:2,talents:[0,0,0],bag:Array(30).fill(0),hits:0,pack:[],practice:[],race:0}
  const shot=()=>rules.aimedSkill(p,rules.signature(job),true)
  const base=shot()

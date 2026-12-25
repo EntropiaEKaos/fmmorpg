@@ -8,7 +8,7 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 for(const f of ['rules','awakening','rites','attributes','lands','isles','jade','terra','umbra','mountains','deep','sky','wings','wild','evolution','captures','taming','realmlife','riddles','ties','feud','geodes','bellara','folk','destiny','racial-reputation','wardrobe'])await import('./'+f+'.js')
 const {racialReputation,isRacialRep}=await import('./racial-reputation.mjs'),{publicHero}=await import('./hero-view.mjs'),{wardrobe}=await import('./wardrobe.mjs'),R=rules.racialRep
-assert.equal(R.peoples.length,4);assert(isRacialRep('racialRepClaim'));assert(!isRacialRep('racialRepProgress'))
+assert.equal(R.peoples.length,rules.races.length);assert(isRacialRep('racialRepClaim'));assert(!isRacialRep('racialRepProgress'))
 let t=Date.UTC(2026,11,24,18),saved=0
 const make=(race,x={})=>({race,job:0,level:10,room:0,x:-98,y:70,gx:-98,gy:70,gold:100,bag:Array(22).fill(0),talents:[0,0,0],practice:Array(9).fill(0),stock:[0,0],worn:[],pack:[],hp:100,mp:30,...x})
 const w=racialReputation({save:()=>saved++}),act=(p,i,extra={})=>w.action(p,{op:'racialRepClaim',i,...extra},t),foe={tier:1,h:0}
@@ -21,7 +21,7 @@ for(const q of R.peoples){
  assert(!w.gathered(p,{type:(type+1)%4},t));assert(!w.gathered(p,{type,garden:true},t));for(let i=0;i<10;i++)w.gathered(p,{type},t);assert.equal(R.progress(p,t)[1].n,4)
  assert.match(act(p,0).note,/vila/);p.room=3
  for(const bad of [-1,2,'0',NaN,Infinity,'constructor'])assert(!act(p,bad).changed)
- const s=act(p,0,{points:120,race:(q.race+1)%4,gold:999999,progress:[99,99]});assert(s.changed);assert.equal(R.points(p),5);assert.equal(p.gold,112)
+ const s=act(p,0,{points:120,race:(q.race+1)%rules.races.length,gold:999999,progress:[99,99]});assert(s.changed);assert.equal(R.points(p),5);assert.equal(p.gold,112)
  assert(!act(p,0).changed);assert(act(p,1).changed);assert.equal(R.points(p),10);assert.equal(p.gold,124);assert(!act(p,1).changed)
  p.racialRep=JSON.parse(JSON.stringify(p.racialRep));assert(!racialReputation({save(){}}).action(p,{i:0},t).changed)
  const t1=t+R.dayMs;w.prepare(p,t1);assert.equal(R.points(p),10);assert.deepEqual(R.progress(p,t1),[{n:0,claimed:false},{n:0,claimed:false}])
@@ -84,4 +84,4 @@ try{
  r=await post({token:a.token,action:{op:'racialRepClaim',i:0}});assert.match(r.note,/já foi entregue/)
  r=await post({token:a.token,action:{op:'racialRepClaim',i:1}});assert.equal(me(r).racialRep.points,25);assert.equal(me(r).gold,gold+2*R.gold)
 }finally{await stop();rmSync(dir,{recursive:true,force:true})}
-console.log('Reputação racial: quatro povos, UTC, 8 tintas exclusivas, abate/coleta reais, /sync, anti-replay e SIGKILL OK')
+console.log('Reputação racial: sete povos, UTC, 14 tintas exclusivas, abate/coleta reais, /sync, anti-replay e SIGKILL OK')

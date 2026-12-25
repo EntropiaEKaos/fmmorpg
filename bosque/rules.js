@@ -24,19 +24,27 @@ races:[
  {name:'Humano',hp:15,mp:0,trait:'Vigor natural · +15 vida',armor:3,color:'#d7a470'},
  {name:'Elfo',hp:0,mp:20,trait:'Afinidade arcana · +20 mana',cast:4,color:'#76d6ac'},
  {name:'Goblin',hp:10,mp:8,trait:'Astúcia das cavernas · +10 vida, +8 mana',crit:3,color:'#86c54f',skin:['#a6d86b','#77b851','#477b43','#829552'],hair:['#35412b','#cf9b44','#c7d9a6','#ac593a','#273f3a']},
- {name:'Fantasma',hp:-5,mp:25,trait:'Essência etérea · −5 vida, +25 mana',ward:3,color:'#83e9f7',skin:['#b5f5f4','#91b7ff','#d3baff','#99e8c8'],hair:['#537ca8','#c9f7ff','#f2dcff','#8dcabf','#465ba5']}
+ {name:'Fantasma',hp:-5,mp:25,trait:'Essência etérea · −5 vida, +25 mana',ward:3,color:'#83e9f7',skin:['#b5f5f4','#91b7ff','#d3baff','#99e8c8'],hair:['#537ca8','#c9f7ff','#f2dcff','#8dcabf','#465ba5']},
+ {name:'Zumbi',hp:16,mp:-10,armor:3,rest:1,trait:'Carne persistente',armorName:'Carne endurecida',color:'#9ba482',jobs:[0,3,5,6,9],skin:['#b6b89b','#969e75','#727f72','#58695b'],hair:['#514b3e','#a39d83','#c9c9be','#694e49','#424943']},
+ {name:'Gnomo',hp:-5,mp:12,cast:2,crit:2,trait:'Engenho preciso',castName:'Mente engenhosa',critName:'Precisão engenhosa',color:'#f1a65d',jobs:[10,1,11,2,12,13],skin:['#ffd3a6','#e5a66c','#bc815e','#875742'],hair:['#784433','#ffbc64','#e1e6f1','#ba5142','#56375f']},
+ {name:'Caminhante do Vácuo',hp:-10,mp:16,ward:4,cast:2,trait:'Eco do vácuo',wardName:'Pele do vácuo',castName:'Sintonia do vácuo',color:'#b18aff',jobs:[1,5,6,7,12,14],skin:['#7774ad','#4c557e','#9765a5','#5c677b'],hair:['#29233f','#8882c8','#d9c6fb','#6a4896','#3f526d']}
 ],
 raceInfo(i){return this.races[i]||this.races[0]},
+// Compatibilidade é validada pelo servidor e usada pelo seletor. IDs antigos permanecem livres.
+raceAllows(race,job){return Number.isInteger(race)&&Number.isInteger(job)&&!!this.races[race]&&!!this.classes[job]&&(!this.races[race].jobs||this.races[race].jobs.includes(job))},
+raceJobs(race){return this.classes.map((_,i)=>i).filter(i=>this.raceAllows(race,i))},
+raceRest(p){return Number.isInteger(p.race)?this.races[p.race]?.rest||0:0},
 // Só IDs válidos recebem passivas. Monstros e entidades sem povo não são humanos.
 raceCombat(p){const r=Number.isInteger(p.race)?this.races[p.race]:null;return {armor:r?.armor||0,cast:r?.cast||0,crit:r?.crit||0,ward:r?.ward||0}},
 raceBenefits(i){
  const r=this.raceInfo(i),sign=n=>n>0?'+'+n:String(n).replace('-','−'),rows=[]
  if(r.hp)rows.push({name:'Vida máxima',value:sign(r.hp)+' PV',detail:'Valor fixo desde o nível 1, somado à vida da classe.'})
  if(r.mp)rows.push({name:'Mana máxima',value:sign(r.mp)+' PM',detail:'Valor fixo desde o nível 1, somado à mana da classe.'})
- if(r.armor)rows.push({name:'Tenacidade',value:'+'+r.armor+' pp armadura',detail:'Reduz em '+r.armor+' pontos percentuais o dano físico antes da perfuração. PvE e PvP.'})
- if(r.cast)rows.push({name:'Sintonia arcana',value:'−'+r.cast+'% conjuração',detail:'Multiplica por '+(1-r.cast/100).toFixed(2).replace('.',',')+' o tempo após Agilidade e Domínio. Habilidades instantâneas e recarga não mudam. PvE e PvP.'})
- if(r.crit)rows.push({name:'Golpe oportunista',value:'+'+r.crit+' pp crítico',detail:'Soma '+r.crit+' pontos percentuais à chance de crítico dos golpes que podem critar (+50% dano em PvE e +25% em PvP).'})
- if(r.ward)rows.push({name:'Resistência espectral',value:'+'+r.ward+' pp Égide',detail:'Reduz em '+r.ward+' pontos percentuais o dano elemental sujeito à Égide; não reduz dano físico nem concede imunidade. PvE e PvP.'})
+ if(r.armor)rows.push({name:r.armorName||'Tenacidade',value:'+'+r.armor+' pp armadura',detail:'Reduz em '+r.armor+' pontos percentuais o dano físico antes da perfuração. PvE e PvP.'})
+ if(r.cast)rows.push({name:r.castName||'Sintonia arcana',value:'−'+r.cast+'% conjuração',detail:'Multiplica por '+(1-r.cast/100).toFixed(2).replace('.',',')+' o tempo após Agilidade e Domínio. Habilidades instantâneas e recarga não mudam. PvE e PvP.'})
+ if(r.crit)rows.push({name:r.critName||'Golpe oportunista',value:'+'+r.crit+' pp crítico',detail:'Soma '+r.crit+' pontos percentuais à chance de crítico dos golpes que podem critar (+50% dano em PvE e +25% em PvP).'})
+ if(r.ward)rows.push({name:r.wardName||'Resistência espectral',value:'+'+r.ward+' pp Égide',detail:'Reduz em '+r.ward+' pontos percentuais o dano elemental sujeito à Égide; não reduz dano físico nem concede imunidade. PvE e PvP.'})
+ if(r.rest)rows.push({name:'Regeneração morta-viva',value:'+'+r.rest+' PV/s em repouso',detail:'Soma '+r.rest+' PV por segundo quando nenhuma criatura causa dano de contato. Não ressuscita nem cura acima da vida máxima. PvE e PvP.'})
  return rows
 },
 
@@ -214,7 +222,9 @@ rules.signature=job=>{
  ['Fissura de lava',0,1,17,4700,350,29,142,210],
  ['Canhão de indução',0,3,20,5600,440,16,260,223],
  ['Eclipse das luas',1,4,24,6800,900,79,180,205],
- ['Lâmina do Horizonte',0,3,20,5200,280,19,185,210]
+ ['Lâmina do Horizonte',0,3,20,5200,280,19,185,210],
+ ['Punho dos Sete Ventos',0,0,19,5300,320,26,125,212],
+ ['Estrela do Exorcista',0,5,22,6100,440,20,235,215]
  ][job]
  if(!row)return
  const [name,shape,element,cost,cd,delay,radius,reach,power]=row

@@ -9,7 +9,7 @@ function riteText(i){
  'Reanima um aliado caído com '+s.percent+'% de vida e proteção por '+combatSeconds(s.guard)+'. Indisponível em arenas.',
  s.damage+' de dano a monstros a cada '+(s.interval/1000).toLocaleString('pt-BR')+' s por 12 s. Cura o invocador em '+s.leechPct+'% do dano. Apenas PvE.'
  ][i]
- return '<strong>MAGIA　['+s.key+']</strong><h3>'+s.name+'</h3>'+effect+(s.description&&s.damage?'<p>'+s.damage+' de dano por ataque (antes das defesas) a cada '+combatSeconds(s.interval)+'.</p>':'')+'<p>'+s.cost+' PM'+(i===0?' · dano antes de proteção/PvP':'')+'</p>'+elementTip(i===5||p.job===12&&i===4?12:11,s)+skillScaling(s)
+ return '<strong>MAGIA　['+s.key+']</strong><h3>'+s.name+'</h3>'+effect+(s.description&&s.damage?'<p>'+s.damage+' de dano'+(s.interval?' por ataque a cada '+combatSeconds(s.interval):' em área · raio '+s.radius)+' (antes das defesas).</p>':'')+(s.description&&s.heal?'<p>Cura: '+s.heal+' PV.</p>':'')+(s.description&&s.guardMs?'<p>Guarda: '+combatSeconds(s.guardMs)+'.</p>':'')+'<p>'+s.cost+' PM'+(s.chi?' · '+s.chi+' Chi em PvE':'')+(i===0?' · dano antes de proteção/PvP':'')+'</p>'+elementTip(i===5||p.job===12&&i===4?12:11,s)+skillScaling(s)
 }
 function castRite(i){
  if(p.down||p.out)return
@@ -17,6 +17,9 @@ function castRite(i){
 }
 function initSupport(){
  rituals.hidden=false
+ if([13,14].includes(p.job)){
+  const badge=document.createElement('div');badge.id='classResource';badge.setAttribute('aria-live','polite');badge.style.cssText='position:absolute;bottom:46px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#14222a;border:1px solid #e7c480;padding:3px 8px;border-radius:6px;color:#f4e0ad;font:bold 13px sans-serif;pointer-events:none';rituals.append(badge)
+ }
  rules.rites(p).forEach((s,i)=>{
  if(!rules.allowed(p,i))return
  const b=document.createElement('button')
@@ -54,11 +57,18 @@ function syncSupport(){
  }
  }
  const spells=rules.rites(p)
- for(const b of rituals.children){
+ const badge=document.getElementById('classResource')
+ if(badge){
+  const mark=p.hunterMark?.until>state.now?'☀ Marca '+Math.ceil((p.hunterMark.until-state.now)/1000)+' s':'☀ Marca R'
+  const ward=p.shadowWardUntil>state.now?' · ✥ '+Math.ceil((p.shadowWardUntil-state.now)/1000)+' s':''
+  const info=p.job===13?'CHI '+rules.chi(p)+'/5 · '+'●'.repeat(rules.chi(p))+'○'.repeat(5-rules.chi(p)):mark+ward
+  if(badge.textContent!==info)badge.textContent=info
+ }
+ for(const b of rituals.querySelectorAll('button[data-rite]')){
  const i=+b.dataset.rite
  const seconds=Math.ceil((p.cool[i]-state.now)/1000)
  b.lastChild.textContent=seconds>0?seconds:''
- b.classList.toggle('empty',!!p.down||!!p.out||spells[i].cost>p.mp||p.match!=null&&i>=4||p.job===12&&i>=2&&(!!p.room||rules.zone(p)||!!p.aloft))
+ b.classList.toggle('empty',!!p.down||!!p.out||spells[i].cost>p.mp||[13,14].includes(p.job)&&i>=2&&!rules.classPvE(p)||p.job===13&&rules.classPvE(p)&&spells[i].chi>rules.chi(p)||p.match!=null&&i>=4||p.job===12&&i>=2&&(!!p.room||rules.zone(p)||!!p.aloft))
  }
  fallen.hidden=!p.down
  if(p.down)revival.textContent='Aguarde ressurreição · '+Math.max(0,Math.ceil((p.down-state.now)/1000))+' s'+(p.deathLoss?.xp?' · Perdidos '+p.deathLoss.xp.toLocaleString('pt-BR')+' XP'+(p.deathLoss.level>p.level?' e 1 nível':''):'')
@@ -131,7 +141,7 @@ function drawAlly(a,x,y,t){
 function spellCircle(a,s,f){
  const [x,y]=project(a.rite.x,a.rite.y)
  const job=a.job,hue=s.color,turn=Math.PI*2,r=s.radius
- const count=[8,9,14,9,8,7,8,9,12,10,8,16,10][job]
+ const count=[8,9,14,9,8,7,8,9,12,10,8,16,10,12,12][job]
  const angle=f*(job===3?4:job===5?2:.55)
  c.save();c.translate(x,y)
  c.globalAlpha=Math.min(1,(1-f)*2.5)

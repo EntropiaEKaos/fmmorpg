@@ -19,7 +19,9 @@ const bursts=[
  {name:'Fúria Ancestral',at:'eu',radius:105,power:210,heal:20,boost:40,ms:8000,text:'210% do ataque em volta de você, recupera 20% da vida e causa +40% de dano por 8 s.'},
  {name:'Sobrecarga',at:'eu',radius:110,power:100,waves:6,every:650,text:'Seis descargas de 100% em volta de você, que andam junto.'},
  {name:'Alinhamento dos Astros',at:'eu',radius:125,power:170,group:true,boost:25,mana:40,ms:9000,text:'170% do ataque em volta de você. O grupo causa +25% de dano por 9 s e recupera 40% da mana.'},
- {name:'Horizonte Rasgado',at:'alvo',radius:85,power:115,waves:4,every:350,rootMs:800,text:'Quatro ondas de 115% no alvo e ao redor; imobilização breve em PvE.'}
+ {name:'Horizonte Rasgado',at:'alvo',radius:85,power:115,waves:4,every:350,rootMs:800,text:'Quatro ondas de 115% no alvo e ao redor; imobilização breve em PvE.'},
+ {name:'Mandala dos Ventos',at:'eu',radius:110,power:125,waves:4,every:400,heal:5,text:'Quatro ondas de 125% em volta de você; cada onda recupera 5% da vida.'},
+ {name:'Aurora Purificadora',at:'alvo',radius:115,power:340,rootMs:1200,text:'340% do ataque no alvo e ao redor; prende monstros por 1,2 s.'}
 ]
 // ---- Espíritos. Cada um empresta uma habilidade de fora da sua classe.
 const spirits=[

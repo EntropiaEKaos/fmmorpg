@@ -4,6 +4,12 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
+## 25/12/2026 · Novos caminhos e povos
+
+O Monge e o Caçador de Criaturas Sombrias chegam como as classes 14 e 15. São 30 subclasses, 45 tomos de ofício e 7 povos. Existem 154 combinações jogáveis de povo, classe e aparência (masculina/feminina); 105 pares teóricos de povo e classe, dos quais 77 são permitidos. Os quatro povos anteriores continuam sem restrição. As três novas origens têm listas de classes, passivas e aparência próprias; a criação explica incompatibilidades e o servidor as rejeita.
+
+Veja o [guia das novas origens](NOVOS-POVOS.md) e o [guia do Monge e do Caçador](MONGE-E-CACADOR.md). Os contratos raciais abrangem agora sete povos e 14 tintas exclusivas de reputação. O Ninja do Véu continua disponível e seus selos não foram alterados.
+
 ## 24/12/2026 · Prova da Concórdia
 
 Nova expedição cooperativa de 2–3 heróis reais (nível 8+), acessível pela Fenda Sem Fundo de Vila Candeia, nas Profundezas. O grupo vence duas levas, sincroniza selos (ou destrói núcleos antes dos selos) e enfrenta um dos oito chefes diários com modificador rotativo. Duração máxima 12 minutos; cooldown de 5 minutos por herói. Primeira vitória diária elegível: 180 ouro, 520 XP e uma peça, sem recompensa por abates internos. Leia o [guia completo da Concórdia](EXPEDICOES-COOPERATIVAS.md).

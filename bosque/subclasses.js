@@ -22,4 +22,6 @@ rules.specialties.push(
  ['Predador · +18% de dano na mira.','Colosso · −35% de mana na mira.'],
  ['Artilheiro · +20% de alcance na mira.','Sabotador · −20% de recarga na mira.'],
  ['Astrólogo · +15% de dano na mira.','Vidente · +30% de raio na mira.'],
- ['Corredor do Véu · −20% de recarga na mira.','Tecelão de Selos · +15% de dano na mira.'])
+ ['Corredor do Véu · −20% de recarga na mira.','Tecelão de Selos · +15% de dano na mira.'],
+ ['Punho do Vendaval · +18% de dano na mira.','Guardião da Serenidade · −20% de recarga na mira.'],
+ ['Exorcista da Alvorada · +15% de alcance na mira.','Vigia do Crepúsculo · −20% de mana na mira.'])

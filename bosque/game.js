@@ -72,12 +72,12 @@ c=ground.getContext("2d");trees.push([-95,-57,66],[89,-55,72],[116,-49,55],[-163
 const {classes,items,recipes,runes,effects}=rules
 let choice={job:0,race:0,gender:0,skin:0,hair:1,color:0},p,state,keys={},cmd={},token=localStorage.valdora,buttons=[],current=-1
 function sprite(a,x,y,z,seated=false,pose=null){
- const ancestry=rules.raceInfo(a.race),goblin=a.race===2,ghost=a.race===3
+ const ancestry=rules.raceInfo(a.race),goblin=a.race===2,ghost=a.race===3,zombie=a.race===4,gnome=a.race===5,voidborn=a.race===6
  let accent=rules.colors[a.color],skin=(ancestry.skin||rules.skin)[a.skin],hair=(ancestry.hair||rules.hair)[a.hair]
  const female=a.gender===1
  const step=seated?null:pose?walkMotion.gait(pose.phase,pose.energy):a.stride?walkMotion.gait(a.stride>0?.25:.75,.65):null
- const view=seated&&(female||goblin||ghost)?'front-quarter':seated?'front':pose?.view??'front',rear=view==='back'||view==='back-quarter',profile=view==='profile',quarter=view.endsWith('-quarter')
- c.save();c.translate(x,y-(step?.bob||0)*z);c.scale((pose?.side??(a.facing!=null&&Math.cos(a.facing)<0?-1:1))*z,z*(goblin?.84:1))
+ const view=seated&&(female||goblin||ghost||zombie||gnome||voidborn)?'front-quarter':seated?'front':pose?.view??'front',rear=view==='back'||view==='back-quarter',profile=view==='profile',quarter=view.endsWith('-quarter')
+ c.save();c.translate(x,y-(step?.bob||0)*z);c.scale((pose?.side??(a.facing!=null&&Math.cos(a.facing)<0?-1:1))*z,z*(gnome?.76:goblin?.84:1))
  // A flutuação dos fantasmas é só visual: o ponto no chão, a colisão e o
  // movimento autoritativo continuam exatamente os de qualquer herói.
  if(ghost){
@@ -85,6 +85,7 @@ function sprite(a,x,y,z,seated=false,pose=null){
   if(!seated){const bob=pose?.energy?Math.sin(pose.phase*Math.PI*2)*.55:0;c.translate(0,-2+bob)}
   c.globalAlpha*=.84
  }
+ if(voidborn){glow(0,-15,20,'#9871ff44');box(-11,-22,1,1,'#bb94ff');box(11,-15,1,1,'#bb94ff')}
  if(a.bag?.[18])accent='#9a60dc'
  if(a.dye!=null)accent=rules.colors[a.dye]
  const tint=rules.wardrobe.hue;accent=tint(a,'a')||accent;hair=tint(a,'h')||hair
@@ -93,7 +94,7 @@ function sprite(a,x,y,z,seated=false,pose=null){
   oval(-16,-4,5,4,tint);box(-20,-10,2,4,tint);box(-15,-10,2,4,tint);box(-16,-6,1,1,'white')
  }
  if(a.grade&&!a.cloakOff&&!rear)paintCloak(a,seated,pose)
- let pal={k:ghost?'#18304c':'#0b1224',a:accent,s:skin,g:tint(a,'g')||(ghost?'#b4effb':'#ffc562'),l:ghost?'#ecfdff':'#fff0ab',h:hair,b:ghost?'#49698c':'#344061',w:'#f4fbff',v:ghost?'#b1dafe':'#93b5d6',d:ghost?'#36517c':'#18233f',e:goblin?'#53683b':ghost?'#e4feff':'#fff0ab',m:goblin?'#4a5841':ghost?'#628fba':hair}
+ let pal={k:ghost?'#18304c':'#0b1224',a:accent,s:skin,g:tint(a,'g')||(ghost?'#b4effb':'#ffc562'),l:ghost?'#ecfdff':'#fff0ab',h:hair,b:ghost?'#49698c':'#344061',w:'#f4fbff',v:ghost?'#b1dafe':'#93b5d6',d:ghost?'#36517c':'#18233f',e:goblin?'#53683b':ghost?'#e4feff':'#fff0ab',m:goblin?'#4a5841':ghost?'#628fba':hair,p:'#d7a9ff',o:'#473f72',r:'#77605a',u:'#e2dca6'}
  function art(rows,x,y,feet=false){rows.forEach((line,j)=>[...line].forEach((ch,i)=>{
   if(!pal[ch]||ghost&&!seated&&feet&&j>=17)return
   const leg=feet&&j>=17?step?.legs[i<8?0:1]:null
@@ -164,6 +165,27 @@ function sprite(a,x,y,z,seated=false,pose=null){
    c.restore()
   }
  }
+ if(zombie){
+  // Carne desbotada e costuras: visíveis sem depender de uma cor de traje.
+  if(!rear){
+   art(profile?['  r',' rrr',' krk','  r']:['    r','   rr','  krk','   r'],-5,-17)
+   art(profile?['uk','kk']:['uk    ku','kk    kk'],-4,-16)
+   art(['krk',' rr',' k'],-2,-13)
+  }else{art(['rrr',' k ','rrr'],-3,-16)}
+  art(['rr','ur','rr'],-8,-7)
+ }else if(gnome){
+  // Engenheiros pequenos: óculos de cobre e lentes, com tira distinta na nuca.
+  if(rear){art([' ggggggg','gaaaaaag',' ggggggg'],-5,-19)}
+  else if(profile){art(['  gggg','  glog','  goog','   gg'],-1,-19)}
+  else {art(['gggg gggg','gloggolog','goo g oog',' gg   gg'],-5,-19)}
+  if(female){art(['ghg',' g ',' g '],-8,-15)}else if(!rear){art(['hhh',' h '],-2,-12)}
+ }else if(voidborn){
+  // Máscara mineral sem pupilas, cristais de vácuo e runas também na nuca.
+  if(rear){art(['  pop',' pooop','  pop','   p'],-3,-21)}
+  else{art(profile?['  koo','  opp','  koo','   o']:quarter?[' kooook',' koppok',' kooook','  ooo']:['kooookook','oppokoppo','kooookook',' ooooooo'],-5,-18)}
+  art(['  p',' pop','pooop',' pop','  p'],-2,-27)
+  if(female){art(['op','op','po'],-7,-15);if(!rear)art(['po','po','op'],5,-15)}
+ }
  if(rear){
   // Placa dorsal com costura central e rebites, sem peitoral frontal.
   art([' kkkkkkkkk',' kvvaaaavk',' kvaaavavk',' kvvavavvk',' kvvaaaavk','  kgggggk'],-5,-12)
@@ -176,16 +198,16 @@ function sprite(a,x,y,z,seated=false,pose=null){
  }
  if(seated){
  // Three-quarter profile and a bent arm on the near side of the saddle.
- if(!female&&!goblin&&!ghost)art(['hhhhhsssssshh','hhhhskssswksh','hhhhskssssksk','khhhssssssss ',' khhhssssssk '],-6,-18)
+ if(!female&&!goblin&&!ghost&&!zombie&&!gnome&&!voidborn)art(['hhhhhsssssshh','hhhhskssswksh','hhhhskssssksk','khhhssssssss ',' khhhssssssk '],-6,-18)
  art(['kkgggkk    ','kglllgkk   ','kvvvvgvkk  ','kbbbkavvkgk',' kddkkggksk','  kkkk  kk '],-7,-13)
  }
  if(a.race===1){art(['ksk',' kssk','  kgk'],-10,-18);art(['  ksk',' kssk',' kgk'],6,-18)}
  if([1,5,6].includes(a.job))art(['      kk','    kkagk','   kaaaak','  kaagaaak',' kaggkggaak','kagk   kggak'],-6,-26)
  if(a.job===3&&!rear)art(['kaaaaaaaaak',' kdaaaaadk'],-5,-15)
  if(a.job===0||a.job===4)art(rear?['   kgggk','  kgvvvgk',' kgvdddvgk',' kgvdgdvgk','  kgdvdgk','   kgggk','     g']:['   kgggk','  kglllgk',' kgvaaavgk',' kgvaaavgk','  kgvavkg','   kgggk','     g'],-12,-12)
- if(!a.worn?.[0]&&a.job===2)art(['   g','  gw',' gw','gw','gw','gw','gw',' gw','  gw','   g'],-11,-15)
+ if(!a.worn?.[0]&&[2,14].includes(a.job))art(['   g','  gw',' gw','gw','gw','gw','gw',' gw','  gw','   g'],-11,-15)
  if(!a.worn?.[0]&&[1,5,4,6,7].includes(a.job))art(['   g','  gag',' gaway'.replace('y','g'),'  gag',' ggggg','   g','   g','   g','   g','   g','   g','   g','   g','   g','   g','   g','   g','   g','   g'],6,-20)
- else if(!a.worn?.[0]&&a.job!==2)art(['   w','  wv','  wv','  wv','  wv','  wv','  wv','gglgg','  g'],6,a.job===3?-13:-15)
+ else if(!a.worn?.[0]&&![2,13,14].includes(a.job))art(['   w','  wv','  wv','  wv','  wv','  wv','  wv','gglgg','  g'],6,a.job===3?-13:-15)
  if(a.look||a.aurora||a.bag?.[11]||a.bag?.[17]){
  let f=a.look===1?'#6af6ff':a.look===2?'#ff833a':a.aurora?['','#8af','#e9f','#ffd54e'][a.aurora]:a.bag?.[17]?gold:'#6af6ff'
  glow(8,-15,7,f+'99')
@@ -212,6 +234,20 @@ function sprite(a,x,y,z,seated=false,pose=null){
   art([' kggk',' kggk','  kgk','  kkk'],rear?4:-6,-13)
   if(!a.worn?.[0])art(['  w',' wv','wv',' g',' k'],8,-14)
  }
+ if(a.job===13){
+  // Faixa jade e dourada, quimono cruzado e bandagens nos punhos.
+  if(!rear)art([' kgggggk','  kgggk',' kgggggk'],-4,-15)
+  art(['  kaaak','  kggkk','  kggkk','  kkk'], -10,-10);art(['kaaak','kggkk','kggkk',' kkk'],7,-10)
+  art(rear?['  kgk',' kgggk','  kgk']:[' kgggk','  kgk',' kgggk'],-3,-11)
+  art(['kgagagagk',' kgggggk'],-4,-6)
+  if(!a.worn?.[0]){box(10,-17,1,16,'#8d543c');box(10,-17,1,3,'#e9c07a');box(10,-3,1,2,'#e9c07a')}
+ }else if(a.job===14){
+  // Capuz de caça, sobretudo púrpura com prata e virote luminoso.
+  art(rear?['  kkkkkkk',' kavvvvvak','kavvvvvvvak','kavvvvvvvak',' kavvvvavk']:['  kkkkkkk',' kavvvvvak','kavkkkkkvak','kavk   kvak','kavk   kvak'],-5,-25)
+  art([' kggkk','kgvvkk',' kggkk'],rear?3:-7,-13)
+  art([' kkkkkkkkk',' kvavvvavk',' kvavvvavk','kavv   vvak'],-5,-8)
+  if(!a.worn?.[0]){art(['  g',' gw','gvw','gvw',' gv','  g'],-12,-13);glow(-10,-12,4,'#e7d6ff99')}
+ }
  adorn(a,pose,step,seated)
  if(rear&&a.grade&&!a.cloakOff)paintCloak(a,seated,pose)
  c.restore()
@@ -228,9 +264,9 @@ function landscape(){
  if(R(5)===0){let h=R(40);for(let a=0;a<h;a++)box(x-Math.floor(a/6),y-h+a,1+2*Math.floor(a/6),2,['#254461','#203553','#122b40','#09182b'][j])}
  }
 }
-const feminineNames=['Guardiã','Arcanista','Patrulheira','Assassina','Templária','Ocultista','Necromante','Tempestária','Druida','Berserker','Artífice','Oráculo','Ninja']
+const feminineNames=['Guardiã','Arcanista','Patrulheira','Assassina','Templária','Ocultista','Necromante','Tempestária','Druida','Berserker','Artífice','Oráculo','Ninja','Monja','Caçadora de Criaturas Sombrias']
 const creationName=i=>choice.gender===1?feminineNames[i]:classes[i][0]
-const creationRoles=["Tanque","Magia","À distância","Assassino","Suporte","Drenagem","Invocação","Raio","Natureza","Fúria","Engenharia","Astros","Mobilidade"]
+const creationRoles=["Tanque","Magia","À distância","Assassino","Suporte","Drenagem","Invocação","Raio","Natureza","Fúria","Engenharia","Astros","Mobilidade","Artes marciais","Exorcismo"]
 // Guia de escolha: descreve os papéis reais sem prometer habilidades ainda bloqueadas.
 const creationGuides=[
  ['Defesa e resistência','Guerreiro de linha de frente com muita vida e proteção. Luta de perto, suporta pressão e abre espaço para o grupo.','Ideal para quem prefere sobreviver e proteger.'],
@@ -245,7 +281,9 @@ const creationGuides=[
  ['Fúria e combate próximo','Guerreiro de machado com muita vida e bom dano de perto. Combina golpes fortes, roubo de vida e resistência.','Ideal para quem prefere avançar e manter a pressão.'],
  ['Engenharia e controle','Combatente de longo alcance com virotes, âncoras e minas. Usa engenhocas para controlar o espaço e atacar com segurança.','Ideal para quem prefere posicionamento tático.'],
  ['Magia astral e suporte','Conjurador de estrelas com grande reserva de mana. Combina dano mágico em área, proteção e rituais de cura.','Ideal para quem gosta de magia e suporte.'],
- ['Mobilidade e selos','Ninja de Éldor com lâminas, teleporte marcado, ecos de criaturas caídas e dominação temporária de monstros comuns.','Ideal para quem gosta de posicionamento, velocidade e controle.']
+ ['Mobilidade e selos','Ninja de Éldor com lâminas, teleporte marcado, ecos de criaturas caídas e dominação temporária de monstros comuns.','Ideal para quem gosta de posicionamento, velocidade e controle.'],
+ ['Artes marciais e Chi','Monge de punhos e bastão. Acumula Chi em golpes básicos que acertam monstros e libera técnicas de proteção, cura e dano em grupo.','Ideal para quem prefere cadência, combos e sobrevivência.'],
+ ['Exorcismo e caça','Caçador de criaturas sombrias com virotes, selos de luz e purificação. Marca um inimigo, amplificando os golpes contra ele.','Ideal para quem prefere caçar à distância e confrontar criaturas de Sombra.']
 ]
 const classTooltip=document.getElementById('classTooltip')
 const classGuide=document.getElementById('classGuide')
@@ -257,6 +295,9 @@ function renderClassGuide(el,i){
  const detail=document.createElement('p');detail.textContent=description
  const preference=document.createElement('small');preference.textContent=style
  el.append(heading,detail,preference)
+ if(!rules.raceAllows(choice.race,i)){
+  const locked=document.createElement('p');locked.className='class-restricted';locked.textContent='Indisponível para '+rules.raceInfo(choice.race).name+'. Troque o povo para selecionar esta classe.';el.append(locked)
+ }
 }
 // Um único painel e tooltip servem a criação e o menu Personagem.
 function renderRaceGuide(el,i,{compact=false}={}){
@@ -270,6 +311,7 @@ function renderRaceGuide(el,i,{compact=false}={}){
   div.append(label,value);el.append(div)
   if(!compact){const detail=document.createElement('small');detail.textContent=row.detail;el.append(detail)}
  }
+ const availability=document.createElement('small');availability.className='race-classes';availability.textContent=race.jobs?'Classes disponíveis: '+rules.raceJobs(i).map(j=>classes[j][0]).join(', ')+'.':'Todas as classes disponíveis.';el.append(availability)
  const note=document.createElement('small');note.textContent=compact?'Passe o mouse ou toque para ver os detalhes.':'Sempre ativas · não consomem pontos ou espaço na barra.';el.append(note)
 }
 function raceDetails(parent,i){
@@ -306,8 +348,10 @@ function refresh(){
   let pic=canvas(34,34);sprite({...a,...(el===jobs?{job:i,color:i}:{[key]:i})},17,30,1);b.append(pic)
   let name=document.createElement('div');name.textContent=v;b.append(name);b.setAttribute('aria-label',v)
   if(el===jobs){
-   let type=document.createElement('small');type.textContent=creationRoles[i];b.append(type)
-   b.setAttribute('aria-description',creationGuides[i].join('. '))
+   const locked=!rules.raceAllows(a.race,i)
+   b.setAttribute('aria-disabled',String(locked));b.classList.toggle('race-locked',locked)
+   let type=document.createElement('small');type.textContent=locked?'🔒 Indisponível':creationRoles[i];b.append(type)
+   b.setAttribute('aria-description',creationGuides[i].join('. ')+(locked?' Classe indisponível para '+rules.raceInfo(a.race).name+'.':''))
    b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')showClassTooltip(b,i)})
    b.addEventListener('pointerleave',()=>{if(tooltipAnchor===b)hideClassTooltip()})
    b.addEventListener('focus',()=>{if(b.matches(':focus-visible'))showClassTooltip(b,i)})
@@ -322,15 +366,20 @@ function refresh(){
    b.addEventListener('blur',()=>{if(tooltipAnchor===b)hideClassTooltip()})
   }
  }
- b.onclick=()=>{a[key]=i;if(el===jobs)a.color=i;refresh();el.querySelector('[data-choice="'+key+'-'+i+'"]')?.focus({preventScroll:true})};el.append(b)
+ b.onclick=()=>{
+  if(el===jobs&&!rules.raceAllows(a.race,i)){renderClassGuide(classGuide,i);return}
+  a[key]=i;if(el===jobs)a.color=i
+  if(el===races&&!rules.raceAllows(a.race,a.job)){a.job=rules.raceJobs(a.race)[0];a.color=a.job}
+  refresh();el.querySelector('[data-choice="'+key+'-'+i+'"]')?.focus({preventScroll:true})
+ };el.append(b)
  })
  }
  trait.replaceChildren();raceDetails(trait,a.race)
  // A linha curta permanece visível mesmo com o painel recolhido, inclusive por toque.
- const selected=document.createElement('div');selected.className='race-preview';selected.textContent=rules.raceBenefits(a.race).map(r=>r.value).join(' · ');trait.prepend(selected)
+ const selected=document.createElement('div');selected.className='race-preview';selected.textContent=rules.raceBenefits(a.race).map(r=>r.value).join(' · ')+' · '+rules.raceJobs(a.race).length+' classes disponíveis';trait.prepend(selected)
  renderClassGuide(classGuide,a.job)
  jobName.textContent=creationName(a.job)
- role.textContent=['Linha de frente • Defesa prolongada','Magia • Explosões em área','Longo alcance • Imobilização','Corpo a corpo • Dano explosivo','Suporte • Cura e proteção','Suporte • Cura e drenagem','Mortos-vivos • Drenagem de vida','Raio • Mira com conjuração 20% mais rápida','Natureza • Raízes e cura','Machado • Roubo de vida','Engenharia • Alcance e controle','Astros • Cura e dano em área','Véu • Teleporte e controle'][a.job]
+ role.textContent=['Linha de frente • Defesa prolongada','Magia • Explosões em área','Longo alcance • Imobilização','Corpo a corpo • Dano explosivo','Suporte • Cura e proteção','Suporte • Cura e drenagem','Mortos-vivos • Drenagem de vida','Raio • Mira com conjuração 20% mais rápida','Natureza • Raízes e cura','Machado • Roubo de vida','Engenharia • Alcance e controle','Astros • Cura e dano em área','Véu • Teleporte e controle','Chi • Combos e meditação','Exorcismo • Marcas e purificação'][a.job]
  let s=rules.stats({...a,level:1,hits:0,talents:[0,0,0],bag:Array(16).fill(0)})
  classCount.textContent='CLASSE '+(a.job+1)+' DE '+classes.length
  stats.replaceChildren()
@@ -347,11 +396,12 @@ function refresh(){
 }
 function randomName(){nickname.value=['Aren','Lys','Nym','Eld','Val','Syr'][R(6)]+['ora','iel','ion','aris','en','wyn'][R(6)]}
 landscape();refresh();randomName()
-for(const [button,step] of [[prevJob,-1],[nextJob,1]])button.onclick=()=>{choice.job=(choice.job+step+classes.length)%classes.length;choice.color=choice.job;refresh()}
+for(const [button,step] of [[prevJob,-1],[nextJob,1]])button.onclick=()=>{const available=rules.raceJobs(choice.race),i=available.indexOf(choice.job);choice.job=available[(i+step+available.length)%available.length];choice.color=choice.job;refresh()}
 let creatingHero=false
 function createSelectedHero(){
  if(accountRequired&&!accountName){showAccount();return}
  if(creatingHero)return
+ if(!rules.raceAllows(choice.race,choice.job)){errorText.textContent='Escolha uma classe compatível com seu povo.';return}
  const name=nickname.value.trim()
  if(!/^[-\p{L}0-9 ]{2,16}$/u.test(name)){errorText.textContent='Escolha um nome de 2 a 16 letras ou números.';nickname.focus();return}
  errorText.textContent='Criando seu personagem…';cmd.create={...choice,name};creatingHero=true;start.disabled=true;quickEnter.disabled=true
@@ -516,7 +566,7 @@ function panel(i,details=false,npc){
  go.onclick=()=>{closePanel();Object.assign(cmd,{x:-35,y:655,auto:null})}
  }
  }else if(i===3){
- popup.innerHTML+='Clique em um aliado para selecionar ou em você para curar a si. E socorre. R e F são de Templários, Ocultistas, Druidas e Oráculos. Necromantes ressuscitam aliados com X. Ninjas usam R/F para teleporte e retorno, X/Z para ecos e dominação em PvE. Y e U ativam a mira. O usa a mira da classe. M mostra as rotas. P atravessa uma passagem próxima. N abre as Crônicas. Q atinge inimigos ao redor. O Necromante invoca com Z. Saia das áreas vermelhas antes do impacto.<hr>K　Missões de Éldor<br>L　Diário, bestiário e estatísticas<br>Tab　Alternar alvo · Espaço　Atacar<br>Elites têm coroa, vida dobrada e deixam equipamento. Mantenha os abates em sequência por até 15 s para ganhar ouro adicional.<hr>WASD ou clique para andar. Clique em um inimigo para atacar ou em cristais e plantas para coletar. Atravesse o rio pela ponte.<hr>'+classes[p.job].slice(5).map((v,k)=>(k+1)+'　'+v+' · '+hintText(k)).join('<br>')+'<br>5　Poção<hr>'+runes.map((v,k)=>shortcuts[k+5]+'　'+items[v]+' · '+effects[k]).join('<br>')+'<hr>Shift + R　Montar ou desmontar<br>T　Cidades · V　Mercado · J　Expedições<br>C　Oficina · B　Personagem · M　Mapa · F2　Bolsa<br>Enter　Chat · Esc　Fechar<br>O equipamento criado é aplicado automaticamente. No PvP, vencer rende honra, ouro e experiência. Ao cair fora da arena, aguarde até 30 s por ressurreição ou volte ao bosque.'
+ popup.innerHTML+='Clique em um aliado para selecionar ou em você para curar a si. E socorre. R e F são de Templários, Ocultistas, Druidas e Oráculos. Necromantes ressuscitam aliados com X. Ninjas usam R/F para teleporte e retorno, X/Z para ecos e dominação em PvE. Monges acumulam Chi em ataques básicos; Q, R e F gastam Chi em PvE. Caçadores marcam com R e purificam com F. Y e U ativam a mira. O usa a mira da classe. M mostra as rotas. P atravessa uma passagem próxima. N abre as Crônicas. Q atinge inimigos ao redor. O Necromante invoca com Z. Saia das áreas vermelhas antes do impacto.<hr>K　Missões de Éldor<br>L　Diário, bestiário e estatísticas<br>Tab　Alternar alvo · Espaço　Atacar<br>Elites têm coroa, vida dobrada e deixam equipamento. Mantenha os abates em sequência por até 15 s para ganhar ouro adicional.<hr>WASD ou clique para andar. Clique em um inimigo para atacar ou em cristais e plantas para coletar. Atravesse o rio pela ponte.<hr>'+classes[p.job].slice(5).map((v,k)=>(k+1)+'　'+v+' · '+hintText(k)).join('<br>')+'<br>5　Poção<hr>'+runes.map((v,k)=>shortcuts[k+5]+'　'+items[v]+' · '+effects[k]).join('<br>')+'<hr>Shift + R　Montar ou desmontar<br>T　Cidades · V　Mercado · J　Expedições<br>C　Oficina · B　Personagem · M　Mapa · F2　Bolsa<br>Enter　Chat · Esc　Fechar<br>O equipamento criado é aplicado automaticamente. No PvP, vencer rende honra, ouro e experiência. Ao cair fora da arena, aguarde até 30 s por ressurreição ou volte ao bosque.'
  }else popup.innerHTML+='A cada três limos, ganhe 30 moedas e uma poção. Limos azuis ao norte e sul dão o dobro de experiência.<hr>Progresso　'+p.kills%3+' / 3'
 }
 function newHero(){
@@ -825,6 +875,8 @@ function draw(frameMs){
  if(a.tier&&a.h<a.max*.35&&(a.elite||a.name||a.x0!=null&&a.tier>=3))glow(x,y-11,29,'#ff374394')
  if(a.id===p.target)marker(x,y,now,'#ffe076')
  if(a.ninjaHeldUntil>now&&a.tier){marker(x,y,now,'#f7d365');title(x,y-36,'◇ Dominado','#f7d365')}
+ if(a.tier&&p.hunterMark?.id===a.id&&p.hunterMark.until>now){marker(x,y,now,'#e7dbff');title(x,y-36,'☀ Marcado','#f6dfa1')}
+ if(a===p&&p.shadowWardUntil>now)glow(x,y-18,28,'#ceb2ff66')
  if(a.elite&&!a.colossus&&!a.sea)crown(x,y-(p.room?10:0))
  if(a.master!=null){drawMaster(a,x,y,now);continue}
  if(a.bella!=null){drawBella(a,x,y,now);continue}

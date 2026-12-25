@@ -188,7 +188,7 @@ button:disabled{opacity:.48;cursor:default}#hero{display:inline-block;max-width:
 #createScreen #genders canvas{width:34px;height:34px;margin:0;flex:none}
 @media(max-width:535px){#createScreen #genders button{font-size:12px;padding:4px 6px}}
 
-/* Quatro povos comparáveis em uma linha, com alvo confortável em telas pequenas. */
+/* Povos em duas linhas, com alvos confortáveis em telas pequenas. */
 #createScreen #races{grid-template-columns:repeat(4,minmax(0,1fr))}
 #createScreen #races button{font-size:12px;overflow:hidden}
 @media(max-width:535px){#createScreen #races canvas{width:36px;height:36px}#createScreen #races button{font-size:11px}}
@@ -204,3 +204,10 @@ button:disabled{opacity:.48;cursor:default}#hero{display:inline-block;max-width:
 .race-guide small,#classTooltip:has(.race-bonus) small{display:block;float:none;clear:both;width:100%;line-height:1.35;color:#abc7bc;margin:0 0 7px}
 #classTooltip .race-bonus{border-top:1px solid #536d6855}
 #trait .race-details{margin:4px 0}
+
+#createScreen #races button div{overflow-wrap:anywhere;line-height:1.2}
+#createScreen #jobs button.race-locked{opacity:.58;filter:saturate(.45);border-style:dashed}
+#createScreen #jobs button.race-locked small{color:#f0bd85}
+#createScreen #jobs button.race-locked:hover,#createScreen #jobs button.race-locked:focus{opacity:.8;cursor:help}
+#classGuide .class-restricted,#classTooltip .class-restricted{color:#ffd59a!important;border-left:3px solid #dba765;padding-left:7px}
+.race-classes{color:#f0d49a!important;padding-top:7px;border-top:1px solid #536d6877}

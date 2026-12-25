@@ -20,7 +20,7 @@ try{
  const invalid=await sync({create:{...baseLook,name:'Invalida',gender:2}})
  assert(!invalid.token);assert.match(invalid.note,/Aparência inválida/)
  const girls=[]
- for(let job=0;job<13;job++){
+ for(let job=0;job<15;job++){
   const r=await sync({create:{...baseLook,name:'Heroina '+job,job,color:job,race:job%2,gender:1}})
   assert(r.token);const self=hero(r);assert.equal(self.gender,1);assert.equal(self.job,job)
   girls.push({token:r.token,id:r.id,job})
@@ -35,5 +35,5 @@ try{
  await stop();await boot()
  for(const g of girls){const r=await sync({token:g.token});assert.equal(hero(r).gender,1);assert.equal(r.id,g.id);assert.equal(hero(r).job,g.job)}
  assert.equal(hero(await sync({token:legacy.token})).gender,0)
- console.log('Aparência: 13 classes femininas, dois povos, lista pública, rejeição inválida, legado, atributos e persistência OK.')
+ console.log('Aparência: 15 classes femininas, dois povos, lista pública, rejeição inválida, legado, atributos e persistência OK.')
 }finally{await stop();rmSync(dir,{recursive:true,force:true})}

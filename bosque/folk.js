@@ -20,8 +20,8 @@ const roles={
  sombra:{name:'Sombra',task:'Vença monstros sem levar golpe por 6 segundos',need:[20,40,70]},
  cura:{name:'Cura',task:'Use sua cura logo depois de levar um golpe',need:[10,20,35]}
 }
-const masters=['Brás do Portão','Ísis Centelha','Ayla Mil-Setas','Nuno Sem-Rosto','Frei Damião','Velha Morgana','Dona Cova','Rosa Trovão','Mãe Jurema','Olaf Quebra-Osso','Mestre Tobias','Clara dos Véus','Mestre Kaien da Bruma']
-const byJob=['escudo','magia','mira','sombra','cura','magia','magia','magia','cura','escudo','mira','cura','sombra'],hues=['#5a8ad8','#a05ae0','#5ab85a','#5a5a78','#e8c860','#7a3a9a','#5ac08a','#4ac0c8','#6a9a3a','#c8463a','#c88a3a','#c8d8f0','#e8bd54']
+const masters=['Brás do Portão','Ísis Centelha','Ayla Mil-Setas','Nuno Sem-Rosto','Frei Damião','Velha Morgana','Dona Cova','Rosa Trovão','Mãe Jurema','Olaf Quebra-Osso','Mestre Tobias','Clara dos Véus','Mestre Kaien da Bruma','Mestra Lin do Lótus','Mestre Silas da Vigília']
+const byJob=['escudo','magia','mira','sombra','cura','magia','magia','magia','cura','escudo','mira','cura','sombra','escudo','mira'],hues=['#5a8ad8','#a05ae0','#5ab85a','#5a5a78','#e8c860','#7a3a9a','#5ac08a','#4ac0c8','#6a9a3a','#c8463a','#c88a3a','#c8d8f0','#e8bd54','#e5a75a','#8e72d8']
 rules.grades={roles,masters,levels:[20,40,60],titles:['','Veterano','Mestre','Lenda'],elites:[5,10,18],bonus:2,role:p=>roles[byJob[p.job]]||roles.escudo,kind:p=>byJob[p.job]||'escudo',hue:job=>hues[job]||hues[0],
  of:p=>Math.max(0,Math.min(3,Math.floor(p.grade)||0)),next:p=>{const n=rules.grades.of(p);return n<3?n:null},
  ready:p=>{const n=rules.grades.next(p),q=p.gradeTask;return n!=null&&p.level>=rules.grades.levels[n]&&(q?.role||0)>=rules.grades.role(p).need[n]&&(q?.elite||0)>=rules.grades.elites[n]},

@@ -40,6 +40,12 @@ rules.grimoire = [
  ],[
   ['agulha-vento','Agulha do Vento','ϟ',3,0,16,8200,280,15,185,150,'root',850,'Linha de raio que imobiliza criaturas.',{0:7,2:6,5:2}],
   ['bruma-selada','Bruma Selada','◇',4,1,22,10400,550,55,150,155,'leech',15,'Pulso de sombra em área, com dreno limitado.',{1:10,2:8,4:3}]
+ ],[
+  ['palma-jade','Palma de Jade','❖',0,0,18,9000,340,23,130,163,'root',900,'Palma física em linha que prende monstros brevemente.',{0:8,2:6,5:2}],
+  ['lotus-vital','Lótus Vital','✿',5,1,23,11200,650,58,145,110,'heal',28,'Luz do lótus cura aliados no círculo.',{1:12,2:8,4:3}]
+ ],[
+  ['virote-alvorada','Virote da Alvorada','☀',5,0,19,9200,380,15,236,172,'root',900,'Linha de luz prende criaturas atingidas.',{0:10,2:5,5:2}],
+  ['circulo-prata','Círculo de Prata','◇',5,1,24,11600,790,63,160,155,'ward',20,'Luz que fere monstros e protege um aliado próximo.',{1:10,2:9,4:3}]
  ]
 ].map(list=>{
  const entries=list.map((r,i)=>{

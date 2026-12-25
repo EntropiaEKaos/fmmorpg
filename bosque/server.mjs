@@ -1,3 +1,4 @@
+import {martialHit,martialCost,martialSpend,martialDamage,martialWard,resetMartial} from './martial.mjs'
 import {rememberNinjaKill,heldNinjaMob,releaseNinja,ninjaField} from './ninja.mjs'
 import {cityGoal,clearStreet,cancelStreet,steerStreet} from './city-motion.mjs'
 import {collectionView,collectionAction} from './collections.mjs'
@@ -185,7 +186,7 @@ const lands=atlas(world.data,players,stop)
 const patrol=populate(mobs,nodes)
 fillRegions(mobs)
 const quest=expeditions({onWin:(p,boss,t)=>strikes.offer(p,boss,t),onFloor:(p,n,t)=>climb.floor(p,n,t),players,mobs,stop,save:saveHero,earn,messages,leader:p=>adventures.groupLeader(p),damage(p,amount,t,element){
- p.hp-=wardDamage(p,receivedDamage(p,rules.resisted(Math.ceil(amount*(p.guard>t?.35:1)),rules.battleStats(p),element??0),t,players.values()),t)
+ p.hp-=wardDamage(p,receivedDamage(p,martialWard(p,rules.resisted(Math.ceil(amount*(p.guard>t?.35:1)),rules.battleStats(p),element??0),element??0,t),t,players.values()),t)
  p.flash=t
  if(p.hp<=0)battle.down(p,t)
 }})
@@ -245,7 +246,7 @@ const crypt=cryptRuns({players,stop,hub:home,save:saveHero,damage(p,amount,t){
 }})
 const now=()=>Date.now()
 function stop(p){cancelStreet(p);p.auto=null;p.gx=p.x;p.gy=p.y}
-function home(p){releaseNinja(p,now());delete p.aloft;if(p.ecos)delete p.ecos.race;rideStep(p,now(),0);delete p.grimWard;clearMark(p);breakCast(p,'Conjuração interrompida.');clearSpecialty(p);p.down=0;delete p.deathLoss;p.hot=null;p.summon=null;if(rules.atSea(p.room))isles.wake(p);else{p.room=0;p.x=0;p.y=0}stop(p);p.hp=rules.stats(p).hp;p.root=0}
+function home(p){releaseNinja(p,now());resetMartial(p);delete p.aloft;if(p.ecos)delete p.ecos.race;rideStep(p,now(),0);delete p.grimWard;clearMark(p);breakCast(p,'Conjuração interrompida.');clearSpecialty(p);p.down=0;delete p.deathLoss;p.hot=null;p.summon=null;if(rules.atSea(p.room))isles.wake(p);else{p.room=0;p.x=0;p.y=0}stop(p);p.hp=rules.stats(p).hp;p.root=0}
 function earn(p,xp){
  if(rules.progression.gain(p,Math.round(fest.xp(xp,now())*rules.adminTuning.xpRate/100)))p.hp=rules.stats(p).hp
 }
@@ -281,6 +282,7 @@ function act(p,k,extra,finished=false){
  if(!shot&&!servant&&casting(p))return 'Já está conjurando.'
  const skill=extra||rules.skill(p,k,t),cost=skill.cost||0
  if(!shot&&p.mp<cost)return 'Mana insuficiente'
+ if(!martialCost(p,skill,t))return 'Chi insuficiente. Acerte monstros com o golpe básico (1).'
  const item=k===4?6:runes[k-5]
  if(item&&!p.bag[item])return 'Crie mais na oficina'
  const area=[2,5,10,11,13].includes(k)
@@ -294,6 +296,7 @@ function act(p,k,extra,finished=false){
    stop(p)
    return beginCast(p,skill,t,()=>act(p,k,k===11?rules.rites(p)[0]:undefined,true))
  }
+ if(!martialSpend(p,skill,t))return 'Chi insuficiente.'
  if(k===11){p.cool[0]=t+skill.cd;p.rite={i:0,t,x:p.x,y:p.y}}
  else if(!servant&&!shot)p.cd[k]=t+skill.cd
  if(!servant){if(!shot){p.lock=t+260;p.mp-=cost}p.fx=shot?11:k;p.at=t;p.strikes=[]}
@@ -314,7 +317,7 @@ function act(p,k,extra,finished=false){
  if(a.tier&&a.h<=0||protectedBoss(a))continue
  const echoHit=a===echo
  const strike=echoHit?{...skill,element:3,masteryEcho:true}:skill
- const result=elementalHit(p,a,k,strike,outgoingDamage(p,a,k,echoHit?skill.classMastery.echoDamage:skill.damage,t),t)
+ const result=elementalHit(p,a,k,strike,martialDamage(p,a,outgoingDamage(p,a,k,echoHit?skill.classMastery.echoDamage:skill.damage,t),t),t)
  let damage=a.cryptBoss&&a.barrier?0:a.challenge?farol.strike(p,a,k,result,t):a.farolGuardian?strikeGuardian(a,k,result,t):result.damage
  damage=ecos.damage(p,a,t,damage)
  if(a.tier){damage=walkOut(p,geoStrike(p,a,gradeStrike(p,fateStrike(p,a,innerStrike(p,strikeBoost(p,huntStrike(p,a,strikeBonus(p,a,damage,t),t),t),t),t)),t));strikes.hit(p,a,t);if(a.legion)damage=legion.strike(p,a,damage,result.type,t)}
@@ -338,7 +341,7 @@ function act(p,k,extra,finished=false){
  }
  if(a.runBoss&&a.phase===1&&a.h-damage<=a.max*.7){damage=a.h-Math.floor(a.max*.7);a.shield=true}
  if(!servant)p.strikes.push([a.x,a.y,damage,a.h<=damage,result]);const applied=Math.max(0,Math.min(a.h,damage));a.h-=damage;if(a.air)air.hit(p,a)
- if(applied>0){appliedHits++;geoLeech(p,a,applied)}specialtyHit(p,a,k,applied,t)
+ if(applied>0){appliedHits++;geoLeech(p,a,applied);martialHit(p,a,k,applied,t)}specialtyHit(p,a,k,applied,t)
  if(a.hourly){clockwork.hit(p,a,applied);continue}
  if(a.siege||a.fort||a.mimic||a.bella!=null||a.master!=null)continue
  if(a.eco){ecos.hit(p,a,t,applied);continue}
@@ -404,7 +407,7 @@ function tickWorld(t){
 }
 function stepHero(token,p,t){
  if(p.sigil?.until<=t)clearMark(p)
- if(t-p.last>12000){releaseNinja(p,t);adventures.leave(p);save.run(token,JSON.stringify(p));mountDirty.delete(p);players.delete(token);return}
+ if(t-p.last>12000){releaseNinja(p,t);resetMartial(p);adventures.leave(p);save.run(token,JSON.stringify(p));mountDirty.delete(p);players.delete(token);return}
  if(p.hp<=0&&!p.down&&!p.out){battle.down(p,t);return}
  tickCast(p,t)
  if(isles.step(p,t)){rideStep(p,t,0);return}
@@ -456,7 +459,7 @@ function stepHero(token,p,t){
  const contact=receivedDamage(p,rules.resisted(mountContactDamage(p,Math.max(1,rules.challenge.damage(p,n*(p.guard>t?3:9))-rules.mastery(p,3))),rules.battleStats(p),0),t,players.values())
  p.hp-=wardDamage(p,caravan.sheltered(p,t)?Math.min(contact,3):contact,t)
  }
- else p.hp=Math.min(stats.hp,p.hp+rules.challenge.life(p)+(p.mount===1&&rules.riding(p)?2:0))
+ else p.hp=Math.min(stats.hp,p.hp+rules.challenge.life(p)+rules.raceRest(p)+(p.mount===1&&rules.riding(p)?2:0))
  if(p.hp<=0){if(p.room===10)p.bag[2]-=Math.ceil(p.bag[2]/4);battle.down(p,t)}}
 }
 function persistAll(){saveMountProgress();world.persist()}
@@ -528,7 +531,7 @@ async function syncHero(req,res,body){
  if(ban||login&&world.data.desk.bans.some(a=>a.account===login&&a.until>Date.now()))return res.end(JSON.stringify({note:'Acesso suspenso pela equipe.'}))
  if(!p&&typeof token==='string'){
  const row=db.prepare('SELECT data FROM heroes WHERE token=?').get(token)
- if(row){p=JSON.parse(row.data);p.gender=p.gender===1?1:0;if(!Number.isInteger(p.race)||p.race<0||p.race>=rules.races.length)p.race=0;if(adventures.banned(p,token))return res.end(JSON.stringify({note:'Acesso suspenso pela equipe.'}));p.queue=0;if(p.match&&!recoverTraining(p)){p.match=null;p.out=false;home(p)}p.talents??=[0,0,0];stop(p);clearMark(p);players.set(token,p)}
+ if(row){p=JSON.parse(row.data);resetMartial(p);p.gender=p.gender===1?1:0;if(!Number.isInteger(p.race)||p.race<0||p.race>=rules.races.length)p.race=0;if(adventures.banned(p,token))return res.end(JSON.stringify({note:'Acesso suspenso pela equipe.'}));p.queue=0;if(p.match&&!recoverTraining(p)){p.match=null;p.out=false;home(p)}p.talents??=[0,0,0];stop(p);clearMark(p);players.set(token,p)}
  }
  if(!p){
  if(!create)return res.end('{}')
@@ -536,6 +539,7 @@ async function syncHero(req,res,body){
  let {job,race,skin,hair,color,name,gender=0}=create
  if(gender!==0&&gender!==1)return res.end(JSON.stringify({note:"Aparência inválida. Escolha masculino ou feminino."}))
  if(![job,race,skin,hair,color].every((v,i)=>Number.isInteger(v)&&v>=0&&v<[rules.classes.length,rules.races.length,rules.skin.length,rules.hair.length,rules.colors.length][i])||typeof name!=='string'||!/^[-\p{L}0-9 ]{2,16}$/u.test(name.trim()))return res.end(JSON.stringify({note:'Use um nome de 2 a 16 letras ou números.'}))
+ if(!rules.raceAllows(race,job))return res.end(JSON.stringify({note:'Esta classe não está disponível para '+rules.raceInfo(race).name+'. Escolha uma classe compatível.'}))
  token=randomUUID();p={id:randomUUID(),name:name.trim(),job,race,gender,skin,hair,color,level:1,xp:0,gold:0,kills:0,honor:0,gathers:0,crafts:0,hits:0,talents:[0,0,0],bag:[5,5,4,0,0,0,3,2,2,2,1,0,0,0,0,0],cd:Array(11).fill(0)}
  guide.fresh(p);bind(token,login);home(p)
  const spawn=[[0,0],[-25,-11],[0,26],[22,-25]][players.size%4]

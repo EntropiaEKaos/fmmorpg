@@ -73,6 +73,7 @@ function comparison(el){
  let text='<strong style="color:'+rules.palette[o.rank]+'">'+rules.rarity[o.rank].toUpperCase()+(worn?' · EQUIPADO':'')+'</strong><h3>'+safePieceName(o)+' +'+o.plus+'</h3>'
  text+=maker+'Atributo aleatório · +'+o.roll+' '+rules.affixes[o.affix]+'<br>Encanto · '+(rules.affixes[o.charm]||'nenhum')+'<br>Runas · '+(o.sockets.map(j=>rules.affixes[j]).join(', ')||'vazio')+' ('+o.sockets.length+'/'+(1+Math.floor(o.rank/2))+')'
  if(o.mix&&rules.geo.get(o.mix))text+='<br>Mistura · '+rules.geo.get(o.mix).name+' ('+rules.geo.get(o.mix).text+')'
+ if(rules.legend.eligible(o))text+='<br>'+rules.legend.text(p,o)
  if(!o.slot)text+='<br>Alcance · '+[63,57,195,0,164][o.kind]
  if(!worn)text+='<div class=bond>Ao equipar<br>'+next.v.map((v,i)=>rules.affixes[i]+' '+(v-old.v[i]>=0?'+':'')+(v-old.v[i])).join(' · ')+'</div>'
  const previous=old.equipped.find(a=>a.slot===o.slot)
@@ -282,7 +283,7 @@ function adorn(a,pose=null,step=null,seated=false){
  else {box(8,-21,2,15,color);box(7,-10,5,2,edge)
  if(o.kind===1)box(6,-19,7,5,edge)
  if(o.kind===4)oval(9,-21,3,3,edge)}
- if(o.plus>0)glow(9,-17,8,color+'aa');refineGlow(o.plus);break
+ if(o.plus>0)glow(9,-17,8,color+'aa');refineGlow(o.plus);legendGlow(a);break
  case 1:box(-6,-23,13,4,color);box(-7,-20,15,1,edge);box(0,-24,2,5,edge);break
  case 2:box(-4,-12,9,5,color);if(pose?.back){box(-3,-11,7,1,edge);box(0,-10,1,3,ink)}else{box(-3,-11,7,3,edge);box(0,-12,1,4,gold)}break
  case 3:for(let x of [-7,5])box(x,-9,3,3,color);break

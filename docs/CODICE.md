@@ -4,6 +4,16 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
+## 27/12/2026 · Vigília Viva, Fendas Míticas e Legado de Éldor (playtest)
+
+Três evoluções de profundidade de jogo, integradas nesta branch em ambiente de teste. Não publicadas na AWS nesta edição.
+
+1. **Vigília Viva**: caravanas e caça PvE natural abastecem a defesa da Vila do Cedro ou Porto da Lua, alternando por data UTC. Dois heróis contribuem até atingir 12 suprimentos; a defesa aguarda janela sem sobreposição com a invasão legada; inscritos derrotam três invasores e o Comandante da Cinza. Recompensa elegível de 90 ouro/140 XP, uma vez por dia. [Guia da Vigília Viva](vigilia-viva-cedro.md).
+2. **Fendas Míticas**: dez graus independentes, nível 20 e Fenda III vencida, 1–5 heróis reais; modificadores semanais, âncoras que protegem o chefe e três tintas cosméticas exclusivas. Primeira vitória elegível da semana paga o prêmio do grau. [Guia das Fendas Míticas](FENDAS_MITICAS.md).
+3. **Legado de Éldor**: armas lendárias ou míticas +9 podem receber vínculo e progredir por caças elegíveis. Desperte Centelha (+2%), Ressonância (+4%) e Desperta (+6% de dano PvE), com aura e tooltip de objetivos. Sem bônus em PvP. [Guia do Legado](legado-de-eldor.md).
+
+Cada evolução relevante de gameplay deve ter vídeo explicativo curto, capturado do jogo real em playtest, além da atualização do Códice.
+
 ## 25/12/2026 · Novos caminhos e povos
 
 O Monge e o Caçador de Criaturas Sombrias chegam como as classes 14 e 15. São 30 subclasses, 45 tomos de ofício e 7 povos. Existem 154 combinações jogáveis de povo, classe e aparência (masculina/feminina); 105 pares teóricos de povo e classe, dos quais 77 são permitidos. Os quatro povos anteriores continuam sem restrição. As três novas origens têm listas de classes, passivas e aparência próprias; a criação explica incompatibilidades e o servidor as rejeita.

@@ -90,7 +90,7 @@ function kitTile(parent,o,i,{equipped=false,interactive=false}={}){
  button.classList.toggle('kit-empty',!o);button.dataset.kitSlot=i
  if(o){
   button.dataset.piece=o.id;button.style.setProperty('--rarity',rules.palette[o.rank])
-  const name=pieceName(o)+(o.plus?' +'+o.plus:'')
+  const name=pieceName(o)+(o.plus?' +'+o.plus:'');if(rules.legend.eligible(o))button.title=rules.legend.text(p,o)
   button.setAttribute('aria-label',name+' · '+rules.rarity[o.rank]+(equipped?' · Equipado':''))
   if(interactive){
    button.classList.toggle('kit-selected',selected===o.id)
@@ -154,7 +154,7 @@ function renderEquipped(parent,{workshop=false}={}){
  kitNode(parent,'p',active.some(n=>n)?'Conjuntos: '+active.map((n,i)=>n?rules.sets[i]+' '+n+'/6':'').filter(Boolean).join(' · '):'Nenhuma peça de conjunto equipada.','kit-hint')
  const buttons=kitNode(parent,'div','','kit-actions')
  kitButton(buttons,'Abrir bolsa [F2]',()=>showBag(true))
- kitButton(buttons,'◆ Pedras',()=>{geoTab=0;panel(32)});kitButton(buttons,'⚖ Minha loja',()=>panel(33))
+ kitButton(buttons,'◆ Pedras',()=>{geoTab=0;panel(32)});kitButton(buttons,'✦ Legado',()=>{geoTab=3;panel(32)});kitButton(buttons,'⚖ Minha loja',()=>panel(33))
  if(!workshop){
   kitButton(buttons,'Atributos e talentos',()=>panel(1,true))
   kitButton(buttons,'Forja de conjuntos',()=>panel(9))
@@ -162,7 +162,7 @@ function renderEquipped(parent,{workshop=false}={}){
  const item=p.pack.find(o=>o.id===selected)
  if(item){
   const detail=kitNode(parent,'div','','kit-detail')
-  kitNode(detail,'p',pieceName(item)+(item.plus?' +'+item.plus:'')+' · '+rules.rarity[item.rank])
+  kitNode(detail,'p',pieceName(item)+(item.plus?' +'+item.plus:'')+' · '+rules.rarity[item.rank]);if(rules.legend.eligible(item)){kitNode(detail,'p',rules.legend.text(p,item));kitButton(detail,'Legado da arma',()=>{geoTab=3;panel(32)})}
   const equip=kitButton(detail,p.worn.includes(item.id)?'Desequipar':'Equipar',()=>invoke('equip',0,item.id));equip.dataset.kitEquip=''
   if(workshop){
    detail.append(item.plus>=9?geoShortcut(item.id):control('Refinar · '+((item.plus+1)*5)+' ouro + 1 minério','refine',0,item.id),control('Reciclar','recycle',0,item.id))
@@ -175,7 +175,7 @@ function renderEquipped(parent,{workshop=false}={}){
 }
 function syncBag(force=false){
  if(!p||bagWindow.hidden||kitDrag)return
- const data=JSON.stringify([p.pack,p.worn,p.bag,p.stock,p.gold,p.level,kitTab,selected])
+ const data=JSON.stringify([p.pack,p.worn,p.bag,p.stock,p.gold,p.level,p.legend,kitTab,selected])
  if(!force&&bagData===data)return
  bagData=data
  const focus=document.activeElement
@@ -197,7 +197,7 @@ function syncBag(force=false){
   if(item){
    const name=kitNode(detail,'b',pieceName(item)+(item.plus?' +'+item.plus:''))
    name.style.color=rules.palette[item.rank]
-   kitNode(detail,'p',rules.slots[item.slot]+' · '+rules.rarity[item.rank]+' · '+rules.sets[item.set]+(item.by?' · feita por '+item.by:''))
+   kitNode(detail,'p',rules.slots[item.slot]+' · '+rules.rarity[item.rank]+' · '+rules.sets[item.set]+(item.by?' · feita por '+item.by:''));if(rules.legend.eligible(item)){kitNode(detail,'p',rules.legend.text(p,item));kitButton(detail,'Legado da arma',()=>{geoTab=3;panel(32)})}
    const equip=kitButton(detail,p.worn.includes(item.id)?'Desequipar':'Equipar',()=>invoke('equip',0,item.id));equip.dataset.bagEquip=''
    if(innerWidth<=600){
     const more=kitNode(detail,'details');more.open=!!oldDetails;kitNode(more,'summary','Comparar atributos');const content=kitNode(more,'div')

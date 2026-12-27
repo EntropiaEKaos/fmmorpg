@@ -1,11 +1,11 @@
 // Roteiro das Fendas: duas levas, um salão com tarefa e um chefe. expeditions.mjs cuida da sala, do prêmio e da saída.
 import './rifts.js'
-const R=rules.rifts,d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
+const R=rules.rifts,M=rules.mythic,foe=r=>(r.mythic?M:R).foe(r.grade),d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
 export const riftKinds={fenda:{name:'Fenda Sem Fundo',min:1,max:5,gold:R.prize(1).gold,xp:R.prize(1).xp,rank:2,realm:4,limit:R.limit}}
 const has=(r,key)=>r.twists.some(q=>q.key===key)
 const spots=[[-60,-66],[70,-60],[-60,66],[70,62],[120,0],[10,-88],[10,86],[150,-40],[150,44]]
 function wave(r,api,n,far=0){
- const f=R.foe(r.grade);for(let i=0;i<n;i++){const [x,y]=spots[(i+far)%spots.length],spot=[[x,y],[x*.7,y*.7],[x*.4,y*.4]].find(q=>api.open(r,...q))||[0,0];api.spawn(r,r.theme.crew[i%2],...spot,{hp:f.hp,power:f.power,element:r.element})}
+ const f=foe(r);for(let i=0;i<n;i++){const [x,y]=spots[(i+far)%spots.length],spot=[[x,y],[x*.7,y*.7],[x*.4,y*.4]].find(q=>api.open(r,...q))||[0,0];api.spawn(r,r.theme.crew[i%2],...spot,{hp:f.hp,power:f.power,element:r.element})}
 }
 // Golpes de chefe. Todos aparecem no chão antes.
 export const riftMoves={
@@ -26,13 +26,18 @@ export const riftScripts={fenda:{
   if(n===1){
    const seats=[[-110,-52],[120,-48],[10,74]].map(([x,y])=>api.open(r,x,y)?[x,y]:[x*.7,y*.7])
    if((r.grade+Math.floor(r.start/86400000)+Math.floor(r.start/1000))%2){r.task='resgate';r.props=seats.map(([x,y])=>({x,y,kind:'mineiro',on:false,k:0}));r.text='Fique ao lado dos mineiros presos para soltar as pedras: 0 de 3.'}
-   else{r.task='nucleo';const f=R.foe(r.grade);r.cores=seats.map(([x,y])=>api.spawn(r,r.theme.crew[1],x,y,{hp:f.hp*3,still:true,crystal:true,strike:null,reach:0,power:0,label:'Núcleo',element:r.element}));r.text='Quebre os três núcleos. Eles pulsam: saia de perto a tempo.'}
+   else{r.task='nucleo';const f=foe(r);r.cores=seats.map(([x,y])=>api.spawn(r,r.theme.crew[1],x,y,{hp:f.hp*3,still:true,crystal:true,strike:null,reach:0,power:0,label:'Núcleo',element:r.element}));r.text='Quebre os três núcleos. Eles pulsam: saia de perto a tempo.'}
    wave(r,api,2,4)
   }
-  if(n===2){const f=R.foe(r.grade);r.boss=api.spawn(r,r.theme.boss,100,0,{hp:f.boss,power:f.power,element:r.element});r.text=r.boss.label+' acordou.'}
+  if(n===2){const f=foe(r);r.boss=api.spawn(r,r.theme.boss,100,0,{hp:f.boss,power:f.power,element:r.element});r.text=r.boss.label+' acordou.'
+   if(r.mythic){
+    r.boss.shield=true;r.mythicParticipants=new Set()
+    r.anchors=[[-90,-55],[-90,55]].map(([x,y])=>api.spawn(r,r.theme.crew[1],x,y,{hp:f.hp*2,still:true,crystal:true,strike:null,reach:0,power:0,label:'Âncora Mítica',element:r.element}))
+    r.text='Escudo mítico: destrua as duas âncoras antes de enfrentar o chefe.'
+   }}
  },
  tick(r,t,group,api){
-  const f=R.foe(r.grade)
+  const f=foe(r)
   if(has(r,'esporo'))for(const m of r.near||[])if(m.h<=0&&!r.seen.has(m)&&m!==r.boss){r.seen.add(m);api.hazard(r,t,1200,{x:m.x,y:m.y,radius:44,element:4,damage:Math.round(f.hit*.7)})}
   const here=api.crew(r);r.near=here
   if(r.stage===0){
@@ -58,6 +63,15 @@ export const riftScripts={fenda:{
    return
   }
   const b=r.boss
+  if(r.mythic){
+   const left=r.anchors.filter(m=>m.h>0)
+   if(left.length){
+    r.text='Escudo mítico · Âncoras '+(2-left.length)+'/2. Desvie das pulsações!'
+    if(t>=r.next){for(const m of left)api.hazard(r,t,1600,{x:m.x,y:m.y,radius:58,element:r.element,damage:f.hit});r.next=t+3900}
+    return
+   }
+   if(b.shield){b.shield=false;r.text='Escudo rompido! '+b.label+' vulnerável.';r.next=t+1800}
+  }
   if(b.h<=0)return 'win'
   if(r.dash&&t>=r.dash.at){b.x=r.dash.x;b.y=r.dash.y;r.dash=null}
   if(r.echo&&t>=r.echo.at){for(const h of r.echo.list)api.hazard(r,t,1000,{...h,damage:Math.round(h.damage*.5)});r.echo=null}

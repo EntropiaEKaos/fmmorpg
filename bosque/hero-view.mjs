@@ -22,6 +22,7 @@ export function publicHero(p,t=Date.now()){
  const worn=(p.worn||[]).map(id=>p.pack?.find(o=>o.id===id))
  out.worn=worn.map(o=>o?o.id:null)
  out.pack=worn.filter(Boolean).map(({id,slot,rank,kind,set,plus})=>({id,slot,rank,kind,set,plus,affix:0,roll:0,sockets:[]}))
+ const aura=rules.legend?.aura(p);if(aura)out.legendAura=aura
  if(p.hot)out.hot=true
  if(p.summon){const {tx,ty,hit,ninja}=p.summon;out.summon={tx,ty,hit,...(ninja?{ninja}:{})}}
  if(p.rite&&t-p.rite.t<2000){

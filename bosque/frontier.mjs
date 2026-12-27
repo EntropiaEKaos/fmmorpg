@@ -1,4 +1,5 @@
 import {randomUUID} from 'node:crypto'
+import {LEGACY_CYCLE_MS,LEGACY_START_MS,legacyInvasionAt} from './invasion-clock.mjs'
 const rnd=n=>Math.floor(Math.random()*n)
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
 const season=t=>new Date(t).toISOString().slice(0,7)
@@ -59,8 +60,7 @@ export function frontier(players,mobs,nodes,world,messages,stop,home,earn){
  }
  function tick(t){
  if(data.month!==season(t)){data.month=season(t);data.ladder={}}
- const phase=t%600000
- const next=phase>=480000
+ const next=legacyInvasionAt(t)
  if(next!==invasion){
  invasion=next
  if(next){
@@ -151,7 +151,7 @@ export function frontier(players,mobs,nodes,world,messages,stop,home,earn){
  const s=rules.stats(p);p.hp=Math.min(p.hp,s.hp);p.mp=Math.min(p.mp,s.mp)
  }
  function view(p,t){
- return {south:south.view(t,p),castles:data.castles,flags,wars:data.wars,season:data.month,ranking:Object.values(data.ladder).sort((a,b)=>b.points-a.points).slice(0,20),raid:invasion,remaining:Math.ceil(((invasion?600000:480000)-t%600000)/1000),queues:[1,2,5].map(i=>active().filter(p=>p.queue===i).length),end:matches.get(p.match)?.end}
+ return {south:south.view(t,p),castles:data.castles,flags,wars:data.wars,season:data.month,ranking:Object.values(data.ladder).sort((a,b)=>b.points-a.points).slice(0,20),raid:invasion,remaining:Math.ceil(((invasion?LEGACY_CYCLE_MS:LEGACY_START_MS)-t%LEGACY_CYCLE_MS)/1000),queues:[1,2,5].map(i=>active().filter(p=>p.queue===i).length),end:matches.get(p.match)?.end}
  }
  return {tick,act,view,matches}
 }

@@ -6,6 +6,7 @@ const kinds=[0,1,2,4],seen=p=>[...(typeof p.fauna==='string'?p.fauna:'')].reduce
 const measure={
  especies:{text:n=>'Aviste '+n+' espécies',of:seen},
  estudo:{text:n=>'Complete '+n+' estudos no Caderno',of:p=>rules.wild.all.filter(q=>rules.hunt.stage(p,q)===3).length},
+ mitica:{text:n=>'Vença o grau mítico '+n,of:p=>Math.floor(Number(p.sea?.mythicBest))||0},
  fenda:{text:n=>'Vença o grau '+n+' da Fenda',of:p=>rules.rifts.best(p)},
  golpes:{text:n=>'Capture '+n+' essências de chefe',of:p=>rules.captures.taken(p).length},
  visuais:{text:n=>'Descubra '+n+' aparências',of:p=>rules.wardrobe.owned(p).length},
@@ -29,6 +30,8 @@ const tints=[
  ['Pétala','#ff8ac0','estacao',1,'petala'],['Vagalume','#d0ff5a','estacao',1,'vagalume'],['Abóbora','#ff7a1a','estacao',1,'abobora'],['Primeira Neve','#e8f6ff','estacao',1,'primeiraneve'],['Segredo','#4a3a8a','enigmas',3],['Poeira de Pista','#c8a878','pista',3,'poeira'],['Faixa do Vencedor','#ff3a5a','pista',8,'faixa'],['Estandarte','#7a1a3a','guerra',12,'estandarte'],['Aço de Cerco','#9ab0c8','guerra',25,'cerco'],['Poeira de Estrela','#c8d4ff','ceu',20],['Meia-Noite Acesa','#2a3a9a','ceu',40],['Areia do Coliseu','#d8b070','coliseu',10,'areia'],['Louro','#6a9a3a','coliseu',25,'louro'],['Cobre da Têmpera','#d87a3a','casas',15,'cobre'],['Véu do Luar','#8ad8f0','casas',15,'lunar'],
  ['Âmbar dos Caminhos','#d5a35d','povo',20,0],['Aço da Aliança','#b7c9d3','povo',60,0],['Folha Lunar','#87cba7','povo',20,1],['Esmeralda do Círculo','#188567','povo',60,1],['Bronze dos Túneis','#b87342','povo',20,2],['Oliva da Oficina','#667d32','povo',60,2],['Bruma do Véu','#9bcbef','povo',20,3],['Luz Espectral','#bb94df','povo',60,3],
  ['Cinza da Cripta','#858477','povo',20,4],['Verde do Ossuário','#65795b','povo',60,4],['Cobre Engenhoso','#bf854d','povo',20,5],['Turquesa Mecânica','#55a9a3','povo',60,5],['Violeta do Horizonte','#916bc1','povo',20,6],['Ônix Celeste','#4a4168','povo',60,6]
+,
+ ['Íris Mítica','#d682fb','mitica',3],['Bronze Astral','#ea9854','mitica',6],['Prisma do Abismo','#91f4ef','mitica',10]
 ].map(([name,hex,need,n,k])=>({name,hex,need,n,k}))
 const parts=[{key:'a',name:'Manto'},{key:'g',name:'Detalhes'},{key:'h',name:'Cabelo'}]
 const code=o=>[o.slot,o.rank,o.set,o.slot?0:o.kind].join('.')

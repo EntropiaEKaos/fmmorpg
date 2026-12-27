@@ -28,6 +28,20 @@ const R=rules.rifts={top:TOP,themes,twists,limit:12*60000,
  foe:g=>({hp:Math.round(220*1.2**(g-1)),boss:Math.round(5200*1.23**(g-1)),power:Math.round(15+4.4*(g-1)),hit:Math.round(22+5*(g-1))}),
  prize:g=>({gold:70+36*(g-1),xp:Math.round(210*1.31**(g-1)),rank:Math.min(8,2+Math.floor(g/2))})
 }
+// Fendas Míticas: escalonamento independente, rotação semanal UTC (segunda-feira).
+const M=rules.mythic={
+ name:'Fendas Míticas',top:10,minLevel:20,requiredRift:3,limit:12*60000,cooldown:120000,
+ week:t=>Math.floor((t+3*DAY)/WEEK),
+ best:p=>Math.max(0,Math.min(10,Math.floor(Number(p.sea?.mythicBest))||0)),
+ open:p=>Math.min(M.top,M.best(p)+1),
+ next:p=>Math.max(0,Number(p.sea?.mythicNext)||0),
+ rewarded:(p,t)=>p.sea?.mythicWeek===M.week(t),
+ theme:(grade,t)=>themes[(M.week(t)+grade-1)%themes.length],
+ twist:(grade,t)=>Array.from({length:grade>=7?3:grade>=4?2:1},(_,i)=>twists[(M.week(t)+i)%twists.length]),
+ foe:g=>({hp:Math.round(360*1.22**(g-1)),boss:Math.round(7600*1.23**(g-1)),power:Math.round(19+4.5*(g-1)),hit:Math.round(27+5*(g-1))}),
+ prize:g=>({gold:240+50*(g-1),xp:Math.round(850*1.26**(g-1)),rank:Math.min(8,4+Math.floor(g/2))}),
+ tints:[{grade:3,name:'Íris Mítica',hex:'#d682fb'},{grade:6,name:'Bronze Astral',hex:'#ea9854'},{grade:10,name:'Prisma do Abismo',hex:'#91f4ef'}]
+}
 // Prova da Concórdia: um contrato por dia, sem depender de grau da Fenda.
 const coopTasks=[
  {key:'selos',name:'Selos em sintonia',text:'Mantenham um herói diferente em cada selo por 3 segundos, ao mesmo tempo.'},

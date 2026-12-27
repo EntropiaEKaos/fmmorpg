@@ -17,7 +17,7 @@ const alive=p=>!p.match&&!p.down&&!p.out&&p.hp>0
 const resin=20,banner=21
 
 // Volatile shared event, with rewards committed onto existing persistent heroes.
-export function caravans({players,earn,saveHero,announce=()=>{},damage=()=>{}},start=Date.now()){
+export function caravans({players,earn,saveHero,announce=()=>{},damage=()=>{},onDelivery=()=>{}},start=Date.now()){
  let route
  let mobs=[],stockUntil=0
  function reset(t){
@@ -36,7 +36,7 @@ export function caravans({players,earn,saveHero,announce=()=>{},damage=()=>{}},s
    if(p.id!==id||p.amberCaravan?.id===route.id)continue
    p.bag[resin]=(p.bag[resin]||0)+(isRescue?2:3);p.gold+=isRescue?40:65;earn(p,isRescue?65:95)
    p.amberCaravan={id:route.id,...(isRescue?{rescue:true}:{})}
-   member.rewarded=true;saveHero(p)
+   member.rewarded=true;saveHero(p);if(!isRescue)onDelivery(p,t)
   }
  }
  function success(t){

@@ -9,7 +9,7 @@ import {riftKinds,riftScripts} from './rift-boss.mjs'
 import {towerKinds,towerScripts} from './tower-boss.mjs'
 import {hire,stepAllies} from './allies.mjs'
 import {coopKind,coopScript} from './coop-boss.mjs'
-const scripts={...towerScripts,...riftScripts,...jadeScripts,...terraScripts,...umbraScripts,concordia:coopScript}
+const scripts={...towerScripts,...riftScripts,mitica:riftScripts.fenda,...jadeScripts,...terraScripts,...umbraScripts,concordia:coopScript}
 const LIMIT=15*60000
 const live=p=>p&&!p.down&&!p.out&&p.hp>0
 const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
@@ -20,7 +20,7 @@ export const kinds={
  ...terraKinds,
  ...umbraKinds,
  ...riftKinds,
- ...towerKinds,concordia:coopKind
+ ...towerKinds,concordia:coopKind,mitica:{name:rules.mythic.name,min:1,max:5,realm:4,gate:"fenda",limit:rules.mythic.limit,mythic:true}
 }
 export function inHazard(h,p){
  // Tempestade: acerta a sala toda, menos os olhos marcados.
@@ -33,7 +33,7 @@ export function inHazard(h,p){
 }
 export function expeditions({players,mobs,stop,save,earn,damage,messages,leader=null,random=Math.random,onWin=null,onFloor=null}){
  const runs=new Map(),realmOf=r=>rules.realms[kinds[r.kind].realm],EXP=rules.realmTools.EXPEDITION
- const A=rules.allies,G=rules.rifts,C=rules.coopExpedition;let nextRun=0,serial=0
+ const A=rules.allies,G=rules.rifts,C=rules.coopExpedition,M=rules.mythic;let nextRun=0,serial=0
  const get=p=>runs.get(p.room)
  const party=r=>[...players.values()].filter(p=>p.room===r.room&&r.ids.has(p.id))
  const online=(p,t)=>live(p)&&t-p.last<=6000
@@ -44,7 +44,7 @@ export function expeditions({players,mobs,stop,save,earn,damage,messages,leader=
   const m={id:'exp-'+r.room+'-'+serial++,room:r.room,sea:key,giant:!!giant,label:def[0],x,y,tier:3,elite:!!giant,element:4,reach:giant?44:32,respawn:Infinity,scripted:!!giant,home:[x,y],
    strike:giant?null:{range:def[4]||46,radius:26,wind:1000,every:3400},power:30,xp:giant?0:70,gold:giant?0:12,...extra}
   m.h=m.max=Math.ceil((extra.hp||260)*scale);delete m.hp
-  if(r.coop){m.cooperative=true;m.xp=m.gold=0}
+  if(r.coop||r.mythic){m.cooperative=true;m.xp=m.gold=0}
   mobs.push(m);return m
  }
  function place(p,x,y){p.x=x;p.y=y;stop(p)}
@@ -89,19 +89,27 @@ export function expeditions({players,mobs,stop,save,earn,damage,messages,leader=
    const waiting=group.find(a=>C.next(a)>t)
    if(waiting)return waiting.name+' ainda precisa esperar '+Math.ceil((C.next(waiting)-t)/1000)+' s para outra prova.'
   }
-  const rift=kind==='fenda',contract=cfg.coop&&C.day(t),helpers=cfg.solo||cfg.coop?[]:A.hired(p).slice(0,Math.max(0,A.team-group.length)),wage=helpers.length*A.wage(p)
+  const mythic=!!cfg.mythic
+  if(mythic){
+   if(!Number.isInteger(grade)||grade<1||grade>M.top)return 'Escolha um grau mítico de 1 a '+M.top+'.'
+   if(group.some(a=>a.level<M.minLevel||G.best(a)<M.requiredRift))return 'Todos precisam de nível '+M.minLevel+' e Fenda grau '+M.requiredRift+' vencida.'
+   if(group.some(a=>M.open(a)<grade))return 'Todos precisam vencer o grau mítico '+(grade-1)+' antes.'
+   if(group.some(a=>a.queue))return 'Saiam da fila antes da Fenda Mítica.'
+   if(group.some(a=>M.next(a)>t))return 'Aguarde o intervalo de 2 minutos entre Fendas Míticas.'
+  }
+  const rift=kind==='fenda',contract=cfg.coop&&C.day(t),helpers=cfg.solo||cfg.coop||mythic?[]:A.hired(p).slice(0,Math.max(0,A.team-group.length)),wage=helpers.length*A.wage(p)
   if(rift&&(!Number.isInteger(grade)||grade<1||grade>G.top))return 'Escolha um grau de 1 a '+G.top+'.'
   if(rift&&!group.some(a=>G.open(a)>=grade))return 'Vença o grau '+(grade-1)+' antes.'
   if(group.length+helpers.length<cfg.min||group.length>cfg.max)return cfg.name+' pede de '+cfg.min+' a '+cfg.max+' heróis. Aliados contam.'
   if(cfg.need&&!group.some(a=>a.sea?.[cfg.need]))return cfg.needText
   if(p.gold<wage)return 'Os aliados pedem '+wage+' moedas.'
   p.gold-=wage
-  const theme=rift&&G.theme(grade,t),r={kind,room:rules.realmTools.runRoom(nextRun++,cfg.realm),allies:[],leader:p.id,...(kind==='torreceu'?{base:rules.tower.from(p)}:{}),...(rift?{grade,theme,element:rules.deep.islands[theme.isle].element,twists:G.twist(grade,t),cfg:{...cfg,...G.prize(grade)}}:{}),...(contract?{coop:true,theme:contract.theme,element:rules.deep.islands[contract.theme.isle].element,task:contract.task,twist:contract.twist,twists:[contract.twist]}:{}),ids:new Set(group.map(a=>a.id)),heroes:group.length,count:group.length+helpers.length*.2,end:t+(cfg.limit||LIMIT),start:t,hazards:[],won:false}
+  const chart=mythic?M:G,theme=(rift||mythic)&&chart.theme(grade,t),r={kind,room:rules.realmTools.runRoom(nextRun++,cfg.realm),allies:[],leader:p.id,...(kind==='torreceu'?{base:rules.tower.from(p)}:{}),...((rift||mythic)?{grade,theme,mythic,element:rules.deep.islands[theme.isle].element,twists:chart.twist(grade,t),cfg:{...cfg,...chart.prize(grade)},mythicWeek:mythic?M.week(t):null}:{}),...(contract?{coop:true,theme:contract.theme,element:rules.deep.islands[contract.theme.isle].element,task:contract.task,twist:contract.twist,twists:[contract.twist]}:{}),ids:new Set(group.map(a=>a.id)),heroes:group.length,count:group.length+helpers.length*.2,end:t+(cfg.limit||LIMIT),start:t,hazards:[],won:false}
   runs.set(r.room,r);r.allies=helpers.map((_,i)=>hire({...p,hired:helpers},r,i,helpers.length))
-  for(const a of group){a.room=r.room;a.queue=0;a.target=null;a.hot=null;a.summon=null;a.seaLast=null;a.guard=t+2500;if(cfg.coop)(a.sea??={}).concordiaNext=t+C.cooldown}
+  for(const a of group){a.room=r.room;a.queue=0;a.target=null;a.hot=null;a.summon=null;a.seaLast=null;a.guard=t+2500;if(cfg.coop)(a.sea??={}).concordiaNext=t+C.cooldown;if(mythic)(a.sea??={}).mythicNext=t+M.cooldown}
   stage(r,0,t)
-  if(cfg.coop)for(const a of group)save(a)
-  return cfg.name+(rift?' · grau '+grade:'')+' · '+r.heroes+(r.heroes>1?' heróis':' herói')+(wage?' e '+helpers.length+(helpers.length>1?' aliados':' aliado')+' por '+wage+' moedas':'')
+  if(cfg.coop||mythic)for(const a of group)save(a)
+  return cfg.name+((rift||mythic)?' · grau '+grade:'')+' · '+r.heroes+(r.heroes>1?' heróis':' herói')+(wage?' e '+helpers.length+(helpers.length>1?' aliados':' aliado')+' por '+wage+' moedas':'')
  }
  // Todo golpe aparece no chão antes de acertar.
  function hazard(r,t,wind,h){r.hazards.push({id:serial++,start:t,at:t+wind,radius:34,element:4,damage:38,...h})}
@@ -177,6 +185,18 @@ export function expeditions({players,mobs,stop,save,earn,damage,messages,leader=
   const fallen=r.boss;r.won=true;r.end=t+40000;clear(r);r.text='Vitória! Recolha o prêmio e saia quando quiser.'
   const cfg=r.cfg||kinds[r.kind],day=Math.floor(t/86400000)
   for(const p of party(r)){
+   if(r.mythic){
+    const eligible=online(p,t)&&!p.match&&fallen&&d(p,fallen)<=240&&r.mythicParticipants?.has(p.id)
+    const sea=p.sea??={},old=M.best(p),record=eligible&&r.grade>old
+    const first=eligible&&sea.mythicWeek!==r.mythicWeek
+    p.seaPrize={gold:0,xp:0,first:!!first,piece:false,tint:null}
+    if(eligible){
+     sea.mitica=(sea.mitica||0)+1
+     if(record){sea.mythicBest=r.grade;p.seaPrize.tint=M.tints.find(q=>q.grade===r.grade)?.name||null}
+     if(first){sea.mythicWeek=r.mythicWeek;const slots=p.pack.length;p.gold+=cfg.gold;earn(p,cfg.xp);drop(p,cfg.rank);p.runs=(p.runs||0)+1;Object.assign(p.seaPrize,{gold:cfg.gold,xp:cfg.xp,piece:p.pack.length>slots})}
+    }
+    save(p);continue
+   }
    if(r.coop){
     // Só quem esteve nos selos, segue vivo, está perto do chefe e ativo recebe a vitória.
     const eligible=online(p,t)&&!p.match&&r.participated?.has(p.id)&&fallen&&d(p,fallen)<=240
@@ -251,10 +271,14 @@ export function expeditions({players,mobs,stop,save,earn,damage,messages,leader=
   return {kind:r.kind,name:kinds[r.kind].name,hall:r.hall,stage:r.stage,phase:r.phase,text:r.text,end:r.end,won:r.won,prize:r.won?p.seaPrize:null,
    boss:b&&{id:b.id,label:b.label,h:Math.max(0,b.h),max:b.max,shield:!!b.shield},bells:r.bells.map(({x,y,rung})=>({x,y,on:rung>t})),
    lamps:r.lamps&&r.lamps.map(({x,y,hue,on})=>({x,y,hue,on})),show:r.show||null,pair:r.pair&&r.pair.map(m=>({id:m.id,label:m.label,h:Math.max(0,m.h),max:m.max})),fly:!!r.fly,props:r.props||null,extra:r.extra||null,
-   ...(r.grade?{grade:r.grade}:{}),...(r.theme?{theme:G.themes.indexOf(r.theme),twists:r.twists.map(q=>q.key)}:{}),...(r.coop?{coop:true,task:r.task.key}:{}),
+   ...(r.grade?{grade:r.grade}:{}),...(r.theme?{theme:G.themes.indexOf(r.theme),twists:r.twists.map(q=>q.key)}:{}),...(r.coop?{coop:true,task:r.task.key}:{}),...(r.mythic?{mythic:true}:{}),
    whirl:r.kind==='trono'&&r.phase===2,hazards:r.hazards.map(({id,shape,x,y,u,v,radius,start,at,element,safe,of,inner,w,h})=>({inner,w,h,id,of,shape,x,y,u,v,radius,start,at,element,safe}))}
  }
- return {start,ally,allies:p=>get(p)?.allies||[],tick,view,leave,runs,kinds,
+ function mythicHit(p,m,amount){
+  const r=get(p)
+  if(r?.mythic&&r.stage===2&&r.ids.has(p.id)&&amount>0&&(m===r.boss||r.anchors?.includes(m)))r.mythicParticipants.add(p.id)
+ }
+ return {start,ally,mythicHit,allies:p=>get(p)?.allies||[],tick,view,leave,runs,kinds,
   open:(p,x,y)=>{const r=get(p);return !!r&&realmOf(r).halls[r.hall].open(x,y)},
   recover(p){if(p.room>=EXP&&!get(p)?.ids.has(p.id))leave(p,'A expedição anterior terminou.')}}
 }

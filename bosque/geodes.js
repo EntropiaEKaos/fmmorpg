@@ -38,3 +38,20 @@ const G=rules.geo={kinds,mixes,get:k=>mixes.find(q=>q.key===k),lost:mixes.filter
  orb:{ms:5*60000,power:k=>4+2*k,on:(p,t)=>p.orb&&p.orb.until>t?p.orb:null}
 }
 }
+
+// Legado da arma: vínculo individual com a peça equipada, progressão PvE.
+{
+const L=rules.legend={
+ names:['Adormecida','Centelha','Ressonância','Desperta'],
+ need:[12,6,3],
+ powers:[0,2,4,6],
+ colors:['#b18b65','#79eaff','#b58bff','#ffe36b'],
+ goals:['12 criaturas comuns de grau 3+','6 criaturas elite de grau 3+','3 colossos ou gigantes naturais de grau 3+'],
+ eligible:o=>!!o&&o.slot===0&&o.rank>=4&&o.plus>=9,
+ worn:p=>p.pack?.find(o=>o.slot===0&&p.worn?.[0]===o.id),
+ stage:q=>q&&Number.isInteger(q.stage)&&q.stage>=0&&q.stage<=3?q.stage:0,
+ active(p){const q=p.legend;if(!q||p.worn?.[0]!==q.id)return null;const o=L.worn(p);return L.eligible(o)?q:null},
+ text(p,o){if(!L.eligible(o))return '';const q=p.legend?.id===o.id?p.legend:null,stage=L.stage(q);return 'Legado: '+L.names[stage]+' · +'+L.powers[stage]+'% dano PvE'+(stage<3?' · '+(q?.count||0)+'/'+L.need[stage]+' · '+L.goals[stage]:' · desafio completo')},
+ aura(p){const q=L.active(p);return L.stage(q)||0}
+}
+}

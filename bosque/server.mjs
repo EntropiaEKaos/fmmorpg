@@ -9,6 +9,7 @@ import {CRYPT_START,cryptRuns} from './crypt.mjs'
 import {social} from './social.mjs'
 import {isWorkOrder} from './work-orders.mjs'
 import {caravans} from './caravan.mjs'
+import {livingWorld} from './living-world.mjs'
 import {cross} from './crossings.mjs'
 import {isMural} from './group-board.mjs'
 import http from 'node:http'
@@ -172,7 +173,10 @@ import {fillForest,fillRegions} from './habitat.mjs'
 fillForest(mobs,nodes,walk)
 import {createEcos} from "./ecos.mjs"
 const world=realm(db,players,mobs,messages,earn,stop,save,craft)
-const caravan=caravans({players,earn,saveHero,announce:line=>messages.push(line),damage(p,n,t){
+const living=livingWorld({data:world.data,players,earn,persist:()=>world.persist(),announce:line=>messages.push(line),damage(p,n,t){
+ p.hp-=wardDamage(p,receivedDamage(p,Math.ceil(n*(p.guard>t?.35:1)),t,players.values()),t);p.flash=t;if(p.hp<=0)battle.down(p,t)
+}})
+const caravan=caravans({players,earn,saveHero,onDelivery:living.escorted,announce:line=>messages.push(line),damage(p,n,t){
  p.hp-=wardDamage(p,receivedDamage(p,Math.ceil(n*(p.guard>t?.35:1)),t,players.values()),t)
  p.flash=t
  if(p.hp<=0)battle.down(p,t)
@@ -261,7 +265,7 @@ function craft(p,i){
  return '+'+q+' '+rules.items[id]
 }
 function localMobs(p){
- const list=[...(roamers??=mobs.filter(a=>a.atlas==null&&a.isle==null)).filter(a=>same(p,a)),...(rules.inRealm(p.room)?((dwellers??=Map.groupBy(mobs.filter(a=>a.isle!=null),a=>a.room)).get(p.room)||[]).filter(a=>dist(a,p)<900):[]),...nearby(p,herds),...lands.visible(p),...caravan.visible(p)],guardian=farol.boss(p)??lighthouseGuardian(p)
+ const list=[...(roamers??=mobs.filter(a=>a.atlas==null&&a.isle==null)).filter(a=>same(p,a)),...(rules.inRealm(p.room)?((dwellers??=Map.groupBy(mobs.filter(a=>a.isle!=null),a=>a.room)).get(p.room)||[]).filter(a=>dist(a,p)<900):[]),...nearby(p,herds),...lands.visible(p),...caravan.visible(p),...living.visible(p)],guardian=farol.boss(p)??lighthouseGuardian(p)
  if(guardian)list.push(guardian)
  const rootBoss=crypt.boss(p);if(rootBoss)list.push(rootBoss)
  if(!p.room&&!p.match)list.push(...ecos.visible())
@@ -269,7 +273,7 @@ function localMobs(p){
 }
 // Voando, só se enfrenta quem voa. "any" devolve também quem está na outra camada.
 function enemies(p,any=false){
- const all=[...localMobs(p).filter(a=>a.h>0&&!heldNinjaMob(a,now())&&!(a.fort&&a.fort.team===p.team)&&(!a.caravan||caravan.enemies(p,now()).includes(a))),...[...players.values()].filter(a=>a!==p&&!a.down&&!a.out&&same(p,a)&&rules.hostile(p,a))]
+ const all=[...localMobs(p).filter(a=>a.h>0&&!heldNinjaMob(a,now())&&!(a.fort&&a.fort.team===p.team)&&(!a.caravan||caravan.enemies(p,now()).includes(a))&&(!a.livingWorld||living.enemies(p,now()).includes(a))),...[...players.values()].filter(a=>a!==p&&!a.down&&!a.out&&same(p,a)&&rules.hostile(p,a))]
  return any?all:all.filter(a=>rules.wings.reach(p,a))
 }
 function act(p,k,extra,finished=false){
@@ -341,12 +345,13 @@ function act(p,k,extra,finished=false){
  }
  if(a.runBoss&&a.phase===1&&a.h-damage<=a.max*.7){damage=a.h-Math.floor(a.max*.7);a.shield=true}
  if(!servant)p.strikes.push([a.x,a.y,damage,a.h<=damage,result]);const applied=Math.max(0,Math.min(a.h,damage));a.h-=damage;if(a.air)air.hit(p,a)
- if(applied>0){appliedHits++;geoLeech(p,a,applied);martialHit(p,a,k,applied,t)}specialtyHit(p,a,k,applied,t)
+ if(applied>0){quest.mythicHit(p,a,applied);appliedHits++;geoLeech(p,a,applied);martialHit(p,a,k,applied,t)}specialtyHit(p,a,k,applied,t)
  if(a.hourly){clockwork.hit(p,a,applied);continue}
  if(a.siege||a.fort||a.mimic||a.bella!=null||a.master!=null)continue
  if(a.eco){ecos.hit(p,a,t,applied);continue}
  if(a.cryptBoss){crypt.hit(p,a,t);continue}
  if(a.caravan){caravan.hit(p,a,t,applied);continue}
+ if(a.livingWorld){living.hit(p,a,t,applied);continue}
  if(a.farolGuardian){
  if(a.challenge)farol.win(p,a,t)
  else if(winLighthouse(p,a))saveHero(p)
@@ -368,7 +373,7 @@ function act(p,k,extra,finished=false){
  else if(a.name)world.loot(a,t)
  else if(a.room&&a.x0==null)a.respawn=Infinity
  if(p.kills%3===0){p.gold+=30;p.bag[6]++}
- racialRep.killed(p,a,t)}
+ racialRep.killed(p,a,t);if(!servant)living.killed(p,a,t)}
  }else{
  if(!(p.defense?.[a.id]>t)){
  a.defense??={};a.defense[p.id]=t+30000
@@ -396,7 +401,7 @@ const worldTimer=setInterval(()=>{
 function tickWorld(t){
  patrol(t);lands.tick(t);ecos.tick(t)
  if(t>=marketTick){marketTick=t+1000;const marketExpired=world.market.expire(t),workExpired=world.orders.expire(t);if(marketExpired||workExpired)world.persist()}
- community.tick(t);world.tick(t);expansion.tick(t);adventures.tick(t);battle.tickMobs(t);caravan.tick(t);farol.tick(t);crypt.tick(t);isles.tick(t);fauna.tick(t);wilds.tick(t);hunts.tick(t);walks.tick(t);homes.tick(t);fest.tick(t);climb.tick(t);legion.tick(t);guildhall.tick(t);enigmas.tick(t);bond.tick(t);clans.tick(t);clockwork.tick(t);coliseum.tick(t);kinship.tick(t);plaza.tick(t);ground.tick(t)
+ community.tick(t);world.tick(t);expansion.tick(t);adventures.tick(t);battle.tickMobs(t);caravan.tick(t);living.tick(t);farol.tick(t);crypt.tick(t);isles.tick(t);fauna.tick(t);wilds.tick(t);hunts.tick(t);walks.tick(t);homes.tick(t);fest.tick(t);climb.tick(t);legion.tick(t);guildhall.tick(t);enigmas.tick(t);bond.tick(t);clans.tick(t);clockwork.tick(t);coliseum.tick(t);kinship.tick(t);plaza.tick(t);ground.tick(t)
  for(const m of mobs)if(m.sigil?.until<=t)clearMark(m)
  for(let m of mobs)if(!m.disabled&&m.h<=0&&t>m.respawn){
  m.h=m.max
@@ -575,6 +580,7 @@ async function syncHero(req,res,body){
  if(isYard(action?.op)){note=casting(p)?'Aguarde o fim da conjuração.':action.op==='chestOpen'?ground.open(p,p.last):ground.start(p,p.last);action=null}
  if(isFeud(action?.op)&&(!p.match||action.op==='warLeave')){note=casting(p)?'Aguarde o fim da conjuração.':clans.action(p,action,p.last);action=null;sight.touch();roamers=dwellers=null}
  if(p.match){recall=false;action=null;recipe=null;talent=null}
+ if(action?.op==='joinCedroDefense'){note=casting(p)?'Aguarde o fim da conjuração.':living.join(p,p.last);action=null}
  if(action&&['joinCaravan','repairCaravan','recoverCaravan','cedarRecipe','amberBanner'].includes(action.op)){
   note=casting(p)?'Aguarde o fim da conjuração.':caravan.action(p,action,p.last)
   if((action.op==='repairCaravan'&&note.startsWith('Consertando'))||(action.op==='recoverCaravan'&&note.startsWith('Recuperando')))stop(p)
@@ -695,7 +701,7 @@ async function syncHero(req,res,body){
  if(acted||!bases.has(p)){sight.touch();roamers=dwellers=null}
  alphaCommit(acted||newlyLoaded)
  const calm=steady(p,seen,p.last,acted),slow=make=>calm?stateDelta.keep:make()
- reply(res,p,{token,id:p.id,war:lands.view(p),echoMap:ecos.markers(p),ecos:ecoView===true?ecos.menu(p,p.last).cards:undefined,estate,collection:slow(()=>collectionView(p)),note:note||castingNote,casting:casting(p),walkers:walkerView(p,p.last),story:slow(()=>storyView(p)),survey:slow(()=>surveyView(p)),lighthouse:slow(()=>lighthouseView(p)),crypt:crypt.view(p,p.last),isle:isles.view(p,p.last),nature:wilds.view(p,p.last),ward:slow(()=>homes.view(p)),season:slow(()=>fest.view(p.last)),legion:legion.view(),works:slow(()=>builds.view(p)),plaza:slow(()=>guildhall.view(p,p.last)),odd:enigmas.view(p,p.last),tie:bond.live(p,p.last),ties:slow(()=>bond.view(p,p.last)),siege:clans.live(p,p.last),call:clans.calls(p,p.last),feud:slow(()=>clans.view(p,p.last)),yard:ground.view(p,p.last),geo:slow(()=>stones.view(p)),hourly:clockwork.view(),hall:coliseum.live(p,p.last),sign:coliseum.mine(p),duel:kinship.live(p,p.last),folk:slow(()=>kinship.view(p)),stands:plaza.view(p),bella:slow(()=>coliseum.view(p,p.last)),tower:p.room===rules.sky.room?slow(()=>climb.view(p)):undefined,enigmas:slow(()=>enigmas.book(p,p.last)),farol:farol.view(p,p.last),caravan:caravan.view(p,p.last),adventure:slow(()=>adventures.view(p,p.last)),wanted:slow(()=>[...players.values()].filter(a=>a.bounty).map(a=>[a.name,a.bounty])),players:[...players.values()].filter(a=>a===p||same(p,a)&&(p.room||dist(p,a)<HERO_SIGHT||p.squad&&a.squad===p.squad)).map(a=>a===p?a:sight.hero(a,p.last)).concat(quest.allies(p).map(a=>({...sight.hero(a,p.last),maxHp:a.full,ally:a.role}))),front:slow(()=>expansion.view(p,now())),nodes:[...(rules.inRealm(p.room)?isleNodes.filter(a=>same(p,a)&&dist(a,p)<900):freeNodes.filter(a=>same(p,a))),...nearby(p,veins)],mobs:localMobs(p),messages,now:now(),realm:world.view(p,p.last,market!==false),...(communityRequest||msg!=null?{community:community.view(p,p.last,communityRequest?.find)}:{})},seen)
+ reply(res,p,{token,id:p.id,war:lands.view(p),echoMap:ecos.markers(p),ecos:ecoView===true?ecos.menu(p,p.last).cards:undefined,estate,collection:slow(()=>collectionView(p)),note:note||castingNote,casting:casting(p),walkers:walkerView(p,p.last),story:slow(()=>storyView(p)),survey:slow(()=>surveyView(p)),lighthouse:slow(()=>lighthouseView(p)),crypt:crypt.view(p,p.last),isle:isles.view(p,p.last),nature:wilds.view(p,p.last),ward:slow(()=>homes.view(p)),season:slow(()=>fest.view(p.last)),legion:legion.view(),works:slow(()=>builds.view(p)),plaza:slow(()=>guildhall.view(p,p.last)),odd:enigmas.view(p,p.last),tie:bond.live(p,p.last),ties:slow(()=>bond.view(p,p.last)),siege:clans.live(p,p.last),call:clans.calls(p,p.last),feud:slow(()=>clans.view(p,p.last)),yard:ground.view(p,p.last),geo:slow(()=>stones.view(p)),hourly:clockwork.view(),hall:coliseum.live(p,p.last),sign:coliseum.mine(p),duel:kinship.live(p,p.last),folk:slow(()=>kinship.view(p)),stands:plaza.view(p),bella:slow(()=>coliseum.view(p,p.last)),tower:p.room===rules.sky.room?slow(()=>climb.view(p)):undefined,enigmas:slow(()=>enigmas.book(p,p.last)),farol:farol.view(p,p.last),caravan:caravan.view(p,p.last),livingWorld:living.view(p,p.last),adventure:slow(()=>adventures.view(p,p.last)),wanted:slow(()=>[...players.values()].filter(a=>a.bounty).map(a=>[a.name,a.bounty])),players:[...players.values()].filter(a=>a===p||same(p,a)&&(p.room||dist(p,a)<HERO_SIGHT||p.squad&&a.squad===p.squad)).map(a=>a===p?a:sight.hero(a,p.last)).concat(quest.allies(p).map(a=>({...sight.hero(a,p.last),maxHp:a.full,ally:a.role}))),front:slow(()=>expansion.view(p,now())),nodes:[...(rules.inRealm(p.room)?isleNodes.filter(a=>same(p,a)&&dist(a,p)<900):freeNodes.filter(a=>same(p,a))),...nearby(p,veins)],mobs:localMobs(p),messages,now:now(),realm:world.view(p,p.last,market!==false),...(communityRequest||msg!=null?{community:community.view(p,p.last,communityRequest?.find)}:{})},seen)
 }
 http.createServer(async(req,res)=>{
  if(closing||alphaFailed)return unavailable(res)

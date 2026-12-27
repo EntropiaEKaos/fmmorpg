@@ -22,6 +22,9 @@
 | [Golpes de chefe e Caminhar Junto](GOLPES-DE-CHEFE.md) | Golpes capturados de 82 chefes e nível ajustado para jogar com novatos | 1 |
 | [Casa, bairro e guarda-roupa](CASA-E-VISUAL.md) | Móveis, vizinhos, mutirão, aparências e tintas | 1 |
 | [Mundo vivo](MUNDO-VIVO.md) | Estações, General Cinzento e obras do reino | 1 |
+| [Vigília Viva](vigilia-viva-cedro.md) | Defesa comunitária e suprimentos da caravana | 5 |
+| [Fendas Míticas](FENDAS_MITICAS.md) | Dez graus, modificadores semanais e tintas exclusivas | 20 |
+| [Legado de Éldor](legado-de-eldor.md) | Evolução PvE de armas lendárias e míticas +9 | |
 | [Ofícios e mistérios](OFICIOS-E-MISTERIOS.md) | Seis ofícios que dependem uns dos outros, Praça e enigmas | 1 |
 | [Povos](POVOS.md) | Casas, prova de classe e loja na praça | 8 e 20 |
 | [Coliseu e chefes](COLISEU-E-CHEFES.md) | Placar entre quatro salas e um chefe a cada 30 minutos | 10 |

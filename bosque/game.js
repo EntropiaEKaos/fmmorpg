@@ -797,7 +797,7 @@ world.onpointerdown=e=>{
  if(npc.service&&Math.hypot(u-sx,v-sy+15)<29){current=8;popup.hidden=false;if(npc.slot!=null)stand=npc.slot;city(npc.service);return}
  }
  const a=cameraView.targetAt([...state.players.filter(a=>a!==p&&!a.down&&!a.out&&rules.hostile(p,a)),
- ...state.mobs.filter(a=>a.h>0&&a.fort?.team!==(p.team??-1)&&(!a.caravan||state.caravan?.joined)),...state.nodes.filter(a=>a.ready<=state.now)],u,v,wingProjection)
+ ...state.mobs.filter(a=>a.h>0&&a.fort?.team!==(p.team??-1)&&(!a.caravan||state.caravan?.joined)&&(!a.livingWorld||state.livingWorld?.joined)),...state.nodes.filter(a=>a.ready<=state.now)],u,v,wingProjection)
  pointerMark=a?null:{x,y,time:state.now};Object.assign(cmd,{x,y,auto:a?.id||null})
 }
 c=ground.getContext('2d')
@@ -891,6 +891,7 @@ function draw(frameMs){
  if(a.ward||a.design){sentinel(a,x,y);title(x,y-50,a.label||"Guardião",gold);continue}
  if(a.cryptBoss){drawCryptBoss(a,x,y,now);continue}
  if(a.farolGuardian){westSpirit(a,x,y,now);title(x,y-58,a.label,a.barrier?'#83ebff':gold);if(a.barrier)title(x,y-77,'◇ Barreira','#83ebff');continue}
+ if(a.livingWorld){paintCedroInvader(a,x,y,now);continue}
  if(a.native){drawNative(a,x,y,now);if(a.caravan)title(x,y-46,a.label,'#ffdc90');continue}
  if(a.tier&&p.room>=6){beast(a,x,y,now);continue}
  if(a.tier&&p.room){sentinel(a,x,y);continue}

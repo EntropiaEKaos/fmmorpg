@@ -27,6 +27,7 @@ function caravanPanel(){
  current=16;popup.hidden=false;popup.dataset.view='16'
  const pos=popup.scrollTop
  popup.innerHTML='<button onclick="closePanel()" aria-label="Fechar">✕</button><b>Caravanas de Âmbar</b><hr>'
+ livingWorldPanel(popup)
  node(popup,'p',caravanLabels[v.phase])
  const seconds=v.ends?Math.max(0,Math.ceil((v.ends-state.now)/1000)):0
  if(seconds&&v.phase==='staging')node(popup,'p','Partida em '+seconds+' s. Cruze o portão oeste para encontrar a carroça no Bosque.')
@@ -75,7 +76,7 @@ function syncCaravan(action){
  const hasStock=!!v.recipes
  if(current===0&&(hasStock!==cedarOpen||action?.op==='cedarRecipe')){const top=popup.scrollTop;panel(0);popup.scrollTop=top}
  cedarOpen=hasStock
- const key=JSON.stringify([v.phase,v.near,v.canRepair,v.canRecover,v.rescueLeft,v.late,hasStock,v.joined,v.eligible,v.integrity,v.travel,v.rewarded,v.contributed,!!v.wagon,!!v.repairs,v.ends?Math.floor((v.ends-state.now)/1000):0])
+ const key=JSON.stringify([state.livingWorld&&[state.livingWorld.phase,state.livingWorld.points,state.livingWorld.contributors,state.livingWorld.remaining,state.livingWorld.near,state.livingWorld.joined,state.livingWorld.rewarded,state.livingWorld.contribution,state.livingWorld.result],v.phase,v.near,v.canRepair,v.canRecover,v.rescueLeft,v.late,hasStock,v.joined,v.eligible,v.integrity,v.travel,v.rewarded,v.contributed,!!v.wagon,!!v.repairs,v.ends?Math.floor((v.ends-state.now)/1000):0])
  if(v.rewarded&&p.amberCaravan?.id!==lastCaravanReward){
   lastCaravanReward=p.amberCaravan?.id
   tell(p.amberCaravan?.rescue?'Carga recuperada · +2 Resinas · +40 ouro · +65 XP':'Caravana entregue · +3 Resinas · +65 ouro · +95 XP')
@@ -85,6 +86,8 @@ function syncCaravan(action){
 }
 let lastCaravanReward=null
 function caravanMap(ctx,w,h,x,y,z){
+ const danger=state.livingWorld?.mark
+ if(danger){ctx.font='bold 16px Arial';ctx.lineWidth=4;ctx.strokeStyle='#151015';ctx.fillStyle='#ff7967';const dx=w/2+(danger.x-x)/z-5,dy=h/2+(danger.y-y)/z-8;ctx.strokeText('⚔',dx,dy);ctx.fillText('⚔',dx,dy)}
  const mark=state.caravan?.wagon||state.caravan?.entrance
  if(!mark)return
  ctx.strokeStyle='#131019';ctx.lineWidth=3;ctx.fillStyle='#ffe8aa';ctx.font='bold 14px Arial'
@@ -148,4 +151,38 @@ function paintAmberBanner(a,x,y){
  c.save();c.translate(x-side*14,y-8);c.scale(side,1)
  box(0,-17,2,17,'#221921');box(2,-17,11,9,'#753026');box(2,-16,10,2,'#e9a438');box(4,-13,3,3,'#ffdc71')
  c.restore()
+}
+
+function livingWorldPanel(parent){
+ const w=state.livingWorld;if(!w)return
+ const card=node(parent,'div');card.className='tome-entry'
+ node(card,'b','⚔ Vigília viva · '+w.city)
+ node(card,'p','Suprimentos da comunidade: '+w.points+'/'+w.threshold+' · '+w.contributors+' heróis')
+ const bar=node(card,'progress');bar.value=w.points;bar.max=w.threshold
+ node(card,'small','Caça natural +1 · entrega da caravana +4 · até '+w.cap+' por herói, nível 5. Dois heróis ou mais para abrir a vigília.')
+ if(w.phase!=='gather'){
+  node(card,'p',(w.phase==='boss'?'Comandante da Cinza':'Invasão no portão oeste')+' · '+w.remaining+' inimigo(s) · '+Math.max(0,Math.ceil((w.ends-state.now)/1000))+' s')
+  if(!w.joined){const b=node(card,'button','Defender a cidade');b.disabled=!w.near;b.onclick=()=>send('joinCedroDefense')}
+  else node(card,'p','Contribuição: '+w.contribution+' dano · mínimo 30 para receber 90 ouro e 140 XP na vitória.')
+ }else if(w.result)node(card,'p','Resultado: '+w.result+(w.rewarded?' · recompensa recebida.':'')+' · nova vigília amanhã.')
+ else if(w.points>=w.threshold&&w.contributors>=2)node(card,'p','Suprimentos completos! Aguardando a próxima janela segura, sem acumular a invasão antiga (até 10 minutos).')
+}
+function paintCedroInvader(a,x,y,t){
+ const boss=a.elite,sz=boss?1.5:1,alive=a.h>0
+ c.save();c.translate(x,y);c.scale(sz,sz)
+ oval(0,0,19,6,'#211a28aa')
+ if(alive){
+ const pulse=Math.round(Math.sin(t/180)*2)
+ box(-13,-22,26,16,'#2e2130');box(-10,-25,20,16,'#69404e')
+ box(-15,-20,7,12,'#bc7959');box(8,-20,7,12,'#bc7959')
+ box(-9,-37+pulse,18,14,'#342638');box(-7,-34+pulse,14,10,'#ad6348')
+ box(-5,-30+pulse,3,2,'#ffd283');box(3,-30+pulse,3,2,'#ffd283')
+ box(-8,-10,6,10,'#332d38');box(2,-10,6,10,'#332d38')
+ box(-7,-20,14,2,'#d29563');box(12,-23,4,22,'#493332')
+ box(10,-25,8,5,'#dca680');box(13,-32,2,9,'#f5cda2')
+ if(boss){box(-14,-39+pulse,7,5,'#d8a579');box(7,-39+pulse,7,5,'#d8a579');box(-3,-43+pulse,6,7,'#dd9a6e')}
+ box(-16,-44,32,4,'#211821');box(-15,-43,Math.ceil(Math.max(0,a.h)/a.max*30),2,'#ff7558')
+ }
+ c.restore()
+ if(alive)title(x,y-(boss?75:52),a.label,'#ff9180')
 }

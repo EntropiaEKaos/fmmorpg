@@ -1,10 +1,10 @@
 // Fendas na tela: painel de graus, escolha de aliados e o desenho dos salões.
 // Dados em rifts.js. A arte de cada tema vem do salão correspondente das Profundezas.
 seaGates.fenda={name:'Fenda Sem Fundo',kind:'Caverna com graus · 1 a 5 heróis · até 12 minutos',text:'A corda desce e não acha o fim. Cada dia a fenda leva a um lugar diferente, e cada grau vencido abre o próximo.'}
-let riftGrade=0,coopMode=false
+let riftGrade=0,coopMode=false,mythicGrade=0
 function riftMode(){
  const row=node(popup,'div',null,'palActions');row.setAttribute('role','group');row.setAttribute('aria-label','Modalidade da expedição')
- for(const [active,label] of [[false,'Fenda por graus'],[true,'Prova cooperativa']]){const b=node(row,'button',label);b.type='button';b.className=active===coopMode?'on':'';b.setAttribute('aria-pressed',String(active===coopMode));b.onclick=()=>{coopMode=active;seaPanel();popup.scrollTop=0}}
+ for(const [active,label] of [[false,'Fenda por graus'],[true,'Prova cooperativa'],['mythic','Fendas Míticas']]){const b=node(row,'button',label);b.type='button';b.className=active===coopMode?'on':'';b.setAttribute('aria-pressed',String(active===coopMode));b.onclick=()=>{coopMode=active;seaPanel();popup.scrollTop=0}}
 }
 function riftBlock(){
  const G=rules.rifts,open=G.open(p),t=state.now;riftGrade=Math.max(1,Math.min(open,riftGrade||open))
@@ -14,6 +14,22 @@ function riftBlock(){
  node(popup,'p','Grau '+riftGrade+' · hoje: '+z.name+' · chefe '+rules.deep.giants[z.boss][0]+'. Prêmio: '+q.gold+' ouro, '+q.xp+' XP e uma peça.')
  for(const a of list)node(popup,'p',a.name+': '+a.text)
  if(riftGrade>G.best(p))node(popup,'p','Um grau novo sempre paga o prêmio inteiro.')
+}
+function mythicBlock(){
+ const M=rules.mythic,t=state.now,hero={...p,sea:state.isle?.done},open=M.open(hero),best=M.best(hero),eligible=p.level>=M.minLevel&&rules.rifts.best(p)>=M.requiredRift,wait=Math.max(0,M.next(hero)-t)
+ mythicGrade=Math.max(1,Math.min(open,mythicGrade||open))
+ node(popup,'hr');node(popup,'h3',M.name,'story-title')
+ node(popup,'p','Nível 20+ · Fenda grau 3 vencida · 1–5 heróis reais · 12 minutos. Sem aliados contratados. Cada grau vencido abre o seguinte.')
+ const row=node(popup,'div',null,'palActions');row.setAttribute('role','group');row.setAttribute('aria-label','Grau mítico')
+ for(let i=1;i<=M.top;i++){const b=node(row,'button',i<=open?'M'+i:'🔒');b.disabled=i>open;b.setAttribute('aria-label','Grau mítico '+i);b.setAttribute('aria-pressed',String(i===mythicGrade));b.className=i===mythicGrade?'on':'';b.onclick=()=>{mythicGrade=i;seaPanel()}}
+ const z=M.theme(mythicGrade,t),q=M.prize(mythicGrade)
+ node(popup,'p','Mítico '+mythicGrade+' · semana: '+z.name+' · '+rules.deep.giants[z.boss][0]+' · escudo de duas âncoras.')
+ for(const a of M.twist(mythicGrade,t))node(popup,'p',a.name+': '+a.text)
+ node(popup,'p','Primeira vitória semanal: '+q.gold+' ouro, '+q.xp+' XP e peça (se houver espaço). '+(M.rewarded(hero,t)?'Prêmio desta semana já recebido.':'Renovação na segunda-feira UTC.'))
+ node(popup,'p','Recorde: M'+best+' · tintas permanentes: '+M.tints.map(a=>(best>=a.grade?'✓ ':'🔒 ')+a.name+' (M'+a.grade+')').join(' · '))
+ if(!eligible)node(popup,'p','Complete os requisitos antes de entrar.')
+ if(wait)node(popup,'p','Nova entrada em '+Math.ceil(wait/1000)+' s.')
+ seaRow('Iniciar Fenda Mítica','Todos precisam cumprir os requisitos e estar perto do poço.','Entrar',()=>{send('expStart',{id:'mitica',n:mythicGrade});closePanel()},!eligible||wait>0)
 }
 function coopBlock(){
  const C=rules.coopExpedition,t=state.now,day=C.day(t),prize=C.prize,info=state.adventure,v=state.isle,

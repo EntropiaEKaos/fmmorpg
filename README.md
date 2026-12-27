@@ -38,7 +38,10 @@ Abra [localhost:3000](http://localhost:3000), crie seu herói e pressione **K** 
 ## O que já dá para jogar
 
 - **Terras do Sul**: 70 biomas, 105 criaturas (35 colossos), 14 vilas e 4 capitais. Veja o [guia](docs/TERRAS-DO-SUL.md).
-- **Arquipélago Corsário** (nível 15, só de navio): 12 ilhas, 25 criaturas, eventos, uma masmorra e uma raid em salas por grupo. Veja o [guia](docs/ARQUIPELAGO.md).
+- **Arquipélago Corsário** (nível 15, só de navio): 15 ilhas, 31 criaturas, eventos, uma masmorra e uma raid em salas por grupo. Veja o [guia](docs/ARQUIPELAGO.md).
+- **Arquipélago Perdido**: três novas ilhas marítimas, seis monstros costeiros, naufrágios e relíquias submersas. [Guia de exploração marítima](docs/ARQUIPELAGO-PERDIDO.md).
+- **Fortaleza dos Condenados**: dungeon PvE de duas ou três pessoas, rotas alternativas e mecanismos cooperativos. [Guia da Fortaleza](docs/FORTALEZA_DOS_CONDENADOS.md).
+- **Ordens de Ofício**: encomendas profissionais, seis ofícios, peças assinadas e reputação. [Guia das Ordens](docs/ORDENS_DE_OFICIO.md).
 - **Império de Jade** (nível 30, só de navio): 12 regiões, 25 criaturas, Grande Muralha, eventos, uma torre de quatro andares e a raid de Tianlong. Veja o [guia](docs/IMPERIO-DE-JADE.md).
 - **Terra Partida** (nível 45, a pé pelo sul): 12 pedaços sobre o abismo, pontes que caem, correntes de vento, dinossauros, uma masmorra de quatro andares e a raid de Gaia. Veja o [guia](docs/TERRA-PARTIDA.md).
 - **Submundo** (nível 60, por um portal no Bosque de Éldor): 12 círculos no escuro, rio dos mortos com barqueiro, braseiros que ampliam a sua visão, uma masmorra de quatro andares e a raid de Nihil. Veja o [guia](docs/SUBMUNDO.md).
@@ -54,7 +57,7 @@ Abra [localhost:3000](http://localhost:3000), crie seu herói e pressione **K** 
 - **Disputas**: guerra semanal entre guildas por 14 domínios, com cerco de 5 contra 5, baú na arena e bonecos de treino com recorde. Veja o [guia](docs/DISPUTAS.md).
 - **Laços**: casamento com cerimônia, irmandade, carona na montaria, corrida por estação, gestos, foto e correio. Veja o [guia](docs/LACOS.md).
 - **Força interior**: golpes enchem centelhas, e três delas soltam a explosão da sua classe. Um espírito guardião empresta uma habilidade de fora dela. Veja o [guia](docs/FORCA-INTERIOR.md).
-- **Fauna viva**: 326 espécies nas Terras do Sul e nos reinos, com presas, caçadores, tocaias, filhotes e um bestiário ilustrado. Veja o [guia](docs/BESTIARIO.md).
+- **Fauna viva**: 332 espécies nas Terras do Sul e nos reinos, com presas, caçadores, tocaias, filhotes e um bestiário ilustrado. Veja o [guia](docs/BESTIARIO.md).
 - **Companheiros**: dome qualquer animal adulto, faça-o crescer e monte as espécies grandes. Veja o [guia](docs/COMPANHEIROS.md).
 - **Mundo que reage**: caçar demais esvazia a região e atrai um ataque à vila; protegê-la traz um animal raro. Veja o [guia](docs/MUNDO-QUE-REAGE.md).
 - **Evolução do herói**: escolhas do nível 20 ao 60, poderes dos reinos e ascensão. Veja o [guia](docs/EVOLUCAO.md).

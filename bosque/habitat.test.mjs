@@ -47,7 +47,7 @@ for(const z of rules.provinces){
 const players=new Map()
 realmsWorld({players,mobs,nodes,messages:[],stop(){},save(){},earn(){}})
 const wildlifeState=wildlife({players,mobs})
-assert.equal(wildlifeState.groups.length,149)
+assert.equal(wildlifeState.groups.length,152)
 for(const q of rules.wild.all)assert(mobs.some(m=>m.sea===q.key),q.name+' sem fauna')
 const dir=mkdtempSync(join(tmpdir(),'valdora-habitat-')),db=join(dir,'hero.sqlite'),port=3997,url='http://127.0.0.1:'+port,wait=ms=>new Promise(r=>setTimeout(r,ms))
 const child=spawn(process.execPath,['server.mjs'],{cwd:new URL('.',import.meta.url),env:{...process.env,DB:db,PORT:port,DATABASE_URL:'',PGHOST:'',ACCOUNTS_ONLY:'0'},stdio:['ignore','ignore','inherit']})
@@ -64,5 +64,5 @@ try{
  for(const m of forest)assert(gates.every(g=>d(g,m)>=170))
  r=await post({token,action:{op:'atlas',i:0}})
  assert.match(r.note,/Travessia concluída/);assert(r.mobs.some(m=>m.id==='forage-0-0'))
- console.log('Habitat: '+forest.length+' novos no Bosque, 144 Atlas norte, 140 Sul; 149 ecossistemas intactos.')
+ console.log('Habitat: '+forest.length+' novos no Bosque, 144 Atlas norte, 140 Sul; 152 ecossistemas intactos.')
 }finally{const done=new Promise(r=>child.once('exit',r));child.kill('SIGTERM');if(child.exitCode===null)await done;rmSync(dir,{recursive:true,force:true})}

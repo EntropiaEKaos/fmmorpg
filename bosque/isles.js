@@ -16,6 +16,9 @@ Cemitério de Galeões|120|-830|305|205|5|4|#2c4048|#4c666c|#9affea|tabua|barco,
 Ilha do Tesouro|-930|440|250|195|4|5|#b8904c|#e8c888|#ffe07a|duna|palma,palma,barril|pena|bau,artilheiro|
 Fortaleza da Coroa|-740|-890|280|215|5|0|#5a6068|#8a9098|#ffd86a|laje|bandeira,torre,barril|poeira|fuzileiro,oficial|
 Olho da Tormenta|910|-840|270|215|6|3|#28344c|#465a7a|#fff07a|escama|parraios,rocha,ancora|raio|enguia,vagalhao|onda
+Ilha da Âncora Verde|850|1550|285|225|3|2|#396c59|#5da886|#b4ffcf|folhas|palma,ancora,barco|pena|caranguejojade,marulho|
+Atol de Vidro|-10|1640|290|225|4|2|#28717b|#65b7b3|#bffff0|coral|coral,concha,perola|bolha|moreiavidro,ouricovidro|
+Ilha do Farol Partido|-870|1570|300|230|5|4|#5c546a|#9186a0|#d9bdff|laje|mastro,rocha,ancora|nevoa|vigiamorto,enguiabreu|
 `.trim().split('\n').map((line,i)=>{
  const [name,x,y,rx,ry,tier,element,base,light,accent,ground,props,weather,fauna,colossus]=line.split('|')
  return {i,name,x:+x,y:+y,rx:+rx,ry:+ry,tier:+tier,element:+element,base,light,accent,ground,props:props.split(','),weather,fauna:fauna?fauna.split(','):[],colossus:colossus||null,seed:i*1.7+.6}
@@ -46,7 +49,13 @@ const creatures={
  vagalhao:['Vagalhão vivo','wave',['#3a8ac0','#c8f4ff','#ffffff'],0,0],
  invasor:['Corsário de abordagem','pirate',['#2c2c38','#e0483a','#ffd86a'],0,0],
  mareante:['Caranguejo da maré','cannoncrab',['#4a90c0','#e8eef4','#c8f4ff'],1,0],
- tentaculo:['Tentáculo do Rei','tentacle',['#2f7a80','#f0a0b0','#9affea'],0,120]
+ tentaculo:['Tentáculo do Rei','tentacle',['#2f7a80','#f0a0b0','#9affea'],0,120],
+ caranguejojade:['Caranguejo-jade','cannoncrab',['#247c5e','#9be6a5','#ddffbc'],1,0],
+ marulho:['Marulho do recife','wave',['#277f85','#9ce4d8','#ecfff2'],0,0],
+ moreiavidro:['Moreia de vidro','eel',['#339fbb','#b7f8e9','#e8ffff'],0,130],
+ ouricovidro:['Ouriço coralino','cannoncrab',['#a16aad','#f0a0da','#ffeee0'],1,120],
+ vigiamorto:['Vigia do Farol Partido','ghost',['#a6a0d4','#534d75','#e2c4ff'],0,120],
+ enguiabreu:['Enguia do breu','eel',['#403b61','#a890e3','#f8e1ff'],0,0]
 }
 const giants={
  tambu:['Tambú, o Gorila-Rei','gorilla',['#4a4048','#c8a078','#ffd84a'],2],
@@ -67,7 +76,7 @@ const toward=(z,o,k)=>shore(z,Math.atan2((o.y-z.y)/z.ry,(o.x-z.x)/z.rx),k)
 // Restingas: dá para ir a pé.
 const bars=[[1,2],[2,3],[4,5],[5,9],[6,7]].map(([a,b])=>[islands[a].x,islands[a].y,islands[b].x,islands[b].y,24])
 // Botes entre as outras ilhas.
-const ferries=[[0,1],[0,4],[0,6],[0,8],[8,10],[8,11],[3,6],[4,10]].map(([a,b],i)=>({i,a,b,from:toward(islands[a],islands[b],.86),to:toward(islands[b],islands[a],.86)}))
+const ferries=[[0,1],[0,4],[0,6],[0,8],[8,10],[8,11],[3,6],[4,10],[6,12],[12,13],[13,14]].map(([a,b],i)=>({i,a,b,from:toward(islands[a],islands[b],.86),to:toward(islands[b],islands[a],.86)}))
 const segment=(x,y,[a,b,u,v,w])=>{const dx=u-a,dy=v-b,k=Math.max(0,Math.min(1,((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy)));return (x-a-dx*k)**2+(y-b-dy*k)**2<=w*w}
 const pier=[40,225,40,345,15]
 
@@ -107,6 +116,12 @@ const quests=[
  {id:'trono',title:'O trono de sal',text:'Vença o Rei dos Mares com um grupo, no Olho da Tormenta.',goal:1,gold:500,xp:1600,done:'trono'}
 ]
 const treasures=[[1,.9,.55],[2,2.6,.6],[3,.3,.55],[4,3.6,.6],[5,1.8,.6],[6,5.1,.55],[7,4.2,.55],[9,2.4,.55],[9,5.4,.5],[10,.7,.6]].map(([z,a,k],i)=>({i,isle:z,x:Math.round(islands[z].x+islands[z].rx*k*Math.cos(a)),y:Math.round(islands[z].y+islands[z].ry*k*Math.sin(a))}))
+// Novas lagoas rasas. Naufrágios e relíquias têm pontos distintos.
+const salvage=[
+ {i:0,isle:12,name:'Estrela de âmbar',wreck:'Destroços da Estrela',level:15,x:750,y:1420,cache:{x:805,y:1385},gold:150,xp:340},
+ {i:1,isle:13,name:'Astrolábio de vidro',wreck:'Casco do Navegante',level:18,x:165,y:1610,cache:{x:135,y:1545},gold:220,xp:520},
+ {i:2,isle:14,name:'Sino da última vigília',wreck:'Nau da Vigília',level:21,x:-660,y:1580,cache:{x:-700,y:1525},gold:320,xp:780}
+]
 const ships=[
  {name:'Dama da Maré',port:'Porto da Lua',room:4,x:203,y:16,price:40,captain:'Capitã Maré'},
  {name:'Concha Veloz',port:'Ondália',room:20,x:556,y:36,price:30,captain:'Capitão Coral'}
@@ -140,8 +155,10 @@ rules.isles={index:0,key:'ilhas',tag:'mar',name:'Arquipélago Corsário',mark:'�
  keeper:'inês',giver:'moreia',giverHint:'Dona Moreia entrega as recompensas, na taverna.',merchant:'zuca',merchantHint:'Fale com Zuca no mercado.',
  dig:{near:'Chegue mais perto do X.',again:'Só sobrou o buraco.',found:'Tesouro!',verb:'Cavar'},
  // Nomes dos campos gravados no herói.
- save:{tale:'isleTale',digs:'digs',buy:'isleBuy',title:'seaTitle'},title:'Lobo do Mar',haven:{i:'corsaria',name:'Baía dos Corsários',x:0,y:0,radius:330},deck:DECK,expedition:EXPEDITION,level:LEVEL,crossing:CROSSING,islands,creatures,giants,ferries,bars,pier,buildings,folk,folkAt,quests,treasures,ships,gates,halls,day:DAY,
+ save:{tale:'isleTale',digs:'digs',buy:'isleBuy',title:'seaTitle'},title:'Lobo do Mar',haven:{i:'corsaria',name:'Baía dos Corsários',x:0,y:0,radius:330},deck:DECK,expedition:EXPEDITION,level:LEVEL,crossing:CROSSING,islands,creatures,giants,ferries,bars,pier,buildings,folk,folkAt,quests,treasures,salvage,ships,gates,halls,day:DAY,
  port:{x:20,y:60},
+ // Os destroços ficam nas pequenas enseadas onde a fauna não costuma entrar.
+ salvageCoast(x,y){return salvage.some(q=>Math.hypot(q.x-x,q.y-y)<177||Math.hypot(q.cache.x-x,q.cache.y-y)<160)},
  shore,edge,on,
  at(x,y){return islands.find(z=>on(z,x,y))||null},
  near(x,y){return islands.reduce((a,z)=>{const d=Math.hypot((x-z.x)/z.rx,(y-z.y)/z.ry);return d<a.d?{d,z}:a},{d:Infinity}).z},

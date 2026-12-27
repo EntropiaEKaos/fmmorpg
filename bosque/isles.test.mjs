@@ -11,8 +11,8 @@ const {expeditions,inHazard}=await import('./expeditions.mjs')
 const S=rules.isles,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
 
 // ---- Dados e geometria.
-assert.equal(S.islands.length,12);S.islands.forEach((z,i)=>assert.equal(z.i,i))
-assert.equal(Object.keys(S.creatures).length,25);assert.equal(Object.keys(S.giants).length,9)
+assert.equal(S.islands.length,15);S.islands.forEach((z,i)=>assert.equal(z.i,i))
+assert.equal(Object.keys(S.creatures).length,31);assert.equal(Object.keys(S.giants).length,9)
 const names=[...Object.values(S.creatures),...Object.values(S.giants)].map(a=>a[0])
 assert.equal(new Set([...names,...rules.provinces.flatMap(z=>z.species)]).size,names.length+249,'nome de criatura repetido')
 const flood=(x,y,step=12)=>{const seen=new Set(),q=[[x,y]];while(q.length){const [a,b]=q.pop(),k=a+','+b;if(seen.has(k)||!S.open(a,b))continue;seen.add(k);q.push([a+step,b],[a-step,b],[a,b+step],[a,b-step])}return seen}
@@ -157,6 +157,6 @@ try{
  await down();edit({x:S.gates.galeao.x,y:S.gates.galeao.y+40});await boot();r=await post({token,action:{op:'expStart',id:'galeao'}});assert(me(r).room>=S.expedition,r.note);assert(r.isle.run&&r.mobs.length===5)
  await down();await boot();r=await post({token});assert.equal(me(r).room,30);assert(S.open(me(r).x,me(r).y))
 }finally{child?.kill();await wait(200);rmSync(dir,{recursive:true,force:true})}
-console.log('Arquipélago: 12 ilhas, 25 criaturas, 9 chefes, navios, botes, eventos, missões, masmorra, raid e reinício OK')
+console.log('Arquipélago: 15 ilhas, 31 criaturas, 9 chefes, navios, botes, eventos, missões, masmorra, raid e reinício OK')
 // O herói também tem um campo sea (expedições vencidas): o desenho não pode tratá-lo como bicho.
 assert(readFileSync(new URL('game.js',import.meta.url),'utf8').includes('if(a.sea&&a.tier){seaBeast('),'herói com expedição vencida quebraria a tela')

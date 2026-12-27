@@ -175,7 +175,7 @@ if(south.length!==rules.lands.length)throw Error('Faltam bichos no sul.')
 south.forEach((line,j)=>{const z=rules.lands[j],list=read(line,'sul'+j,z.accent);add(z,list,{home:'sul',place:z.i});for(const q of list)rules.southWild.creatures[q.key]=row(q)})
 for(const [key,text] of Object.entries(realms)){
  const R=rules.realms.find(r=>r.key===key)||rules[key],lines=text.trim().split('\n')
- if(lines.length!==R.islands.length-1)throw Error('Faltam bichos em '+R.name)
+ if(lines.length!==(key==='isles'?11:R.islands.length-1))throw Error('Faltam bichos em '+R.name)
  lines.forEach((line,j)=>{const z=R.islands[j+1],list=read(line,key+(j+1),z.accent);add(z,list,{home:R.key,place:z.i});for(const q of list)R.creatures[q.key]=row(q)})
 }
 // Espécies acrescentadas depois da primeira leva. Só cresce no fim: a posição é o que fica salvo no herói.
@@ -211,6 +211,11 @@ later.push(
  'ceu:9;Rato-de-cordame,quad mini redonda rabofino bolsa,#8a7058,#e8c8a0,c','ceu:9;Urubu-de-lona,ave perna bicao remendo,#5a4a44,#d8a880,r',
  'ceu:10;Girafa-do-meio-dia,quad perna pescoco pinta cornos,#f0c050,#a86a2c,m','ceu:10;Escaravelho-solar,inseto casco chama brilho,#e08a28,#fff0a0,r',
  'ceu:11;Cavalo-de-chuva,quad perna juba nevoa crista,#7a90b0,#e8f8ff,b','ceu:11;Gavião-do-olho,ave voa grande bicao olhao,#3c4c70,#a8f0ff,h')
+// Ilhas Perdidas: anexar após o Céu, nunca deslocar índices persistidos.
+later.push(
+ 'ilhas:12;Gaivota-verde,ave voa bicao listra,#5caa93,#f8f1dd,m','ilhas:12;Iguana-esmeralda,lagarto crista musgo,#397d55,#a0d896,r',
+ 'ilhas:13;Peixe-vidrilho,peixe brilho mini,#96e5dd,#ffe9f2,m','ilhas:13;Polvo-cristal,polvo brilho antena,#bbabde,#91ebdc,t',
+ 'ilhas:14;Rato-do-farol,quad mini redonda rabofino,#a398b3,#f4e1bc,c','ilhas:14;Coruja-neblina,ave voa olhao nevoa,#75708d,#dbcbff,h')
 later.forEach((line,n)=>{const [where,one,season]=line.split(';'),[home,i]=where.split(':'),R=rules.realms.find(r=>r.key===home);if(!R&&home!=='sul')return;const z=R?R.islands[i]:rules.provinces[i],[q]=read(one,'novo'+n,z.accent);z.wildlife??=[];q.key='novo'+n;Object.assign(q,{home,place:z.i,...(season?{season:+season}:{})});z.wildlife.push(q.key);all.push(q);(R||rules.southWild).creatures[q.key]=row(q)})
 const order=new Map(all.map((q,i)=>[q.key,i]))
 const byKey=new Map(all.map(q=>[q.key,q]))

@@ -2,7 +2,9 @@
 
 Gerado por `bosque/isles-codice.mjs`. Não edite à mão: mude `bosque/isles.js` e rode `node isles-codice.mjs`.
 
-![Mapa](imagens/ilhas-mapa.jpg)
+![Mapa original (12 ilhas)](imagens/ilhas-mapa.jpg)
+
+O mapa atualizado das 15 ilhas está disponível no jogo. A imagem acima documenta as rotas originais.
 
 ## Navios
 
@@ -23,16 +25,19 @@ A travessia dura 24 s e pede nível 15.
 | Mangue da Bruxa | 4 | Sombra | Máscara vodu · Crocodilo de lama | — | Ruínas de Atlan (bote) · Selva do Papagaio (a pé) |
 | Ilha da Caveira | 4 | Sombra | Esqueleto corsário · Fantasma de convés | — | Baía dos Corsários (bote) · Fortaleza da Coroa (bote) · Vulcão Adormecido (a pé) |
 | Vulcão Adormecido | 5 | Fogo | Tartaruga de magma · Diabo-mergulhador | Ignar, o Caranguejo de Lava | Ilha da Caveira (a pé) · Ilha do Tesouro (a pé) |
-| Ruínas de Atlan | 5 | Gelo | Tritão de pedra · Peixe-lanterna | Guardião de Atlan | Baía dos Corsários (bote) · Mangue da Bruxa (bote) · Recife das Sereias (a pé) |
+| Ruínas de Atlan | 5 | Gelo | Tritão de pedra · Peixe-lanterna | Guardião de Atlan | Baía dos Corsários (bote) · Mangue da Bruxa (bote) · Ilha da Âncora Verde (bote) · Recife das Sereias (a pé) |
 | Recife das Sereias | 5 | Luz | Sereia dissonante · Cavalo-marinho lanceiro | — | Ruínas de Atlan (a pé) |
 | Cemitério de Galeões | 5 | Sombra | Afogado arpoador · Tubarão-da-areia | — | Baía dos Corsários (bote) · Fortaleza da Coroa (bote) · Olho da Tormenta (bote) |
 | Ilha do Tesouro | 4 | Luz | Baú faminto · Artilheiro corsário | — | Vulcão Adormecido (a pé) |
 | Fortaleza da Coroa | 5 | Físico | Fuzileiro da Coroa · Oficial da Coroa | — | Cemitério de Galeões (bote) · Ilha da Caveira (bote) |
 | Olho da Tormenta | 6 | Raio | Enguia-relâmpago · Vagalhão vivo | A Grande Onda | Cemitério de Galeões (bote) |
+| Ilha da Âncora Verde | 3 | Gelo | Caranguejo-jade · Marulho do recife | — | Ruínas de Atlan (bote) · Atol de Vidro (bote) |
+| Atol de Vidro | 4 | Gelo | Moreia de vidro · Ouriço coralino | — | Ilha da Âncora Verde (bote) · Ilha do Farol Partido (bote) |
+| Ilha do Farol Partido | 5 | Sombra | Vigia do Farol Partido · Enguia do breu | — | Atol de Vidro (bote) |
 
 ## Criaturas
 
-![As 25 criaturas](imagens/ilhas-criaturas.jpg)
+![Galeria das 25 criaturas originais](imagens/ilhas-criaturas.jpg)
 
 Repouso, preparo e golpe de cada uma.
 
@@ -63,6 +68,12 @@ Repouso, preparo e golpe de cada uma.
 | Corsário de abordagem | Evento: abordagem | De perto |
 | Caranguejo da maré | Evento: maré viva | De perto |
 | Tentáculo do Rei | Expedições | À distância |
+| Caranguejo-jade | Ilha da Âncora Verde | De perto |
+| Marulho do recife | Ilha da Âncora Verde | De perto |
+| Moreia de vidro | Atol de Vidro | À distância |
+| Ouriço coralino | Atol de Vidro | À distância |
+| Vigia do Farol Partido | Ilha do Farol Partido | À distância |
+| Enguia do breu | Ilha do Farol Partido | De perto |
 
 ## Chefes
 
@@ -97,6 +108,19 @@ Um por vez, a cada 8 minutos, com até 4 de duração.
 | Galeão Fantasma | 1 a 5 | 140 | 420 | Cemitério de Galeões |
 | Rei dos Mares | 2 a 12 | 320 | 950 | Olho da Tormenta |
 
+## Arquipélago Perdido
+
+Viaje de navio ao Arquipélago Corsário (nível 15), tome o bote nas Ruínas de Atlan e siga a rota meridional: Ilha da Âncora Verde → Atol de Vidro → Ilha do Farol Partido. Cada ilha contém fauna e destroços inéditos.
+
+| Naufrágio | Ilha | Nível | Relíquia | Ouro | XP |
+| --- | --- | --- | --- | --- | --- |
+| Destroços da Estrela | Ilha da Âncora Verde | 15 | Estrela de âmbar | 150 | 340 |
+| Casco do Navegante | Atol de Vidro | 18 | Astrolábio de vidro | 220 | 520 |
+| Nau da Vigília | Ilha do Farol Partido | 21 | Sino da última vigília | 320 | 780 |
+
+Examine o naufrágio (P ou toque), desmonte e mergulhe em tempo de paz. Você dispõe de 25 segundos de ar para caminhar até a relíquia marcada na lagoa. Sair da enseada, sofrer dano, cair ou expirar o tempo faz emergir sem perder o registro. O prêmio só é recebido uma vez por herói. Confira as relíquias com Inês Compasso ou no mapa.
+
+A arte dos novos monstros utiliza novos esquemas de cores sobre as famílias gráficas existentes. A galeria histórica acima não inclui essas seis variantes.
 ## Missões
 
 | Missão | Objetivo | Ouro | XP |

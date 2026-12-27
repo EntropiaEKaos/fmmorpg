@@ -2,24 +2,26 @@
 
 Gerado por `bosque/wild-codice.mjs`. Não edite à mão: mude `bosque/wild.js` e rode `node wild-codice.mjs`.
 
-326 espécies, duas por região selvagem. Todas têm repouso, preparo e golpe desenhados.
+332 espécies, duas por região selvagem. Todas têm repouso, preparo e golpe desenhados.
 
-![Espécies](imagens/fauna-1.jpg)
+![Espécies da galeria anterior](imagens/fauna-1.jpg)
 
 ## Hábitos
 
 | Hábito | Como vive | Espécies |
 | --- | --- | --- |
-| Manso | Pasta em bando e foge de gente e de caçadores. | 105 |
-| Curioso | Segue heróis de longe e corre se alguém chega perto demais. | 31 |
+| Manso | Pasta em bando e foge de gente e de caçadores. | 107 |
+| Curioso | Segue heróis de longe e corre se alguém chega perto demais. | 32 |
 | Bravo | Pasta em paz. Se ferem um, o bando inteiro ataca. | 27 |
-| Caçador | Persegue os mansos da região e quem cruzar o caminho. O bando ataca junto. | 98 |
-| De tocaia | Fica escondido e só aparece quando a vítima está em cima. | 31 |
-| Territorial | Avisa antes de atacar. Quem se afasta a tempo sai ileso. | 34 |
+| Caçador | Persegue os mansos da região e quem cruzar o caminho. O bando ataca junto. | 99 |
+| De tocaia | Fica escondido e só aparece quando a vítima está em cima. | 32 |
+| Territorial | Avisa antes de atacar. Quem se afasta a tempo sai ileso. | 35 |
 
 Noturnos dormem de dia e diurnos dormem à noite. Chegar perto demais (58) ou bater acorda. No Submundo não há dia, então ninguém segue horário.
 
 Mansos, curiosos e bravos têm filhotes. Presa abatida por um caçador não rende prêmio a ninguém e renasce depois de 45 s.
+
+A tabela atualizada inclui seis espécies novas nas ilhas do sul do Arquipélago Corsário; as imagens são galerias ilustrativas anteriores à expansão.
 
 ## Bestiário
 
@@ -224,6 +226,12 @@ Diário (**L**) → **Fauna viva**. Chegar perto (140) de um bicho visível regi
 | Mastim da Coroa | Fortaleza da Coroa | Caçador | Qualquer |
 | Peixe para-raios | Olho da Tormenta | Manso | Qualquer |
 | Gavião-trovão | Olho da Tormenta | Caçador | Qualquer |
+| Gaivota-verde | Ilha da Âncora Verde | Manso | Qualquer |
+| Iguana-esmeralda | Ilha da Âncora Verde | Territorial | Qualquer |
+| Peixe-vidrilho | Atol de Vidro | Manso | Qualquer |
+| Polvo-cristal | Atol de Vidro | De tocaia | Qualquer |
+| Rato-do-farol | Ilha do Farol Partido | Curioso | Qualquer |
+| Coruja-neblina | Ilha do Farol Partido | Caçador | Qualquer |
 
 ## Império de Jade
 
@@ -386,7 +394,7 @@ Diário (**L**) → **Fauna viva**. Chegar perto (140) de um bicho visível regi
 | Cavalo-de-chuva | Olho do Furacão | Bravo | Qualquer |
 | Gavião-do-olho | Olho do Furacão | Caçador | Qualquer |
 
-![Mais espécies](imagens/fauna-2.jpg)
+![Mais espécies da galeria anterior](imagens/fauna-2.jpg)
 
 ## Criar uma espécie
 

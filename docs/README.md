@@ -5,19 +5,22 @@
 | Guia | Assunto | Nível |
 | --- | --- | --- |
 | [Códice de Éldor](CODICE.md) | Tudo o que mudou, do mais novo ao mais antigo | |
+| [Arquipélago Perdido](ARQUIPELAGO-PERDIDO.md) | Três ilhas, naufrágios e mergulho | 15–21 |
+| [Fortaleza dos Condenados](FORTALEZA_DOS_CONDENADOS.md) | Dupla ou trio, caminhos e armadilhas | 12 |
+| [Ordens de Ofício](ORDENS_DE_OFICIO.md) | Encomendas profissionais, reputação e peças raras | 5 |
 | [Os Segredos de Éldor: campanha](SEGREDOS_CAMPANHA.md) | Três capítulos, juramentos e dois guardiões | 5 |
 | [Expedições de exploração](EXPEDICOES_DE_ELDOR.md) | Três sítios arqueológicos e relicários | 8–25 |
 | [Caçadas lendárias](cacadas-lendarias.md) | Feras diárias, rastros e troféus | 12–18 |
 | [Primeira hora](PRIMEIRA-HORA.md) | Os primeiros passos de um herói novo | 1 |
 | [Terras do Sul](TERRAS-DO-SUL.md) | 70 biomas, 14 vilas, 4 capitais e 35 colossos | 1 |
-| [Arquipélago Corsário](ARQUIPELAGO.md) | Navios, 12 ilhas, masmorra e raid | 15 |
+| [Arquipélago Corsário](ARQUIPELAGO.md) | Navios, 15 ilhas, masmorra e raid | 15 |
 | [Império de Jade](IMPERIO-DE-JADE.md) | Grande Muralha, torre e raid de Tianlong | 30 |
 | [Terra Partida](TERRA-PARTIDA.md) | Pedaços sobre o abismo, dinossauros e raid de Gaia | 45 |
 | [Submundo](SUBMUNDO.md) | Escuridão, braseiros e raid de Nihil | 60 |
 | [Montanhas e Profundezas](PROFUNDEZAS.md) | 10 serras, 11 bocas de caverna e 24 biomas subterrâneos | 8 |
 | [Céu de Éldor](CEU-DE-ELDOR.md) | 12 ilhas soltas, bandos do ar e a Roca | 20 |
 | [Voo e Torre Sem Topo](VOO-E-TORRE.md) | 8 asas, 10 ninhos e o desafio solo com ranking | 20 |
-| [Fauna viva](BESTIARIO.md) | 326 espécies e seus hábitos | 1 |
+| [Fauna viva](BESTIARIO.md) | 332 espécies e seus hábitos | 1 |
 | [Companheiros](COMPANHEIROS.md) | Domar, criar e montar os animais | 1 |
 | [Mundo que reage](MUNDO-QUE-REAGE.md) | População por região, ataque às vilas e raros | 1 |
 | [Caderno do Caçador](CADERNO-DO-CACADOR.md) | Estudo das espécies, marcas, presa do dia e baú da semana | 1 |

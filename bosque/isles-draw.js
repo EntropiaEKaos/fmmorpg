@@ -7,7 +7,7 @@ const seaOutdoors=()=>seaRoom()&&p.room<rules.realmTools.EXPEDITION
 const seaRealm=()=>p&&rules.realm(p.room)||rules.isles
 // Cada continente registra aqui as próprias funções de desenho. O Arquipélago é o padrão deste arquivo.
 const realmDraw={},realmArt=()=>realmDraw[seaRealm().key],tallBosses=new Set(['rei','tianlong'])
-const seaLights=()=>{const e=state.isle?.event,S=seaRealm();return e&&!e.done&&S.lightsAt&&S.events.find(a=>a.kind===e.kind)?.lights?S.lightsAt(e.slot).filter(q=>!state.isle.lights.includes(q.i)):[]}
+const seaLights=()=>{const e=state.isle?.event,slot=state.isle?.slot,S=seaRealm();return e&&!e.done&&Number.isInteger(slot)&&S.lightsAt&&S.events.find(a=>a.kind===e.kind)?.lights?S.lightsAt(slot).filter(q=>!state.isle.lights.includes(q.i)):[]}
 const seaNight=t=>seaRealm().eternal??Math.max(0,-Math.sin(t/90000))
 // Chuva passa pelo arquipélago por dois minutos a cada nove.
 const seaStorm=t=>{if(seaRealm().dry)return 0;const k=t%540000;return k>120000?0:Math.min(1,k/9000,(120000-k)/9000)}
@@ -61,6 +61,15 @@ function seaFloor(t){
   c.fillStyle=seaPattern(seaSand,1201);c.fill(islePath(z,.99))
   c.strokeStyle='#8a6a4455';c.lineWidth=5;c.stroke(islePath(z,.985))
   c.fillStyle=seaPattern(z,1210+z.i);c.fill(islePath(z,.84));c.strokeStyle=z.light+'99';c.lineWidth=6;c.stroke(islePath(z,.84))
+ }
+ // Enseadas rasas dos naufrágios, com substrato firme para a locomoção isométrica.
+ for(const q of S.salvage||[])if(near.includes(S.islands[q.isle])){
+  const cx=(q.x+q.cache.x)/2,cy=(q.y+q.cache.y)/2,active=state.isle?.salvage?.active?.i===q.i
+  c.save();c.translate(cx,cy);c.rotate(-.42);c.beginPath();c.ellipse(0,0,83,51,0,0,Math.PI*2)
+  c.fillStyle=active?'#195b77':'#48a3a8';c.fill();c.strokeStyle='#93e8df';c.lineWidth=4;c.stroke();c.clip()
+  for(let i=0;i<42;i++){const x=(i*37)%166-83,y=(i*17)%102-51;c.fillStyle=i%3?'#bae9de55':'#17405a66';c.fillRect(x,y,8,2)}
+  for(let j=0;j<12;j++){const a=j*.53+q.i,r=33+j%4*9;c.fillStyle='#85eee155';c.fillRect(Math.cos(a)*r+Math.sin(t/300+j)*7,Math.sin(a)*r*.65,7,2)}
+  c.restore()
  }
  if(near.includes(S.islands[0])){
   // Ruas da Baía e o píer.
@@ -152,7 +161,7 @@ const islandProps=new Map()
 function propsOf(z){
  if(islandProps.has(z.i))return islandProps.get(z.i)
  const S=rules.isles,random=(()=>{let s=z.i*7919+7;return()=>(s=s*16807%2147483647)/2147483647})(),list=[]
- const busy=[...S.ferries.flatMap(f=>[f.from,f.to]),...Object.values(S.gates).filter(g=>g.isle===z.i).map(g=>[g.x,g.y]),...S.treasures.filter(q=>q.isle===z.i).map(q=>[q.x,q.y])]
+ const busy=[...(S.salvage||[]).filter(q=>q.isle===z.i).flatMap(q=>[[q.x,q.y],[q.cache.x,q.cache.y]]),...S.ferries.flatMap(f=>[f.from,f.to]),...Object.values(S.gates).filter(g=>g.isle===z.i).map(g=>[g.x,g.y]),...S.treasures.filter(q=>q.isle===z.i).map(q=>[q.x,q.y])]
  for(let k=0;k<400&&list.length<(z.i?19:14);k++){
   const a=random()*6.283,r=.25+random()*.62,x=Math.round(z.x+z.rx*r*Math.cos(a)),y=Math.round(z.y+z.ry*r*Math.sin(a))
   if(!S.open(x,y)||busy.some(q=>Math.hypot(q[0]-x,q[1]-y)<75)||list.some(q=>Math.hypot(q.x-x,q.y-y)<66)||z.colossus&&Math.hypot(z.x-x,z.y-y)<120)continue
@@ -217,6 +226,19 @@ function seaObjects(t,npcTime=t){
  for(const s of S.treasures)if(!far(s.x,s.y)){
   const done=state.isle?.digs.includes(s.i),near=Math.hypot(s.x-p.x,s.y-p.y)<=34
   list.push({x:s.x,y:s.y,service:true,paint:(u,v)=>{oval(u,v,15,6,done?'#3a2c1c':'#8a6a3c');if(done)return oval(u,v+1,10,3,'#1c140c');for(let i=-7;i<=7;i++){box(u+i,v+i*.45,3,2,'#c03a2c');box(u-i,v+i*.45,3,2,'#c03a2c')}if(Math.sin(t/260+s.i)>.7)glow(u+6,v-8,9,'#ffe07a');if(near)title(u,v-18,'[P] Cavar','#89ffbf')}})
+ }
+ for(const q of S.salvage||[])if(!far(q.x,q.y)){
+  const v=state.isle?.salvage,done=v?.found.includes(q.i),active=v?.active?.i===q.i,near=Math.hypot(q.x-p.x,q.y-p.y)<=42
+  list.push({x:q.x,y:q.y,wide:90,service:true,paint:(u,w)=>{
+   oval(u,w,43,13,'#06232f88');const {image,foot}=isleArt.wreck();landScene.paint(image,u,w,foot,.64)
+   glow(u,w-25,34,'#58f4f044');title(u,w+16,done?'✓ '+q.wreck:(near?'[P] ':'⚓ ')+q.wreck,done?'#b0d7bc':'#d5fff1')
+  }})
+  if(active)list.push({x:q.cache.x,y:q.cache.y,service:true,paint:(u,w)=>{
+   oval(u,w,17,6,'#062d44aa');glow(u,w-5,32,'#a4ffcc88')
+   box(u-12,w-13,24,15,'#18293a');box(u-10,w-11,20,11,'#b48040');box(u-10,w-6,20,2,'#ffe49d');box(u-3,w-9,6,8,'#e5c982')
+   for(let j=0;j<4;j++){const k=(t/500+j/4)%1;oval(u+Math.sin(j*4)*8,w-12-k*30,2,2,'#c3fff0')}
+   title(u,w-26,'◆ '+q.name,'#e3ffcf')
+  }})
  }
  for(const [id,g] of Object.entries(S.gates))if(!far(g.x,g.y,900))list.push({x:g.x,y:g.y,wide:120,paint:(u,v)=>{
   const {image,foot}=id==='galeao'?isleArt.wreck():isleArt.altar(),near=Math.hypot(g.x-p.x,g.y-p.y)<=95
@@ -410,7 +432,9 @@ function seaMini(ctx,w,h,x,y,z){
  ctx.fillStyle='#8a5c34';ctx.fillRect(25,225,30,130);ctx.restore()
  ctx.font='bold 11px Arial';ctx.textAlign='center';const mark=(X,Y,s,f)=>{ctx.fillStyle=f;ctx.fillText(s,w/2+(X-x)/z,h/2+(Y-y)/z+4)}
  for(const f of S.ferries){mark(...f.from,'⛵','#fff6dc');mark(...f.to,'⛵','#fff6dc')}
- mark(40,262,'⚓','#ffdc72');for(const g of Object.values(S.gates))mark(g.x,g.y,'☠','#ff9a8a')
+ mark(40,262,'⚓','#ffdc72')
+ for(const q of S.salvage||[]){const v=state.isle?.salvage;if(v?.active?.i===q.i)mark(q.cache.x,q.cache.y,'◆','#b8ffd4');else mark(q.x,q.y,v?.found.includes(q.i)?'✓':'◇','#b8fff5')}
+ for(const g of Object.values(S.gates))mark(g.x,g.y,'☠','#ff9a8a')
 }
 
 // ---- Conversas, embarque e expedições.
@@ -421,6 +445,8 @@ function seaNearest(){
  for(const R of rules.realms)for(const [i,s] of R.ships.entries())if(p.room===s.room&&near(s.x,s.y,62))return {type:'ship',r:R.index,i}
  for(const R of rules.realms)for(const g of rules.doors(R))if(p.room===g.room&&near(g.x,g.y,70))return {type:'passage',r:R.index,m:g.i}
  if(!inIsles()||state.isle?.rowing)return null
+ const diving=state.isle?.salvage?.active
+ for(const q of S.salvage||[]){if(diving?.i===q.i&&near(q.cache.x,q.cache.y,28))return {type:'salvage',i:q.i};if(near(q.x,q.y,42))return {type:'wreck',i:q.i}}
  for(const f of S.ferries)if(near(...f.from,42)||near(...f.to,42))return {type:'ferry',i:f.i}
  for(const g of rules.doors(S))if(near(...g.exit,70))return {type:'passage',r:S.index,m:g.i}
  for(const q of seaLights())if(near(q.x,q.y,40))return {type:'light',i:q.i}
@@ -431,6 +457,7 @@ function seaNearest(){
  return null
 }
 function seaOpen(q){
+ if(q.type==='salvage')return send('isleSalvage',{i:q.i})
  if(q.type==='ferry')return send('row',{i:q.i})
  if(q.type==='dig')return send('isleDig',{i:q.i})
  if(q.type==='light')return send('isleLight',{i:q.i})
@@ -446,6 +473,7 @@ function pickSea(u,v){
  for(const R of rules.realms)R.ships.forEach((s,i)=>p.room===s.room&&spots.push([s.x,s.y,62,{type:'ship',r:R.index,i},24,22]))
  for(const R of rules.realms)for(const g of rules.doors(R))if(p.room===g.room)spots.push([g.x,g.y,70,{type:'passage',r:R.index,m:g.i},44,40])
  if(inIsles()){
+  for(const q of S.salvage||[]){if(state.isle?.salvage?.active?.i===q.i)spots.push([q.cache.x,q.cache.y,28,{type:'salvage',i:q.i},22,8]);spots.push([q.x,q.y,42,{type:'wreck',i:q.i},40,28])}
   S.folk.forEach((n,k)=>{const a=S.folkAt(n,npcClock.get(performance.now()));spots.push([a.x,a.y,62,k||!S.ships.length?{type:'folk',id:n.id}:{type:'ship',r:S.index,i:null},22,20])})
   for(const f of S.ferries)for(const q of [f.from,f.to])spots.push([...q,42,{type:'ferry',i:f.i},28,14])
   for(const g of rules.doors(S))spots.push([...g.exit,70,{type:'passage',r:S.index,m:g.i},44,40])
@@ -461,7 +489,7 @@ function pickSea(u,v){
  return false
 }
 const seaText={
- ilhas:{home:'“O mar está bom. Suba quando quiser, mas suba.”',out:['“Doze ilhas, nenhuma lei. É o meu tipo de lugar.”','“Meu casco é leve e corta a onda. Chegamos antes do sal secar.”'],poor:'você ajuda a bordo',none:'Você é Lobo do Mar. As tavernas já contam a sua história.',rest:'Descansar na taverna',digs:'Tesouros desenterrados: ',trader:'Navio mercante',away:'Fora do porto. Ele atraca de tempos em tempos.'},
+ ilhas:{home:'“O mar está bom. Suba quando quiser, mas suba.”',out:['“Os novos botes do sul levam ao Arquipélago Perdido. É o meu tipo de lugar.”','“Meu casco é leve e corta a onda. Chegamos antes do sal secar.”'],poor:'você ajuda a bordo',none:'Você é Lobo do Mar. As tavernas já contam a sua história.',rest:'Descansar na taverna',digs:'Tesouros desenterrados: ',trader:'Navio mercante',away:'Fora do porto. Ele atraca de tempos em tempos.'},
  jade:{home:'“O rio leva, o mar devolve. Embarque quando a pressa passar.”',out:['“Atrás daquela névoa há um império inteiro. Não pise na grama do templo.”','“Uma garça conhece o caminho de casa. A minha também.”'],poor:'você canta para o vento',none:'Você é Amigo do Dragão. Ele piscou de volta.',rest:'Tomar chá e descansar',digs:'Sinos tocados: ',trader:'Caravana da Seda',away:'Na estrada. Ela volta de tempos em tempos.'}
 }
 const seaGates={
@@ -496,8 +524,21 @@ function seaPanel(){
   return
  }
  const S=seaRealm(),T=seaText[S.key]
+ if(q.type==='wreck'){
+  const w=S.salvage?.[q.i],s=v.salvage;if(!w||!s)return
+  node(popup,'b','◇ '+w.wreck);node(popup,'p','Arquipélago Perdido · nível '+w.level+'+')
+  node(popup,'p','Recupere '+w.name+' na lagoa. Examine o naufrágio, mergulhe e caminhe até a relíquia marcada (P ou toque). O ar dura 25 s; sair da lagoa ou sofrer dano encerra o mergulho. Desmonte antes de entrar.')
+  node(popup,'p','Prêmio único por herói: '+w.gold+' ouro · '+w.xp+' XP. Relíquias: '+s.found.length+'/'+S.salvage.length)
+  const near=Math.hypot(p.x-w.x,p.y-w.y)<=42
+  if(s.found.includes(w.i)){node(popup,'p','✓ Relíquia salva no seu diário.');return}
+  if(s.active?.i===w.i){seaRow('Mergulho em andamento','Vá até a marca ◆','Emergir',()=>{send('isleSurface');closePanel()});return}
+  if(!s.seen.includes(w.i))seaRow('Examinar os destroços','O mapa do naufrágio indica a relíquia.','Examinar',()=>send('isleWreck',{i:w.i}),!near||p.level<w.level)
+  else seaRow('Descer para a lagoa','25 s de ar · siga o losango verde','Mergulhar',()=>{send('isleDive',{i:w.i});closePanel()},!near||p.level<w.level)
+  return
+ }
  if(q.type==='gate'){
   const g=seaGates[q.id];node(popup,'b',g.name)
+  if(q.id==='fortaleza'){fortressBlock();return}
   if(q.id==='fenda'){riftMode();if(coopMode){if(coopMode==='mythic')mythicBlock();else coopBlock();if(v.last)node(popup,'p',v.last);return}}
   node(popup,'p',g.kind);node(popup,'hr');node(popup,'p',g.text)
   if(q.id!=='torreceu')node(popup,'p','Cada grupo recebe a própria sala. O primeiro prêmio do dia vale integral; os seguintes, 35%. Vitórias: '+(v.done[q.id]||0)+'.')
@@ -518,14 +559,14 @@ function seaPanel(){
   for(const [j,cost] of rules.shop)seaRow(items[j]+' · você tem '+(p.bag[j]||0),cost+' moedas','Comprar',()=>lifeAction('shop',j,1),p.gold<cost)
   node(popup,'em',T.trader);const open=S.events.find(e=>e.kind===v.event?.kind)?.trade;if(!open)node(popup,'p',T.away)
   else S.trades.forEach((a,i)=>seaRow(a.name,a.price+' moedas · uma compra por visita','Comprar',()=>send('isleTrade',{i}),v.bought||p.gold<a.price))
- }else if(n.id===S.keeper){node(popup,'p',T.digs+v.digs.length+'/'+S.treasures.length+'.');const b=node(popup,'button','Abrir mapa','story-action');b.onclick=()=>panel(2)}
+ }else if(n.id===S.keeper){node(popup,'p',T.digs+v.digs.length+'/'+S.treasures.length+'.');if(S.salvage){node(popup,'h3','Arquipélago Perdido');node(popup,'p','Siga o novo bote nas Ruínas de Atlan. Examine os naufrágios e mergulhe. Relíquias: '+v.salvage.found.length+'/'+S.salvage.length);for(const q of S.salvage)node(popup,'p',(v.salvage.found.includes(q.i)?'✓ ':'◇ ')+q.name+' · '+S.islands[q.isle].name+' · nível '+q.level+'+')}const b=node(popup,'button','Abrir mapa','story-action');b.onclick=()=>panel(2)}
  else seaQuestBlock()
 }
 function seaMap(remote=!inIsles(),S=seaRealm()){
  const D=realmDraw[S.key],land=!!D,M=D?.map;popup.replaceChildren();const close=node(popup,'button','✕');close.onclick=closePanel;close.setAttribute('aria-label','Fechar mapa')
  node(popup,'b',S.name);node(popup,'p',S.islands.length+(land?' regiões':' ilhas')+' · nível '+S.level+' · só se chega '+(S.mouths?'pelas bocas de caverna':S.passage?'pela passagem em '+S.passage.outside:'de navio, em '+S.ships.map(s=>s.port).join(' ou ')))
- const a=node(popup,'canvas');const tall=M?.height||460;a.width=640;a.height=tall;a.className='seaChart';a.setAttribute('aria-label','Mapa de '+S.name)
- const g=a.getContext('2d'),k=M?.k||.186,cy=M?.cy||219,X=x=>330+x*k,Y=y=>cy+y*k
+ const a=node(popup,'canvas');const tall=M?.height||(S.salvage?590:460);a.width=640;a.height=tall;a.className='seaChart';if(S.salvage){a.style.maxWidth='640px';a.style.marginInline='auto'}a.setAttribute('aria-label','Mapa de '+S.name)
+ const g=a.getContext('2d'),k=M?.k||(S.salvage?.length ? .164 : .186),cy=M?.cy||219,X=x=>330+x*k,Y=y=>cy+y*k
  g.fillStyle=M?.paper||'#e8d4a4';g.fillRect(0,0,640,tall);for(let i=0;i<900;i++){g.fillStyle=i%2?'#c8a87422':'#fff0c833';g.fillRect(i*197%640,i*131%tall,i%9+2,2)}
  if(M?.lore)M.lore(g)
  else{g.strokeStyle='#a8804c55';for(let i=0;i<16;i++){g.beginPath();g.moveTo(70,390);g.lineTo(70+900*Math.cos(i*Math.PI/8),390+900*Math.sin(i*Math.PI/8));g.stroke()}}
@@ -540,6 +581,8 @@ function seaMap(remote=!inIsles(),S=seaRealm()){
  g.textAlign='center';for(const z of S.islands){const y=land?Y(z.y)+16:Y(z.y+z.ry)+14;g.font='bold 12px Georgia';g.lineWidth=3;g.strokeStyle='#f8ecd0';g.strokeText(z.name,X(z.x),y);g.fillStyle='#4a2c1c';g.fillText(z.name,X(z.x),y)}
  for(const q of S.portals||[]){g.font='bold 10px Georgia';g.strokeText(q.name,X(q.x),Y(q.y)-9);g.fillStyle='#8a2a1c';g.fillText(q.name,X(q.x),Y(q.y)-9)}
  g.font='17px Arial';for(const q of Object.values(S.gates)){g.fillStyle='#8a1c1c';g.fillText('☠',X(q.x)+24,Y(q.y))}for(const s of S.treasures){const done=state.isle?.realm===S.index&&state.isle.digs.includes(s.i);if(done||land){g.fillStyle=done?'#8a5c1c':'#4a4a5a';g.fillText(done?'✓':D.marks,X(s.x),Y(s.y))}}
+ for(const q of S.salvage||[]){g.fillStyle='#13777b';g.fillText(state.isle?.salvage?.found.includes(q.i)?'✓':'◇',X(q.x),Y(q.y))}
+ if(S.salvage){node(popup,'h3','Arquipélago Perdido');node(popup,'p','Três novas ilhas · botes partindo das Ruínas de Atlan · ◇ naufrágio • ◆ relíquia durante o mergulho.');for(const q of S.salvage)node(popup,'p',(state.isle?.salvage?.found.includes(q.i)?'✓ ':'◇ ')+q.wreck+' · '+S.islands[q.isle].name+' · nível '+q.level+'+')}
  if(!remote){g.fillStyle='#0a4a8a';g.fillText('▼',X(p.x),Y(p.y));g.font='bold 11px Arial';g.fillText('você',X(p.x),Y(p.y)-15)}
  if(S.mouths){node(popup,'em','Bocas de caverna');for(const m of S.mouths){const d=node(node(popup,'div',null,'row isleRow'),'div','▼ '+m.name+' · nível '+m.level);node(d,'small',(m.y<910?'Campos ao sul do Bosque de Éldor':rules.province(m.x,m.y).name)+' ('+m.x+', '+m.y+') → '+S.islands[m.isle].name)}}
  const e=state.isle?.event;if(e&&!remote)node(popup,'p',e.done?'Evento resolvido.':S.mark+' '+S.events.find(q=>q.kind===e.kind).note+S.islands[e.isle].name+' · '+Math.max(0,Math.ceil((e.end-state.now)/1000))+' s')
@@ -574,15 +617,17 @@ function syncIsles(old,request){
  stepRealmRoute()
  if(!seaHud){seaHud=node(document.body,'div');seaHud.id='seaHud';seaHud.setAttribute('role','status');seaHud.hidden=true}
  const run=v.run,left=v.voyage&&onDeck()?Math.max(0,Math.ceil((v.voyage.end-state.now)/1000)):null
- const sig=JSON.stringify([left,run&&[run.text,run.boss,run.pair,run.won,Math.ceil((run.end-state.now)/1000)]])
+ const active=v.salvage?.active&&p.room===rules.isles.room?v.salvage.active:null,air=active?Math.max(0,Math.ceil((active.end-state.now)/1000)):null
+ const sig=JSON.stringify([left,air,active?.i,run&&[run.text,run.boss,run.pair,run.won,Math.ceil((run.end-state.now)/1000)]])
  if(sig!==seaSignature){
-  seaSignature=sig;seaHud.replaceChildren();seaHud.hidden=left==null&&!run
+  seaSignature=sig;seaHud.replaceChildren();seaHud.hidden=left==null&&!run&&!active
   if(left!=null){node(seaHud,'b',S.ships[v.voyage.ship].name+' · '+(v.voyage.to==='mar'?S.name:S.ships[v.voyage.ship].port));node(seaHud,'span','Chegada em '+left+' s');const m=node(seaHud,'progress');m.max=S.crossing/1000;m.value=S.crossing/1000-left;const b=node(seaHud,'button','Cochilar até chegar');b.onclick=()=>send('sailSkip')}
+  if(active){node(seaHud,'b','◇ Mergulho · '+rules.isles.salvage[active.i].name);node(seaHud,'span','Ar '+air+' s · vá até o losango ◆ e pressione P ou toque');const m=node(seaHud,'progress');m.max=25;m.value=air;m.setAttribute('aria-label','Ar restante');const b=node(seaHud,'button','Emergir');b.onclick=()=>send('isleSurface')}
   if(run){
    const bars=run.won?[]:run.pair||(run.boss?[run.boss]:[])
    if(!bars.length||run.mythic)node(seaHud,'b',run.name+(run.mythic?' · M'+run.grade:''))
    for(const q of bars){node(seaHud,'b',q.label+(q.shield?' · protegido':''));const m=node(seaHud,'progress');m.max=q.max;m.value=q.h;m.className='boss';m.setAttribute('aria-label','Vida de '+q.label)}
-   node(seaHud,'span',run.text);const s=Math.max(0,Math.ceil((run.end-state.now)/1000));if(run.mythic&&run.prize){node(seaHud,'span',run.prize.first?'Prêmio semanal: +'+run.prize.gold+' ouro · +'+run.prize.xp+' XP'+(run.prize.piece?' · 1 peça':''):'Sem prêmio semanal nesta vitória.');if(run.prize.tint)node(seaHud,'span','Tinta liberada: '+run.prize.tint)}else if(run.prize)node(seaHud,'span',run.coop&&!run.prize.first?'Sem prêmio nesta prova (diário recebido ou participação insuficiente).':'+'+run.prize.gold+' ouro · +'+run.prize.xp+' XP'+((run.coop?run.prize.piece:run.prize.first)?' · 1 peça':''))
+   node(seaHud,'span',run.text);const s=Math.max(0,Math.ceil((run.end-state.now)/1000));if(run.mythic&&run.prize){node(seaHud,'span',run.prize.first?'Prêmio semanal: +'+run.prize.gold+' ouro · +'+run.prize.xp+' XP'+(run.prize.piece?' · 1 peça':''):'Sem prêmio semanal nesta vitória.');if(run.prize.tint)node(seaHud,'span','Tinta liberada: '+run.prize.tint)}else if(run.fortress&&run.prize){node(seaHud,'span',run.prize.first?'Prêmio diário: +'+run.prize.gold+' ouro · +'+run.prize.xp+' XP'+(run.prize.piece?' · 1 peça':''):'Sem prêmio diário nesta vitória.');if(run.prize.tint)node(seaHud,'span','Tinta liberada: '+run.prize.tint)}else if(run.prize)node(seaHud,'span',run.coop&&!run.prize.first?'Sem prêmio nesta prova (diário recebido ou participação insuficiente).':'+'+run.prize.gold+' ouro · +'+run.prize.xp+' XP'+((run.coop?run.prize.piece:run.prize.first)?' · 1 peça':''))
    const b=node(seaHud,'button',(run.won?'Sair':'Desistir')+' · '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0'));b.onclick=()=>send('expLeave')
   }
  }
@@ -595,6 +640,7 @@ function syncIsles(old,request){
   if(z&&here!==seaHere&&!state.note)tell('◇ '+z.name+(z.i?' · Grau '+z.tier:S.passage||S.mouths?' · Lugar seguro':' · Porto seguro'))
   if(z)seaHere=here
  }else seaHere=null
+ if(active)document.querySelector('header div').textContent+=' · MERGULHO'
  if(old&&old.room!==p.room&&current===25)closePanel()
  if(current===25&&request?.action){const top=popup.scrollTop;seaPanel();popup.scrollTop=top}
 }

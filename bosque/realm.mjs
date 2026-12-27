@@ -1,12 +1,14 @@
 import {auction} from './auction.mjs'
 import {workOrders} from './work-orders.mjs'
-export function realm(db,players,mobs,messages,earn,stop,save,craft){
+export function realm(db,players,mobs,messages,earn,stop,save,craft,account=()=>null){
  db.exec('CREATE TABLE IF NOT EXISTS realm(id INTEGER PRIMARY KEY,data TEXT)')
  const write=db.prepare('INSERT OR REPLACE INTO realm VALUES (1,?)')
  const data=JSON.parse(db.prepare('SELECT data FROM realm WHERE id=1').get()?.data||'null')||
  {orders:[],guilds:[],credit:{},owner:'',conquests:0}
  const market=auction(data,rules.items,clamp)
- const orders=workOrders(data,rules,craft)
+ // Only historical orders need an offline account lookup.
+ const historicalAccount=id=>{if(!id)return null;for(const p of players.values())if(p.id===id)return account(p);return db.prepare("SELECT o.name FROM owners o JOIN heroes h ON o.token=h.token WHERE json_extract(h.data,'$.id')=?").get(id)?.name||null}
+ const orders=workOrders(data,rules,craft,{account,lookup:historicalAccount})
  const fort={x:445,y:0,side:'',progress:0}
  const bosses=[]
  function spawn(name,x,y,room,max,relic){
@@ -123,7 +125,7 @@ export function realm(db,players,mobs,messages,earn,stop,save,craft){
  a.contributors={}
  }
  function view(p,t,withMarket){
- return {...(withMarket?{orders:market.view(p,t),workOrders:orders.view(p,t)}:{}),guilds:data.guilds.map(g=>({name:g.name,size:g.members.length,closed:!!g.closed,vigiliaWins:g.vigiliaWins??0})),guild:ownGuild(p),owner:data.owner,fort,bosses:bosses.map(({x,y,name,h,max,respawn,room,disabled,cooldown})=>({x,y,name,h,max,respawn,room,disabled,cooldown}))}
+ return {...(withMarket?{orders:market.view(p,t),workOrders:orders.view(p,t),workProfile:orders.summary(p,t)}:{}),guilds:data.guilds.map(g=>({name:g.name,size:g.members.length,closed:!!g.closed,vigiliaWins:g.vigiliaWins??0})),guild:ownGuild(p),owner:data.owner,fort,bosses:bosses.map(({x,y,name,h,max,respawn,room,disabled,cooldown})=>({x,y,name,h,max,respawn,room,disabled,cooldown}))}
  }
  return {persist,prepare,handle,tick,loot,view,data,market,orders}
 }

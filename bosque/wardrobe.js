@@ -4,6 +4,7 @@
 const kinds=[0,1,2,4],seen=p=>[...(typeof p.fauna==='string'?p.fauna:'')].reduce((n,c)=>n+[0,1,1,2,1,2,2,3,1,2,2,3,2,3,3,4][parseInt(c,16)||0],0)
 // Medidas usadas para liberar tintas e móveis. Todas saem de registros que o jogo já guarda.
 const measure={
+ fortaleza:{text:(_,k)=>'Vença a Fortaleza pela rota '+(k==='ferro'?'Lâminas de Ferro':'Lamentos do Véu'),of:(p,k)=>Array.isArray(p.sea?.fortalezaRoutes)&&p.sea.fortalezaRoutes.includes(k)?1:0},
  rastros:{text:n=>'Vença '+n+' feras lendárias distintas',of:p=>rules.legendHunts?.found(p).length??0},
  especies:{text:n=>'Aviste '+n+' espécies',of:seen},
  estudo:{text:n=>'Complete '+n+' estudos no Caderno',of:p=>rules.wild.all.filter(q=>rules.hunt.stage(p,q)===3).length},
@@ -34,7 +35,8 @@ const tints=[
  ['Cinza da Cripta','#858477','povo',20,4],['Verde do Ossuário','#65795b','povo',60,4],['Cobre Engenhoso','#bf854d','povo',20,5],['Turquesa Mecânica','#55a9a3','povo',60,5],['Violeta do Horizonte','#916bc1','povo',20,6],['Ônix Celeste','#4a4168','povo',60,6]
 ,
  ['Íris Mítica','#d682fb','mitica',3],['Bronze Astral','#ea9854','mitica',6],['Prisma do Abismo','#91f4ef','mitica',10],
- ['Âmbar Arqueológico','#d4a66b','exploracao',1],['Coroa de Malaquita','#2fbfa2','exploracao',3],['Vigília das Feras','#60ceb0','rastros',3]
+ ['Âmbar Arqueológico','#d4a66b','exploracao',1],['Coroa de Malaquita','#2fbfa2','exploracao',3],['Vigília das Feras','#60ceb0','rastros',3],
+ ['Ferro dos Condenados','#a97448','fortaleza',1,'ferro'],['Véu dos Condenados','#8572bc','fortaleza',1,'veu']
 ].map(([name,hex,need,n,k])=>({name,hex,need,n,k}))
 const parts=[{key:'a',name:'Manto'},{key:'g',name:'Detalhes'},{key:'h',name:'Cabelo'}]
 const code=o=>[o.slot,o.rank,o.set,o.slot?0:o.kind].join('.')

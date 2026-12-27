@@ -6,7 +6,7 @@ import {drop} from './frontier.mjs'
 const pick=(list,i)=>Number.isInteger(i)?list[i]:undefined
 const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
 const SLOT=480000,OPEN=240000
-const ops=['passage','sail','sailSkip','row','isleTalk','isleQuest','isleDig','isleTrade','isleLight','expStart','expLeave','allyPick']
+const ops=['passage','sail','sailSkip','row','isleTalk','isleQuest','isleDig','isleTrade','isleLight','expStart','expLeave','allyPick','isleWreck','isleDive','isleSalvage','isleSurface']
 export const isIsle=op=>ops.includes(op)
 export function eventAt(t,R=rules.isles){
  const slot=Math.floor(t/SLOT),into=t-slot*SLOT,n=R.events.length
@@ -19,7 +19,51 @@ export function islesWorld({players,mobs,nodes,messages,stop,save,earn,expeditio
  // Chão firme: sem as pontes que somem. Bichos e objetos só usam este.
  const solid=R.solid||R.open
  const {room,islands,creatures,giants,ferries,ships,folk,folkAt,quests,treasures,port,trades,dock}=R
- const herd=[],event={slot:-1,ids:[]}
+ const herd=[],event={slot:-1,ids:[]},salvage=R.salvage||[],dives=new WeakMap()
+ // Progresso permanente, somente do servidor; mergulho vive na sessão.
+ const journal=p=>{
+  const a=p.lostSalvage,seen=Array.isArray(a?.seen)?a.seen:[],found=Array.isArray(a?.found)?a.found:[]
+  return {seen:salvage.filter(q=>seen.includes(q.i)).map(q=>q.i),found:salvage.filter(q=>found.includes(q.i)).map(q=>q.i)}
+ }
+ const ready=p=>p.room===room&&p.hp>0&&!p.down&&!p.out&&!p.match&&!p.aloft&&!p.rowing&&!p.voyage
+ function diveAt(p,t){
+  const v=dives.get(p)
+  if(!v)return null
+  if(!ready(p)||t>=v.end||d(p,v.q)>112||(p.flash||0)>v.flash||rules.riding(p)||rules.tame?.riding(p)){dives.delete(p);return null}
+  return v
+ }
+ function wreckAction(p,a,t){
+  if(a.op==='isleSurface'){dives.delete(p);return 'Você voltou à superfície.'}
+  const q=pick(salvage,a.i),s=journal(p)
+  if(!q||!ready(p)||p.level<q.level)return 'Esta exploração exige terra firme e o nível indicado.'
+  if(s.found.includes(q.i))return 'Relíquia já recuperada por este herói.'
+  if(a.op==='isleWreck'){
+   if(d(p,q)>42)return 'Aproxime-se dos destroços.'
+   if(!s.seen.includes(q.i)){s.seen.push(q.i);p.lostSalvage=s;save(p)}
+   return 'Destroços examinados. Mergulhe na lagoa para buscar '+q.name+'.'
+  }
+  if(a.op==='isleDive'){
+   if(!s.seen.includes(q.i)||d(p,q)>42)return 'Examine os destroços antes do mergulho.'
+   if(diveAt(p,t))return 'Você já está mergulhando.'
+   if(t-Math.max(p.at||0,p.flash||0)<6000)return 'Aguarde 6 s sem combate.'
+   if(rules.riding(p)||rules.tame?.riding(p))return 'Desmonte antes de mergulhar.'
+   dives.set(p,{q,end:t+25000,flash:p.flash||0})
+   return 'Mergulho iniciado! Caminhe até a relíquia antes de acabar o ar.'
+  }
+  if(a.op==='isleSalvage'){
+   const v=diveAt(p,t)
+   if(!v||v.q!==q||d(p,q.cache)>28)return 'Mergulhe nestes destroços e aproxime-se da relíquia antes que o ar acabe.'
+   // A marca e as moedas ficam no mesmo save. Um prêmio por herói, não por dia.
+   dives.delete(p);s.found.push(q.i);p.lostSalvage=s;p.gold+=q.gold;earn(p,q.xp);save(p)
+   return q.name+' recuperado! +'+q.gold+' ouro · +'+q.xp+' XP · '+s.found.length+'/'+salvage.length
+  }
+ }
+ function salvageView(p,t){
+  if(!salvage.length)return undefined
+  const s=journal(p),v=diveAt(p,t)
+  return {...s,active:v?{i:v.q.i,end:v.end}:null}
+ }
+
  function creature(key,x,y,z,extra={}){
   const giant=giants[key],def=giant||creatures[key],tier=z.tier||3
   const m={id:R.tag+'-'+z.i+'-'+(extra.tag??key)+'-'+(extra.n??0),room,isle:z.i,sea:key,giant:!!giant,colossus:!!giant,label:def[0],x,y,home:[x,y],tier:3,elite:!!giant,element:z.element,
@@ -31,10 +75,10 @@ export function islesWorld({players,mobs,nodes,messages,stop,save,earn,expeditio
  }
  for(const z of islands){
   z.fauna.forEach((key,k)=>{
-   for(let n=0;n<4;n++){
+   for(let n=0;n<(salvage.some(q=>q.isle===z.i)?2:4);n++){
     for(let j=0;j<60;j++){
      const a=(n*2+k)*.785+z.seed+j*.31,r=.5+(n+j)%3*.13,x=Math.round(z.x+z.rx*r*Math.cos(a)),y=Math.round(z.y+z.ry*r*Math.sin(a))
-     if(!solid(x,y)||R.strict&&R.near(x,y)!==z||ferries.some(f=>[f.from,f.to].some(q=>Math.hypot(q[0]-x,q[1]-y)<120))||Object.values(S().gates).some(g=>Math.hypot(g.x-x,g.y-y)<130)||R.mouths?.some(g=>Math.hypot(g.exit[0]-x,g.exit[1]-y)<130)||herd.some(m=>Math.hypot(m.x-x,m.y-y)<60))continue
+     if(!solid(x,y)||R.salvageCoast?.(x,y)||R.strict&&R.near(x,y)!==z||ferries.some(f=>[f.from,f.to].some(q=>Math.hypot(q[0]-x,q[1]-y)<120))||Object.values(S().gates).some(g=>Math.hypot(g.x-x,g.y-y)<130)||R.mouths?.some(g=>Math.hypot(g.exit[0]-x,g.exit[1]-y)<130)||herd.some(m=>Math.hypot(m.x-x,m.y-y)<60))continue
      herd.push(creature(key,x,y,z,{n}));break
     }
    }
@@ -55,7 +99,7 @@ export function islesWorld({players,mobs,nodes,messages,stop,save,earn,expeditio
   thought=t
   const around=mobs.filter(m=>m.room===room&&m.isle!=null&&!m.way)
   for(const m of around){
-   const firm=m.air?R.air:solid,reach=p=>!!m.air===!!p.aloft
+   const firm=m.air?R.air:(x,y)=>solid(x,y)&&!R.salvageCoast?.(x,y),reach=p=>!!m.air===!!p.aloft&&!R.salvageCoast?.(p.x,p.y)
    if(m.h<=0){
     if(m.respawn===Infinity&&m.event==null){m.respawn=t+(m.giant?rules.respawn.colossus:rules.respawn.sea);[m.x,m.y]=m.home;m.goal=null;m.prey=null}
     continue
@@ -131,6 +175,7 @@ export function islesWorld({players,mobs,nodes,messages,stop,save,earn,expeditio
  // Onde o herói volta a pisar depois de cair.
  function footing(x,y){for(let r=20;r<700;r+=20)for(let i=0;i<16;i++){const u=x+r*Math.cos(i*.393),v=y+r*Math.sin(i*.393);if(solid(u,v)&&solid(u+12,v)&&solid(u-12,v))return [Math.round(u),Math.round(v)]}return [port.x,port.y]}
  function step(p,t){
+  diveAt(p,t)
   if(p.rowing){
    const r=p.rowing,k=Math.min(1,(t-r.start)/(r.end-r.start))
    p.x=p.gx=r.x+(r.u-r.x)*k;p.y=p.gy=r.y+(r.v-r.y)*k;p.facing=Math.atan2(.42*(r.u-r.x)+.65*(r.v-r.y),.84*(r.u-r.x)-.54*(r.v-r.y))
@@ -191,6 +236,7 @@ export function islesWorld({players,mobs,nodes,messages,stop,save,earn,expeditio
   if(p.down||p.out||p.match)return 'Agora não dá.'
   if(p.rowing)return 'Aguarde o fim da travessia.'
   if(p.aloft)return 'Pouse antes de interagir com o chão.'
+  if(['isleWreck','isleDive','isleSalvage','isleSurface'].includes(a.op))return wreckAction(p,a,t)
   if(a.op==='passage')return pass(p,t)
   if(a.op==='sail')return sail(p,a.i,t)
   if(a.op==='sailSkip'){if(!p.voyage)return;land(p);return 'Você cochilou no porão e acordou no cais.'}
@@ -242,13 +288,13 @@ export function islesWorld({players,mobs,nodes,messages,stop,save,earn,expeditio
  }
  function view(p,t){
   const s=p[F.tale]||{n:0,talk:[]},q=quests[s.n],e=eventAt(t,R)
-  return {realm:R.index,voyage:p.voyage||null,rowing:!!p.rowing,tale:{n:s.n,talk:s.talk,count:q?Math.min(q.goal,Math.max(0,count(p))):0},digs:p[F.digs]||[],done:p.sea||{},fell:p.fallAt||0,lights:e&&p[F.lights]?.slot===e.slot?p[F.lights].got:[],last:p.seaLast||null,
+  return {realm:R.index,salvage:salvageView(p,t),voyage:p.voyage||null,rowing:!!p.rowing,tale:{n:s.n,talk:s.talk,count:q?Math.min(q.goal,Math.max(0,count(p))):0},digs:p[F.digs]||[],done:p.sea||{},fell:p.fallAt||0,lights:e&&p[F.lights]?.slot===e.slot?p[F.lights].got:[],last:p.seaLast||null,
    event:e&&{kind:e.kind,isle:e.isle,end:e.end,done:event.slot===e.slot&&event.done},slot:e?.slot,bought:!!e&&p[F.buy]===e.slot,run:expeditions.view(p,t)}
  }
  return {tick(t){minds(t);drive(t);if(!R.index)expeditions.tick(t)},step,action,view,land,herd,
   open(p,x,y){return p.room===room?p.aloft?!!R.air?.(x,y):S().open(x,y):p.room<S().expedition?S().deckOpen(x,y):expeditions.open(p,x,y)},
   // Quem cai acorda no porto do reino.
-  wake(p){delete p.rowing;delete p.voyage;p.room=room;p.x=port.x;p.y=port.y}}
+  wake(p){dives.delete(p);delete p.rowing;delete p.voyage;p.room=room;p.x=port.x;p.y=port.y}}
 }
 // Todos os reinos de uma vez: cada pedido vai para o reino onde o herói está.
 export function realmsWorld(options){

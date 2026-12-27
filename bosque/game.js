@@ -882,7 +882,8 @@ function draw(frameMs){
  if(a.tier&&p.hunterMark?.id===a.id&&p.hunterMark.until>now){marker(x,y,now,'#e7dbff');title(x,y-36,'☀ Marcado','#f6dfa1')}
  if(a===p&&p.shadowWardUntil>now)glow(x,y-18,28,'#ceb2ff66')
  if(a.elite&&!a.colossus&&!a.sea&&!a.rareHunt)crown(x,y-(p.room?10:0))
- if(a.master!=null){drawMaster(a,x,y,now);continue}
+ // A profissão do herói também usa master; só o monstro mestre de classe tem face.
+ if(a.master!=null&&a.tier&&a.face){drawMaster(a,x,y,now);continue}
  if(a.bella!=null){drawBella(a,x,y,now);continue}
  if(a.fort||a.dummy||a.mimic){drawFeud(a,x,y,now);continue}
  if(a.legion){drawLegion(a,x,y,now);continue}
@@ -926,6 +927,7 @@ function draw(frameMs){
  drawPower(a,x,y,now);drawStrike(a,x,y,now);drawInner(a,x,y,now);drawKnot(a,x,y,now);drawOpening(a,x,y,now);drawFate(a,x,y,now);drawOrb(a,x,y,now)
  title(x,y-48,(a.level>60?'✹ ':'')+(a.banner!=null?['☀ ','❧ ','♨ '][a.banner]:'')+(a.skyTitle?'☁ ':a.umbraTitle?'☽ ':a.terraTitle?'◈ ':a.jadeTitle?'❖ ':a.seaTitle?'⚓ ':'')+(a.astral?'✧ ':'')+tieMark(a)+(a.guild&&a.guild===state.feud?.crown?'♛ ':'')+(a.guild&&a.guild===state.bella?.crown?'◈ ':'')+(a.kin?rules.folk.get(a.kin).icon+' ':'')+(champion?'⚑ ':'')+(a.bounty?'☠ '+a.bounty+' ':'')+(a.farolAppearance==='aurora'?'✷ ':a.farolAppearance?'✦ ':'')+(a.guild?'['+a.guild+'] ':'')+a.name,a===p?'#fff5c7':rules.zone(a)?'#ff7564':'#75eaff')
  if(a.rowing&&!a.rowing.fly){const {image,foot}=(realmArt()?.boat||isleArt.boat)();landScene.paint(image,x,y+7,foot,1.25);if(!realmArt()?.rail)for(const q of [-1,1])box(x+q*22-(q<0?9:0),y-4+Math.round(Math.sin(now/260)*4)*q,10,2,'#c89a5c')}
+ if(a===p&&state.isle?.salvage?.active&&p.room===rules.isles.room){glow(x,y-15,31,'#70dfeb55');for(let i=0;i<6;i++){const f=(now/950+i/6)%1;oval(x+Math.sin(i*2.2+f*4)*11,y-8-f*42,2+f,2,'#adfff2aa')}}
  if(a.cryptLantern)drawRootLantern(x+19,y-9,now)
  if(a.match&&!state.hall&&!state.duel)title(x,y-61,a.team?'Rubro':'Azul',a.team?'#ff6855':'#81d3ff')
  if(a!==p){box(x-14,y-45,28,3,ink);box(x-14,y-45,Math.ceil(28*a.hp/a.maxHp),2,'#fd5851')}

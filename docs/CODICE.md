@@ -4,7 +4,17 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
-## 27/12/2026 · Os Segredos de Éldor (playtest)
+## 27/12/2026 · As Fronteiras de Éldor (playtest)
+
+Três evoluções que ampliam exploração, cooperação e economia sem introduzir novas classes ou povos. Continuam 15 classes, 30 subclasses, 7 povos e 154 combinações jogáveis.
+
+1. **[Arquipélago Perdido](ARQUIPELAGO-PERDIDO.md)**: três novas ilhas e botes entre as Ruínas de Atlan e o extremo sul do arquipélago. Seis monstros costeiros, seis novas espécies ecológicas (332 no total, 152 ecossistemas). Naufrágios de níveis 15, 18 e 21; examinar, mergulhar por até 25 segundos e alcançar a relíquia individual. As três relíquias pagam, uma única vez por herói, 690 ouro e 1.640 XP no total.
+2. **[Fortaleza dos Condenados](FORTALEZA_DOS_CONDENADOS.md)**: expedição privada PvE de 2–3 heróis nível 12+, na Vila Candeia, 10 minutos. Escolha física entre Lâminas de Ferro e Lamentos do Véu, mecanismos de alavanca/guincho por dois heróis, guardião da rota e Regente Acorrentado. Primeira vitória elegível por dia UTC: 230 ouro, 660 XP, uma peça se houver espaço; tinta cosmética de cada rota. Três minutos de intervalo de entrada.
+3. **[Ordens de Ofício](ORDENS_DE_OFICIO.md)**: nível 5+ e conta registrada. Novo tipo de contrato no Mural existente com pagamento e materiais em garantia, seis profissões, componentes e obras raras assinadas, grau Oficial+ para obras, reputação pela entrega a contrapartes distintas. Entregas pendentes preservadas quando o estoque ou Arsenal está cheio, limites diários por conta e nenhuma vantagem de combate.
+
+Em playtest nesta revisão; a última edição publicada é 636c975.
+
+## 27/12/2026 · Os Segredos de Éldor (publicado na AWS)
 
 Conteúdo de mundo e narrativa, sem novas classes ou povos. O jogador escolhe um juramento, busca vestígios e enfrenta criaturas raras. A progressão é individual e persistente.
 
@@ -12,7 +22,7 @@ Conteúdo de mundo e narrativa, sem novas classes ou povos. O jogador escolhe um
 2. **Expedições de exploração:** três ruínas de níveis 8, 15 e 25, com ordem de pilares, fragmentos de palavra e trilha por pistas, relicários exclusivos e duas tintas. [Guia de exploração](EXPEDICOES_DE_ELDOR.md).
 3. **Caçadas lendárias:** Maera oferece diariamente uma pista; encontre dois rastros e lute contra uma de três feras particulares de níveis 12, 15 ou 18. Troféus permanentes e tinta exclusiva. [Guia de caçadas](cacadas-lendarias.md).
 
-Estas três novidades estão em playtest nesta revisão. A edição publicada anterior é d0e1749.
+Estas três novidades foram publicadas na AWS na revisão 636c975.
 
 ## 27/12/2026 · Vigília Viva, Fendas Míticas e Legado de Éldor (publicado na AWS)
 

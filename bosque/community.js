@@ -1,5 +1,5 @@
 const channels={all:'Todos',global:'Geral',local:'Local',guild:'Guilda',trade:'Comércio',private:'Sussurros',system:'Sistema'}
-const socialUI={channel:'all',find:'',data:{chat:[],friends:[],requests:[],people:[],blocked:[]},due:0,marketDue:0,privateTo:'',seen:new Set(),unread:0,offers:[],workOrders:[],marketView:'lots',first:true}
+const socialUI={channel:'all',find:'',data:{chat:[],friends:[],requests:[],people:[],blocked:[]},due:0,marketDue:0,privateTo:'',seen:new Set(),unread:0,offers:[],workOrders:[],workProfile:null,marketView:'lots',first:true}
 const byEl=id=>document.getElementById(id)
 function communityEl(parent,tag,value,cls){
  const el=document.createElement(tag)
@@ -141,7 +141,7 @@ function marketPanel(){
  communityEl(popup,'b','Casa de Leilões')
  const tabs=communityEl(popup,'div',null,'marketTabs')
  const sell=communityButton(tabs,'Anúncios e leilões',()=>showMarket('lots'))
- const work=communityButton(tabs,'Mural de Encomendas',()=>showMarket('work'))
+ const work=communityButton(tabs,'Ordens de Ofício',()=>showMarket('work'))
  const lots=communityEl(popup,'div'),board=communityEl(popup,'div')
  board.id='workBoard'
  function showMarket(key){
@@ -237,10 +237,45 @@ function drawMarket(force=false){
  }
 }
 function buildWorkBoard(root){
- communityEl(root,'p','Peça itens fabricáveis. O ouro fica reservado por até 24 h. O item chega à mochila mesmo se você sair do jogo.')
+ communityEl(root,'h3','⚒ Ordens de Ofício','story-title')
+ communityEl(root,'p','Contrate artesãos: deposite os materiais e o pagamento. Quem trabalha recebe ouro, experiência no ofício e reputação. As entregas chegam mesmo se você sair do jogo.')
+ const profile=communityEl(root,'div',null,'workProfile');profile.id='workProfile'
+ const master=communityEl(root,'details',null,'marketListing masterOrder')
+ communityEl(master,'summary','✦ Contratar um artesão especialista')
+ const contract=communityEl(master,'form')
+ const choose=(label,tag,id)=>{const row=communityEl(contract,'div',null,'marketField');communityEl(row,'label',label).htmlFor=id;const el=communityEl(row,tag);el.id=id;return el}
+ const M=rules.masters
+ const prod=choose('Produto desejado','select','workMasterGoods');communityEl(prod,'option','Selecione o produto').value=''
+ const partGroup=communityEl(prod,'optgroup');partGroup.label='Componentes'
+ for(const j of M.jobs)communityEl(partGroup,'option',j.icon+' '+M.goods[j.part].name+' · '+j.name).value='part:'+j.part
+ const pieceGroup=communityEl(prod,'optgroup');pieceGroup.label='Obras raras assinadas'
+ for(const j of M.jobs)for(const w of j.works.filter(w=>!w.good))communityEl(pieceGroup,'option',w.name+' · '+j.name).value='piece:'+w.key
+ const amount=choose('Quantidade (1–10)','input','workMasterQty');amount.type='number';amount.min=1;amount.max=10;amount.value=1;amount.required=true
+ const set=choose('Conjunto da peça','select','workMasterSet');rules.sets.forEach((v,i)=>{communityEl(set,'option',v).value=i})
+ const pay=choose('Pagamento total em ouro','input','workMasterReward');pay.type='number';pay.min=5;pay.max=999999;pay.value=20;pay.required=true
+ const cost=communityEl(contract,'p',null,'workEscrow');cost.id='workMasterCost'
+ const post=communityEl(contract,'button','Publicar ordem com depósito');post.id='workMasterPost'
+ function update(){
+  const [kind,key]=prod.value.split(':'),rare=kind==='piece'
+  amount.parentElement.hidden=rare||!kind;set.parentElement.hidden=!rare
+  if(rare)amount.value=1
+  pay.min=rare?50:5
+  if(+pay.value<+pay.min)pay.value=pay.min
+  const j=kind==='part'?M.jobs.find(j=>j.part===key):M.jobs.find(j=>j.works.some(w=>w.key===key))
+  const w=j?.works.find(w=>w.key===key),inputs=j?(rare?Object.entries(w.needs).map(([k,n])=>({good:k,n})):j.raw):[]
+  const qty=rare?1:amount.valueAsNumber
+  if(!j){cost.textContent='Selecione um produto para ver o depósito necessário.';post.disabled=true;return}
+  const check=inputs.every(r=>M.have(p,r)>=r.n*qty)
+  cost.textContent='Depósito: '+inputs.map(r=>r.n*qty+' '+M.label(r)+' ('+M.have(p,r)+' disponíveis)').join(' · ')+'. Profissão: '+j.name+(rare?' · grau Oficial ou superior.':' · qualquer grau.')+' Ouro fica reservado por 24 h.'
+  post.disabled=!check||!socialUI.workProfile?.account||p.level<5||p.gold<pay.valueAsNumber||!Number.isInteger(qty)||qty<1||qty>10||rare&&socialUI.workProfile?.rareReceived
+ }
+ prod.onchange=amount.oninput=set.onchange=pay.oninput=update
+ contract.onsubmit=e=>{e.preventDefault();const [kind,product]=prod.value.split(':');if(!product||post.disabled)return;post.disabled=true;send('workPostContract',{kind,product,qty:kind==='piece'?1:amount.valueAsNumber,set:Number(set.value),reward:pay.valueAsNumber})}
+ root.refreshWorkMaster=update;update()
+ communityEl(root,'p','O mural antigo continua disponível: encomende itens comuns, e o artesão fornece os próprios insumos.')
  communityEl(root,'em').id='workGold'
  const listing=communityEl(root,'details',null,'marketListing')
- communityEl(listing,'summary','Pedir um item')
+ communityEl(listing,'summary','Pedir um item comum (mural original)')
  const form=communityEl(listing,'form')
  function field(label,type,id){
   const wrap=communityEl(form,'div',null,'marketField')
@@ -261,7 +296,7 @@ function buildWorkBoard(root){
   send('workPost',{item:Number(goods.value),qty:qty.valueAsNumber,reward:reward.valueAsNumber})
  }
  const filter=communityEl(root,'select');filter.id='workFilter';filter.setAttribute('aria-label','Filtrar encomendas')
- for(const [value,label] of [['all','Todas as encomendas'],['open','Disponíveis'],['mine','Minhas encomendas'],['accepted','Encomenda aceita']]){
+ for(const [value,label] of [['all','Todas as encomendas'],['open','Disponíveis'],['mine','Minhas encomendas'],['accepted','Encomenda aceita'],['rare','Obras raras'],['professional','Ordens profissionais']]){
   communityEl(filter,'option',label).value=value
  }
  filter.onchange=()=>drawWorkOrders(true)
@@ -271,8 +306,26 @@ function drawWorkOrders(force=false){
  const list=byEl('workRows'),wallet=byEl('workGold')
  if(!list)return
  wallet.textContent=coins(p.gold)+' na carteira'
+ byEl('workBoard')?.refreshWorkMaster?.()
+ const box=byEl('workProfile'),prof=socialUI.workProfile
+ if(box&&prof){const sig=JSON.stringify([prof,p.level]);if(box.dataset.sig!==sig){box.dataset.sig=sig;box.replaceChildren()
+  communityEl(box,'small','SELO DE REPUTAÇÃO · ORDENS DE ÉLDOR','workOverline')
+  communityEl(box,'strong','✦ '+prof.title,'workTitle')
+  const points=communityEl(box,'p',prof.points+' / 200 reputação'+(prof.nextTitle?' · próximo título em '+prof.nextTitle:' · título máximo'))
+  points.title='Somente contratos profissionais entregues a contas distintas. +2 por ordem de componentes, +4 por obra rara. Até 3 parceiros diferentes por dia UTC.'
+  const progress=communityEl(box,'progress');progress.max=prof.nextTitle||200;progress.value=prof.points;progress.setAttribute('aria-label','Reputação das Ordens de Ofício')
+  communityEl(box,'p','Profissão: '+(prof.job?prof.job+' · '+prof.grade+' ('+prof.xp+' XP)':'Escolha um ofício em Reino → Ofícios'))
+  if(prof.job&&prof.next)communityEl(box,'small',prof.next-prof.xp+' XP até o próximo grau')
+  if(!prof.account||p.level<prof.level)communityEl(box,'p','Ordens profissionais: conta registrada e nível '+prof.level+'+.')
+  else communityEl(box,'p','Parcerias de reputação hoje: '+prof.credited+'/3 · obra rara produzida '+Number(prof.rareDone)+'/1 · recebida '+Number(prof.rareReceived)+'/1 (UTC)')
+  if(prof.leaders?.length){const best=communityEl(box,'details',null,'workRanks');communityEl(best,'summary','Artesãos de renome');for(const r of prof.leaders)communityEl(best,'p',r.name+' · '+r.job+' · '+r.points+' reputação · '+r.title)}
+  if(prof.pending&&(prof.pending.pieces||prof.pending.goods.length)){
+   const labels=[prof.pending.pieces?prof.pending.pieces+' peça(s) no Arsenal':null,...prof.pending.goods.map(r=>r.n+' '+r.name)].filter(Boolean)
+   communityEl(box,'p','📦 Guardado no mural: '+labels.join(' · ')+'. Libere espaço; a entrega será automática.','workPending')
+  }
+ }}
  const filter=byEl('workFilter').value
- const orders=socialUI.workOrders.filter(o=>filter==='all'||filter==='mine'&&o.mine||filter==='accepted'&&o.accepted||filter==='open'&&!o.mine&&!o.busy)
+ const orders=socialUI.workOrders.filter(o=>filter==='all'||filter==='mine'&&o.mine||filter==='accepted'&&o.accepted||filter==='open'&&!o.mine&&!o.busy||filter==='rare'&&o.kind==='piece'||filter==='professional'&&!!o.kind)
  const sig=JSON.stringify([orders,Math.floor(state.now/60000),p.bag])
  if(!force&&list.dataset.sig===sig)return
  list.dataset.sig=sig;list.replaceChildren()
@@ -284,19 +337,24 @@ function drawWorkOrders(force=false){
  for(const o of [...orders].sort((a,b)=>Number(b.accepted)-Number(a.accepted))){
   const row=communityEl(list,'div',null,'marketLot')
   const info=communityEl(row,'div')
-  communityEl(info,'strong',items[o.item]+' × '+o.qty+' · '+coins(o.reward))
+  if(o.kind)communityEl(info,'small',o.kind==='piece'?'✦ OBRA RARA ASSINADA':'⚒ ORDEM PROFISSIONAL',o.kind==='piece'?'workRare':'workOverline')
+  communityEl(info,'strong',(o.productName||items[o.item])+' × '+o.qty+' · '+coins(o.reward))
   communityEl(info,'p',o.name+' · vence em '+remaining(o.ends))
   if(o.busy)communityEl(info,'p',(o.accepted?'Aceita por você':'Reservada')+' · '+remaining(o.holdUntil))
-  if(!o.mine){
+  if(o.kind){
+   communityEl(info,'p',o.job+' · '+o.grade+'+ · insumos depositados')
+   communityEl(info,'p',o.inputs.map(r=>r.n+' '+(r.type==='good'?rules.masters.goods[r.key].name:r.type==='stock'?'Madeira':items[r.key])).join(' · '))
+   if(!o.mine&&o.why)communityEl(info,'p',o.why,'presenceOffline')
+  }else if(!o.mine){
    communityEl(info,'p','Ofício Nv. '+o.level+' · '+o.cost.map(([id,n])=>items[id]+' '+(p.bag[id]||0)+'/'+n).join(' · '))
   }
   const buttons=communityEl(row,'div',null,'marketButtons')
   function button(op,label,disabled){
    communityButton(buttons,label,()=>send(op,{id:o.id})).disabled=Boolean(disabled)
   }
-  if(o.mine)button('workCancel','Cancelar e recuperar ouro',o.busy)
-  else if(o.accepted){button('workFulfill','Produzir e entregar',!o.enough);button('workAbandon','Soltar')}
-  else button('workAccept',o.busy?'Reservada':'Aceitar',o.busy||rules.craftLevel(p)<o.level)
+  if(o.mine)button('workCancel',o.accountOwn?'Outro herói da conta':o.kind?'Cancelar e recuperar depósito':'Cancelar e recuperar ouro',o.busy||o.canCancel===false)
+  else if(o.accepted){button('workFulfill','Produzir e entregar',o.kind?!o.eligible:!o.enough);button('workAbandon','Soltar')}
+  else button('workAccept',o.busy?'Reservada':'Aceitar',o.busy||(o.kind?!o.eligible:rules.craftLevel(p)<o.level))
  }
 }
 function communityRequest(request){
@@ -322,6 +380,7 @@ function communitySync(data){
  }
  if(data.realm.orders)socialUI.offers=data.realm.orders
  if(data.realm.workOrders)socialUI.workOrders=data.realm.workOrders
+ if(data.realm.workProfile)socialUI.workProfile=data.realm.workProfile
  if(current===5&&socialUI.marketView==='work')drawWorkOrders()
  if(current===5&&socialUI.marketView==='lots'&&(data.realm.orders||byEl('marketGold')?.textContent!==coins(p.gold)+' na carteira'))drawMarket()
  drawCommunityChat()

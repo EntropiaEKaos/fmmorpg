@@ -51,7 +51,7 @@ for(let seed=1;seed<=60;seed++){
 }
 // Nada vaza: nem a semente, nem a ordem, nem a palavra.
 {
- const p=make(),{r,data}=setup(83,p);for(const o of r.secret.things){go(p,o);const v=r.view(p,5);assert(v.length&&v.every(q=>Object.keys(q).every(k=>['id','art','x','y','lit'].includes(k))));}const b=JSON.stringify(r.book(p,5));assert(!b.includes(String(data.riddles.seed)));assert(r.book(p,5).list.every(q=>q.title===null));go(p,{x:0,y:0});assert.deepEqual(r.view(p,5).filter(o=>o.art!=='cervo'),[])
+ const p=make(),{r,data}=setup(83,p);for(const o of r.secret.things){go(p,o);const v=r.view(p,5).filter(o=>!o.id.startsWith('exp-'));assert(v.length&&v.every(q=>Object.keys(q).every(k=>['id','art','x','y','lit'].includes(k))));}const b=JSON.stringify(r.book(p,5));assert(!b.includes(String(data.riddles.seed)));assert(r.book(p,5).list.every(q=>q.title===null));go(p,{x:0,y:0});assert.deepEqual(r.view(p,5).filter(o=>o.art!=='cervo'),[])
  const ui=readFileSync(new URL('masters-ui.js',import.meta.url),'utf8');for(const o of r.secret.things)assert(new RegExp('^ '+o.art+'\\(u,v','m').test(ui),o.art);assert(/^ cervo\(u,v/m.test(ui))
 }
 for(const bad of [5,{seed:'x',first:[1],count:9},{seed:-4,first:{pedras:5,zz:{name:'a'}}}]){const w={riddles:bad},r=riddles({data:w,players:new Map(),messages:[],earn(){},save(){},persist(){}});assert(w.riddles.seed>0);assert.deepEqual(w.riddles.first,{});const p=make({riddles:['zz','pedras','pedras',null]});r.prepare(p);assert.deepEqual(p.riddles,['pedras'])}

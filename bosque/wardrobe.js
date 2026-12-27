@@ -4,6 +4,7 @@
 const kinds=[0,1,2,4],seen=p=>[...(typeof p.fauna==='string'?p.fauna:'')].reduce((n,c)=>n+[0,1,1,2,1,2,2,3,1,2,2,3,2,3,3,4][parseInt(c,16)||0],0)
 // Medidas usadas para liberar tintas e móveis. Todas saem de registros que o jogo já guarda.
 const measure={
+ rastros:{text:n=>'Vença '+n+' feras lendárias distintas',of:p=>rules.legendHunts?.found(p).length??0},
  especies:{text:n=>'Aviste '+n+' espécies',of:seen},
  estudo:{text:n=>'Complete '+n+' estudos no Caderno',of:p=>rules.wild.all.filter(q=>rules.hunt.stage(p,q)===3).length},
  mitica:{text:n=>'Vença o grau mítico '+n,of:p=>Math.floor(Number(p.sea?.mythicBest))||0},
@@ -18,6 +19,7 @@ const measure={
  coliseu:{text:n=>'Troque '+n+' louros do Coliseu',of:(p,k)=>rules.bella.got(p).includes(k)?rules.bella.shop.find(q=>q.id===k).price:0},
  povo:{text:(n,k)=>'Alcance '+n+' de reputação como '+rules.raceInfo(k).name,of:(p,k)=>rules.racialRep?.points(p,k)??0},
  casas:{text:n=>'Troque '+n+' selos da sua casa',of:(p,k)=>rules.folk.got(p).includes(k)?rules.folk.shop.find(q=>q.id===k).price:0},
+ exploracao:{text:n=>'Recupere '+n+' relicário(s) das expedições',of:p=>['amber','atlas','crown'].filter(k=>p.exploration?.[k]?.claimed===true).length},
  enigmas:{text:n=>'Resolva '+n+' mistérios',of:p=>rules.riddles.done(p).length},
  nivel:{text:n=>'Chegue ao nível '+n,of:p=>p.level}
 }
@@ -31,7 +33,8 @@ const tints=[
  ['Âmbar dos Caminhos','#d5a35d','povo',20,0],['Aço da Aliança','#b7c9d3','povo',60,0],['Folha Lunar','#87cba7','povo',20,1],['Esmeralda do Círculo','#188567','povo',60,1],['Bronze dos Túneis','#b87342','povo',20,2],['Oliva da Oficina','#667d32','povo',60,2],['Bruma do Véu','#9bcbef','povo',20,3],['Luz Espectral','#bb94df','povo',60,3],
  ['Cinza da Cripta','#858477','povo',20,4],['Verde do Ossuário','#65795b','povo',60,4],['Cobre Engenhoso','#bf854d','povo',20,5],['Turquesa Mecânica','#55a9a3','povo',60,5],['Violeta do Horizonte','#916bc1','povo',20,6],['Ônix Celeste','#4a4168','povo',60,6]
 ,
- ['Íris Mítica','#d682fb','mitica',3],['Bronze Astral','#ea9854','mitica',6],['Prisma do Abismo','#91f4ef','mitica',10]
+ ['Íris Mítica','#d682fb','mitica',3],['Bronze Astral','#ea9854','mitica',6],['Prisma do Abismo','#91f4ef','mitica',10],
+ ['Âmbar Arqueológico','#d4a66b','exploracao',1],['Coroa de Malaquita','#2fbfa2','exploracao',3],['Vigília das Feras','#60ceb0','rastros',3]
 ].map(([name,hex,need,n,k])=>({name,hex,need,n,k}))
 const parts=[{key:'a',name:'Manto'},{key:'g',name:'Detalhes'},{key:'h',name:'Cabelo'}]
 const code=o=>[o.slot,o.rank,o.set,o.slot?0:o.kind].join('.')

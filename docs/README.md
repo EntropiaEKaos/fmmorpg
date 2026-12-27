@@ -5,6 +5,9 @@
 | Guia | Assunto | Nível |
 | --- | --- | --- |
 | [Códice de Éldor](CODICE.md) | Tudo o que mudou, do mais novo ao mais antigo | |
+| [Os Segredos de Éldor: campanha](SEGREDOS_CAMPANHA.md) | Três capítulos, juramentos e dois guardiões | 5 |
+| [Expedições de exploração](EXPEDICOES_DE_ELDOR.md) | Três sítios arqueológicos e relicários | 8–25 |
+| [Caçadas lendárias](cacadas-lendarias.md) | Feras diárias, rastros e troféus | 12–18 |
 | [Primeira hora](PRIMEIRA-HORA.md) | Os primeiros passos de um herói novo | 1 |
 | [Terras do Sul](TERRAS-DO-SUL.md) | 70 biomas, 14 vilas, 4 capitais e 35 colossos | 1 |
 | [Arquipélago Corsário](ARQUIPELAGO.md) | Navios, 12 ilhas, masmorra e raid | 15 |

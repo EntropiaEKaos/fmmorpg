@@ -471,6 +471,7 @@ function panel(i,details=false,npc){
  aim=null
  if(i===14)return openWalkingTalk(npc)
  if(i===16)return caravanPanel()
+ if(i===36)return rareHuntPanel()
  if(i===24)return villagePanel()
  if(i===25)return seaPanel()
  if(i===2&&seaRoom())return seaMap()
@@ -494,7 +495,7 @@ function panel(i,details=false,npc){
  if(i===10)return journal()
  if(i===9)return journey()
  if(i===4&&state.crypt?.active)return panel(20)
- if(i===4)return storyPanel(state.lighthouse.step>0?2:state.survey.unlocked?1:0)
+ if(i===4)return storyPanel(state.eldorStory?.step>0&&!state.eldorStory.complete&&!state.farol?.active?3:state.lighthouse.step>0?2:state.survey.unlocked?1:0)
  if(i===8)return city(0)
  if(i>=5)return expedition(i)
  popup.innerHTML='<button onclick="closePanel()">✕</button><b>'+['Oficina','Personagem','Mapa da região','Guia do aventureiro','Caçada'][i]+'</b><hr>'
@@ -700,7 +701,7 @@ async function sync(){
  document.querySelector('header div').textContent=state.hall?'RODADAS':p.match?(p.out?'ELIMINADO':p.team?'EQUIPE RUBRA':'EQUIPE AZUL'):state.front.raid?'⚔ INVASÃO NAS CIDADES':Math.sin(state.now/90000)<0?'☾ NOITE':'☀ DIA'
  syncCrypt()
  document.querySelector('header h2').textContent=state.crypt?.active?'Cripta das Raízes':state.farol?.active?'Farol · '+state.farol.active.name:p.room===5?'Casa de '+state.estate.name:p.room?rooms[p.room>=100&&p.room<1000?15+p.room%2:p.room]:state.war?'⚔ Guerra dos Três Reinos':rules.province(p.x,p.y)?.name??(p.y>405?(p.x>310?'⚔ Torre da Vigília':p.x>160?'Atenção • PvP a leste':'Campos de Âmbar'):rules.zone(p)?'⚔ Fronteira PvP':p.x>175?'Atenção • PvP a leste':p.x< -855?'Ruínas do Farol':p.x< -580?'Vale dos Raios':'Bosque de Éldor')
- syncIsles(old,request);syncEvolution(old,request);syncTaming(old,request);syncNature(old);syncHunt(old);syncStrikes(old,request);homeSync(old,request);syncRealm(old,request);syncMasters(old,request);syncWings(old);syncInner(old,request);syncTies(old,request);syncFeud(old,request);syncDestiny(old,request);syncGeo(old,request);syncBella(old,request);syncFolk(old,request);syncRacialRep(old);syncPrimer(old,request)
+ syncIsles(old,request);syncEvolution(old,request);syncTaming(old,request);syncNature(old);syncHunt(old);syncRareHunts(old,request);syncStrikes(old,request);homeSync(old,request);syncRealm(old,request);syncMasters(old,request);syncWings(old);syncInner(old,request);syncTies(old,request);syncFeud(old,request);syncDestiny(old,request);syncGeo(old,request);syncBella(old,request);syncFolk(old,request);syncRacialRep(old);syncPrimer(old,request)
  hero.textContent=p.name;lvl.textContent='Nv. '+p.level
  for(let [el,v,max,f] of [[life,p.hp,s.hp,'#de4044'],[mana,p.mp,s.mp,'#287dde']]){
  el.textContent=v+' / '+max;el.style.background='linear-gradient(90deg,'+f+' '+v/max*100+'%,#283037 0%)'}
@@ -747,7 +748,8 @@ function mini(a,x,y,z){
  drawSurveyMap(ctx,w,h,x,y,z,a===map)
  markWalker(ctx,w,h,x,y,z,a===map)
  lighthouseMap(ctx,w,h,x,y,z,a===map)
- caravanMap(ctx,w,h,x,y,z);realmMini(ctx,w,h,x,y,z);tieMini(ctx,w,h,x,y,z);fateMini(ctx,w,h,x,y,z);hourMini(ctx,w,h,x,y,z)
+ eldorStoryMap(ctx,w,h,x,y,z,a===map)
+ caravanMap(ctx,w,h,x,y,z);rareHuntMap(ctx,w,h,x,y,z);realmMini(ctx,w,h,x,y,z);tieMini(ctx,w,h,x,y,z);fateMini(ctx,w,h,x,y,z);hourMini(ctx,w,h,x,y,z)
 }
 function title(x,y,s,color='#fff'){
  c.font='bold 12px Arial';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#0b181c';c.strokeText(s,x,y);c.fillStyle=color;c.fillText(s,x,y)
@@ -781,9 +783,11 @@ world.onpointerdown=e=>{
  if(state.adventure.lore.some(m=>m.x!=null&&Math.hypot(x-m.x,y-m.y)<20)){adventure(2);return}
  const guide=state.story.guide
  if(guide){const [gx,gy]=project(guide.x,guide.y);if(Math.hypot(u-gx,v-gy+23)<19){panel(4);return}}
+ if(pickEldorStory(u,v))return
  if(pickCrypt(u,v))return
  if(pickWalker(u,v))return
  if(pickCaravan(u,v))return
+ if(pickRareHunt(u,v))return
  if(pickVillager(u,v))return
  if(selectFriend(u,v))return
  if(rules.isCapital(p.room)){
@@ -855,10 +859,10 @@ function draw(frameMs){
   if(gate){const [x,y]=project(...gate);marker(x,y,now,'#83ffc6');title(x,y-30,'⚑ Circuito','#83ffc6')}
  }
  if(p.ninjaSeal?.until>now){const [u,v]=project(p.ninjaSeal.x,p.ninjaSeal.y);marker(u,v,now,'#f7d365');glow(u,v,22,'#e8bd5477');title(u,v-14,'◇ Retorno '+Math.ceil((p.ninjaSeal.until-now)/1000)+' s','#f7d365')}
- areaEffects(now);drawCrypt(now);drawFarolFocus(now);drawAdventure(now);drawSurveyBeacons(now)
+ areaEffects(now);drawCrypt(now);drawFarolFocus(now);drawAdventure(now);drawSurveyBeacons(now);drawEldorStory(now)
  if(pointerMark&&now-pointerMark.time<750)marker(...project(pointerMark.x,pointerMark.y),now,gold)
  let list=[]
- for(let a of [...(state.siege?[]:seaRoom()?seaObjects(now,npcTime):rules.isCapital(p.room)?capitalObjects(npcTime):p.room>=15?pillars:p.room>=6?wildObjects():p.room>=3?townObjects():p.room?pillars:scenery),...atlasObjects(),...mountainObjects(now),...villageObjects(npcTime),...crossingObjects(),...seaPorts(now),...supplyPosts(),...walkingNPCs(frameTime),...caravanObjects(frameTime),...palObjects(now),...primerObjects(now),...nestObjects(now),...festObjects(),...legionObjects(now),...workObjects(now),...oddObjects(now),...tieObjects(now),...feudObjects(now),...fateObjects(now),...bellaObjects(now),...state.nodes,...state.mobs,...state.players,...(state.story.guide?[{...state.story.guide,paint:drawStoryGuide,service:true}]:[])]){
+ for(let a of [...(state.siege?[]:seaRoom()?seaObjects(now,npcTime):rules.isCapital(p.room)?capitalObjects(npcTime):p.room>=15?pillars:p.room>=6?wildObjects():p.room>=3?townObjects():p.room?pillars:scenery),...atlasObjects(),...mountainObjects(now),...villageObjects(npcTime),...crossingObjects(),...seaPorts(now),...supplyPosts(),...walkingNPCs(frameTime),...caravanObjects(frameTime),...eldorStoryObjects(now),...rareHuntObjects(),...palObjects(now),...primerObjects(now),...nestObjects(now),...festObjects(),...legionObjects(now),...workObjects(now),...oddObjects(now),...tieObjects(now),...feudObjects(now),...fateObjects(now),...bellaObjects(now),...state.nodes,...state.mobs,...state.players,...(state.story.guide?[{...state.story.guide,paint:drawStoryGuide,service:true}]:[])]){
  let [x,y]=riderProjection(a.x,a.y,a)
  const m=a.wide||0
  if(x+ox<-80-m||x+ox>w+80+m||y+oy<-30-(a.low||0)||y+oy>h+115+m)continue
@@ -877,7 +881,7 @@ function draw(frameMs){
  if(a.ninjaHeldUntil>now&&a.tier){marker(x,y,now,'#f7d365');title(x,y-36,'◇ Dominado','#f7d365')}
  if(a.tier&&p.hunterMark?.id===a.id&&p.hunterMark.until>now){marker(x,y,now,'#e7dbff');title(x,y-36,'☀ Marcado','#f6dfa1')}
  if(a===p&&p.shadowWardUntil>now)glow(x,y-18,28,'#ceb2ff66')
- if(a.elite&&!a.colossus&&!a.sea)crown(x,y-(p.room?10:0))
+ if(a.elite&&!a.colossus&&!a.sea&&!a.rareHunt)crown(x,y-(p.room?10:0))
  if(a.master!=null){drawMaster(a,x,y,now);continue}
  if(a.bella!=null){drawBella(a,x,y,now);continue}
  if(a.fort||a.dummy||a.mimic){drawFeud(a,x,y,now);continue}
@@ -891,7 +895,9 @@ function draw(frameMs){
  if(a.ward||a.design){sentinel(a,x,y);title(x,y-50,a.label||"Guardião",gold);continue}
  if(a.cryptBoss){drawCryptBoss(a,x,y,now);continue}
  if(a.farolGuardian){westSpirit(a,x,y,now);title(x,y-58,a.label,a.barrier?'#83ebff':gold);if(a.barrier)title(x,y-77,'◇ Barreira','#83ebff');continue}
+ if(a.eldorStoryBoss){paintEldorStoryBoss(a,x,y,now);continue}
  if(a.livingWorld){paintCedroInvader(a,x,y,now);continue}
+ if(a.rareHunt){paintRareHunt(a,x,y,now);continue}
  if(a.native){drawNative(a,x,y,now);if(a.caravan)title(x,y-46,a.label,'#ffdc90');continue}
  if(a.tier&&p.room>=6){beast(a,x,y,now);continue}
  if(a.tier&&p.room){sentinel(a,x,y);continue}

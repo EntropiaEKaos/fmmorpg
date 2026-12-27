@@ -4,9 +4,19 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
-## 27/12/2026 · Vigília Viva, Fendas Míticas e Legado de Éldor (playtest)
+## 27/12/2026 · Os Segredos de Éldor (playtest)
 
-Três evoluções de profundidade de jogo, integradas nesta branch em ambiente de teste. Não publicadas na AWS nesta edição.
+Conteúdo de mundo e narrativa, sem novas classes ou povos. O jogador escolhe um juramento, busca vestígios e enfrenta criaturas raras. A progressão é individual e persistente.
+
+1. **Campanha narrativa:** três capítulos, a partir do nível 5. Iria, Loen e Tari conduzem a história de um mapa partido, dois juramentos e dois guardiões privados; prêmio final único e título narrativo. [Guia da campanha](SEGREDOS_CAMPANHA.md).
+2. **Expedições de exploração:** três ruínas de níveis 8, 15 e 25, com ordem de pilares, fragmentos de palavra e trilha por pistas, relicários exclusivos e duas tintas. [Guia de exploração](EXPEDICOES_DE_ELDOR.md).
+3. **Caçadas lendárias:** Maera oferece diariamente uma pista; encontre dois rastros e lute contra uma de três feras particulares de níveis 12, 15 ou 18. Troféus permanentes e tinta exclusiva. [Guia de caçadas](cacadas-lendarias.md).
+
+Estas três novidades estão em playtest nesta revisão. A edição publicada anterior é d0e1749.
+
+## 27/12/2026 · Vigília Viva, Fendas Míticas e Legado de Éldor (publicado na AWS)
+
+Três evoluções de profundidade de jogo, publicadas na AWS na revisão d0e1749.
 
 1. **Vigília Viva**: caravanas e caça PvE natural abastecem a defesa da Vila do Cedro ou Porto da Lua, alternando por data UTC. Dois heróis contribuem até atingir 12 suprimentos; a defesa aguarda janela sem sobreposição com a invasão legada; inscritos derrotam três invasores e o Comandante da Cinza. Recompensa elegível de 90 ouro/140 XP, uma vez por dia. [Guia da Vigília Viva](vigilia-viva-cedro.md).
 2. **Fendas Míticas**: dez graus independentes, nível 20 e Fenda III vencida, 1–5 heróis reais; modificadores semanais, âncoras que protegem o chefe e três tintas cosméticas exclusivas. Primeira vitória elegível da semana paga o prêmio do grau. [Guia das Fendas Míticas](FENDAS_MITICAS.md).

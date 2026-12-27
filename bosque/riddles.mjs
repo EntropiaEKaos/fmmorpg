@@ -4,6 +4,7 @@ import './rules.js'
 import './realmlife.js'
 import './riddles.js'
 import {randomInt} from 'node:crypto'
+import {archaeology} from './exploration.mjs'
 const R=rules.riddles,d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),plain=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{}
 const fold=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
 const pitches=['um ronco de caverna','um sopro grave','uma nota morna','uma voz de menino','um assobio','um grito fino'],syllables=['ma','ru','le','so','ni','va','to','qui','be','lam','dor','fe','gui','zo','pra','nel']
@@ -27,6 +28,7 @@ export function riddles({data,players,messages,earn,save,persist}){
  // O cervo passa a cada 20 minutos e segue sempre o mesmo caminho neste reino.
  const CYCLE=20*60000,WALK=80000,glade=place(100),shift=roll(CYCLE),trail=[[glade.x,glade.y]];for(let i=0,a=roll(628)/100;i<7;i++){for(let k=0;k<30;k++){const w=a+(k%2?1:-1)*k*.22,x=trail.at(-1)[0]+130*Math.cos(w),y=trail.at(-1)[1]+130*Math.sin(w);if(rules.inSouth(x,y)&&!rules.peakAt(x,y,34)){trail.push([Math.round(x),Math.round(y)]);a=w+(roll(100)-50)/100;break}}}
  function deer(t){const into=((t+shift)%CYCLE+CYCLE)%CYCLE;if(into>=WALK)return null;const k=into/WALK*(trail.length-1),i=Math.min(trail.length-2,Math.floor(k)),f=k-i;return {id:'cervo',art:'cervo',q:'cervo',into,x:Math.round((trail[i][0]+(trail[i+1][0]-trail[i][0])*f)*10)/10,y:Math.round((trail[i][1]+(trail[i+1][1]-trail[i][1])*f)*10)/10}}
+ const expeditions=archaeology({seed:S.seed,avoid:things,earn,save})
  // ---- Progresso: fica na memória. Só o resultado vai para o herói.
  const mind=new WeakMap(),state=p=>{let m=mind.get(p);if(!m)mind.set(p,m={song:[],still:0,given:new Set(),deer:0});return m}
  const free=p=>!p.room&&!p.aloft&&!p.match&&!p.down&&!p.out&&!rules.inWar(p),note=(p,text,t)=>{p.riddleNote={text,at:t}}
@@ -36,6 +38,7 @@ export function riddles({data,players,messages,earn,save,persist}){
   messages.push(fresh?'❔ '+p.name+' foi a primeira pessoa a resolver um mistério antigo. Ninguém sabe dizer qual.':'❔ '+p.name+' resolveu um mistério antigo.');save(p);persist();return true
  }
  function touch(p,id,t,x){
+  if(typeof id==='string'&&id.startsWith('exp-'))return expeditions.touch(p,id,x)
   const o=things.find(o=>o.id===id);if(!o||!free(p)||d(p,o)>R.range)return 'Não há nada aqui.'
   const m=state(p),done=R.done(p).includes(o.q)
   if(o.art==='pedra'){
@@ -72,11 +75,11 @@ export function riddles({data,players,messages,earn,save,persist}){
    if(a.into>WALK-1500&&s.deer>WALK*.72){s.deer=0;solve(p,'cervo',t)}}
  }
  // Só o que está perto, sem dizer a que mistério pertence.
- function view(p,t){if(!free(p))return [];const a=deer(t),m=mind.get(p);return [...things.filter(o=>d(p,o)<=R.sight).map(o=>({id:o.id,art:o.art,x:o.x,y:o.y,...(o.art==='tigela'&&(m?.given.has(o.id)||R.done(p).includes('oferta'))||o.art==='pedra'&&m?.song.includes(o.n)?{lit:true}:{})})),...(a&&d(p,a)<=R.sight?[{id:a.id,art:a.art,x:a.x,y:a.y}]:[])]}
+ function view(p,t){if(!free(p))return [];const a=deer(t),m=mind.get(p);return [...things.filter(o=>d(p,o)<=R.sight).map(o=>({id:o.id,art:o.art,x:o.x,y:o.y,...(o.art==='tigela'&&(m?.given.has(o.id)||R.done(p).includes('oferta'))||o.art==='pedra'&&m?.song.includes(o.n)?{lit:true}:{})})),...(a&&d(p,a)<=R.sight?[{id:a.id,art:a.art,x:a.x,y:a.y}]:[]),...expeditions.view(p)]}
  // Livro: nomes só do que já resolveu. Por semana, um rumor com uma região.
  const spots={pedras:choir,palavra:well,sombra:dial,oferta:altar,ventos:table,cervo:glade}
- function book(p,t){const mine=R.done(p),i=Math.floor(t/604800000)%R.list.length,open=R.list[(i+R.list.length)%R.list.length];return {list:R.list.map(q=>({title:mine.includes(q.key)?q.title:null,n:S.count[q.key],first:S.first[q.key]?.name||null})),rumor:spots[open.key].z.name}}
+ function book(p,t){const mine=R.done(p),i=Math.floor(t/604800000)%R.list.length,open=R.list[(i+R.list.length)%R.list.length];return {list:R.list.map(q=>({title:mine.includes(q.key)?q.title:null,n:S.count[q.key],first:S.first[q.key]?.name||null})),rumor:spots[open.key].z.name,expeditions:expeditions.book(p)}}
  const checked=new WeakSet()
- return {touch,heard,tick,view,book,prepare(p){if(checked.has(p))return;checked.add(p);if(p.riddles!==undefined)p.riddles=R.done(p)},secret:{things,word,well,three,dial,table,trail,deer,choir,WALK}}
+ return {touch,heard,tick,view,book,prepare(p){if(checked.has(p))return;checked.add(p);expeditions.prepare(p);if(p.riddles!==undefined)p.riddles=R.done(p)},secret:{things,word,well,three,dial,table,trail,deer,choir,WALK,expeditions:expeditions.sites}}
 }
 export const isRiddle=op=>op==='riddle'

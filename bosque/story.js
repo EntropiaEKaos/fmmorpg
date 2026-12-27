@@ -26,7 +26,8 @@ function storyTracker(){
  interrupt.hidden=!challenge?.ritual
  interrupt.disabled=!challenge?.canInterrupt
  interrupt.textContent=challenge?.canInterrupt?'✷ Interromper ritual':'✷ Aproxime-se para interromper'
- const signature=[state.farol?.near,state.farol?.title,state.farol?.appearance,challenge?.hp,challenge?.barrier,challenge?.mark,challenge?.lensReady,challenge?.focus?.at,challenge?.focusResult,challenge?.ritual?.at,challenge?.canInterrupt,challenge?.ritualResult,challenge?.won,f.unlocked,f.step,f.near,s.complete,s.near,q.visited,q.complete,p.room,p.quest?.i,...s.objectives.map(a=>a.count),p.quest?p[rules.quests[p.quest.i][1]]:null].join(':')
+ eldorStoryTrack()
+ const signEldor=state.eldorStory;const signature=[signEldor?.step,signEldor?.near,signEldor?.choice,signEldor?.count,signEldor?.active?.hp,signEldor?.active?.pulse?.at,signEldor?.last,state.farol?.near,state.farol?.title,state.farol?.appearance,challenge?.hp,challenge?.barrier,challenge?.mark,challenge?.lensReady,challenge?.focus?.at,challenge?.focusResult,challenge?.ritual?.at,challenge?.canInterrupt,challenge?.ritualResult,challenge?.won,f.unlocked,f.step,f.near,s.complete,s.near,q.visited,q.complete,p.room,p.quest?.i,...s.objectives.map(a=>a.count),p.quest?p[rules.quests[p.quest.i][1]]:null].join(':')
  if(current===4&&signature!==storySignature){const top=popup.scrollTop;storyPanel();popup.scrollTop=top}
  storySignature=signature
 }
@@ -37,12 +38,13 @@ function storyPanel(tab=storyTab){
  const close=node(popup,'button','✕');close.onclick=closePanel;close.setAttribute('aria-label','Fechar missões')
  node(popup,'b','Missões de Éldor')
  node(popup,'hr')
- for(const [i,name] of ['I · Sinais na trilha','II · Marcos de Éldor','Expedição ao Farol'].entries()){
+ for(const [i,name] of ['I · Sinais na trilha','II · Marcos de Éldor','Expedição ao Farol','✦ Os Segredos de Éldor'].entries()){
   const b=node(popup,'button',name,'story-action');b.classList.toggle('on',tab===i)
   b.setAttribute('aria-pressed',String(tab===i));b.onclick=()=>storyPanel(i)
  }
  const rootExpedition=node(popup,'button','Cripta das Raízes','story-action');rootExpedition.onclick=()=>panel(20)
  const roam=node(popup,'button','Cael, andarilho','story-action');roam.onclick=()=>panel(14)
+ if(tab===3){eldorStoryPanel(state.eldorStory);return}
  if(tab===2){lighthousePanel(state.lighthouse);return}
  if(tab===1){surveyPanel(q);return}
  node(popup,'hr')

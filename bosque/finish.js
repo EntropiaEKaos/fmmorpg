@@ -28,6 +28,7 @@ function journal(j=journalTab){
  const b=document.createElement('button');b.textContent=title;b.className=j===i?'on':'';b.onclick=()=>journal(i);popup.append(b)
  })
  const collection=node(popup,'button','Coleções');collection.type='button';collection.onclick=()=>panel(21)
+ const rare=node(popup,'button','Caçadas lendárias');rare.type='button';rare.onclick=()=>panel(36)
  const lines=document.createElement('div');popup.append(lines)
  if(j===0){
  lines.innerHTML='<p>Reinicia às 00h UTC. Resgate cada prêmio uma vez por personagem.</p>'

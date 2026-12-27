@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict'
+import {eldorCampaign,isEldorStory} from './eldor-campaign.mjs'
+const t=100000
+const hero=(id='h')=>({id,name:id,x:0,y:0,level:5,room:0,hp:100,mp:50,last:t,gold:0,xp:0})
+const a=hero(),b=hero('other'),players=new Map([['a',a],['b',b]])
+const saved=[],story=eldorCampaign({players,earn:(p,n)=>p.xp+=n,save:p=>saved.push(structuredClone(p)),damage:(p,n)=>p.hp-=n})
+const move=(p,room,x,y)=>Object.assign(p,{room,x,y,last:t})
+const op=(p,name,id)=>story.action(p,{op:'eldorStory'+name,id},t)
+assert(isEldorStory('eldorStoryTrial'));assert(!isEldorStory('eldorStoryFake'))
+assert.equal(story.view(a,t).step,0);a.level=4;move(a,0,50,100);assert.match(op(a,'Start'),/nível/);a.level=5
+a.aloft={};assert.match(op(a,'Start'),/indisponível/);delete a.aloft
+move(a,0,0,0);assert.equal(op(a,'Claim'),'Cumpra a etapa atual e aproxime-se do personagem ou marco indicado.')
+move(a,0,50,100);op(a,'Start');assert.equal(story.view(a,t).step,1)
+move(a,3,0,0);assert.match(op(a,'Choose','centelha'),/Cumpra/);move(a,3,69,75)
+assert.match(op(a,'Choose','__proto__'),/Escolha/);op(a,'Choose','memoria')
+assert.equal(story.view(a,t).choice,'memoria')
+assert.match(op(a,'Choose','centelha'),/Cumpra/);move(a,0,0,0)
+story.killed(a,{tier:1,h:0});story.gathered(a,{type:0,garden:true});assert.equal(a.eldorStory.count,0)
+for(let i=0;i<3;i++)story.gathered(a,{type:i%2});assert.equal(a.eldorStory.step,3)
+move(a,0,-92,-225);op(a,'Trial');const boss=story.visible(a,t)[0];assert(boss)
+assert.deepEqual(story.visible(b,t),[]);boss.h=0;assert(!story.hit(b,boss,t));assert(story.hit(a,boss,t));assert(!story.hit(a,boss,t));assert.equal(a.eldorStory.step,4)
+move(a,4,-43,77);op(a,'Speak');assert.equal(a.eldorStory.step,5);move(a,0,-570,80);op(a,'Trial')
+let run=story.visible(a,t)[0];a.last=t+2100;story.tick(a.last);assert(story.view(a,a.last).active.pulse);a.last=t+3600;story.tick(a.last);assert.equal(a.hp,74)
+op(a,'Leave');assert.equal(story.visible(a,t).length,0);assert.equal(a.eldorStory.step,5)
+op(a,'Trial');run=story.visible(a,t)[0];run.h=0;story.hit(a,run,t);assert.equal(a.eldorStory.step,6)
+move(a,0,50,100);op(a,'Claim');assert.equal(a.gold,320);assert.equal(a.xp,460);assert.equal(story.view(a,t).earned,'Guardião da Memória');assert.match(op(a,'Claim'),/concluída/);assert.equal(a.gold,320)
+move(b,0,50,100);op(b,'Start');move(b,3,69,75);op(b,'Choose','centelha');move(b,0,0,0)
+for(const m of [{tier:1,h:0,scripted:true},{tier:1,h:10},{tier:2,h:0},{tier:1,h:0,event:1}])story.killed(b,m)
+assert.equal(b.eldorStory.count,0)
+for(let i=0;i<3;i++)story.killed(b,{tier:1,h:0});assert.equal(b.eldorStory.step,3)
+move(b,0,-92,-225);op(b,'Trial');b.last=t+180001;story.tick(b.last);assert.equal(story.visible(b,b.last).length,0);assert.equal(b.eldorStory.step,3)
+assert(saved.length>10)
+console.log('Campanha narrativa: 2 juramentos, etapas, distâncias, pulso, isolamento, desistência, repetição e prêmio persistente OK')

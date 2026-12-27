@@ -32,8 +32,49 @@ function riddlesPage(root){
  const v=state.enigmas,add=(tag,text,cls)=>node(root,tag,text,cls),mine=rules.riddles.done(p).length;add('p','Há seis coisas nas Terras do Sul que ninguém explica. Nenhuma aparece no mapa. Olhe em volta, leia tudo, converse.');if(!v)return
  add('h3',mine+' de 6 resolvidos'+(mine===6?' · '+rules.riddles.title:''),'story-title');for(const q of v.list)masterRow(root,q.title?'✦ '+q.title:'? ? ?',(q.first?'Primeira pessoa: '+q.first+'. ':'Ninguém conseguiu ainda. ')+(q.n?q.n+(q.n===1?' vez.':' vezes.'):''))
  add('p','Rumor da semana: “Eu não durmo mais em '+v.rumor+'. Tem alguma coisa lá.”')
+ const expeditions=v.expeditions||[],found=expeditions.filter(q=>q.claimed).length
+ add('hr');add('h3','Expedições de Éldor · '+found+'/'+expeditions.length,'story-title')
+ add('p','Procure as ruínas no mapa a pé. Descubra a inscrição, siga os vestígios e recupere o relicário oculto. As recompensas são únicas por herói, sem reinício diário.')
+ for(const q of expeditions){
+  const card=add('div',null,'story-card');card.style.cssText='border:1px solid #7b7452;border-radius:8px;margin:8px 0;padding:10px;overflow-wrap:anywhere'
+  node(card,'b',(q.claimed?'✦ ':q.started?'◈ ':'? ')+q.title);node(card,'p',q.region+' · Nível '+q.level+'+')
+  node(card,'p',q.claimed?'Relicário recuperado.':q.started?q.clue:q.rumor)
+  if(q.started&&!q.claimed){const m=node(card,'progress');m.max=3;m.value=q.step;m.style.width='100%';m.setAttribute('aria-label','Vestígios encontrados');node(card,'small',q.step+'/3 vestígios'+(q.solved?' · relicário revelado':''))}
+  if(q.fragments)node(card,'p','Fragmentos: '+q.fragments.map(v=>v||'???').join(' · '))
+  node(card,'small','Recompensa: '+q.gold+' ouro · '+q.xp+' XP')
+ }
+ add('p','Cosméticos: Âmbar Arqueológico (1 relicário) e Coroa de Malaquita (3 relicários), no Guarda-roupa.')
+
 }
 const oddArt={
+ // Ruínas em pixel art, sem sprites externos. As inscrições acendem
+ // somente para quem avançou; o relicário só surge após resolver.
+ expArch(u,v,t,o){
+  oval(u,v,29,12,'#080f1488');const rock='#7b806c',shade='#464e46',light='#a4a58b'
+  for(const x of [-21,12]){box(u+x,v-36,10,36,shade);for(let j=0;j<4;j++){box(u+x,v-9-j*9,10,7,rock);box(u+x,v-9-j*9,3,7,light)}}
+  for(let i=0;i<9;i++){const a=Math.PI*i/8,x=u+Math.cos(a)*18,y=v-35-Math.sin(a)*13;box(x-5,y-4,11,9,i%2?rock:light)}
+  box(u-7,v-42,14,8,shade);box(u-2,v-41,4,5,o.lit?'#e7d69e':'#b0a684');for(const x of [-26,-18,18,24])box(u+x,v-2,5,4,'#557347')
+  if(o.lit)glow(u,v-35,25,'#e8d28c66')
+ },
+ expPillar(u,v,t,o){
+  oval(u,v,14,5,'#08101888');box(u-12,v-6,25,6,'#445045');box(u-9,v-33,19,26,'#707c69');box(u-9,v-33,4,26,'#a6ab8e');box(u-13,v-38,27,5,'#909980')
+  const f=o.lit?'#ffe2a0':'#9eac85';if(o.label==='Raiz'){box(u-1,v-28,3,17,f);box(u-6,v-21,6,2,f);box(u+2,v-15,5,2,f)}else if(o.label==='Rio'){for(let i=0;i<3;i++){box(u-6,v-27+i*6,7,2,f);box(u+1,v-25+i*6,6,2,f)}}else{box(u-1,v-28,3,17,f);box(u-7,v-22,15,3,f)}
+  if(o.lit)glow(u,v-22,30+2*Math.sin(t/350),'#f5d87977')
+ },
+ expTablet(u,v,t,o){
+  oval(u,v,18,7,'#08101888');box(u-14,v-23,26,23,'#77746c');box(u-14,v-23,4,23,'#ada68e');box(u-10,v-29,20,7,'#9a9683');box(u+8,v-16,6,8,'#4f514c')
+  for(let j=0;j<3;j++)box(u-6,v-21+j*5,12-j*2,2,o.lit?'#c6e6d0':'#505650')
+  if(o.lit)glow(u,v-14,24,'#94e0b266')
+ },
+ expTrail(u,v,t,o){
+  oval(u,v,16,7,'#08101877');for(let j=0;j<3;j++)box(u-11+j*3,v-5-j*5,22-j*6,5,j%2?'#8c927b':'#646e60')
+  box(u-3,v-26,7,11,o.lit?'#9de9d5':'#698f8d');box(u-1,v-29,3,3,'#d1f7e0');glow(u,v-19,18+2*Math.sin(t/300),'#7adaa455')
+ },
+ expCache(u,v,t,o){
+  oval(u,v,20,8,'#08101899');box(u-16,v-19,32,18,'#5c4932');box(u-17,v-22,34,5,'#9a7342');box(u-16,v-4,32,4,'#32271e')
+  for(const x of [-13,10])box(u+x,v-21,4,18,'#c5a45d');box(u-4,v-13,8,7,o.claimed?'#746f54':'#efd58b')
+  if(!o.claimed){glow(u,v-18,43+3*Math.sin(t/250),'#ffde8899');for(let i=0;i<4;i++){const k=(t/1400+i*.25)%1;box(u-12+i*8,v-25-k*20,2,2,'#fff4c3')}}
+ },
  pedra(u,v,t,o){oval(u,v,16,6,'#08101f77');for(let j=0;j<41;j++){const w=11-Math.abs(j-13)*.2;box(u-w,v-j,w*2,1,j%7?'#6c7280':'#565c6a')}box(u-7,v-38,4,31,'#868c9a');const f=o.lit?'#8affe0':'#aab4c8';for(let i=0;i<3;i++)box(u-3+i*3,v-29+i*5,2,7,f);if(o.lit)glow(u,v-24,33+3*Math.sin(t/200),'#8affe077')},
  laje(u,v){oval(u,v,27,11,'#4a505e');oval(u,v-2,25,10,'#6c7280');for(let i=0;i<4;i++)box(u-15+i*2,v-7+i*3,27-i*3,1,'#3a404c')},
  lapide(u,v){oval(u,v,13,5,'#08101f77');box(u-11,v-27,23,27,'#5a6458');for(let j=0;j<9;j++)box(u-11+j*.9,v-27-j,23-j*1.8,1,'#6c776a');box(u-11,v-27,4,27,'#7c887a');for(let i=0;i<3;i++)box(u-5,v-24+i*5,11,2,'#3a443a');box(u-13,v-3,27,4,'#4a7a3c')},
@@ -44,10 +85,18 @@ const oddArt={
  cervo(u,v,t){const s=Math.sin(t/170);oval(u,v,19,6,'#d8f0ff22');glow(u,v-24,52+5*Math.sin(t/400),'#c8ecff66');c.save();c.globalAlpha=.78;for(const [q,k] of [[-11,s],[-6,-s],[7,-s],[12,s]])box(u+q+k*2,v-15,3,15,'#d8ecf8');oval(u,v-21,17,9,'#eaf6ff');oval(u-2,v-24,13,5,'#ffffff');box(u+11,v-37,6,17,'#eaf6ff');oval(u+17,v-39,8,5,'#ffffff');box(u+18,v-40,2,2,'#4a7a9a');for(const q of [0,5]){box(u+12+q,v-55,2,13,'#fffbe8');box(u+8+q,v-53,5,2,'#fffbe8');box(u+13+q,v-49,6,2,'#fffbe8');box(u+17+q,v-54,2,6,'#fffbe8')}c.restore();for(let i=0;i<6;i++){const k=(t/1500+i/6)%1;c.globalAlpha=.6*(1-k);oval(u-17-k*26,v-13-Math.sin(i*2+k*4)*11,4+k*6,3+k*4,'#d8ecf8');c.globalAlpha=1}}
 }
 const oddNear=()=>(state.odd||[]).map(o=>({o,d:Math.hypot(o.x-p.x,o.y-p.y)})).filter(q=>q.o.art!=='cervo'&&q.d<=rules.riddles.range).sort((a,b)=>a.d-b.d)[0]?.o
-const oddObjects=t=>(state.odd||[]).map(o=>({x:o.x,y:o.y,wide:40,paint(u,v){oddArt[o.art](Math.round(u),Math.round(v),t,o);if(o.art!=='cervo'&&oddNear()===o)title(u,v+17,'[P]','#c8dce8')}}))
+const oddObjects=t=>(state.odd||[]).map(o=>({x:o.x,y:o.y,wide:40,paint(u,v){oddArt[o.art](Math.round(u),Math.round(v),t,o);if(o.art!=='cervo'&&oddNear()===o){title(u,v+17,o.label?'[P] · '+o.label:'[P]',o.art.startsWith('exp')?'#ffe0a0':'#c8dce8')}}}))
 function oddUse(o){oddOpen=o;send('riddle',{id:o.id})}
 function oddPanel(){
  current=29;popup.hidden=false;popup.dataset.view=29;popup.replaceChildren();const close=node(popup,'button','✕');close.type='button';close.onclick=closePanel;close.setAttribute('aria-label','Fechar');node(popup,'p',oddText,'oddText')
+ if(oddOpen?.art?.startsWith('exp')){
+  const q=(state.enigmas?.expeditions||[]).find(o=>oddOpen.id.startsWith('exp-'+o.id+'-'))
+  if(q){node(popup,'h3',q.title,'story-title');node(popup,'p',q.step+'/3 vestígios · '+(q.claimed?'Concluída':q.solved?'Relicário revelado':q.started?'Em exploração':'Nível '+q.level+'+'))
+   if(q.fragments)node(popup,'p','Fragmentos: '+q.fragments.map(v=>v||'???').join(' · '))
+   if(q.options&&oddOpen.art==='expArch'){node(popup,'p','Qual é a palavra do cartógrafo?');const row=node(popup,'div',null,'palActions');for(const word of q.options)masterButton(row,word,'riddle',{id:oddOpen.id,item:word})}
+  }
+  const back=node(popup,'button','Diário de expedições');back.type='button';back.onclick=()=>{realmTab=4;panel(28)};return
+ }
  if(oddOpen?.art!=='tigela')return
  const now=(state.odd||[]).find(o=>o.id===oddOpen.id);if(now?.lit)return
  node(popup,'p','O que você coloca na tigela?');const row=node(popup,'div',null,'palActions');for(const [k,name,have] of [...[0,1,2,3,4,5,6].map(i=>['bag'+i,rules.items[i],p.bag[i]]),['stock0','Peixe',p.stock[0]],['stock1','Madeira',p.stock[1]]])masterButton(row,name+' · '+have,'riddle',{id:oddOpen.id,item:k},!have)

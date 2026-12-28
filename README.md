@@ -37,6 +37,7 @@ Abra [localhost:3000](http://localhost:3000), crie seu herói e pressione **K** 
 
 ## O que já dá para jogar
 
+- **Cliente mobile**: modo paisagem, joystick de oito direções e interface de combate por toque. [Guia](docs/CONTROLES-MOBILE.md).
 - **Atlas de Éldor**: mapa-múndi (M), cartas interativas, busca e 130 segmentos de estradas, incluindo 39 corredores comerciais. [Guia](docs/MAPA-MUNDI.md).
 - **Terras do Sul**: 70 biomas, 105 criaturas (35 colossos), 14 vilas e 4 capitais. Veja o [guia](docs/TERRAS-DO-SUL.md).
 - **Arquipélago Corsário** (nível 15, só de navio): 15 ilhas, 31 criaturas, eventos, uma masmorra e uma raid em salas por grupo. Veja o [guia](docs/ARQUIPELAGO.md).

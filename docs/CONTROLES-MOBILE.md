@@ -1,0 +1,7 @@
+# Cliente mobile: paisagem e joystick
+
+Em celulares/tablets com ponteiro primário por toque, Valdora exige uma viewport horizontal (paisagem). A tela vertical mostra uma orientação para girar o aparelho; não aceita comandos de jogo atrás dela. Em navegadores que permitem tela cheia e Screen Orientation Lock, o botão tenta travar a orientação em paisagem mediante gesto do jogador. Se o sistema/navegador não permitir (incluindo versões do Safari/iOS), a rotação é manual. Não é necessário instalar aplicativo. O desktop continua com o layout e teclado normais.
+
+O joystick inferior esquerdo envia exatamente os oito vetores inteiros de movimento já validados pelo servidor, em eixos da câmera isométrica. Tem zona morta, histerese para giros estáveis, captura do toque, retorno ao centro e parada ao soltar, cancelar, mudar de orientação, abrir um painel, trocar de região, perder foco ou conexão. O servidor normaliza diagonais e limita a próxima meta a 28 unidades, sem mudar velocidade, colisões ou sistemas de montaria.
+
+A barra de habilidades continua disponível; toque no mundo para interagir ou andar por clique, interrompendo o joystick. O botão Atacar seleciona um alvo próximo se nenhum estiver marcado, e ataca o alvo selecionado no próximo toque. Ações mantém alvo, travessia, montaria, missões e diário. Chat inicia recolhido e pode ser aberto; poderes especiais se agrupam à direita. Mapa-múndi, bolsa e todos os menus existentes permanecem acessíveis. Nenhum salvamento ou configuração de servidor é migrado.

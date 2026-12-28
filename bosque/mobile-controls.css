@@ -1,0 +1,102 @@
+/* Only a real coarse-pointer handheld receives the landscape layout.
+   Browsers without orientation-lock still get a full-screen rotate gate. */
+#rotateGate,#mobileJoystick,#mobileFullscreen,#mobileAttack{display:none}
+.mobile-game #rotateGate:not([hidden]){
+ display:grid;position:fixed;inset:0;z-index:10000;place-items:center;padding:22px;
+ background:radial-gradient(ellipse at 50% 35%,#1d4242,#101e29 54%,#07111d);text-align:center;touch-action:none
+}
+.rotate-card{max-width:390px;padding:28px 23px;border:1px solid #bc985a;border-radius:17px;background:#101d27;box-shadow:0 22px 60px #0007,inset 0 0 0 4px #0a141c}
+.rotate-glyph svg{width:132px;height:92px;fill:none;stroke:#f0d4a0;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.rotate-card small{display:block;float:none;letter-spacing:2px;color:#b5d6cd;font-size:10px;margin:4px 0 13px}
+.rotate-card h2{font-size:27px;color:#ffe2a2}.rotate-card p{line-height:1.5;margin-top:12px;font-size:15px}
+.rotate-card button{padding:12px 18px;margin-top:17px;border:1px solid #c9a16a;background:linear-gradient(135deg,#70572d,#28363a);min-height:44px;font-weight:bold}
+.rotate-card .rotate-note{font-size:12px;color:#9ec1c0}
+.mobile-landscape{--mobile-left:max(10px,env(safe-area-inset-left));--mobile-right:max(10px,env(safe-area-inset-right));--mobile-bottom:max(9px,env(safe-area-inset-bottom));--mobile-top:max(7px,env(safe-area-inset-top));--joy-size:clamp(92px,28dvh,148px);--slot-size:clamp(27px,4.5vw,43px)}
+.mobile-landscape #mobileJoystick:not([hidden]){
+ position:fixed;display:block;width:var(--joy-size);height:var(--joy-size);bottom:var(--mobile-bottom);left:var(--mobile-left);
+ z-index:5;border:2px solid #d9ba7eaa;border-radius:50%;background:radial-gradient(circle,#3b615da0 0 22%,#17373ca9 23% 42%,#101f2bd9 44% 70%);
+ box-shadow:0 6px 18px #020e16b0,inset 0 0 0 5px #0a141b70;touch-action:none;user-select:none; -webkit-user-select:none
+}
+#mobileJoystick span{position:absolute;pointer-events:none;color:#e7c686b0;font:10px Arial}
+#mobileJoystick .joy-n{top:5px;left:50%;transform:translateX(-50%)}#mobileJoystick .joy-s{bottom:5px;left:50%;transform:translateX(-50%)}
+#mobileJoystick .joy-w{left:5px;top:50%;transform:translateY(-50%)}#mobileJoystick .joy-e{right:5px;top:50%;transform:translateY(-50%)}
+#mobileJoystick .joy-label{left:50%;bottom:-2px;transform:translateX(-50%);font-size:8px;letter-spacing:1px;background:#0b1824;padding:3px 6px;border-radius:6px;white-space:nowrap}
+#mobileKnob{position:absolute;left:50%;top:50%;width:44%;height:44%;border:1px solid #e7cc90;border-radius:50%;background:radial-gradient(circle at 38% 26%,#b9d5ae,#436c69 34%,#253c4a 63%,#111d29);box-shadow:0 4px 10px #000b,inset 0 0 0 3px #13232688;transform:translate(-50%,-50%);pointer-events:none}
+#mobileKnob i{position:absolute;inset:35%;border:1px solid #d7dbb080;transform:rotate(45deg);border-radius:3px}
+#mobileJoystick.moving{border-color:#ffe6a5;box-shadow:0 0 16px #6be5ab37,inset 0 0 0 5px #0a141b70}
+.mobile-landscape #mobileFullscreen:not([hidden]){display:block;position:fixed;top:var(--mobile-top);left:calc(var(--mobile-left) + 161px);padding:5px 8px;font-size:10px;z-index:2;min-height:28px}
+.mobile-landscape #mobileAttack:not([hidden]){display:block}
+.mobile-landscape aside{scale:none;top:var(--mobile-top);left:var(--mobile-left);width:154px;padding:5px 7px 6px 44px;min-height:54px;background:#10212de8}
+.mobile-landscape #face{width:36px;left:4px;top:6px}
+.mobile-landscape #hero{font-size:12px;max-width:90px}.mobile-landscape #lvl{font-size:9px;margin:2px 0}.mobile-landscape aside label{height:11px;font:8px/11px Arial;margin-top:3px}
+.mobile-landscape #xp{height:4px;bottom:-7px}
+.mobile-landscape #map{width:clamp(58px,20dvh,94px);right:var(--mobile-right);top:var(--mobile-top);border-width:2px}
+.mobile-landscape #north{right:calc(var(--mobile-right) + 28px);top:0;font-size:10px;padding:2px 4px}
+.mobile-landscape header:not([hidden]){display:block;top:0;width:min(38vw,310px);padding:7px 0 18px;left:50%;z-index:1}
+.mobile-landscape header h2{font-size:15px}.mobile-landscape header div{font-size:8px;letter-spacing:1px;margin-top:2px}
+.mobile-landscape #missions:not([hidden]){display:none} /* available through Ações → Missões */
+.mobile-landscape #realmMenu:not([hidden]){scale:none;left:50%;top:30px;right:auto;width:auto;transform:translateX(-50%);grid-template-columns:repeat(4,auto);gap:4px}
+.mobile-landscape #realmMenu button{min-height:25px;padding:4px 5px;font-size:10px}
+.mobile-landscape #chatDock:not([hidden]){scale:none;left:var(--mobile-left);top:calc(var(--mobile-top) + 64px);bottom:auto;width:min(200px,32vw);padding:4px 7px;max-height:34dvh;overflow:auto}
+.mobile-landscape #chatHeading{gap:3px;margin:0}.mobile-landscape #chatHeading strong{font-size:9px;letter-spacing:0}.mobile-landscape #chatHeading button{font-size:10px;padding:4px}.mobile-landscape #chatHeading small{font-size:9px}
+.mobile-landscape #chatDock #log{height:45px}.mobile-landscape #chatBody{padding-top:5px}.mobile-landscape #chatForm input{font-size:12px}
+.mobile-landscape #bar{scale:none!important;zoom:1!important;bottom:var(--mobile-bottom);left:50%;transform:translateX(-50%);gap:2px;padding:4px;z-index:4;max-width:calc(100vw - 2*var(--joy-size) - 32px)}
+.mobile-landscape #bar>button{padding:2px;min-width:0;flex:1 1 auto;margin:0!important}
+.mobile-landscape #bar>button canvas{width:var(--slot-size);height:auto}
+.mobile-landscape #bar>button i{font-size:8px;padding:1px 2px}.mobile-landscape #bar>button u{font-size:9px;padding:0 1px}.mobile-landscape #bar>button span{font-size:14px}
+.mobile-landscape #rituals{left:50%;bottom:calc(var(--mobile-bottom) + var(--slot-size) + 15px);transform:translateX(-50%);scale:none;gap:3px}
+.mobile-landscape #rituals button{height:29px;width:37px;padding:0}.mobile-landscape #rituals b{font-size:16px;margin:0}.mobile-landscape #rituals i{font-size:8px;padding:1px 3px}
+.mobile-landscape #grimoireBar:not([hidden]){left:0;transform:none;bottom:calc(100% + 6px)}
+.mobile-landscape #tomeSlot{padding:5px 7px;min-height:28px;font-size:11px}
+.mobile-landscape #aimBar{left:auto;right:calc(var(--mobile-right) + 121px);bottom:calc(var(--mobile-bottom) + var(--slot-size) + 16px);scale:none;gap:3px}
+.mobile-landscape #aimBar button,.mobile-landscape #powerButton{height:30px;width:32px;min-height:30px}.mobile-landscape #aimBar b{font-size:16px;padding:0}
+.mobile-landscape #powerButton{left:auto;right:var(--mobile-right);bottom:calc(var(--mobile-bottom) + 108px)}
+.mobile-landscape #menus{scale:none;right:var(--mobile-right);bottom:var(--mobile-bottom);gap:3px;z-index:4}
+.mobile-landscape #menus button{padding:3px;min-width:20px;min-height:28px;font-size:9px}.mobile-landscape #menus button canvas{width:22px}
+.mobile-landscape #touchActions:not([hidden]){right:var(--mobile-right);bottom:calc(var(--mobile-bottom) + 39px);gap:5px;flex-direction:row;align-items:center}
+.mobile-landscape #touchActions button{min-height:39px;padding:5px 8px;font-size:12px}
+.mobile-landscape #mobileAttack{border-color:#dfad70;background:linear-gradient(145deg,#8a4b32,#452127)}
+.mobile-landscape #touchMenu:not([hidden]){max-height:46dvh;max-width:250px}
+.mobile-landscape #targetCard:not([hidden]){scale:none;left:50%;transform:translateX(-50%);top:64px;width:min(205px,35vw);padding:5px 8px}
+.mobile-landscape #targetCard strong{font-size:10px}.mobile-landscape #defenseInfo,.mobile-landscape #markInfo,.mobile-landscape #targetStatus{font-size:9px}
+.mobile-landscape #awaken:not([hidden]),.mobile-landscape #chronicle:not([hidden]){scale:none;top:calc(var(--mobile-top) + clamp(58px,20dvh,94px) + 6px);right:var(--mobile-right);width:95px;font-size:11px;padding:5px 4px}
+.mobile-landscape #chronicle:not([hidden]){top:calc(var(--mobile-top) + clamp(58px,20dvh,94px) + 38px)}
+.mobile-landscape #seaHud:not([hidden]){left:var(--mobile-left);top:calc(var(--mobile-top) + 106px);width:min(210px,30vw);font-size:10px;padding:4px 6px;max-height:30dvh;overflow:auto}
+.mobile-landscape #seaHud b{font-size:11px}.mobile-landscape #seaHud button{font-size:10px}
+.mobile-landscape #party{left:var(--mobile-left);width:min(140px,25vw);top:122px;max-height:24dvh}
+.mobile-landscape #castHud:not([hidden]){bottom:calc(var(--mobile-bottom) + var(--slot-size) + 54px);width:180px;padding:5px;font-size:11px}
+.mobile-landscape #chainText{bottom:calc(var(--mobile-bottom) + var(--slot-size) + 60px)}
+.mobile-landscape #popup{max-height:calc(100dvh - 20px);top:50%;z-index:8;padding:10px;overscroll-behavior:contain}
+.mobile-landscape #popup[data-view="world-map"]{max-height:calc(100dvh - 20px)}
+.mobile-landscape #bagWindow{max-height:calc(100dvh - 16px);width:min(250px,40vw)}
+.mobile-landscape:has(#popup:not([hidden])) #mobileJoystick,.mobile-landscape:has(#popup:not([hidden])) #mobileFullscreen{visibility:hidden}
+.mobile-landscape #createScreen{padding:12px var(--mobile-left);scroll-padding-block:12px}
+.mobile-landscape #createScreen h1{font-size:28px;margin:6px 0 10px}
+.mobile-landscape #createScreen .layout{display:grid;grid-template-columns:minmax(150px,1fr) minmax(150px,.85fr) minmax(145px,.9fr);max-width:100%;gap:8px;align-items:start}
+.mobile-landscape #createScreen .stage{grid-column:auto;grid-row:auto;width:auto;min-width:0}
+.mobile-landscape #createScreen #avatar{width:min(100%,155px)}.mobile-landscape #createScreen .side{padding:8px;min-width:0}
+.mobile-landscape #createScreen #jobs{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}.mobile-landscape #createScreen #jobs canvas{width:28px;height:28px}.mobile-landscape #createScreen #jobs button{font-size:9px}
+.mobile-landscape #createScreen #races{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}.mobile-landscape #createScreen #races canvas{width:24px;height:24px}.mobile-landscape #createScreen #races button{font-size:9px}
+.mobile-landscape #createScreen #genders button{padding:4px;font-size:10px}.mobile-landscape #createScreen #genders canvas{width:23px;height:23px}.mobile-landscape #createScreen .stage h2{font-size:22px}
+@media(max-width:680px) and (orientation:landscape){.mobile-landscape{--slot-size:clamp(22px,4vw,28px);--joy-size:clamp(80px,25dvh,110px)}.mobile-landscape #menus button canvas{width:18px}.mobile-landscape #mobileFullscreen:not([hidden]){left:calc(var(--mobile-left) + 155px);font-size:9px}.mobile-landscape #realmMenu button{font-size:9px;padding:3px}.mobile-landscape #rituals button{width:31px}.mobile-landscape #aimBar{right:calc(var(--mobile-right) + 90px)}}
+@media(prefers-reduced-motion:reduce){#mobileKnob{transition:none}}
+#mobileAdvanced{display:none}
+.mobile-landscape #mobileAdvanced:not([hidden]){position:fixed;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;right:var(--mobile-right);top:calc(var(--mobile-top) + clamp(58px,20dvh,94px) + 69px);bottom:auto;max-height:calc(100dvh - var(--mobile-top) - clamp(58px,20dvh,94px) - 160px);overflow-y:auto;width:139px;z-index:3;padding:3px;background:#0c1b27aa;border-radius:8px;align-content:start}
+.mobile-landscape #mobileAdvanced>button:not([hidden]){position:static;transform:none;width:100%;height:31px;min-height:31px;padding:2px;font-size:15px}
+.mobile-landscape #mobileAdvanced #innerButton:not([hidden]){grid-column:1/-1;gap:4px;height:29px}
+.mobile-landscape #mobileAdvanced #innerButton i{width:14px;height:14px}.mobile-landscape #mobileAdvanced #spiritButton canvas{width:28px;height:26px}.mobile-landscape #mobileAdvanced #fateButton b{font-size:16px;line-height:27px}.mobile-landscape #mobileAdvanced #fateButton span{font-size:12px;line-height:27px}
+.mobile-landscape #mobileAdvanced #wingBox:not([hidden]){position:static;grid-column:1/-1;gap:4px;padding:4px;flex-wrap:wrap;justify-content:space-between}
+.mobile-landscape #mobileAdvanced #wingBox progress{width:45px}.mobile-landscape #mobileAdvanced #wingBox button{min-height:27px;padding:3px 6px;font-size:10px}
+.mobile-landscape #strikeButton.capture{left:50%;right:auto;bottom:calc(var(--mobile-bottom) + var(--slot-size) + 87px);max-width:55vw;height:auto;font-size:12px}
+.mobile-landscape #mobileFullscreen:not([hidden]){width:29px;height:29px;min-height:29px;padding:0;font-size:17px}
+.mobile-landscape #chronicle:not([hidden]){bottom:auto}
+.mobile-landscape #bar{left:calc(50% - 18px);max-width:calc(100vw - var(--joy-size) - 174px)}
+.mobile-landscape #bar>button canvas{max-width:100%}
+.mobile-landscape #rituals{left:calc(50% - 18px)}
+.mobile-landscape #aimBar{right:calc(var(--mobile-right) + 146px)}
+.mobile-landscape #toast:not(:empty){bottom:calc(var(--mobile-bottom) + var(--slot-size) + 65px);max-width:55vw;padding:5px 9px;font-size:11px;text-align:center}
+.mobile-landscape #primerBox{width:min(330px,47vw);top:65px;left:50%;right:auto;bottom:auto;transform:translateX(-50%);padding:6px 8px;grid-template-columns:32px 1fr;gap:6px;max-height:31dvh;overflow:auto;font-size:11px}
+.mobile-landscape #primerBox canvas{width:32px;height:32px}.mobile-landscape #primerBox p{font-size:11px;margin:3px 0}.mobile-landscape #primerBox strong{font-size:11px;margin:2px 0}.mobile-landscape #primerBox .palActions button{font-size:11px;padding:4px 6px}
+.mobile-landscape #tameButton:not([hidden]),.mobile-landscape #homeBar:not([hidden]){bottom:calc(var(--mobile-bottom) + var(--slot-size) + 92px);max-width:55vw;font-size:11px}
+.mobile-landscape #natureHud:not([hidden]),.mobile-landscape #legionBar:not([hidden]){left:var(--mobile-left);top:calc(var(--mobile-top) + 105px);width:min(200px,30vw);font-size:10px;padding:5px;max-height:28dvh;overflow:auto}
+.mobile-landscape:has(#popup:not([hidden])) #mobileAdvanced{visibility:hidden}

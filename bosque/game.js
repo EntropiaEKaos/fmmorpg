@@ -422,12 +422,13 @@ function cancelMagic(){
  aim=null
 }
 function syncTouchActions(){
- const busy=!popup.hidden||!!p.down||!!p.out
+ const busy=!popup.hidden||!!p.down||!!p.out||mobileControls.blocked()
  touchActions.toggleAttribute('hidden',busy)
  const magic=!!aim||!castHud.hidden
  touchCancel.hidden=!magic||busy
  if(magic||busy)setTouchMenu(false)
  touchToggle.hidden=magic
+ mobileAttack.hidden=magic||busy||!mobileControls.mobile()
 }
 function setTouchMenu(open){
  touchToggle.setAttribute('aria-expanded',String(open))
@@ -435,12 +436,13 @@ function setTouchMenu(open){
 }
 function initTouchActions(){
  touchToggle.onclick=()=>setTouchMenu(touchMenu.hidden)
+ mobileAttack.onclick=()=>{mobileControls.stop();if(p.target)autoTarget();else cycleTarget();syncTouchActions()}
  touchCancel.onclick=()=>{cancelMagic();syncTouchActions()}
  const actions={target:cycleTarget,attack:autoTarget,cross:useCrossing,mount:toggleMount,quest:()=>panel(4),journal:()=>panel(10)}
  touchMenu.onclick=e=>{
   const action=e.target.closest('button[data-touch]')?.dataset.touch
   if(!action||!p||p.down||p.out)return
-  setTouchMenu(false);actions[action]();syncTouchActions()
+  setTouchMenu(false);mobileControls.stop();actions[action]();syncTouchActions()
  }
 }
 function init(){
@@ -466,7 +468,8 @@ function init(){
 function closePanel(){current=-1;popup.hidden=true;delete popup.dataset.view}
 function inventory(){return p.bag.map((n,i)=>n?(gearIds.includes(i)?gearLabel(i):items[i])+' × '+n:'').filter(Boolean).join(' · ')}
 function panel(i,details=false,npc){
- if(!p)return
+ if(!p||mobileControls.blocked())return
+ mobileControls.stop()
  current=i;popup.hidden=false;popup.dataset.view=i
  aim=null
  if(i===14)return openWalkingTalk(npc)
@@ -575,7 +578,7 @@ function newHero(){
  localStorage.removeItem('valdora');location.reload()
 }
 onkeydown=e=>{
- if(!p)return
+ if(!p||mobileControls.blocked())return
  let k=e.key.toLowerCase()
  if(k==='escape'){const modal=!popup.hidden;cancelMagic();setTouchMenu(false);closePanel();if(!modal&&!bagWindow.hidden&&!bagPrefs.pinned)showBag(false);document.activeElement.blur();return}
  if(k==='f2'){e.preventDefault();if(!e.repeat)showBag();return}
@@ -625,11 +628,14 @@ function roster(){
 roster()
 const wire=stateDelta.client()
 let keyboardWalking=false
+mobileControls.mount({canMove:()=>!!p&&popup.hidden&&!p.down&&!p.out,onGate:()=>{keys={};delete cmd.walk;delete cmd.x;delete cmd.y;delete cmd.auto;if(p)syncTouchActions()}})
 async function sync(){
  // No alpha online, não faça dezenas de pedidos sem sessão. A tela continua interativa.
  if(accountRequired&&!accountName&&!p){createScreen.hidden=false;start.disabled=false;setTimeout(sync,250);return}
  if(p){
- let dx=(keys.d||0)-(keys.a||0),dy=(keys.s||0)-(keys.w||0)
+ // The joystick shares the keyboard's bounded server-owned movement path.
+ const [jx,jy]=mobileControls.vector(),blocked=mobileControls.blocked()
+ let dx=blocked?0:jx||jy?jx:(keys.d||0)-(keys.a||0),dy=blocked?0:jx||jy?jy:(keys.s||0)-(keys.w||0)
  if(dx||dy){cmd.walk=[dx,dy];delete cmd.x;delete cmd.y;delete cmd.auto;keyboardWalking=true}
  else if(keyboardWalking){if(cmd.x==null&&cmd.y==null)cmd.walk=[0,0];keyboardWalking=false}
  }
@@ -658,7 +664,7 @@ async function sync(){
  if(!old){
  token=localStorage.valdora=data.token
  if(!archive.some(h=>h.token===token)){archive.push({token,name:p.name});if(!accountName)localStorage.heroes=JSON.stringify(archive)}
- init();initBag();initSupport();initCommunity();initTouchActions();awaken.hidden=false;applyHud()
+ init();initBag();initSupport();initCommunity();if(mobileControls.mobile()&&!chatBody.hidden)chatFold.click();initTouchActions();awaken.hidden=false;applyHud();mobileControls.refresh()
  }else{
  if(current===9&&(request.action||old.room!==p.room||old.pack.length!==p.pack.length||journeyTab>0&&journeyTab<5&&lastSecond!==Math.floor(state.now/1000))){
  let top=popup.scrollTop;journey(journeyTab);popup.scrollTop=top
@@ -678,7 +684,7 @@ async function sync(){
  
  if(!p.room&&!old.room&&p.x>175&&old.x<=175)tell('Atenção! PvP livre após a linha vermelha')
  if(rules.zone(p)&&!rules.zone(old))tell('⚔ PvP livre ativado')
- if(old.room!==p.room)keys={}
+ if(old.room!==p.room){keys={};mobileControls.stop()}
  renderWalkingTalk()
  if(p.gathers>old.gathers)tell('Coleta concluída · +4 XP')
  if(p.kills>old.kills)tell('+'+(p.gold-old.gold)+' ouro · +Essência')
@@ -695,7 +701,7 @@ async function sync(){
  if(current===0&&(p.crafts!==old.crafts||p.gathers!==old.gathers||p.kills!==old.kills)){let top=popup.scrollTop;panel(0);popup.scrollTop=top}
  }
  if(data.note)tell(data.note)
- syncCastHud(data.casting,data.now);syncTouchActions()
+ syncCastHud(data.casting,data.now);syncTouchActions();mobileControls.refresh()
  syncSupport();syncGrimoire(request.action);syncCaravan(request.action);syncBag();updateTip()
  storyTracker();landArrival(request)
  let s=rules.stats(p)
@@ -713,7 +719,7 @@ async function sync(){
  buttons[i].lastChild.textContent=t>data.now?Math.ceil((t-data.now)/1000):''
  if(i>=4)buttons[i].querySelector('u').textContent=p.bag[i===4?6:runes[i-5]]
  })
- }catch(err){if(request.walk)keyboardWalking=true;console.error(err);online.textContent='Reconectando…';if(!p){creatingHero=false;start.disabled=false;quickEnter.disabled=false;errorText.textContent='Não foi possível entrar agora. Confira sua conexão e tente novamente.'}}
+ }catch(err){mobileControls.stop();if(request.walk)keyboardWalking=true;console.error(err);online.textContent='Reconectando…';if(!p){creatingHero=false;start.disabled=false;quickEnter.disabled=false;errorText.textContent='Não foi possível entrar agora. Confira sua conexão e tente novamente.'}}
  setTimeout(sync,55)
 }
 function mini(a,x,y,z){
@@ -771,7 +777,8 @@ world.addEventListener('wheel',e=>{
  if(setCameraZoom(zoom))tell('Câmera · '+zoom+'%')
 },{passive:false})
 world.onpointerdown=e=>{
- if(!p)return
+ if(!p||mobileControls.blocked())return
+ mobileControls.stop()
  document.activeElement.blur();setTouchMenu(false);closePanel()
  const [u,v]=worldPointer(e)
  let [x,y]=inverse(u,v)

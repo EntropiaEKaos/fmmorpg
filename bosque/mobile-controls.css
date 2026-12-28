@@ -100,3 +100,5 @@
 .mobile-landscape #tameButton:not([hidden]),.mobile-landscape #homeBar:not([hidden]){bottom:calc(var(--mobile-bottom) + var(--slot-size) + 92px);max-width:55vw;font-size:11px}
 .mobile-landscape #natureHud:not([hidden]),.mobile-landscape #legionBar:not([hidden]){left:var(--mobile-left);top:calc(var(--mobile-top) + 105px);width:min(200px,30vw);font-size:10px;padding:5px;max-height:28dvh;overflow:auto}
 .mobile-landscape:has(#popup:not([hidden])) #mobileAdvanced{visibility:hidden}
+.mobile-landscape:has(#createScreen:not([hidden])) header,.mobile-landscape:has(#createScreen:not([hidden])) #mobileFullscreen{display:none!important}
+.mobile-landscape #createScreen .stage{margin:0;align-self:start;max-width:none}

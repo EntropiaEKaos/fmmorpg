@@ -4,6 +4,7 @@
 
 | Guia | Assunto | Nível |
 | --- | --- | --- |
+| [Mapa-múndi de Éldor](MAPA-MUNDI.md) | Carta unificada, zoom, busca, marcas e estradas | 1 |
 | [Códice de Éldor](CODICE.md) | Tudo o que mudou, do mais novo ao mais antigo | |
 | [Arquipélago Perdido](ARQUIPELAGO-PERDIDO.md) | Três ilhas, naufrágios e mergulho | 15–21 |
 | [Fortaleza dos Condenados](FORTALEZA_DOS_CONDENADOS.md) | Dupla ou trio, caminhos e armadilhas | 12 |

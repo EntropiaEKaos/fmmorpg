@@ -211,3 +211,17 @@ button:disabled{opacity:.48;cursor:default}#hero{display:inline-block;max-width:
 #createScreen #jobs button.race-locked:hover,#createScreen #jobs button.race-locked:focus{opacity:.8;cursor:help}
 #classGuide .class-restricted,#classTooltip .class-restricted{color:#ffd59a!important;border-left:3px solid #dba765;padding-left:7px}
 .race-classes{color:#f0d49a!important;padding-top:7px;border-top:1px solid #536d6877}
+/* Mapa-múndi. Independent viewport keeps gestures away from gameplay. */
+#popup[data-view="world-map"]{width:min(1360px,97vw);max-height:93dvh;overflow:auto;text-align:left;padding:16px}
+#popup[data-view="world-map"] button{float:none;min-height:34px;white-space:normal}
+.wm-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.wm-head b{font-size:23px}.wm-head small{display:block;float:none;color:#90b5b3;font-size:10px;letter-spacing:1.8px}
+.wm-tools{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:8px 0}
+.wm-tools button{padding:6px 9px}.wm-zoom{color:#ffe4a4;font-weight:700;min-width:48px}
+.wm-layout{display:grid;grid-template-columns:minmax(0,2.5fr) minmax(245px,.85fr);gap:14px;align-items:start}
+.wm-left,.wm-side{min-width:0}.wm-viewport{height:min(65dvh,770px);overflow:auto;overscroll-behavior:contain;border:1px solid #a68c58;border-radius:8px;background:#0b2330;scrollbar-color:#8b7754 #10252a}
+#popup .wm-viewport canvas{display:block;width:100%;height:auto;max-width:none;margin-inline:auto;cursor:grab;touch-action:none;image-rendering:auto}#popup .wm-viewport canvas:active{cursor:grabbing}
+.wm-card,.wm-legend{padding:12px;margin:8px 0;border:1px solid #76958b55;background:linear-gradient(130deg,#1d353a,#0b1a25);border-radius:8px}
+.wm-card small,.wm-realms small{float:none;display:block;color:#b7d3cf}.wm-card h3{color:#ffdc90;font-size:20px;margin:4px 0}.wm-card button{width:100%;margin-top:6px}.wm-results{display:grid;gap:3px;max-height:130px;overflow:auto}
+.wm-realms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}.wm-realms button{text-align:left;padding:8px}.wm-realms b{display:block;font-size:13px}.wm-realms small{font-size:11px}
+@media(max-width:730px){#popup[data-view="world-map"]{padding:8px;max-height:92dvh}.wm-layout{grid-template-columns:1fr}.wm-viewport{height:52dvh}.wm-head b{font-size:20px}.wm-tools button{font-size:11px;padding:5px 7px}.wm-side input{margin:0}}

@@ -474,6 +474,7 @@ function panel(i,details=false,npc){
  if(i===36)return rareHuntPanel()
  if(i===24)return villagePanel()
  if(i===25)return seaPanel()
+ if(i===2&&!details&&!state.war)return worldMap()
  if(i===2&&seaRoom())return seaMap()
  if(i===17)return vigiliaPanel()
  if(i===18)return companhiasPanel()

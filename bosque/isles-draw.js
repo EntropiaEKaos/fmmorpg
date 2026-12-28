@@ -563,8 +563,8 @@ function seaPanel(){
  else seaQuestBlock()
 }
 function seaMap(remote=!inIsles(),S=seaRealm()){
- const D=realmDraw[S.key],land=!!D,M=D?.map;popup.replaceChildren();const close=node(popup,'button','✕');close.onclick=closePanel;close.setAttribute('aria-label','Fechar mapa')
- node(popup,'b',S.name);node(popup,'p',S.islands.length+(land?' regiões':' ilhas')+' · nível '+S.level+' · só se chega '+(S.mouths?'pelas bocas de caverna':S.passage?'pela passagem em '+S.passage.outside:'de navio, em '+S.ships.map(s=>s.port).join(' ou ')))
+ const D=realmDraw[S.key],land=!!D,M=D?.map;popup.dataset.view=2;popup.replaceChildren();const close=node(popup,'button','✕');close.onclick=closePanel;close.setAttribute('aria-label','Fechar mapa')
+ node(popup,'b',S.name);const back=node(popup,'button','← Mapa-múndi');back.onclick=worldMap;node(popup,'p',S.islands.length+(land?' regiões':' ilhas')+' · nível '+S.level+' · só se chega '+(S.mouths?'pelas bocas de caverna':S.passage?'pela passagem em '+S.passage.outside:'de navio, em '+S.ships.map(s=>s.port).join(' ou ')))
  const a=node(popup,'canvas');const tall=M?.height||(S.salvage?590:460);a.width=640;a.height=tall;a.className='seaChart';if(S.salvage){a.style.maxWidth='640px';a.style.marginInline='auto'}a.setAttribute('aria-label','Mapa de '+S.name)
  const g=a.getContext('2d'),k=M?.k||(S.salvage?.length ? .164 : .186),cy=M?.cy||219,X=x=>330+x*k,Y=y=>cy+y*k
  g.fillStyle=M?.paper||'#e8d4a4';g.fillRect(0,0,640,tall);for(let i=0;i<900;i++){g.fillStyle=i%2?'#c8a87422':'#fff0c833';g.fillRect(i*197%640,i*131%tall,i%9+2,2)}

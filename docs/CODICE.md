@@ -4,6 +4,10 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
+## 28/12/2026 · Atlas de Éldor — mapa-múndi (playtest)
+
+Mapa unificado acessível pela tecla M/minimapa, cartas estilizadas, seleção/zoom/arraste/busca/marca por herói, seis encartes de reinos, 194 áreas e 130 segmentos de estrada (39 comerciais), conectando 24 pontos de vilas e entradas de capitais. Todas as coordenadas, IDs e regras de acesso permanecem. [Guia do mapa-múndi](MAPA-MUNDI.md).
+
 ## 27/12/2026 · As Fronteiras de Éldor (playtest)
 
 Três evoluções que ampliam exploração, cooperação e economia sem introduzir novas classes ou povos. Continuam 15 classes, 30 subclasses, 7 povos e 154 combinações jogáveis.

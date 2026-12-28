@@ -396,24 +396,15 @@ function regionShape(z){
  }
  path.closePath();provincePaths.set(z.i,path);return path
 }
-const trailLinks=[]
-for(const z of rules.provinces){
- for(const [dx,dy] of [[1000,0],[0,900]]){
-  const other=rules.province(z.x+dx,z.y+dy)
-  if(!other)continue
-  // Connect every province by a winding spine with a few alternate passes.
-  if(dy&&z.i%3===0&&z.x!==-1560&&z.x!==-6560)continue
-  const path=new Path2D(),s=z.i%2?1:-1
-  path.moveTo(z.x,z.y)
-  path.bezierCurveTo(z.x+dx*.32+dy*.23*s,z.y+dy*.32-dx*.24*s,other.x-dx*.31+dy*.19*s,other.y-dy*.31-dx*.17*s,other.x,other.y)
-  trailLinks.push({z,path})
- }
-}
+const trailLinks=rules.cartography.roads.map(road=>{
+ const path=new Path2D();road.points.forEach(([x,y],i)=>i?path.lineTo(x,y):path.moveTo(x,y))
+ return {z:rules.provinces[road.a],other:rules.provinces[road.b],path,commercial:road.commercial}
+})
 function atlasRoads(z){
  for(const link of trailLinks){
   if(link.z!==z)continue
   c.save()
-  for(const [width,color] of [[39,'#0b1e2a60'],[33,'#dfba7d59'],[20,'#eadaab39'],[3,'#6c533740']]){
+  for(const [width,color] of (link.commercial?[[48,'#0b1e2a70'],[40,'#c9a07185'],[27,'#eacb9060'],[3,'#72523955']]:[[29,'#0b1e2a60'],[22,'#ba9a6d60'],[12,'#eadaab39']])){
    c.lineWidth=width;c.strokeStyle=color;c.stroke(link.path)
   }
   c.restore()
@@ -570,7 +561,7 @@ function drawWorldBook(block,travelButton,initial){
    for(let j=-650;j<=650;j+=14)g.lineTo(z.x+238+Math.sin(j/85+z.i)*68+Math.sin(j/40)*21,z.y+j)
    g.setLineDash([]);g.strokeStyle=z.biome===7?'#ff7b44bb':'#72d5e6aa';g.lineWidth=38;g.stroke();g.restore()
   }
-  for(const link of trailLinks)if(regions.includes(link.z)){g.strokeStyle='#ffe6af99';g.lineWidth=8;g.stroke(link.path)}
+  for(const link of trailLinks)if(regions.includes(link.z)||regions.includes(link.other)){g.strokeStyle=link.commercial?'#ffe0a8cc':'#e5ddba77';g.lineWidth=link.commercial?16:8;g.stroke(link.path)}
   mountainChart(g,regions);g.restore()
   g.textAlign='center'
   for(const z of regions){

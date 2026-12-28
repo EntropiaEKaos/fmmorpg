@@ -223,6 +223,7 @@ function cityMini(ctx,w,h,x,y,z){
  }
 }
 function capitalMap(){
+ const back=node(popup,'button','← Mapa-múndi');back.onclick=worldMap
  const cap=rules.capital(p.room),stamps=p.citySeals?.[p.room]||[]
  node(popup,'p',cap.name+' · '+stamps.length+'/6 selos. Visite os seis representantes e carimbe o passaporte para ganhar 80 moedas e 100 XP.')
  const chart=node(popup,'canvas')

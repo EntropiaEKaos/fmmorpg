@@ -16,6 +16,7 @@ function adventure(j=adventureTab){
  return el
  }
  ;['Grupo','Raids','Mistérios','Mira','Ajuda','Forja'].forEach((v,i)=>btn(popup,v,()=>adventure(i)).classList.toggle('on',i===j))
+ btn(popup,'✧ Crônicas dos Imortais',()=>panel(37))
  node(popup,'hr')
  function card(title,desc){
  const el=node(popup,'div',null,'codexCard')

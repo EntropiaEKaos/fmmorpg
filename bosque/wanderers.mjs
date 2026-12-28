@@ -2,7 +2,7 @@
 const cedro='Vila do Cedro', porto='Porto da Lua', bosque='Bosque de Éldor'
 const walkers=[
  {id:'bento',name:'Bento, guarda',room:3,look:[0,4,1,2],speed:18,path:[[-151,64],[-151,12],[-66,12],[-66,52],[-151,52]],say:'O portão oeste dá no Bosque. Se ouvir o sino, deixe a estrada livre para a caravana.'},
- {id:'nara',name:'Nara, mensageira',room:3,look:[2,1,2,3],speed:23,path:[[42,52],[90,52],[148,66],[141,86],[44,78]],say:'A Lia anota os contratos da vila. Já o Cael nunca fica tempo demais no mesmo lugar.'},
+ {id:'nara',name:'Nara, mensageira',room:3,look:[2,1,2,3],speed:23,path:[[42,52],[90,52],[148,66],[141,86],[44,78]],say:'A Lia anota os contratos da vila. Cael nunca fica tempo demais no mesmo lugar. Os rumores das tavernas indicam os Imortais.'},
  {id:'ina',name:'Ina, pescadora',room:4,look:[5,2,0,4],speed:17,path:[[150,-79],[174,-79],[174,-7],[143,-7],[143,-65]],say:'A balsa para a Tundra parte ao sul. Lá fora as trilhas engolem passos depressa.'},
  {id:'rui',name:'Rui, carregador',room:4,look:[0,3,2,1],speed:20,path:[[-156,64],[-55,64],[-61,82],[-153,90]],say:'Planta, pesca ou forja? Procure a Casa de Leilões quando a bolsa pesar.'}
 ]

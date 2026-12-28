@@ -473,6 +473,7 @@ function panel(i,details=false,npc){
  current=i;popup.hidden=false;popup.dataset.view=i
  aim=null
  if(i===14)return openWalkingTalk(npc)
+ if(i===37)return openImmortals(npc)
  if(i===16)return caravanPanel()
  if(i===36)return rareHuntPanel()
  if(i===24)return villagePanel()
@@ -685,7 +686,7 @@ async function sync(){
  if(!p.room&&!old.room&&p.x>175&&old.x<=175)tell('Atenção! PvP livre após a linha vermelha')
  if(rules.zone(p)&&!rules.zone(old))tell('⚔ PvP livre ativado')
  if(old.room!==p.room){keys={};mobileControls.stop()}
- renderWalkingTalk()
+ renderWalkingTalk();renderImmortals()
  if(p.gathers>old.gathers)tell('Coleta concluída · +4 XP')
  if(p.kills>old.kills)tell('+'+(p.gold-old.gold)+' ouro · +Essência')
  if(p.honor>old.honor)tell('Vitória PvP · +1 honra')
@@ -753,7 +754,7 @@ function mini(a,x,y,z){
  ctx.fillText(r.kind==='boat'?'⚓':r.kind==='cave'?'▼':'♜',w/2+(r.x-x)/z-6,h/2+(r.y-y)/z+4)
  }
  drawSurveyMap(ctx,w,h,x,y,z,a===map)
- markWalker(ctx,w,h,x,y,z,a===map)
+ markWalker(ctx,w,h,x,y,z,a===map);immortalMap(ctx,w,h,x,y,z,a===map)
  lighthouseMap(ctx,w,h,x,y,z,a===map)
  eldorStoryMap(ctx,w,h,x,y,z,a===map)
  caravanMap(ctx,w,h,x,y,z);rareHuntMap(ctx,w,h,x,y,z);realmMini(ctx,w,h,x,y,z);tieMini(ctx,w,h,x,y,z);fateMini(ctx,w,h,x,y,z);hourMini(ctx,w,h,x,y,z)
@@ -867,7 +868,7 @@ function draw(frameMs){
   if(gate){const [x,y]=project(...gate);marker(x,y,now,'#83ffc6');title(x,y-30,'⚑ Circuito','#83ffc6')}
  }
  if(p.ninjaSeal?.until>now){const [u,v]=project(p.ninjaSeal.x,p.ninjaSeal.y);marker(u,v,now,'#f7d365');glow(u,v,22,'#e8bd5477');title(u,v-14,'◇ Retorno '+Math.ceil((p.ninjaSeal.until-now)/1000)+' s','#f7d365')}
- areaEffects(now);drawCrypt(now);drawFarolFocus(now);drawAdventure(now);drawSurveyBeacons(now);drawEldorStory(now)
+ areaEffects(now);drawCrypt(now);drawFarolFocus(now);drawAdventure(now);drawSurveyBeacons(now);drawEldorStory(now);drawImmortalTrial(now)
  if(pointerMark&&now-pointerMark.time<750)marker(...project(pointerMark.x,pointerMark.y),now,gold)
  let list=[]
  for(let a of [...(state.siege?[]:seaRoom()?seaObjects(now,npcTime):rules.isCapital(p.room)?capitalObjects(npcTime):p.room>=15?pillars:p.room>=6?wildObjects():p.room>=3?townObjects():p.room?pillars:scenery),...atlasObjects(),...mountainObjects(now),...villageObjects(npcTime),...crossingObjects(),...seaPorts(now),...supplyPosts(),...walkingNPCs(frameTime),...caravanObjects(frameTime),...eldorStoryObjects(now),...rareHuntObjects(),...palObjects(now),...primerObjects(now),...nestObjects(now),...festObjects(),...legionObjects(now),...workObjects(now),...oddObjects(now),...tieObjects(now),...feudObjects(now),...fateObjects(now),...bellaObjects(now),...state.nodes,...state.mobs,...state.players,...(state.story.guide?[{...state.story.guide,paint:drawStoryGuide,service:true}]:[])]){
@@ -904,6 +905,7 @@ function draw(frameMs){
  if(a.ward||a.design){sentinel(a,x,y);title(x,y-50,a.label||"Guardião",gold);continue}
  if(a.cryptBoss){drawCryptBoss(a,x,y,now);continue}
  if(a.farolGuardian){westSpirit(a,x,y,now);title(x,y-58,a.label,a.barrier?'#83ebff':gold);if(a.barrier)title(x,y-77,'◇ Barreira','#83ebff');continue}
+ if(a.immortalBoss){paintImmortalBoss(a,x,y,now);continue}
  if(a.eldorStoryBoss){paintEldorStoryBoss(a,x,y,now);continue}
  if(a.livingWorld){paintCedroInvader(a,x,y,now);continue}
  if(a.rareHunt){paintRareHunt(a,x,y,now);continue}
@@ -917,7 +919,7 @@ function draw(frameMs){
  if(a.lift&&tieHero(a.lift))continue
  if(a.rowing?.fly){y-=flightLift(a,x,y,now);if(p.room===rules.sky.room)skyWhale(x,y+17,now,1,a.rowing.u<a.rowing.x)}
  const aloft=flightWings(a,x,y,now);y-=aloft
- companions(a,x,y,now);drawOmen(a,x,y,now)
+ companions(a,x,y,now);drawOmen(a,x,y,now);if(a.immortalAura)paintForgeMark(x,y,now)
  const visual=ridePoses.get(a.id),walking=visual?.moving??false
  const pose=mountedHeight(a)&&visual?.gait!=null?visual:undefined
  if(mountedHeight(a)&&mountSheet.naturalWidth){

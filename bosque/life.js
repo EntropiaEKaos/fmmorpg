@@ -114,6 +114,7 @@ function city(i){
  }
  html+='<hr>'
  html+='<button onclick="city(8)">Alforje · '+Object.keys(p.supplies||{}).length+'</button>'
+ if(town)html+=row('Rumores das tavernas','Onde foram vistos os Imortais?','<button type=button onclick="panel(37)">Ouvir rumores</button>')
  if(i===8){popup.innerHTML=html+supplyList(town);return}
  if(rules.isCapital(p.room)&&i>0&&i<7){
   const cap=rules.capital(p.room),[x,y]=cap.sites[i-1]

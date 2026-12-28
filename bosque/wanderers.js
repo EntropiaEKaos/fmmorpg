@@ -2,10 +2,12 @@ const npcClock=walkMotion.clock()
 let walkingTalk='cael',walkingUi=''
 const walkerMotion=walkMotion.create({strideLength:18,fullSpeed:.023})
 document.addEventListener('visibilitychange',()=>walkerMotion.reset())
-function walkingSnapshot(now){walkerMotion.ingest(state.walkers?.npcs||[],now,state.now)}
+function walkingSnapshot(now){walkerMotion.ingest([...(state.walkers?.npcs||[]),...(state.immortals?.npcs||[])],now,state.now)}
 function walkingNPCs(frameTime=performance.now()){
- return (state.walkers?.npcs||[]).map(a=>{
-  const pose=walkerMotion.get(a.id,frameTime),[job,color,skin,hair]=a.look
+ return ([...(state.walkers?.npcs||[]),...(state.immortals?.npcs||[])]).map(a=>{
+  const pose=walkerMotion.get(a.id,frameTime)
+  if(a.immortal)return immortalObject(a,pose)
+  const [job,color,skin,hair]=a.look
   return {...a,x:pose?.x??a.x,y:pose?.y??a.y,service:true,
    paint(x,y){
     oval(x,y,13,4,'#101b2999')
@@ -21,7 +23,7 @@ function pickWalker(u,v){
  if(!selected||selected.d>20)return false
  const {a}=selected
  if(!a.near)Object.assign(cmd,{x:a.x,y:a.y,auto:null})
- panel(14,false,a.id);return true
+ if(a.immortal)panel(37,false,a.immortal);else panel(14,false,a.id);return true
 }
 function openWalkingTalk(id='cael'){
  walkingTalk=id

@@ -43,6 +43,7 @@ function storyPanel(tab=storyTab){
   b.setAttribute('aria-pressed',String(tab===i));b.onclick=()=>storyPanel(i)
  }
  const rootExpedition=node(popup,'button','Cripta das Raízes','story-action');rootExpedition.onclick=()=>panel(20)
+ const chronicle=node(popup,'button','✧ Crônicas dos Imortais','story-action');chronicle.onclick=()=>panel(37)
  const roam=node(popup,'button','Cael, andarilho','story-action');roam.onclick=()=>panel(14)
  if(tab===3){eldorStoryPanel(state.eldorStory);return}
  if(tab===2){lighthousePanel(state.lighthouse);return}

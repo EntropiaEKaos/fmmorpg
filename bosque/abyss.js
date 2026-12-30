@@ -36,6 +36,8 @@ const R={index:6,key:'abyss',tag:'abyss',name:'Nhal’Veth',mark:'◉',room:ROOM
  haven:{i:'abyss',name:'Santuário da Maré Muda',x:0,y:0,radius:180},
  keeper:'',giver:'',merchant:'',save:{tale:'abyssTale',digs:'abyssDigs',buy:'abyssBuy',title:'abyssTitle'},title:'Intérprete das Marés',
  refuse:'A pressão da fenda é forte demais.',leave:'Retorne pela Fenda de Sal no Santuário da Maré Muda.',row:{lost:'Nhal’Veth é percorrido a pé pelas correntes de pedra.'},
+ // Uns poucos círculos de fala protegidos pela ressonância das conchas: não há patrulhas sobre os interlocutores.
+ salvageCoast:(x,y)=>folk.some(n=>n.day.concat(n.night).some(([u,v])=>Math.hypot(x-u,y-v)<105)),
  shore,edge,on,near,at:(x,y)=>floor(x,y)?near(x,y):null,open:floor,solid:floor,deckOpen:()=>false,
  dialect:{name:'Nhar-Ssil',inscription:'⟐7 · ∿2 · ⌁9',choices:['O viajante escuta a memória','A maré guarda o viajante','A memória escuta a maré'],speaker:'abyss-keeper',glyphs:folk.map(n=>n.clue[0]),battle:['∿2 · ⊙4','◇6 · ⌁9','⟐7 · ⊙4']}}
 rules.abyss=R;rules.realms.push(R)

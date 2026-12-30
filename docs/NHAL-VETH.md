@@ -19,7 +19,7 @@ Caminhe por quatro corredores de pedra sob a água. As regiões têm corais, luz
 
 ## Língua, investigação e recompensa
 
-Ouça os cinco habitantes. Cada um demonstra uma palavra por um gesto ou pelo contexto, e o léxico individual vai registrando os glifos. Os diálogos exibem leitura parcial com `???` para vocabulário desconhecido. Não há tradução universal inicial. A inscrição na Voz das Pérolas obedece à ordem agente, verbo, objeto; escolha sua interpretação depois de ouvir todos. A resposta incorreta não remove os signos e impõe 5 segundos de espera. A resposta correta concede uma única recompensa de 350 ouro, 900 XP e o título Intérprete das Marés. O servidor valida a proximidade, aprendizado, tentativa e prêmio; desconectar não apaga o léxico. Não existe nova raça ou classe jogável.
+Ouça os cinco habitantes. Cada um demonstra uma palavra por um gesto ou pelo contexto, e o léxico individual vai registrando os glifos. Pequenos círculos de ressonância mantêm as patrulhas afastadas dos interlocutores; o restante das regiões hostis permanece perigoso. Os diálogos exibem leitura parcial com `???` para vocabulário desconhecido. Não há tradução universal inicial. A inscrição na Voz das Pérolas obedece à ordem agente, verbo, objeto; escolha sua interpretação depois de ouvir todos. A resposta incorreta não remove os signos e impõe 5 segundos de espera. A resposta correta concede uma única recompensa de 350 ouro, 900 XP e o título Intérprete das Marés. O servidor valida a proximidade, aprendizado, tentativa e prêmio; desconectar não apaga o léxico. Não existe nova raça ou classe jogável.
 
 ## Validação
 

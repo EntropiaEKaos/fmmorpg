@@ -7,6 +7,7 @@
 | [Mapa-múndi de Éldor](MAPA-MUNDI.md) | Carta unificada, zoom, busca, marcas e estradas | 1 |
 | [Controles mobile](CONTROLES-MOBILE.md) | Paisagem, joystick e interface touch | 1 |
 | [Códice de Éldor](CODICE.md) | Tudo o que mudou, do mais novo ao mais antigo | |
+| [Nhal’Veth — reino submarino](NHAL-VETH.md) | Língua Nhar-Ssil, quatro regiões, cinco habitantes e mistério | 25 |
 | [Arquipélago Perdido](ARQUIPELAGO-PERDIDO.md) | Três ilhas, naufrágios e mergulho | 15–21 |
 | [Fortaleza dos Condenados](FORTALEZA_DOS_CONDENADOS.md) | Dupla ou trio, caminhos e armadilhas | 12 |
 | [Ordens de Ofício](ORDENS_DE_OFICIO.md) | Encomendas profissionais, reputação e peças raras | 5 |

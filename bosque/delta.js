@@ -3,7 +3,7 @@
 globalThis.stateDelta=(()=>{
  const lists=['players','mobs','nodes']
  // Valem só para a resposta em que aparecem. Nunca entram na base.
- const transient=['note','community','ecos']
+ const transient=['note','community','ecos','libraryRead']
  const plain=v=>v!==null&&typeof v==='object'&&!Array.isArray(v)
 
  // Um objeto em pedaços: o texto de cada campo. Comparar pedaços dispensa ler o JSON de volta.

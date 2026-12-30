@@ -1,0 +1,11 @@
+# Biblioteca Viva de Éldor
+Uma camada de exploração narrativa, sem novas classes, raças, regras de PvP ou alterações ao mapa. Os volumes físicos são comuns a todos; um herói não retira o livro do mundo.
+- **24 volumes, 26 pontos interativos**: 12 nas seis capitais, seis nos territórios de superfície, um em Atlan, um nas Profundezas, um no Submundo e três em Nhal’Veth; dois dos pontos são relicários. Crônicas, diários, tratados, grimórios e manuscritos.
+- Aproxime-se do púlpito (62 unidades), pressione **P** ou toque/clique. Abra o diário com **L → Biblioteca Viva** para reler o que já encontrou. Não há marcador no mapa. O diário mostra apenas títulos e locais lidos pelo próprio herói.
+- Os livros são paginados, com moldura de papel; tanto computador quanto celular em paisagem. Não consomem itens, ouro nem ocupam a bolsa. Não há requisito de classe ou raça; o acesso às regiões segue as regras de viagem atuais.
+- Os registros de Nhar-Ssil mostram a leitura parcial dos glifos. Visite os cinco habitantes para aprender os signos. Volte ao volume para ver a tradução atualizada.
+- **Estante dos Três Selos**: siga registros de Aurévia, Karn-Dhur, Arborália e Biblioteca Perdida. **Relicário das Três Vozes**: reúna os registros de Ondália, Atlan e Nhal’Veth. Compartilhe pistas com outras pessoas, mas cada herói tem de descobrir seus próprios volumes para receber o prêmio. Respostas variam conforme a semente do mundo; não estão no cliente nem no mapa.
+- Primeiro relicário: 400 ouro e 1.000 XP base. Segundo: 500 ouro e 1.400 XP base. Ambos uma vez por personagem; título **Guardião das Páginas** ao resolver os dois. Erro impõe cinco segundos entre tentativas, sem consumir materiais.
+- O servidor valida sala, distância, estado ativo, livros lidos, tradução, limite de resposta e repetição. As descobertas são persistidas no registro do herói. Texto de volumes não descobertos não é retornado pelo servidor; o leitor recebe conteúdo apenas ao abrir ou reler um volume lido.
+- Contos e pistas interligam lore já existente: Kael, Aelwyn, Durgan, Ilyon, Vaelkor, Nhaari, as seis capitais e os reinos.
+- Testes direcionados: library.test.mjs (posições, leitura, idioma, puzzles, repetição, isolamento), library-http.test.mjs (servidor real, SQLite, persistência, delta e acesso).

@@ -81,3 +81,5 @@ Estes arquivos saem do próprio código do jogo. Não edite à mão: mude os dad
 | `node primer-codice.mjs` | PRIMEIRA-HORA.md |
 | `node realmlife-codice.mjs` | MUNDO-VIVO.md |
 | `node masters-codice.mjs` | OFICIOS-E-MISTERIOS.md |
+
+- [Biblioteca Viva de Éldor](BIBLIOTECA-VIVA.md) — livros físicos, diário, manuscritos e relicários.

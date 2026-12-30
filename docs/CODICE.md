@@ -8,6 +8,10 @@ Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra qu
 
 Reino submarino a partir do nível 25, acessível por uma fenda nas Ruínas de Atlan. Quatro regiões interligadas, cinco habitantes anfíbios, seis criaturas hostis e um colosso, com corais e luz subaquática. Nhar-Ssil é uma língua original de glifos recorrentes: ouça os habitantes para descobrir cinco palavras, acompanhe a leitura parcial e decifre a inscrição de Nhaari. Recompensa única de 350 ouro, 900 XP e título Intérprete das Marés. Sete reinos, 198 áreas ao todo. Sem novas classes/povos e sem alteração da progressão existente. [Guia de Nhal’Veth](NHAL-VETH.md).
 
+## Biblioteca Viva de Éldor
+
+24 livros físicos em seis capitais, vilas, ruínas, bibliotecas e reinos; dois relicários secretos. Aproxime-se e pressione P ou toque; L → Biblioteca Viva lista volumes descobertos e permite reler. Manuscritos em Nhar-Ssil usam o léxico aprendido com os habitantes. Mistérios juntam pistas de regiões distintas, com recompensa única e título Guardião das Páginas. [Guia da Biblioteca Viva](BIBLIOTECA-VIVA.md).
+
 ## 28/12/2026 · Cliente mobile em paisagem (playtest)
 
 Tela de rotação obrigatória no celular, tentativa de orientação horizontal por tela cheia quando suportada, joystick de oito direções usando o caminho de movimento validado pelo servidor; parada ao soltar/girar, barra adaptada à altura, botão Atacar, chat recolhível e poderes agrupados. Desktop, mapa-múndi e inventário preservados. [Guia de controles mobile](CONTROLES-MOBILE.md).

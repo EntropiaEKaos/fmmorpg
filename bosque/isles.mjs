@@ -6,11 +6,11 @@ import {drop} from './frontier.mjs'
 const pick=(list,i)=>Number.isInteger(i)?list[i]:undefined
 const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
 const SLOT=480000,OPEN=240000
-const ops=['passage','sail','sailSkip','row','isleTalk','isleQuest','isleDig','isleTrade','isleLight','expStart','expLeave','allyPick','isleWreck','isleDive','isleSalvage','isleSurface']
+const ops=['passage','sail','sailSkip','row','isleTalk','isleQuest','isleDig','isleTrade','isleLight','expStart','expLeave','allyPick','isleWreck','isleDive','isleSalvage','isleSurface','isleDecode']
 export const isIsle=op=>ops.includes(op)
 export function eventAt(t,R=rules.isles){
  const slot=Math.floor(t/SLOT),into=t-slot*SLOT,n=R.events.length
- if(into>=OPEN)return null
+ if(!n||into>=OPEN)return null
  const cfg=R.events[slot%n]
  return {slot,kind:cfg.kind,cfg,end:slot*SLOT+OPEN,isle:cfg.isles[Math.floor(slot/n)%cfg.isles.length]}
 }
@@ -216,6 +216,7 @@ export function islesWorld({players,mobs,nodes,messages,stop,save,earn,expeditio
   if(!doors.length)return 'Destino desconhecido.'
   const g=doors.find(g=>inside?d(p,{x:g.exit[0],y:g.exit[1]})<=70:p.room===g.room&&d(p,g)<=70)
   if(!g)return 'Aproxime-se da passagem.'
+  if(!inside&&R.underwater&&(rules.riding(p)||rules.tame?.riding(p)))return 'Desmonte antes de mergulhar.'
   if(!inside&&p.level<g.level)return R.refuse+' Volte no nível '+g.level+'.'
   if(p.target&&t-Math.max(p.at||0,p.flash||0)<6000)return 'Não dá para atravessar no meio de uma briga.'
   p.queue=0;p.target=null;if(inside){p.room=g.room;[p.x,p.y]=g.back}else{p.room=room;[p.x,p.y]=g.land||dock.land}
@@ -244,9 +245,21 @@ export function islesWorld({players,mobs,nodes,messages,stop,save,earn,expeditio
   if(a.op==='expStart')return expeditions.start(p,a.id,t,a.n)
   if(a.op==='allyPick')return expeditions.ally(p,a.id)
   if(a.op==='expLeave'){if(p.room<S().expedition)return;expeditions.leave(p,'Você saiu da expedição.');return 'De volta: '+R.name+'.'}
+  if(a.op==='isleDecode'){
+   if(!R.dialect||!nearFolk(p,R.dialect.speaker,t)||p.hp<=0)return 'Aproxime-se da Voz das Pérolas.'
+   const s=p.abyssWords??={heard:[],solved:false,attempt:0}
+   if(s.solved)return 'A língua da maré já foi decifrada.'
+   if(!R.dialect.glyphs.every(g=>s.heard.includes(g)))return 'Aprenda os cinco signos falando com os habitantes.'
+   if(t-(s.attempt||0)<5000)return 'Escute o silêncio por cinco segundos.'
+   if(!Number.isInteger(a.i)||a.i<0||a.i>=R.dialect.choices.length)return 'Escolha uma leitura válida.'
+   s.attempt=t
+   if(a.i!==0){save(p);return 'As conchas permanecem fechadas. Compare os signos.'}
+   s.solved=true;p.abyssTitle=true;p.gold+=350;earn(p,900);save(p);return 'Intérprete das Marés! +350 ouro · +900 XP'
+  }
   if(a.op==='isleTalk'){
    const n=nearFolk(p,a.id,t)
    if(!n)return 'Aproxime-se para conversar.'
+   if(R.dialect&&n.clue){const s=p.abyssWords??={heard:[],solved:false,attempt:0};if(!s.heard.includes(n.clue[0])){s.heard.push(n.clue[0]);save(p);return 'Novo signo registrado: '+n.clue[0]}return n.say}
    const s=tale(p)
    if(quests[s.n]?.talk?.includes(n.id)&&!s.talk.includes(n.id)){s.talk.push(n.id);save(p);return n.name+' vai lembrar do seu nome.'}
    return
@@ -288,7 +301,7 @@ export function islesWorld({players,mobs,nodes,messages,stop,save,earn,expeditio
  }
  function view(p,t){
   const s=p[F.tale]||{n:0,talk:[]},q=quests[s.n],e=eventAt(t,R)
-  return {realm:R.index,salvage:salvageView(p,t),voyage:p.voyage||null,rowing:!!p.rowing,tale:{n:s.n,talk:s.talk,count:q?Math.min(q.goal,Math.max(0,count(p))):0},digs:p[F.digs]||[],done:p.sea||{},fell:p.fallAt||0,lights:e&&p[F.lights]?.slot===e.slot?p[F.lights].got:[],last:p.seaLast||null,
+  return {realm:R.index,dialect:R.dialect?{heard:folk.filter(n=>p.abyssWords?.heard?.includes(n.clue?.[0])).map(n=>n.clue),solved:!!p.abyssWords?.solved}:undefined,salvage:salvageView(p,t),voyage:p.voyage||null,rowing:!!p.rowing,tale:{n:s.n,talk:s.talk,count:q?Math.min(q.goal,Math.max(0,count(p))):0},digs:p[F.digs]||[],done:p.sea||{},fell:p.fallAt||0,lights:e&&p[F.lights]?.slot===e.slot?p[F.lights].got:[],last:p.seaLast||null,
    event:e&&{kind:e.kind,isle:e.isle,end:e.end,done:event.slot===e.slot&&event.done},slot:e?.slot,bought:!!e&&p[F.buy]===e.slot,run:expeditions.view(p,t)}
  }
  return {tick(t){minds(t);drive(t);if(!R.index)expeditions.tick(t)},step,action,view,land,herd,

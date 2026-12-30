@@ -4,7 +4,7 @@ function worldMap(){
  if(!p)return
  current=2;popup.hidden=false;popup.dataset.view='world-map';aim=null;popup.replaceChildren()
  const head=node(popup,'div',null,'wm-head'),titles=node(head,'div')
- node(titles,'b','Atlas de Éldor');node(titles,'small','MAPA-MÚNDI  •  194 ÁREAS')
+ node(titles,'b','Atlas de Éldor');node(titles,'small','MAPA-MÚNDI  •  '+(106+rules.realms.reduce((n,r)=>n+r.islands.length,0))+' ÁREAS')
  const close=node(head,'button','✕');close.setAttribute('aria-label','Fechar mapa');close.onclick=closePanel
  const tools=node(popup,'div',null,'wm-tools'),btn=(parent,label,fn,aria=label)=>{const b=node(parent,'button',label);b.type='button';b.setAttribute('aria-label',aria);b.onclick=fn;return b}
  btn(tools,'Mapa local',()=>panel(2,true))
@@ -15,7 +15,7 @@ function worldMap(){
  const layout=node(popup,'div',null,'wm-layout'),left=node(layout,'div',null,'wm-left'),controls=node(left,'div',null,'wm-tools')
  const zoomLabel=node(controls,'span','100%','wm-zoom')
  const frame=node(left,'div',null,'wm-viewport')
- const canvas=node(frame,'canvas');const MAP_W=1120,MAP_H=1050;canvas.width=MAP_W;canvas.height=MAP_H;canvas.setAttribute('aria-label','Mapa da superfície. Arraste, amplie ou toque em uma província. Use a busca para navegação por teclado.')
+ const canvas=node(frame,'canvas');const MAP_W=1120,MAP_H=1340;canvas.width=MAP_W;canvas.height=MAP_H;canvas.setAttribute('aria-label','Mapa da superfície. Arraste, amplie ou toque em uma província. Use a busca para navegação por teclado.')
  const g=canvas.getContext('2d'),side=node(layout,'div',null,'wm-side')
  const search=node(side,'input');search.type='search';search.placeholder='Buscar lugar, vila ou criatura';search.setAttribute('aria-label','Buscar local no mapa')
  const hits=node(side,'div',null,'wm-results'),card=node(side,'div',null,'wm-card'),legend=node(side,'div',null,'wm-legend')
@@ -86,7 +86,7 @@ function worldMap(){
    const travel=r.mouths?'Bocas de caverna':r.ships?.length?'Navio':r.key==='ceu'?'Coluna de vento':'Portal / passagem'
    text(travel,x+w/2,y+214,11,'#cce4dc');text('Abrir carta →',x+w/2,y+246,11,'#ffe4a6')
   }
-  text('Carta estilizada • reinos em encartes sem escala geográfica',560,1041,11,'#a9c7cb')
+  text('Carta estilizada • reinos em encartes sem escala geográfica',560,1331,11,'#a9c7cb')
  }
  function details(){
   card.replaceChildren();node(card,'small',(selected.wild?'Terras do Sul':'Terras Boreais')+' • Grau '+selected.tier);node(card,'h3',selected.name)

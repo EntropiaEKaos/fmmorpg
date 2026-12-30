@@ -308,6 +308,7 @@ function seaBeast(a,x,y,t){
   else{glow(X,Y,16,hue+'cc');oval(X,Y,3,3,'#fff')}
  }
  if(a.prey&&t-(a.alert||0)<900)title(x,y-(big?165:54)-6*Math.sin((t-a.alert)/900*Math.PI),'!','#ff6a4a')
+ if(S.dialect&&a.prey&&(t+Math.abs(a.x)*5)%7200<1900)speech(x,y-(big?180:66),S.dialect.battle[Math.abs(Math.round(a.home?.[0]||a.x))%3])
  if(a.shield){c.save();c.globalAlpha=.5+.2*Math.sin(t/200);c.strokeStyle='#c8f4ff';c.lineWidth=3;c.beginPath();c.ellipse(x,y-56,72,78,0,0,7);c.stroke();c.restore()}
  if(big){title(x,y-(tallBosses.has(a.sea)?178:152),(a.event!=null?'☠ ':'♛ ')+a.label,hue);const part=a.decoy&&run?.boss?run.boss.h/run.boss.max:a.h/a.max,up=tallBosses.has(a.sea)?173:147;box(x-46,y-up,92,6,ink);box(x-45,y-up+1,90*part,4,a.h<a.max*.35?'#ff5a4a':hue)}
  else if(a.h<a.max||target){title(x,y-52,a.label,hue);box(x-18,y-49,36,4,ink);box(x-17,y-48,34*a.h/a.max,2,hue)}
@@ -489,6 +490,7 @@ function pickSea(u,v){
  return false
 }
 const seaText={
+ abyss:{home:'A fenda protege o seu fôlego. Retorne à superfície por ela.',out:['Uma corrente fria carrega vozes que não pertencem à superfície.'],none:'A maré guardou suas palavras.',rest:'Descansar',digs:'Relíquias: ',trader:'Mercante',away:'Ausente.'},
  ilhas:{home:'“O mar está bom. Suba quando quiser, mas suba.”',out:['“Os novos botes do sul levam ao Arquipélago Perdido. É o meu tipo de lugar.”','“Meu casco é leve e corta a onda. Chegamos antes do sal secar.”'],poor:'você ajuda a bordo',none:'Você é Lobo do Mar. As tavernas já contam a sua história.',rest:'Descansar na taverna',digs:'Tesouros desenterrados: ',trader:'Navio mercante',away:'Fora do porto. Ele atraca de tempos em tempos.'},
  jade:{home:'“O rio leva, o mar devolve. Embarque quando a pressa passar.”',out:['“Atrás daquela névoa há um império inteiro. Não pise na grama do templo.”','“Uma garça conhece o caminho de casa. A minha também.”'],poor:'você canta para o vento',none:'Você é Amigo do Dragão. Ele piscou de volta.',rest:'Tomar chá e descansar',digs:'Sinos tocados: ',trader:'Caravana da Seda',away:'Na estrada. Ela volta de tempos em tempos.'}
 }
@@ -519,7 +521,7 @@ function seaPanel(){
  }
  if(q.type==='passage'){
   const S=rules.realms[q.r],g=rules.doors(S)[q.m||0],inside=p.room===S.room,out=g.outside||g.name,to=g.isle!=null?S.islands[g.isle].name:null;node(popup,'b',inside?out:g.name);node(popup,'p',inside?'Caminho de volta':(to?S.name+' · '+to:'Passagem')+' · nível '+g.level);node(popup,'hr');node(popup,'p',inside?seaText[S.key].home:seaText[S.key].out[0])
-  seaRow(inside?'Voltar':'Atravessar',inside?out:'Lá dentro, mapa e viagem rápida não funcionam','Atravessar',()=>{send('passage',{r:S.index});closePanel()},!inside&&p.level<g.level)
+  seaRow(inside?'Voltar':'Atravessar',inside?out:S.underwater?'Desmonte; a fenda protege seu fôlego':'Lá dentro, mapa e viagem rápida não funcionam','Atravessar',()=>{send('passage',{r:S.index});closePanel()},!inside&&p.level<g.level)
   if(!inside&&p.level<g.level)node(popup,'p',S.refuse+' Você está no nível '+p.level+'.')
   return
  }
@@ -552,6 +554,7 @@ function seaPanel(){
  }
  const n=S.folk.find(a=>a.id===q.id);if(!n)return
  node(popup,'b',n.name);node(popup,'hr');node(popup,'p','“'+n.say+'”')
+ if(S.dialect){abyssDialogue(n,v.dialect);return}
  if(n.id===S.giver){
   seaQuestBlock();const cur=S.quests[v.tale.n];if(cur)seaRow('Entregar missão',cur.title,'Receber',()=>send('isleQuest'),v.tale.count<cur.goal)
   node(popup,'hr');seaRow(T.rest,'Recupera vida e mana. Exige 8 s sem combate.','Descansar',()=>send('vilaRest'))
@@ -584,6 +587,7 @@ function seaMap(remote=!inIsles(),S=seaRealm()){
  for(const q of S.salvage||[]){g.fillStyle='#13777b';g.fillText(state.isle?.salvage?.found.includes(q.i)?'✓':'◇',X(q.x),Y(q.y))}
  if(S.salvage){node(popup,'h3','Arquipélago Perdido');node(popup,'p','Três novas ilhas · botes partindo das Ruínas de Atlan · ◇ naufrágio • ◆ relíquia durante o mergulho.');for(const q of S.salvage)node(popup,'p',(state.isle?.salvage?.found.includes(q.i)?'✓ ':'◇ ')+q.wreck+' · '+S.islands[q.isle].name+' · nível '+q.level+'+')}
  if(!remote){g.fillStyle='#0a4a8a';g.fillText('▼',X(p.x),Y(p.y));g.font='bold 11px Arial';g.fillText('você',X(p.x),Y(p.y)-15)}
+ if(S.underwater){node(popup,'em','Fenda de Sal');node(popup,'p','Nível 25 · Ruínas de Atlan, Arquipélago Corsário ('+S.passage.x+', '+S.passage.y+'). O encanto da fenda protege o fôlego.');g.fillStyle='#167b75';g.fillText('◉',X(S.passage.exit[0]),Y(S.passage.exit[1]))}
  if(S.mouths){node(popup,'em','Bocas de caverna');for(const m of S.mouths){const d=node(node(popup,'div',null,'row isleRow'),'div','▼ '+m.name+' · nível '+m.level);node(d,'small',(m.y<910?'Campos ao sul do Bosque de Éldor':rules.province(m.x,m.y).name)+' ('+m.x+', '+m.y+') → '+S.islands[m.isle].name)}}
  const e=state.isle?.event;if(e&&!remote)node(popup,'p',e.done?'Evento resolvido.':S.mark+' '+S.events.find(q=>q.kind===e.kind).note+S.islands[e.isle].name+' · '+Math.max(0,Math.ceil((e.end-state.now)/1000))+' s')
  node(popup,'em',land?'Regiões':'Ilhas');for(const z of S.islands){
@@ -635,7 +639,7 @@ function syncIsles(old,request){
   const q=S.quests[v.tale.n],z=inIsles()&&S.at(p.x,p.y),e=v.event&&!v.event.done&&S.events.find(a=>a.kind===v.event.kind)
   document.querySelector('header h2').textContent=run?S.halls[run.hall].name:onDeck()?S.ships[(p.room-S.deck)>>1].name:v.rowing?S.row?.air||'Mar aberto':z?z.name:S.name
   if(seaOutdoors()||S.eternal!=null)document.querySelector('header div').textContent=(S.eternal!=null?S.sky:seaStorm(state.now)?'⛈ TEMPORAL':seaNight(state.now)?'☾ NOITE':'☀ DIA')+(e?' · '+S.mark+' '+e.label+(e.lights?' '+v.lights.length+'/'+e.lights:''):'')
-  storyName.textContent=q?q.title:S.title;storyHint.textContent=q?q.text:'Todas as missões daqui foram concluídas';storyCount.textContent=q?v.tale.count+'/'+q.goal:''
+  storyName.textContent=S.dialect?'Léxico da maré':q?q.title:S.title;storyHint.textContent=S.dialect?(v.dialect?.solved?'Intérprete das Marés conquistado':'Ouça os cinco habitantes e decifre a inscrição de Nhaari.'):q?q.text:'Todas as missões daqui foram concluídas';storyCount.textContent=S.dialect?(v.dialect?.heard.length||0)+'/5':q?v.tale.count+'/'+q.goal:''
   const here=z?S.key+z.i:null
   if(z&&here!==seaHere&&!state.note)tell('◇ '+z.name+(z.i?' · Grau '+z.tier:S.passage||S.mouths?' · Lugar seguro':' · Porto seguro'))
   if(z)seaHere=here

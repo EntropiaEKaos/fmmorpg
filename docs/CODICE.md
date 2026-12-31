@@ -4,6 +4,10 @@
 
 Este registro acompanha a branch compartilhada do Valdora. Ao mudar uma regra que o jogador vê (interface, conteúdo, balanceamento ou progressão), atualize a seção correspondente no Códice e registre aqui a alteração no mesmo PR/commit. No PDF, mantenha a distinção entre o que passou no playtest e o que foi publicado.
 
+## 31/12/2026 · Os Ecos que Restam (playtest)
+
+Cadeia do Arquivo Velado: inscrição nas ruínas, passagem secreta e duas relíquias únicas (uma cooperativa). As Fendas Míticas agora fixam rota, objetivo, tema e prêmio por semana UTC; permanecem dez graus. Vigília Viva em oito cidades, com consequência na loja local por 15 minutos após decisões de defesa ou escolta; efeitos limitados a ±20%. Nada altera as classes, povos, mercado entre jogadores ou saves existentes. [Guia completo](ARQUIVO-FENDAS-VIGILIA.md).
+
 ## 30/12/2026 · Nhal’Veth — O Reino da Maré Muda (playtest)
 
 Reino submarino a partir do nível 25, acessível por uma fenda nas Ruínas de Atlan. Quatro regiões interligadas, cinco habitantes anfíbios, seis criaturas hostis e um colosso, com corais e luz subaquática. Nhar-Ssil é uma língua original de glifos recorrentes: ouça os habitantes para descobrir cinco palavras, acompanhe a leitura parcial e decifre a inscrição de Nhaari. Recompensa única de 350 ouro, 900 XP e título Intérprete das Marés. Sete reinos, 198 áreas ao todo. Sem novas classes/povos e sem alteração da progressão existente. [Guia de Nhal’Veth](NHAL-VETH.md).

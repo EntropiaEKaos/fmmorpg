@@ -12,16 +12,17 @@ export function prepareLife(p){
  }
  p.bounty??=0;p.quest??=null;p.completed??=0;p.house??=0
 }
-function buyGoods(p,i,q){
+function buyGoods(p,i,q,pct=0){
  const product=Number.isInteger(i)&&rules.shop.find(a=>a[0]===i)
  if(!product||![1,5].includes(q))return
- if(p.gold<product[1]*q)return 'Ouro insuficiente.'
- p.gold-=product[1]*q;p.bag[i]+=q;return '+'+q+' '+rules.items[i]
+ const price=rules.localPrice(product[1],pct)*q
+ if(p.gold<price)return 'Ouro insuficiente.'
+ p.gold-=price;p.bag[i]+=q;return '+'+q+' '+rules.items[i]
 }
-export function life(p,a,earn,stop,players=[]){
+export function life(p,a,earn,stop,players=[],tradePct=0){
  const {op,item:i,qty:q}=a
  const town=rules.isTown(p.room),home=p.room===5,village=rules.villageAt?.(p)
- if(op==='supplyBuy'||op==='supplyUse')return supplies(p,i,op==='supplyBuy',town||!!village&&rules.sundries[i]?.region===village.i)
+ if(op==='supplyBuy'||op==='supplyUse')return supplies(p,i,op==='supplyBuy',town||!!village&&rules.sundries[i]?.region===village.i,town?tradePct:0)
  if(op==='vilaRest'||op==='vilaGreet'){
  if(!village||p.down||p.out||p.match)return 'Volte à vila para falar com os moradores.'
  if(op==='vilaRest'){
@@ -109,7 +110,7 @@ export function life(p,a,earn,stop,players=[]){
  if(p.trade>=0){if(p.gold<30)return 'Você precisa de 30 moedas.';p.gold-=30}
  p.trade=i;return 'Profissão ativa: '+rules.trades[i]
  }
- if(op==='shop')return buyGoods(p,i,q)
+ if(op==='shop')return buyGoods(p,i,q,tradePct)
  if(op==='animal'&&Number.isInteger(i)&&rules.animals[i]){
  const [price,speed]=rules.stable[i]
  const missing=rules.rideGoals(p,i).find(([,n,goal])=>n<goal)
@@ -148,14 +149,15 @@ export function justice(p,a,t,messages){
  delete p.defense?.[a.id];delete a.defense?.[p.id]
 }
 
-function supplies(p,i,buy,town){
+function supplies(p,i,buy,town,tradePct=0){
  const r=Number.isInteger(i)&&rules.sundries[i]
  if(!r||p.down||p.out||p.match)return 'Indisponível.'
  const n=p.supplies?.[i]||0
  if(buy){
   if(!town)return 'Visite a Feira.'
   if(r.atk&&n)return 'Você já possui esta relíquia.'
-  const price=rules.fate?.price(p,r.price,Date.now())??r.price
+  const base=rules.fate?.price(p,r.price,Date.now())??r.price
+  const price=r.atk?base:rules.localPrice(base,tradePct)
   if(p.gold<price)return 'Ouro insuficiente.'
   p.gold-=price
   rules.awardSupply(p,i)

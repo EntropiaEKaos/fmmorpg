@@ -22,8 +22,9 @@ function mythicBlock(){
  node(popup,'p','Nível 20+ · Fenda grau 3 vencida · 1–5 heróis reais · 12 minutos. Sem aliados contratados. Cada grau vencido abre o seguinte.')
  const row=node(popup,'div',null,'palActions');row.setAttribute('role','group');row.setAttribute('aria-label','Grau mítico')
  for(let i=1;i<=M.top;i++){const b=node(row,'button',i<=open?'M'+i:'🔒');b.disabled=i>open;b.setAttribute('aria-label','Grau mítico '+i);b.setAttribute('aria-pressed',String(i===mythicGrade));b.className=i===mythicGrade?'on':'';b.onclick=()=>{mythicGrade=i;seaPanel()}}
- const z=M.theme(mythicGrade,t),q=M.prize(mythicGrade)
+ const z=M.theme(mythicGrade,t),q=M.prize(mythicGrade,t)
  node(popup,'p','Mítico '+mythicGrade+' · semana: '+z.name+' · '+rules.deep.giants[z.boss][0]+' · escudo de duas âncoras.')
+ const route=M.route(mythicGrade,t);node(popup,'p','Rota semanal: '+route.name+' · bônus de prêmio +'+q.bonus+'%.')
  for(const a of M.twist(mythicGrade,t))node(popup,'p',a.name+': '+a.text)
  node(popup,'p','Primeira vitória semanal: '+q.gold+' ouro, '+q.xp+' XP e peça (se houver espaço). '+(M.rewarded(hero,t)?'Prêmio desta semana já recebido.':'Renovação na segunda-feira UTC.'))
  node(popup,'p','Recorde: M'+best+' · tintas permanentes: '+M.tints.map(a=>(best>=a.grade?'✓ ':'🔒 ')+a.name+' (M'+a.grade+')').join(' · '))

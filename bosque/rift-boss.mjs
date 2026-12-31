@@ -20,12 +20,12 @@ export const riftMoves={
 export const riftScripts={fenda:{
  stage(r,n,t,api){
   // O salão do meio muda com o dia e com o grau.
-  r.hall=n===0?0:n===1?1+(r.grade+Math.floor(r.start/86400000))%2:3
+  r.hall=n===0?0:n===1?(r.mythic?r.mythicRoute.hall:1+(r.grade+Math.floor(r.start/86400000))%2):3
   api.gather(r);r.seen=new Set();r.task=null
   if(n===0){r.wave=1;wave(r,api,4);r.text='Limpe a entrada. Leva 1 de 2.'}
   if(n===1){
    const seats=[[-110,-52],[120,-48],[10,74]].map(([x,y])=>api.open(r,x,y)?[x,y]:[x*.7,y*.7])
-   if((r.grade+Math.floor(r.start/86400000)+Math.floor(r.start/1000))%2){r.task='resgate';r.props=seats.map(([x,y])=>({x,y,kind:'mineiro',on:false,k:0}));r.text='Fique ao lado dos mineiros presos para soltar as pedras: 0 de 3.'}
+   if(r.mythic?r.mythicRoute.task==='resgate':(r.grade+Math.floor(r.start/86400000)+Math.floor(r.start/1000))%2){r.task='resgate';r.props=seats.map(([x,y])=>({x,y,kind:'mineiro',on:false,k:0}));r.text='Fique ao lado dos mineiros presos para soltar as pedras: 0 de 3.'}
    else{r.task='nucleo';const f=foe(r);r.cores=seats.map(([x,y])=>api.spawn(r,r.theme.crew[1],x,y,{hp:f.hp*3,still:true,crystal:true,strike:null,reach:0,power:0,label:'Núcleo',element:r.element}));r.text='Quebre os três núcleos. Eles pulsam: saia de perto a tempo.'}
    wave(r,api,2,4)
   }

@@ -9,6 +9,7 @@ import {CRYPT_START,cryptRuns} from './crypt.mjs'
 import {social} from './social.mjs'
 import {isWorkOrder} from './work-orders.mjs'
 import {caravans} from './caravan.mjs'
+import {cityTrade} from './city-trade.mjs'
 import {livingWorld} from './living-world.mjs'
 import {legendaryHunts,isLegendHunt} from './legendary-hunts.mjs'
 import {cross} from './crossings.mjs'
@@ -178,7 +179,8 @@ import {fillForest,fillRegions} from './habitat.mjs'
 fillForest(mobs,nodes,walk)
 import {createEcos} from "./ecos.mjs"
 const world=realm(db,players,mobs,messages,earn,stop,save,craft,p=>owner(heroTokens.get(p)))
-const living=livingWorld({data:world.data,players,earn,persist:()=>world.persist(),announce:line=>messages.push(line),damage(p,n,t){
+const localTrade=cityTrade(world.data)
+const living=livingWorld({onOutcome:(room,won,t)=>localTrade.effect(room,'defense',won?'win':'lose',t),data:world.data,players,earn,persist:()=>world.persist(),announce:line=>messages.push(line),damage(p,n,t){
  p.hp-=wardDamage(p,receivedDamage(p,Math.ceil(n*(p.guard>t?.35:1)),t,players.values()),t);p.flash=t;if(p.hp<=0)battle.down(p,t)
 }})
 const eldorStory=eldorCampaign({players,earn,save:saveHero,damage(p,n,t){
@@ -190,7 +192,7 @@ const chronicle=immortals({players,earn,save:saveHero,open:(p,x,y)=>firmGround(p
 const rareHunts=legendaryHunts({players,earn,save:saveHero,open:(p,x,y)=>firmGround(p,x,y),canFight:(p,t)=>!bond.calm(p,t),notice:(p,text,t)=>{p.rareHuntNotice={text,at:t}},damage(p,n,t){
  p.hp-=wardDamage(p,receivedDamage(p,rules.resisted(Math.ceil(rules.challenge.damage(p,n)*(p.guard>t?.35:1)),rules.battleStats(p),0),t,players.values()),t);p.flash=t;if(p.hp<=0)battle.down(p,t)
 }})
-const caravan=caravans({players,earn,saveHero,onDelivery:living.escorted,announce:line=>messages.push(line),damage(p,n,t){
+const caravan=caravans({onOutcome:(outcome,t)=>{localTrade.effect(3,'caravan',outcome,t);world.persist()},players,earn,saveHero,onDelivery:living.escorted,announce:line=>messages.push(line),damage(p,n,t){
  p.hp-=wardDamage(p,receivedDamage(p,Math.ceil(n*(p.guard>t?.35:1)),t,players.values()),t)
  p.flash=t
  if(p.hp<=0)battle.down(p,t)
@@ -222,7 +224,7 @@ const builds=worksOf({data:world.data,nodes,veins,messages,earn,save:saveHero,pe
 const legion=legionOf({data:world.data,players,mobs,herds,messages,earn,save:saveHero,persist:()=>world.persist(),works:builds.ready})
 const guildhall=mastersOf({data:world.data,players,messages,earn,save:saveHero,persist:()=>world.persist()})
 const enigmas=riddlesOf({data:world.data,players,messages,earn,save:saveHero,persist:()=>world.persist()})
-const library=livingLibrary({data:world.data,earn,save:saveHero,stop:p=>stop(p)})
+const library=livingLibrary({data:world.data,earn,save:saveHero,stop:p=>stop(p),players,account:p=>owner(heroTokens.get(p)),persist:()=>world.persist()})
 const guide=primer({save:saveHero,earn})
 const climb=towerOf({data:world.data,earn,save:saveHero,messages,persist:()=>world.persist()})
 const air=wings({save:saveHero,earn,messages,stop:p=>stop(p),ground:(p,x,y)=>firmGround(p,x,y)})
@@ -705,7 +707,7 @@ async function syncHero(req,res,body){
   world.persist();await checkpoint()
   action=null
  }
- if(action){note=action.op==='learn'?(casting(p)?'Aguarde a conjuração.':rules.learnPath(p,action.i)):action.op==='cross'?(casting(p)?'Aguarde a conjuração.':cross(p,action.id,mobs,p.last,stop)):action.op==='attribute'?(casting(p)?'Aguarde o fim da conjuração.':rules.investAttribute(p,action.i)):action.op==='finishSurvey'?finishSurvey(p,p.last,earn):action.op==='finishStory'?finishStory(p,p.last,earn):['craftTome','equipTome','seal','squad','invite','accept','leaveGroup','launch','exitRaid','mystery','report'].includes(action.op)?adventures.action(p,action,p.last):action.op==='daily'?rules.claim(p,action.i,p.last,earn):['queue','war','road','branch','tech','depth','forge','equip','recycle','refine','enchant','socket'].includes(action.op)?expansion.act(p,action):['sell','buy','cancel','bid','join','leave','found','travel','guildKick','guildLead','guildLock'].includes(action.op)?world.handle(p,action,p.last):['shop','supplyBuy'].includes(action.op)&&(wilds.closed(p,p.last)||legion.shut(p))||life(p,action,earn,stop,players.values());world.persist();if(['sell','buy','cancel','bid'].includes(action.op))await checkpoint();if(['display','house','publicHome','animal'].includes(action.op))save.run(token,JSON.stringify(p));if(action.op==='attribute'&&note?.endsWith(' +1'))save.run(token,JSON.stringify(p))}
+ if(action){note=action.op==='learn'?(casting(p)?'Aguarde a conjuração.':rules.learnPath(p,action.i)):action.op==='cross'?(casting(p)?'Aguarde a conjuração.':cross(p,action.id,mobs,p.last,stop)):action.op==='attribute'?(casting(p)?'Aguarde o fim da conjuração.':rules.investAttribute(p,action.i)):action.op==='finishSurvey'?finishSurvey(p,p.last,earn):action.op==='finishStory'?finishStory(p,p.last,earn):['craftTome','equipTome','seal','squad','invite','accept','leaveGroup','launch','exitRaid','mystery','report'].includes(action.op)?adventures.action(p,action,p.last):action.op==='daily'?rules.claim(p,action.i,p.last,earn):['queue','war','road','branch','tech','depth','forge','equip','recycle','refine','enchant','socket'].includes(action.op)?expansion.act(p,action):['sell','buy','cancel','bid','join','leave','found','travel','guildKick','guildLead','guildLock'].includes(action.op)?world.handle(p,action,p.last):['shop','supplyBuy'].includes(action.op)&&(wilds.closed(p,p.last)||legion.shut(p))||life(p,action,earn,stop,players.values(),localTrade.local(p.room,p.last).pct);world.persist();if(['sell','buy','cancel','bid'].includes(action.op))await checkpoint();if(['display','house','publicHome','animal'].includes(action.op))save.run(token,JSON.stringify(p));if(action.op==='attribute'&&note?.endsWith(' +1'))save.run(token,JSON.stringify(p))}
  if(p.aloft&&p.aloft.room!==(p.room||0))delete p.aloft
  looks.collect(p);if(action&&['publicHome','house','display','animal'].includes(action.op))homes.sync(p);walks.refresh(p)
  const hosts=[...players.values()].filter(a=>a.house&&a.publicHome&&a!==p)
@@ -724,7 +726,7 @@ async function syncHero(req,res,body){
  if(acted||!bases.has(p)){sight.touch();roamers=dwellers=null}
  alphaCommit(acted||newlyLoaded)
  const calm=steady(p,seen,p.last,acted),slow=make=>calm?stateDelta.keep:make()
- reply(res,p,{token,id:p.id,war:lands.view(p),echoMap:ecos.markers(p),ecos:ecoView===true?ecos.menu(p,p.last).cards:undefined,estate,collection:slow(()=>collectionView(p)),note:note||castingNote,casting:casting(p),walkers:walkerView(p,p.last),immortals:chronicle.view(p,p.last),story:slow(()=>storyView(p)),survey:slow(()=>surveyView(p)),lighthouse:slow(()=>lighthouseView(p)),crypt:crypt.view(p,p.last),isle:isles.view(p,p.last),nature:wilds.view(p,p.last),ward:slow(()=>homes.view(p)),season:slow(()=>fest.view(p.last)),legion:legion.view(),works:slow(()=>builds.view(p)),plaza:slow(()=>guildhall.view(p,p.last)),library:library.view(p),libraryRead,odd:enigmas.view(p,p.last),tie:bond.live(p,p.last),ties:slow(()=>bond.view(p,p.last)),siege:clans.live(p,p.last),call:clans.calls(p,p.last),feud:slow(()=>clans.view(p,p.last)),yard:ground.view(p,p.last),geo:slow(()=>stones.view(p)),hourly:clockwork.view(),hall:coliseum.live(p,p.last),sign:coliseum.mine(p),duel:kinship.live(p,p.last),folk:slow(()=>kinship.view(p)),stands:plaza.view(p),bella:slow(()=>coliseum.view(p,p.last)),tower:p.room===rules.sky.room?slow(()=>climb.view(p)):undefined,enigmas:slow(()=>enigmas.book(p,p.last)),farol:farol.view(p,p.last),caravan:caravan.view(p,p.last),livingWorld:living.view(p,p.last),eldorStory:eldorStory.view(p,p.last),rareHunts:rareHunts.view(p,p.last),adventure:slow(()=>adventures.view(p,p.last)),wanted:slow(()=>[...players.values()].filter(a=>a.bounty).map(a=>[a.name,a.bounty])),players:[...players.values()].filter(a=>a===p||same(p,a)&&(p.room||dist(p,a)<HERO_SIGHT||p.squad&&a.squad===p.squad)).map(a=>a===p?a:sight.hero(a,p.last)).concat(quest.allies(p).map(a=>({...sight.hero(a,p.last),maxHp:a.full,ally:a.role}))),front:slow(()=>expansion.view(p,now())),nodes:[...(rules.inRealm(p.room)?isleNodes.filter(a=>same(p,a)&&dist(a,p)<900):freeNodes.filter(a=>same(p,a))),...nearby(p,veins)],mobs:localMobs(p),messages,now:now(),realm:world.view(p,p.last,market!==false),...(communityRequest||msg!=null?{community:community.view(p,p.last,communityRequest?.find)}:{})},seen)
+ reply(res,p,{token,id:p.id,war:lands.view(p),echoMap:ecos.markers(p),ecos:ecoView===true?ecos.menu(p,p.last).cards:undefined,estate,collection:slow(()=>collectionView(p)),note:note||castingNote,casting:casting(p),walkers:walkerView(p,p.last),immortals:chronicle.view(p,p.last),story:slow(()=>storyView(p)),survey:slow(()=>surveyView(p)),lighthouse:slow(()=>lighthouseView(p)),crypt:crypt.view(p,p.last),isle:isles.view(p,p.last),nature:wilds.view(p,p.last),ward:slow(()=>homes.view(p)),season:slow(()=>fest.view(p.last)),legion:legion.view(),works:slow(()=>builds.view(p)),plaza:slow(()=>guildhall.view(p,p.last)),library:library.view(p),libraryRead,odd:enigmas.view(p,p.last),tie:bond.live(p,p.last),ties:slow(()=>bond.view(p,p.last)),siege:clans.live(p,p.last),call:clans.calls(p,p.last),feud:slow(()=>clans.view(p,p.last)),yard:ground.view(p,p.last),geo:slow(()=>stones.view(p)),hourly:clockwork.view(),hall:coliseum.live(p,p.last),sign:coliseum.mine(p),duel:kinship.live(p,p.last),folk:slow(()=>kinship.view(p)),stands:plaza.view(p),bella:slow(()=>coliseum.view(p,p.last)),tower:p.room===rules.sky.room?slow(()=>climb.view(p)):undefined,enigmas:slow(()=>enigmas.book(p,p.last)),farol:farol.view(p,p.last),caravan:caravan.view(p,p.last),livingWorld:living.view(p,p.last),cityTrade:localTrade.view(p,p.last),eldorStory:eldorStory.view(p,p.last),rareHunts:rareHunts.view(p,p.last),adventure:slow(()=>adventures.view(p,p.last)),wanted:slow(()=>[...players.values()].filter(a=>a.bounty).map(a=>[a.name,a.bounty])),players:[...players.values()].filter(a=>a===p||same(p,a)&&(p.room||dist(p,a)<HERO_SIGHT||p.squad&&a.squad===p.squad)).map(a=>a===p?a:sight.hero(a,p.last)).concat(quest.allies(p).map(a=>({...sight.hero(a,p.last),maxHp:a.full,ally:a.role}))),front:slow(()=>expansion.view(p,now())),nodes:[...(rules.inRealm(p.room)?isleNodes.filter(a=>same(p,a)&&dist(a,p)<900):freeNodes.filter(a=>same(p,a))),...nearby(p,veins)],mobs:localMobs(p),messages,now:now(),realm:world.view(p,p.last,market!==false),...(communityRequest||msg!=null?{community:community.view(p,p.last,communityRequest?.find)}:{})},seen)
 }
 http.createServer(async(req,res)=>{
  if(closing||alphaFailed)return unavailable(res)

@@ -39,7 +39,8 @@ const M=rules.mythic={
  theme:(grade,t)=>themes[(M.week(t)+grade-1)%themes.length],
  twist:(grade,t)=>Array.from({length:grade>=7?3:grade>=4?2:1},(_,i)=>twists[(M.week(t)+i)%twists.length]),
  foe:g=>({hp:Math.round(360*1.22**(g-1)),boss:Math.round(7600*1.23**(g-1)),power:Math.round(19+4.5*(g-1)),hit:Math.round(27+5*(g-1))}),
- prize:g=>({gold:240+50*(g-1),xp:Math.round(850*1.26**(g-1)),rank:Math.min(8,4+Math.floor(g/2))}),
+ route(g,t){const w=M.week(t)+g-1,hall=1+(w%2),task=Math.floor(w/2)%2?'resgate':'nucleo';return {hall,task,name:(hall===1?'Galeria estreita':'Galeria circular')+' · '+(task==='resgate'?'Salvamento':'Núcleos pulsantes')}},
+ prize(g,t=Date.now()){const bonus=[0,10,20][M.week(t)%3],scale=1+bonus/100;return {gold:Math.round((240+50*(g-1))*scale),xp:Math.round(850*1.26**(g-1)*scale),rank:Math.min(8,4+Math.floor(g/2)),bonus}},
  tints:[{grade:3,name:'Íris Mítica',hex:'#d682fb'},{grade:6,name:'Bronze Astral',hex:'#ea9854'},{grade:10,name:'Prisma do Abismo',hex:'#91f4ef'}]
 }
 // Prova da Concórdia: um contrato por dia, sem depender de grau da Fenda.

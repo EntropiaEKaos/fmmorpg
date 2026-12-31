@@ -53,7 +53,7 @@ const B=[
   'Há uma estante de pedra perto da vila Marca-Página. Quem reuniu as três palavras pode sussurrá-las na ordem indicada. O arquivo ouvirá quem leu as páginas, não quem apenas adivinhou.']),
  book('perdida-2',0,-500,7712,'Biblioteca Perdida · Marca-Página','O livro que morde','Ponto','Diário',[
   'Encontrei um volume que fugiu de sua estante. As dobradiças eram dentes; a capa respirava. Fiquei três horas procurando a última página antes de perceber que ela me procurava.',
-  'Se alguém perguntar, o livro escapou sozinho. Não conte à Irmã Vírgula.']),
+  'Se alguém perguntar, o livro escapou sozinho. Não conte à Irmã Vírgula.', 'O volume encontrou uma parede falsa nas ruínas da Biblioteca Perdida. Depois de abrir a Estante dos Três Selos, procure a inscrição de pedra ao lado da antiga estante. Ela indica a palavra da passagem.']),
  book('centeio',0,-620,1412,'Campos de Centeio · Espiga Alta','Calendário de Firmina','Dona Firmina','Tratado',[
   'As chuvas e a lua dividem nossas colheitas. Quando os campos se enchem de espantalhos, deixamos um pão junto à janela em memória dos que nunca regressaram.',
   'O espantalho com chapéu azul não estava ali ontem. Talvez o Tio Zeca tenha razão.']),
@@ -88,14 +88,27 @@ const puzzles=[
 ]
 export const placements=[...B,...puzzles].map(({id,room,x,y,place,kind})=>({id,room,x,y,place,kind}))
 const byId=new Map(B.map(b=>[b.id,b])),byPuzzle=new Map(puzzles.map(b=>[b.id,b]))
+// Chamber is intentionally absent from public atlas and accessible only through the authenticated gate.
+export const ARCHIVE_ROOM=23
+export const archivePlacements=[
+ {id:'archive-inscription',room:0,x:-485,y:7580,kind:'Inscrição',title:'Inscrição das Ruínas'},
+ {id:'archive-gate',room:0,x:-680,y:7580,kind:'Passagem',title:'Passagem do Arquivo'},
+ {id:'archive-exit',room:ARCHIVE_ROOM,x:-165,y:0,kind:'Passagem',title:'Voltar às ruínas'},
+ {id:'archive-relic',room:ARCHIVE_ROOM,x:0,y:-72,kind:'Relíquia',title:'Lanterna das Memórias'},
+ {id:'archive-west',room:ARCHIVE_ROOM,x:-110,y:57,kind:'Selo',title:'Selo do Sol'},
+ {id:'archive-east',room:ARCHIVE_ROOM,x:110,y:57,kind:'Selo',title:'Selo das Raízes'}
+]
+const archive=Object.fromEntries(archivePlacements.map(o=>[o.id,o]))
+export const libraryAccess=p=>Array.isArray(p.library?.solved)&&p.library.solved.includes('selo')&&p.libraryChain?.gate===true
 export const isLibrary=op=>['libraryOpen','libraryRecall','librarySolve'].includes(op)
-export function livingLibrary({data,earn,save,stop=()=>{}}){
+export function livingLibrary({data,earn,save,stop=()=>{},players=new Map(),account=()=>null,persist}){
  const seed=String(data.riddles?.seed??'eldor')
  const sol=choose(seed,'sol',ink),forja=choose(seed,'forja',ink.filter(w=>w!==sol))
  const words={sol,forja,raiz:choose(seed,'raiz',ink.filter(w=>w!==sol&&w!==forja)),mar:choose(seed,'mar',terms),atlan:choose(seed,'atlan',terms)}
  const third=choose(seed,'third',glyphs);words.glyph=third
  const answers={selo:[words.sol,words.forja,words.raiz].map(fold).join(' '),mares:[words.mar,words.atlan,terms[glyphs.indexOf(third)]].map(fold).join(' ')}
- const attempts=new WeakMap()
+ const attempts=new WeakMap(),seals=new Map()
+ const gateWord=choose(seed,'archive-gate',ink)
  const progress=p=>({read:[...new Set((Array.isArray(p.library?.read)?p.library.read:[]).filter(id=>byId.has(id)))],solved:[...new Set((Array.isArray(p.library?.solved)?p.library.solved:[]).filter(id=>byPuzzle.has(id)))]})
  const known=(p,g)=>Array.isArray(p.abyssWords?.heard)&&p.abyssWords.heard.includes(g)
  const fluent=p=>glyphs.every(g=>known(p,g))
@@ -103,12 +116,58 @@ export function livingLibrary({data,earn,save,stop=()=>{}}){
  const close=(p,b,range)=>free(p)&&p.room===b.room&&Math.hypot(p.x-b.x,p.y-b.y)<=range
  const metadata=({id,title,author,kind,place})=>({id,title,author,kind,place})
  const render=(p,b)=>({...metadata(b),pages:b.pages.map(s=>s.replace(/\{(\w+)\}/g,(_,key)=>key==='partial'?known(p,third)?terms[glyphs.indexOf(third)]:'???':key==='line1'||key==='line2'?(key==='line1'?[2,4,3]:[3,4,2]).map(i=>known(p,glyphs[i])?terms[i]:'???').join(' · '):words[key]||'???')),language:b.id.startsWith('abyss-')})
+ const chain=p=>({inscription:p.libraryChain?.inscription===true,gate:libraryAccess(p),relic:p.libraryChain?.relic===true,twin:p.libraryChain?.twin===true})
+ const begun=p=>progress(p).solved.includes('selo')&&progress(p).read.includes('perdida-2')
+ const sealActive=(id,t)=>{const seat=seals.get(id);return seat&&seat.until>t&&playersHas(seat.hero)&&seat.hero.last>=t-4000&&close(seat.hero,archive[id],RANGE)&&libraryAccess(seat.hero)&&chain(seat.hero).relic?seat:null}
+ const playersHas=p=>[...players.values()].includes(p)
+ const award=(p,key,g,xp)=>{if(chain(p)[key])return false;(p.libraryChain??={})[key]=true;p.gold+=g;earn(p,xp);return true}
+ function archiveAction(p,a,t){
+  const o=Object.hasOwn(archive,a.id)?archive[a.id]:null
+  if(!o||!close(p,o,RANGE))return {note:'Aproxime-se do objeto.'}
+  const z=chain(p)
+  if(o.id==='archive-inscription'){
+   if(!begun(p))return {note:'A estante e o relato perdido ainda guardam a chave.'}
+   ;(p.libraryChain??={}).inscription=true;save(p);stop(p)
+   return {book:{id:o.id,title:o.title,kind:o.kind,place:'Biblioteca Perdida',author:'Guardião sem nome',pages:['A parede falsa está a oeste. A palavra selada é '+gateWord+'.','No arquivo, uma luz espera por quem chegou. Depois dela, dois leitores devem ativar selos opostos e permanecer juntos na câmara.']}}
+  }
+  if(o.id==='archive-gate'){
+   if(!begun(p)||!z.inscription)return {note:'Leia o relato e a inscrição antes de procurar a passagem.'}
+   if(a.op==='librarySolve'&&!z.gate){
+    if(typeof a.answer!=='string'||a.answer.length>96)return {note:'Digite a palavra da inscrição.'}
+    if(t-(attempts.get(p)??-Infinity)<5000)return {note:'A passagem pede silêncio por cinco segundos.'}
+    attempts.set(p,t);if(fold(a.answer)!==fold(gateWord))return {note:'A pedra permanece imóvel.'}
+    ;(p.libraryChain??={}).gate=true
+   }
+   if(libraryAccess(p)){p.room=ARCHIVE_ROOM;p.x=-145;p.y=0;p.queue=0;p.hot=null;p.summon=null;p.target=null;stop(p);save(p);return {note:'O Arquivo Velado abriu suas portas.',close:true}}
+   return {altar:{id:o.id,title:o.title,hints:'Diga a palavra encontrada na inscrição de pedra.',solved:false,ready:true,read:1,total:1,reward:[0,0],gate:true}}
+  }
+  if(o.id==='archive-exit'){
+   p.room=0;p.x=archive['archive-gate'].x+40;p.y=archive['archive-gate'].y;stop(p);save(p);return {note:'Você voltou às ruínas.',close:true}
+  }
+  if(!z.gate)return {note:'O arquivo não reconhece este leitor.'}
+  if(o.id==='archive-relic'){
+   stop(p)
+   if(!award(p,'relic',300,750))return {note:'A Lanterna das Memórias já faz parte da sua coleção.'}
+   save(p);return {note:'Lanterna das Memórias · relíquia única conquistada! +300 ouro · +750 XP.'}
+  }
+  if(!z.relic)return {note:'Encontre a Lanterna das Memórias antes de tocar os selos.'}
+  stop(p);seals.set(o.id,{hero:p,until:t+20000})
+  const other=sealActive(o.id==='archive-west'?'archive-east':'archive-west',t)
+  if(!other||other.hero.id===p.id||account(p)&&account(p)===account(other.hero))return {note:'Selo aceso por 20 segundos. Um segundo leitor, em outra conta/sessão, deve tocar o outro selo enquanto você permanece aqui.'}
+  const first=award(p,'twin',450,1000),second=award(other.hero,'twin',450,1000)
+  seals.clear()
+  if(first||second){if(persist)persist();else{save(p);save(other.hero)}}
+  return {note:first?'Selo da Concórdia · relíquia dupla! +450 ouro · +1000 XP.':second?'Você ajudou seu companheiro a conquistar o Selo da Concórdia.':'Os dois leitores já possuem a relíquia.'}
+ }
  function view(p){
   const s=progress(p)
-  return {near:free(p)?placements.filter(b=>close(p,b,SIGHT)).map(({id,x,y,kind})=>({id,x,y,kind,read:s.read.includes(id),solved:s.solved.includes(id)})):[],read:s.read.map(id=>metadata(byId.get(id))),total:B.length,solved:s.solved.length,mysteries:puzzles.length}
+  const z=chain(p),t=p.last??0
+  const extra=archivePlacements.filter(o=>close(p,o,SIGHT)&&(o.id==='archive-inscription'?begun(p):o.id==='archive-gate'?begun(p)&&z.inscription:o.id==='archive-exit'||z.gate)).map(({id,x,y,kind})=>({id,x,y,kind,solved:id==='archive-relic'?z.relic:id==='archive-inscription'?z.inscription:id==='archive-gate'?z.gate:z.twin,on:!!sealActive(id,t)}))
+  return {chain:z,near:free(p)?placements.filter(b=>close(p,b,SIGHT)).map(({id,x,y,kind})=>({id,x,y,kind,read:s.read.includes(id),solved:s.solved.includes(id)})).concat(extra):[],read:s.read.map(id=>metadata(byId.get(id))),total:B.length,solved:s.solved.length,mysteries:puzzles.length}
  }
  function action(p,a,t){
   if(!free(p))return {note:'Não é possível ler neste momento.'}
+  if(typeof a.id==='string'&&Object.hasOwn(archive,a.id)&&a.op!=='libraryRecall')return archiveAction(p,a,t)
   const s=progress(p),b=byId.get(a.id),q=byPuzzle.get(a.id)
   if(a.op==='libraryRecall'){
    if(!b||!s.read.includes(b.id))return {note:'Você ainda não encontrou esse livro.'}

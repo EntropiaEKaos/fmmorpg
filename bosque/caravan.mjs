@@ -17,7 +17,7 @@ const alive=p=>!p.match&&!p.down&&!p.out&&p.hp>0
 const resin=20,banner=21
 
 // Volatile shared event, with rewards committed onto existing persistent heroes.
-export function caravans({players,earn,saveHero,announce=()=>{},damage=()=>{},onDelivery=()=>{}},start=Date.now()){
+export function caravans({players,earn,saveHero,announce=()=>{},damage=()=>{},onDelivery=()=>{},onOutcome=()=>{}},start=Date.now()){
  let route
  let mobs=[],stockUntil=0
  function reset(t){
@@ -41,7 +41,7 @@ export function caravans({players,earn,saveHero,announce=()=>{},damage=()=>{},on
  }
  function success(t){
   route.phase='success';route.next=t+gap;stockUntil=t+stockTime
-  give(t,route.crew)
+  give(t,route.crew);onOutcome('success',t)
   announce('A caravana abasteceu a Vila do Cedro! A Oficina ganhou duas receitas por 6 minutos.')
  }
  function raid(t){
@@ -49,11 +49,11 @@ export function caravans({players,earn,saveHero,announce=()=>{},damage=()=>{},on
   mobs=[[-32,-16,80],[29,-9,80],[-7,34,100]].map(([x,y,h],i)=>({
    id:'amber-rescue-'+route.id+'-'+i,caravan:true,native:true,tier:1,label:'Vespa vigia',room:0,x:camp.x+x,y:camp.y+y,h,max:h
   }))
-  announce('Caravana perdida! O acampamento dos saqueadores foi marcado nos Campos de Âmbar.')
+  onOutcome('raid',t);announce('Caravana perdida! O acampamento dos saqueadores foi marcado nos Campos de Âmbar.')
  }
  function fail(t,recovered=false){
   route.phase=recovered?'rescued':'failed';route.next=t+gap;route.worker=null;mobs=[]
-  announce(recovered?'A carga da caravana foi recuperada!':'O rastro dos saqueadores se perdeu.')
+  onOutcome(recovered?'rescued':'failed',t);announce(recovered?'A carga da caravana foi recuperada!':'O rastro dos saqueadores se perdeu.')
  }
  function roster(){return route.phase==='rescue'?route.rescuers:route.crew}
  function record(p){return {travel:0,attack:0,heal:0,repaired:false,recovered:false,joinedLate:route.phase!=='staging'&&route.leg>=2,hero:p,rewarded:false}}

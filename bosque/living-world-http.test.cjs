@@ -17,9 +17,9 @@ const sync=async(token,fields={})=>{const r=await fetch(url+'/sync',{method:'POS
  const heroes=[]
  for(let i=0;i<2;i++)heroes.push(await sync(null,{create:{job:2,race:0,gender:0,skin:0,hair:1,color:2,name:'Vigia '+i}}))
  await stop()
- const db=new DatabaseSync(dbFile),day=new Date(Date.now()+offset).toISOString().slice(0,10),town=(new Date(Date.now()+offset).getUTCDate()+1)%2===0?3:4
+ const {vigilTown}=await import('./living-world.mjs'),z=vigilTown(Date.now()+offset),db=new DatabaseSync(dbFile),day=new Date(Date.now()+offset).toISOString().slice(0,10),town=z.room
  const w=db.prepare('UPDATE heroes SET data=? WHERE token=?')
- for(const d of heroes){const p=JSON.parse(db.prepare('SELECT data FROM heroes WHERE token=?').get(d.token).data);Object.assign(p,{level:30,hp:240,room:town,x:-124,y:73,gx:-124,gy:73});w.run(JSON.stringify(p),d.token)}
+ for(const d of heroes){const p=JSON.parse(db.prepare('SELECT data FROM heroes WHERE token=?').get(d.token).data);Object.assign(p,{level:30,hp:240,room:town,x:z.x,y:z.y,gx:z.x,gy:z.y});w.run(JSON.stringify(p),d.token)}
  const data=JSON.parse(db.prepare('SELECT data FROM realm WHERE id=1').get().data)
  data.livingWorld={day,points:12,contributors:{[heroes[0].id]:8,[heroes[1].id]:4},started:false,result:''}
  db.prepare('UPDATE realm SET data=? WHERE id=1').run(JSON.stringify(data));db.close()

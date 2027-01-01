@@ -6,6 +6,7 @@
 | --- | --- | --- |
 | [Mapa-múndi de Éldor](MAPA-MUNDI.md) | Carta unificada, zoom, busca, marcas e estradas | 1 |
 | [Controles mobile](CONTROLES-MOBILE.md) | Paisagem, joystick e interface touch | 1 |
+| [Os Ecos que Restam](ARQUIVO-FENDAS-VIGILIA.md) | Arquivo secreto cooperativo, Fendas semanais e Vigília com comércio local | 1–20 |
 | [Códice de Éldor](CODICE.md) | Tudo o que mudou, do mais novo ao mais antigo | |
 | [Nhal’Veth — reino submarino](NHAL-VETH.md) | Língua Nhar-Ssil, quatro regiões, cinco habitantes e mistério | 25 |
 | [Arquipélago Perdido](ARQUIPELAGO-PERDIDO.md) | Três ilhas, naufrágios e mergulho | 15–21 |
@@ -81,3 +82,5 @@ Estes arquivos saem do próprio código do jogo. Não edite à mão: mude os dad
 | `node primer-codice.mjs` | PRIMEIRA-HORA.md |
 | `node realmlife-codice.mjs` | MUNDO-VIVO.md |
 | `node masters-codice.mjs` | OFICIOS-E-MISTERIOS.md |
+
+- [Biblioteca Viva de Éldor](BIBLIOTECA-VIVA.md) — livros físicos, diário, manuscritos e relicários.

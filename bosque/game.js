@@ -473,6 +473,7 @@ function panel(i,details=false,npc){
  current=i;popup.hidden=false;popup.dataset.view=i
  aim=null
  if(i===14)return openWalkingTalk(npc)
+ if(i===38)return libraryJournal()
  if(i===37)return openImmortals(npc)
  if(i===16)return caravanPanel()
  if(i===36)return rareHuntPanel()
@@ -709,7 +710,7 @@ async function sync(){
  document.querySelector('header div').textContent=state.hall?'RODADAS':p.match?(p.out?'ELIMINADO':p.team?'EQUIPE RUBRA':'EQUIPE AZUL'):state.front.raid?'⚔ INVASÃO NAS CIDADES':Math.sin(state.now/90000)<0?'☾ NOITE':'☀ DIA'
  syncCrypt()
  document.querySelector('header h2').textContent=state.crypt?.active?'Cripta das Raízes':state.farol?.active?'Farol · '+state.farol.active.name:p.room===5?'Casa de '+state.estate.name:p.room?rooms[p.room>=100&&p.room<1000?15+p.room%2:p.room]:state.war?'⚔ Guerra dos Três Reinos':rules.province(p.x,p.y)?.name??(p.y>405?(p.x>310?'⚔ Torre da Vigília':p.x>160?'Atenção • PvP a leste':'Campos de Âmbar'):rules.zone(p)?'⚔ Fronteira PvP':p.x>175?'Atenção • PvP a leste':p.x< -855?'Ruínas do Farol':p.x< -580?'Vale dos Raios':'Bosque de Éldor')
- syncIsles(old,request);syncEvolution(old,request);syncTaming(old,request);syncNature(old);syncHunt(old);syncRareHunts(old,request);syncStrikes(old,request);homeSync(old,request);syncRealm(old,request);syncMasters(old,request);syncWings(old);syncInner(old,request);syncTies(old,request);syncFeud(old,request);syncDestiny(old,request);syncGeo(old,request);syncBella(old,request);syncFolk(old,request);syncRacialRep(old);syncPrimer(old,request)
+ syncIsles(old,request);syncEvolution(old,request);syncTaming(old,request);syncNature(old);syncHunt(old);syncRareHunts(old,request);syncStrikes(old,request);homeSync(old,request);syncRealm(old,request);syncMasters(old,request);syncLibrary(old,request);syncWings(old);syncInner(old,request);syncTies(old,request);syncFeud(old,request);syncDestiny(old,request);syncGeo(old,request);syncBella(old,request);syncFolk(old,request);syncRacialRep(old);syncPrimer(old,request)
  hero.textContent=p.name;lvl.textContent='Nv. '+p.level
  for(let [el,v,max,f] of [[life,p.hp,s.hp,'#de4044'],[mana,p.mp,s.mp,'#287dde']]){
  el.textContent=v+' / '+max;el.style.background='linear-gradient(90deg,'+f+' '+v/max*100+'%,#283037 0%)'}
@@ -729,7 +730,7 @@ function mini(a,x,y,z){
  if(state.siege)siegeMini(ctx,w,h,x,y,z)
  else if(seaRoom())seaMini(ctx,w,h,x,y,z)
  else if(rules.isCapital(p.room))cityMini(ctx,w,h,x,y,z)
- else ctx.drawImage(floors[state.crypt?.active?1:state.farol?.active?15:p.room>=100?15+p.room%2:p.room],(p.room?750:1460)+x-w*z/2,550+y-h*z/2,w*z,h*z,0,0,w,h)
+ else ctx.drawImage(floors[state.crypt?.active?1:state.farol?.active?15:p.room===23?1:p.room>=100?15+p.room%2:p.room],(p.room?750:1460)+x-w*z/2,550+y-h*z/2,w*z,h*z,0,0,w,h)
  if(!p.room){atlasMini(ctx,w,h,x,y,z);if(!state.war)mountainMini(ctx,w,h,x,y,z)}
  ctx.fillStyle='#071c2566';ctx.fillRect(0,0,w,h)
  if(!p.room){ctx.fillStyle=gold;ctx.font='14px Arial';ctx.fillText('⚑',w/2+(445-x)/z,h/2-y/z)}
@@ -786,6 +787,7 @@ world.onpointerdown=e=>{
  if(e.button===2){aim=null;return}
  if(aim){shoot(x,y);return}
  if(pickHome(u,v,x,y))return
+ if(pickLibrary(u,v))return
  if(pickSea(u,v))return
  if(pickRealm(u,v)||pickTie(u,v)||pickYard(u,v)||pickStand(u,v))return
  if(pickCrossing(u,v))return
@@ -857,8 +859,8 @@ function draw(frameMs){
  box(0,0,w,h,'#132f2b');c.save();c.translate(ox,oy)
  if(state.siege)siegeFloor()
  else if(seaRoom())seaFloor(state.now)
- else{c.save();c.transform(.84,.42,-.54,.65,0,0);if(rules.isCapital(p.room))c.drawImage(cityFloor(p.room),-800,-600);else c.drawImage(floors[state.crypt?.active?1:state.farol?.active?15:p.room>=100?15+p.room%2:p.room],p.room?-750:-1460,-550);c.restore()}
- homeFloor();if(p.room)seasonFloor(state.now)
+ else{c.save();c.transform(.84,.42,-.54,.65,0,0);if(rules.isCapital(p.room))c.drawImage(cityFloor(p.room),-800,-600);else c.drawImage(floors[state.crypt?.active?1:state.farol?.active?15:p.room===23?1:p.room>=100?15+p.room%2:p.room],p.room?-750:-1460,-550);c.restore()}
+ archiveFloor();homeFloor();if(p.room)seasonFloor(state.now)
  let now=state.now
  if(rules.capital(p.room)?.style)southAbyss(rules.capital(p.room))
  if(!p.room){if(p.x> -1350)water(now);atlasFloor();seasonFloor(now);mountainFloor()}
@@ -871,7 +873,7 @@ function draw(frameMs){
  areaEffects(now);drawCrypt(now);drawFarolFocus(now);drawAdventure(now);drawSurveyBeacons(now);drawEldorStory(now);drawImmortalTrial(now)
  if(pointerMark&&now-pointerMark.time<750)marker(...project(pointerMark.x,pointerMark.y),now,gold)
  let list=[]
- for(let a of [...(state.siege?[]:seaRoom()?seaObjects(now,npcTime):rules.isCapital(p.room)?capitalObjects(npcTime):p.room>=15?pillars:p.room>=6?wildObjects():p.room>=3?townObjects():p.room?pillars:scenery),...atlasObjects(),...mountainObjects(now),...villageObjects(npcTime),...crossingObjects(),...seaPorts(now),...supplyPosts(),...walkingNPCs(frameTime),...caravanObjects(frameTime),...eldorStoryObjects(now),...rareHuntObjects(),...palObjects(now),...primerObjects(now),...nestObjects(now),...festObjects(),...legionObjects(now),...workObjects(now),...oddObjects(now),...tieObjects(now),...feudObjects(now),...fateObjects(now),...bellaObjects(now),...state.nodes,...state.mobs,...state.players,...(state.story.guide?[{...state.story.guide,paint:drawStoryGuide,service:true}]:[])]){
+ for(let a of [...(state.siege?[]:seaRoom()?seaObjects(now,npcTime):rules.isCapital(p.room)?capitalObjects(npcTime):p.room>=15?pillars:p.room>=6?wildObjects():p.room>=3?townObjects():p.room?pillars:scenery),...atlasObjects(),...mountainObjects(now),...villageObjects(npcTime),...crossingObjects(),...seaPorts(now),...supplyPosts(),...walkingNPCs(frameTime),...caravanObjects(frameTime),...eldorStoryObjects(now),...rareHuntObjects(),...palObjects(now),...primerObjects(now),...nestObjects(now),...festObjects(),...legionObjects(now),...workObjects(now),...oddObjects(now),...libraryObjects(),...tieObjects(now),...feudObjects(now),...fateObjects(now),...bellaObjects(now),...state.nodes,...state.mobs,...state.players,...(state.story.guide?[{...state.story.guide,paint:drawStoryGuide,service:true}]:[])]){
  let [x,y]=riderProjection(a.x,a.y,a)
  const m=a.wide||0
  if(x+ox<-80-m||x+ox>w+80+m||y+oy<-30-(a.low||0)||y+oy>h+115+m)continue
@@ -935,7 +937,7 @@ function draw(frameMs){
  }
  const champion=a.guild&&state.realm.guilds.some(g=>g.name===a.guild&&g.vigiliaWins>0)
  drawPower(a,x,y,now);drawStrike(a,x,y,now);drawInner(a,x,y,now);drawKnot(a,x,y,now);drawOpening(a,x,y,now);drawFate(a,x,y,now);drawOrb(a,x,y,now)
- title(x,y-48,(a.level>60?'✹ ':'')+(a.banner!=null?['☀ ','❧ ','♨ '][a.banner]:'')+(a.abyssTitle?'◉ ':a.skyTitle?'☁ ':a.umbraTitle?'☽ ':a.terraTitle?'◈ ':a.jadeTitle?'❖ ':a.seaTitle?'⚓ ':'')+(a.astral?'✧ ':'')+tieMark(a)+(a.guild&&a.guild===state.feud?.crown?'♛ ':'')+(a.guild&&a.guild===state.bella?.crown?'◈ ':'')+(a.kin?rules.folk.get(a.kin).icon+' ':'')+(champion?'⚑ ':'')+(a.bounty?'☠ '+a.bounty+' ':'')+(a.farolAppearance==='aurora'?'✷ ':a.farolAppearance?'✦ ':'')+(a.guild?'['+a.guild+'] ':'')+a.name,a===p?'#fff5c7':rules.zone(a)?'#ff7564':'#75eaff')
+ title(x,y-48,(a.level>60?'✹ ':'')+(a.banner!=null?['☀ ','❧ ','♨ '][a.banner]:'')+(a.libraryTitle?'▣ ':'')+(a.abyssTitle?'◉ ':a.skyTitle?'☁ ':a.umbraTitle?'☽ ':a.terraTitle?'◈ ':a.jadeTitle?'❖ ':a.seaTitle?'⚓ ':'')+(a.astral?'✧ ':'')+tieMark(a)+(a.guild&&a.guild===state.feud?.crown?'♛ ':'')+(a.guild&&a.guild===state.bella?.crown?'◈ ':'')+(a.kin?rules.folk.get(a.kin).icon+' ':'')+(champion?'⚑ ':'')+(a.bounty?'☠ '+a.bounty+' ':'')+(a.farolAppearance==='aurora'?'✷ ':a.farolAppearance?'✦ ':'')+(a.guild?'['+a.guild+'] ':'')+a.name,a===p?'#fff5c7':rules.zone(a)?'#ff7564':'#75eaff')
  if(a.rowing&&!a.rowing.fly){const {image,foot}=(realmArt()?.boat||isleArt.boat)();landScene.paint(image,x,y+7,foot,1.25);if(!realmArt()?.rail)for(const q of [-1,1])box(x+q*22-(q<0?9:0),y-4+Math.round(Math.sin(now/260)*4)*q,10,2,'#c89a5c')}
  if((a===p&&state.isle?.salvage?.active&&p.room===rules.isles.room)||p.room===rules.abyss?.room&&a.room===p.room){glow(x,y-15,31,'#70dfeb55');for(let i=0;i<6;i++){const f=(now/950+i/6)%1;oval(x+Math.sin(i*2.2+f*4)*11,y-8-f*42,2+f,2,'#adfff2aa')}}
  if(a.cryptLantern)drawRootLantern(x+19,y-9,now)

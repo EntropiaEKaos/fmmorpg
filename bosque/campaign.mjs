@@ -1,3 +1,4 @@
+import {ARCHIVE_ROOM,libraryAccess} from './library-world.mjs'
 import {randomUUID} from 'node:crypto'
 import {groupBoard,inRecruitment,isMural} from './group-board.mjs'
 import {templates,edit,running,prize} from './content.mjs'
@@ -43,7 +44,7 @@ export function campaign({players,mobs,world,messages,earn,home,stop,act,same,li
  function init(p){
  if(!groups.has(p.squad))p.squad=null
  if(p.invite&&(!groups.has(p.invite.id)||p.invite.until<=Date.now()))p.invite=null
- if(p.room>=15&&!rules.isCapital(p.room)&&!rules.atSea?.(p.room)&&p.room<1000&&!runs.get(p.room)?.ids.includes(p.id))home(p)
+ if(p.room>=15&&!rules.isCapital(p.room)&&!rules.atSea?.(p.room)&&p.room<1000&&!(p.room===ARCHIVE_ROOM&&libraryAccess(p))&&!runs.get(p.room)?.ids.includes(p.id))home(p)
  prepareGrimoire(p)
  p.lore??={}
  p.shotCD??={}

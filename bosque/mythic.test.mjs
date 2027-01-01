@@ -43,14 +43,14 @@ for(let grade=1;grade<=10;grade++){
  assert(f.mobs.every(m=>m.cooperative&&!m.xp&&!m.gold))
  themes.add(r.theme.name);for(const z of r.twists)twists.add(z.key)
  if(grade>1)assert(M.foe(grade).boss>M.foe(grade-1).boss)
- f.finish(r);assert.equal(a.sea.mythicBest,grade);assert.equal(a.pack.length,1);assert.equal(a.gold,500+M.prize(grade).gold);assert.equal(a.xp,M.prize(grade).xp)
+ f.finish(r);assert.equal(a.sea.mythicBest,grade);assert.equal(a.pack.length,1);assert.equal(a.gold,500+M.prize(grade,r.start).gold);assert.equal(a.xp,M.prize(grade,r.start).xp)
  assert.equal(a.seaPrize.tint,M.tints.find(q=>q.grade===grade)?.name||null)
  assert.equal(f.saved.get('a').sea.mythicWeek,M.week(t))
  for(const q of M.tints){const i=rules.wardrobe.tints.findIndex(z=>z.name===q.name);assert.equal(rules.wardrobe.open(a,i),grade>=q.grade)}
  f.exp.leave(a);assert.match(f.start(grade),/intervalo/)
  t+=M.cooldown;a.last=t
  assert.match(f.start(grade),/Míticas/);const r2=f.exp.runs.get(a.room);f.finish(r2)
- assert.equal(a.gold,500+M.prize(grade).gold);assert.equal(a.pack.length,1);assert.equal(a.seaPrize.first,false);assert.equal(a.riftBest,3)
+ assert.equal(a.gold,500+M.prize(grade,r.start).gold);assert.equal(a.pack.length,1);assert.equal(a.seaPrize.first,false);assert.equal(a.riftBest,3)
 }
 assert.equal(twists.size,3);assert(themes.size>=4)
 {

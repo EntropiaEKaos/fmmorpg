@@ -730,7 +730,7 @@ function mini(a,x,y,z){
  if(state.siege)siegeMini(ctx,w,h,x,y,z)
  else if(seaRoom())seaMini(ctx,w,h,x,y,z)
  else if(rules.isCapital(p.room))cityMini(ctx,w,h,x,y,z)
- else ctx.drawImage(floors[state.crypt?.active?1:state.farol?.active?15:p.room>=100?15+p.room%2:p.room],(p.room?750:1460)+x-w*z/2,550+y-h*z/2,w*z,h*z,0,0,w,h)
+ else ctx.drawImage(floors[state.crypt?.active?1:state.farol?.active?15:p.room===23?1:p.room>=100?15+p.room%2:p.room],(p.room?750:1460)+x-w*z/2,550+y-h*z/2,w*z,h*z,0,0,w,h)
  if(!p.room){atlasMini(ctx,w,h,x,y,z);if(!state.war)mountainMini(ctx,w,h,x,y,z)}
  ctx.fillStyle='#071c2566';ctx.fillRect(0,0,w,h)
  if(!p.room){ctx.fillStyle=gold;ctx.font='14px Arial';ctx.fillText('⚑',w/2+(445-x)/z,h/2-y/z)}
@@ -859,8 +859,8 @@ function draw(frameMs){
  box(0,0,w,h,'#132f2b');c.save();c.translate(ox,oy)
  if(state.siege)siegeFloor()
  else if(seaRoom())seaFloor(state.now)
- else{c.save();c.transform(.84,.42,-.54,.65,0,0);if(rules.isCapital(p.room))c.drawImage(cityFloor(p.room),-800,-600);else c.drawImage(floors[state.crypt?.active?1:state.farol?.active?15:p.room>=100?15+p.room%2:p.room],p.room?-750:-1460,-550);c.restore()}
- homeFloor();if(p.room)seasonFloor(state.now)
+ else{c.save();c.transform(.84,.42,-.54,.65,0,0);if(rules.isCapital(p.room))c.drawImage(cityFloor(p.room),-800,-600);else c.drawImage(floors[state.crypt?.active?1:state.farol?.active?15:p.room===23?1:p.room>=100?15+p.room%2:p.room],p.room?-750:-1460,-550);c.restore()}
+ archiveFloor();homeFloor();if(p.room)seasonFloor(state.now)
  let now=state.now
  if(rules.capital(p.room)?.style)southAbyss(rules.capital(p.room))
  if(!p.room){if(p.x> -1350)water(now);atlasFloor();seasonFloor(now);mountainFloor()}

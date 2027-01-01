@@ -68,7 +68,7 @@ function cedarWorkshop(parent,v){
   const b=node(row,'button','Criar');b.onclick=()=>send('cedarRecipe',{id})
  }
 }
-let cedarOpen=false
+let cedarOpen=false,lastTradeKey=''
 function syncCaravan(action){
  const v=state.caravan
  if(!v)return
@@ -76,7 +76,8 @@ function syncCaravan(action){
  const hasStock=!!v.recipes
  if(current===0&&(hasStock!==cedarOpen||action?.op==='cedarRecipe')){const top=popup.scrollTop;panel(0);popup.scrollTop=top}
  cedarOpen=hasStock
- const key=JSON.stringify([state.livingWorld&&[state.livingWorld.phase,state.livingWorld.points,state.livingWorld.contributors,state.livingWorld.remaining,state.livingWorld.near,state.livingWorld.joined,state.livingWorld.rewarded,state.livingWorld.contribution,state.livingWorld.result],v.phase,v.near,v.canRepair,v.canRecover,v.rescueLeft,v.late,hasStock,v.joined,v.eligible,v.integrity,v.travel,v.rewarded,v.contributed,!!v.wagon,!!v.repairs,v.ends?Math.floor((v.ends-state.now)/1000):0])
+ const tradeKey=JSON.stringify(state.cityTrade);if(current===8&&tradeKey!==lastTradeKey){const top=popup.scrollTop;city(tab);popup.scrollTop=top}lastTradeKey=tradeKey
+ const key=JSON.stringify([tradeKey,state.livingWorld&&[state.livingWorld.phase,state.livingWorld.points,state.livingWorld.contributors,state.livingWorld.remaining,state.livingWorld.near,state.livingWorld.joined,state.livingWorld.rewarded,state.livingWorld.contribution,state.livingWorld.result],v.phase,v.near,v.canRepair,v.canRecover,v.rescueLeft,v.late,hasStock,v.joined,v.eligible,v.integrity,v.travel,v.rewarded,v.contributed,!!v.wagon,!!v.repairs,v.ends?Math.floor((v.ends-state.now)/1000):0])
  if(v.rewarded&&p.amberCaravan?.id!==lastCaravanReward){
   lastCaravanReward=p.amberCaravan?.id
   tell(p.amberCaravan?.rescue?'Carga recuperada · +2 Resinas · +40 ouro · +65 XP':'Caravana entregue · +3 Resinas · +65 ouro · +95 XP')
@@ -159,9 +160,11 @@ function livingWorldPanel(parent){
  node(card,'b','⚔ Vigília viva · '+w.city)
  node(card,'p','Suprimentos da comunidade: '+w.points+'/'+w.threshold+' · '+w.contributors+' heróis')
  const bar=node(card,'progress');bar.value=w.points;bar.max=w.threshold
+ const trade=state.cityTrade
+ if(trade?.cities.length){node(card,'small','Comércio temporário (15 min): '+trade.cities.map(z=>(rooms[z.room]||'Cidade')+' '+(z.pct>0?'+':'')+z.pct+'%').join(' · ')+' · apenas compras de consumíveis comuns e kits.')}
  node(card,'small','Caça natural +1 · entrega da caravana +4 · até '+w.cap+' por herói, nível 5. Dois heróis ou mais para abrir a vigília.')
  if(w.phase!=='gather'){
-  node(card,'p',(w.phase==='boss'?'Comandante da Cinza':'Invasão no portão oeste')+' · '+w.remaining+' inimigo(s) · '+Math.max(0,Math.ceil((w.ends-state.now)/1000))+' s')
+  node(card,'p',(w.phase==='boss'?'Comandante da Cinza':'Invasão na cidade')+' · '+w.remaining+' inimigo(s) · '+Math.max(0,Math.ceil((w.ends-state.now)/1000))+' s')
   if(!w.joined){const b=node(card,'button','Defender a cidade');b.disabled=!w.near;b.onclick=()=>send('joinCedroDefense')}
   else node(card,'p','Contribuição: '+w.contribution+' dano · mínimo 30 para receber 90 ouro e 140 XP na vitória.')
  }else if(w.result)node(card,'p','Resultado: '+w.result+(w.rewarded?' · recompensa recebida.':'')+' · nova vigília amanhã.')

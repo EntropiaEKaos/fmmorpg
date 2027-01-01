@@ -112,7 +112,7 @@ export function expeditions({players,mobs,stop,save,earn,damage,messages,leader=
   if(cfg.need&&!group.some(a=>a.sea?.[cfg.need]))return cfg.needText
   if(p.gold<wage)return 'Os aliados pedem '+wage+' moedas.'
   p.gold-=wage
-  const chart=mythic?M:G,theme=(rift||mythic)&&chart.theme(grade,t),r={kind,room:rules.realmTools.runRoom(nextRun++,cfg.realm),allies:[],leader:p.id,...(kind==='torreceu'?{base:rules.tower.from(p)}:{}),...((rift||mythic)?{grade,theme,mythic,element:rules.deep.islands[theme.isle].element,twists:chart.twist(grade,t),cfg:{...cfg,...chart.prize(grade)},mythicWeek:mythic?M.week(t):null}:{}),...(fortress?{fortress:true}:{}),...(contract?{coop:true,theme:contract.theme,element:rules.deep.islands[contract.theme.isle].element,task:contract.task,twist:contract.twist,twists:[contract.twist]}:{}),ids:new Set(group.map(a=>a.id)),heroes:group.length,count:group.length+helpers.length*.2,end:t+(cfg.limit||LIMIT),start:t,hazards:[],won:false}
+  const chart=mythic?M:G,theme=(rift||mythic)&&chart.theme(grade,t),r={kind,room:rules.realmTools.runRoom(nextRun++,cfg.realm),allies:[],leader:p.id,...(kind==='torreceu'?{base:rules.tower.from(p)}:{}),...((rift||mythic)?{grade,theme,mythic,element:rules.deep.islands[theme.isle].element,twists:chart.twist(grade,t),cfg:{...cfg,...chart.prize(grade,t)},mythicWeek:mythic?M.week(t):null,mythicRoute:mythic?M.route(grade,t):null}:{}),...(fortress?{fortress:true}:{}),...(contract?{coop:true,theme:contract.theme,element:rules.deep.islands[contract.theme.isle].element,task:contract.task,twist:contract.twist,twists:[contract.twist]}:{}),ids:new Set(group.map(a=>a.id)),heroes:group.length,count:group.length+helpers.length*.2,end:t+(cfg.limit||LIMIT),start:t,hazards:[],won:false}
   runs.set(r.room,r);r.allies=helpers.map((_,i)=>hire({...p,hired:helpers},r,i,helpers.length))
   for(const a of group){a.room=r.room;a.queue=0;a.target=null;a.hot=null;a.summon=null;a.seaLast=null;a.guard=t+2500;if(cfg.coop)(a.sea??={}).concordiaNext=t+C.cooldown;if(mythic)(a.sea??={}).mythicNext=t+M.cooldown;if(fortress){(a.sea??={}).fortalezaNext=t+F.cooldown;a.fortressReturn=true}}
   stage(r,0,t)
@@ -292,7 +292,7 @@ export function expeditions({players,mobs,stop,save,earn,damage,messages,leader=
   return {kind:r.kind,name:kinds[r.kind].name,hall:r.hall,stage:r.stage,phase:r.phase,text:r.text,end:r.end,won:r.won,prize:r.won?p.seaPrize:null,
    boss:b&&{id:b.id,label:b.label,h:Math.max(0,b.h),max:b.max,shield:!!b.shield},bells:r.bells.map(({x,y,rung})=>({x,y,on:rung>t})),
    lamps:r.lamps&&r.lamps.map(({x,y,hue,on})=>({x,y,hue,on})),show:r.show||null,pair:r.pair&&r.pair.map(m=>({id:m.id,label:m.label,h:Math.max(0,m.h),max:m.max})),fly:!!r.fly,props:r.props||null,extra:r.extra||null,
-   ...(r.grade?{grade:r.grade}:{}),...(r.theme?{theme:G.themes.indexOf(r.theme),twists:r.twists.map(q=>q.key)}:{}),...(r.coop?{coop:true,task:r.task.key}:{}),...(r.mythic?{mythic:true}:{}),...(r.fortress?{fortress:true,path:r.path?.id||null}:{}),
+   ...(r.grade?{grade:r.grade}:{}),...(r.theme?{theme:G.themes.indexOf(r.theme),twists:r.twists.map(q=>q.key)}:{}),...(r.coop?{coop:true,task:r.task.key}:{}),...(r.mythic?{mythic:true,route:r.mythicRoute,week:r.mythicWeek,bonus:r.cfg.bonus}:{}),...(r.fortress?{fortress:true,path:r.path?.id||null}:{}),
    whirl:r.kind==='trono'&&r.phase===2,hazards:r.hazards.map(({id,shape,x,y,u,v,radius,start,at,element,safe,of,inner,w,h})=>({inner,w,h,id,of,shape,x,y,u,v,radius,start,at,element,safe}))}
  }
  function mythicHit(p,m,amount){

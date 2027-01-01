@@ -145,7 +145,9 @@ function city(i){
  })
  }else if(i===2){
  html+='<em>Mercador Ivo</em> <button onclick="city(8)">Catálogo regional</button>'
- for(let [j,cost] of rules.shop)html+=row(items[j],cost+' moedas por unidade',btn('×1','shop',j,1)+btn('×5','shop',j,5))
+ const pct=state.cityTrade?.local?.pct||0
+ if(pct)html+='<p>Comércio local: '+(pct>0?'+':'')+pct+'% · acontecimentos da Vigília e caravanas.</p>'
+ for(let [j,cost] of rules.shop)html+=row(items[j],rules.localPrice(cost,pct)+' moedas por unidade',btn('×1','shop',j,1)+btn('×5','shop',j,5))
  }else if(i===3){
  html+='<em>Saldo · '+p.bank+' moedas</em><div class=deal><input id=amount type=number min=1 value=1><div>'+btn('Depositar','bank',0,'+amount.value')+btn('Sacar','bank',0,'-amount.value')+'</div></div><hr>Baú compartilhado com sua casa'
  items.forEach((name,j)=>{
@@ -368,7 +370,7 @@ function supplyList(town){
  for(const r of list.slice(supplyPage*10,supplyPage*10+10)){
   const n=p.supplies?.[r.id]||0
   let buttons=n?btn(r.atk?(p.relic===r.id?'Remover':'Equipar'):r.contents?'Abrir':'Consumir','supplyUse',r.id):''
-  if(town&&!(n&&r.atk))buttons+=btn('Comprar · '+rules.fate.price(p,r.price,state.now),'supplyBuy',r.id)
+  if(town&&!(n&&r.atk))buttons+=btn('Comprar · '+(r.atk?rules.fate.price(p,r.price,state.now):rules.localPrice(rules.fate.price(p,r.price,state.now),state.cityTrade?.local?.pct)),'supplyBuy',r.id)
   html+=row(r.name+' × '+n,r.type+' · '+r.text,buttons)
  }
  return html

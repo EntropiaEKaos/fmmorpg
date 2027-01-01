@@ -1,9 +1,10 @@
 // Community-triggered defense; the existing Amber escort now supplies the settlement.
 import './rules.js'
 import {VIGIL_PHASE_MS,vigilWindowOpen} from './invasion-clock.mjs'
-const threshold=12,cap=8,level=5,towns=[{room:3,x:-124,y:73,label:'Vila do Cedro'},{room:4,x:-124,y:73,label:'Porto da Lua'}],dayOf=t=>new Date(t).toISOString().slice(0,10)
+const threshold=12,cap=8,level=5,towns=[{room:3,x:-124,y:73,label:'Vila do Cedro'},{room:4,x:-124,y:73,label:'Porto da Lua'},...['Aurévia','Lunargenta','Karn-Dhur','Ondália','Arborália','Nimbária'].map((label,i)=>({room:17+i,x:i===5?30:0,y:i===5?40:45,label}))],dayOf=t=>new Date(t).toISOString().slice(0,10)
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
-export function livingWorld({data,players,earn,persist,announce=()=>{},damage=()=>{}}){
+export const vigilTown=t=>towns[((Math.floor(t/86400000)-Math.floor(Date.UTC(2026,11,27)/86400000))%towns.length+towns.length)%towns.length]
+export function livingWorld({data,players,earn,persist,announce=()=>{},damage=()=>{},onOutcome=()=>{}}){
  let event=null,last=0
  function ledger(t){
   const day=dayOf(t)
@@ -11,7 +12,7 @@ export function livingWorld({data,players,earn,persist,announce=()=>{},damage=()
   return data.livingWorld
  }
  const alive=p=>p.level>=level&&!p.down&&!p.out&&!p.match&&!p.aloft&&p.hp>0
- const location=t=>event?.town||towns[(new Date(t).getUTCDate()+1)%towns.length]
+ const location=t=>event?.town||vigilTown(t)
  const close=(p,t,r=160)=>{const town=location(t);return alive(p)&&p.room===town.room&&p.last>=t-3000&&distance(p,town)<=r}
  function credit(p,n,t){
   if(!alive(p))return false
@@ -45,7 +46,7 @@ export function livingWorld({data,players,earn,persist,announce=()=>{},damage=()
     p.livingWorldReward=e.id;p.gold+=90;earn(p,140)
    }
   }
-  event=null;persist();announce(won?'⚔ A Vigília venceu! Os defensores elegíveis receberam 90 ouro e 140 XP.':'A invasão terminou. A comunidade poderá reunir suprimentos novamente amanhã.')
+  onOutcome(e.town.room,won,t);event=null;persist();announce(won?'⚔ A Vigília venceu! Os defensores elegíveis receberam 90 ouro e 140 XP.':'A invasão terminou. A comunidade poderá reunir suprimentos novamente amanhã.')
  }
  function tick(t){
   if(t-last<500)return;last=t

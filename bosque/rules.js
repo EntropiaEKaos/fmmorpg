@@ -146,6 +146,7 @@ rules.skill=(p,k,t)=>{
  }
  return {cost,base,damage:Math.round(base*(100+power)/100),heal,power,cd:[610,2100,3800,7500,3900,2800,3900,4100,3000,3500,3900][k]}
 }
+rules.localPrice=(base,pct=0)=>Math.max(1,Math.round(base*(100+Math.max(-20,Math.min(20,Number(pct)||0)))/100))
 rules.shop=[[0,4],[1,4],[2,7],[6,10],[7,15],[8,15],[9,15]]
 rules.quests=[['Limpeza das trilhas','kills',5,'Derrote 5 monstros'],['Cestos da feira','gathers',4,'Colete 4 vezes'],['Encomenda da guarda','crafts',5,'Fabrique 5 vezes']]
 

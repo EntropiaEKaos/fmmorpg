@@ -84,3 +84,5 @@ Estes arquivos saem do próprio código do jogo. Não edite à mão: mude os dad
 | `node masters-codice.mjs` | OFICIOS-E-MISTERIOS.md |
 
 - [Biblioteca Viva de Éldor](BIBLIOTECA-VIVA.md) — livros físicos, diário, manuscritos e relicários.
+
+- [Aurora de Éldor — chamas semanais de exploração](AURORA-DE-ELDOR.md)

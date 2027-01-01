@@ -88,6 +88,33 @@ const puzzles=[
 ]
 export const placements=[...B,...puzzles].map(({id,room,x,y,place,kind})=>({id,room,x,y,place,kind}))
 const byId=new Map(B.map(b=>[b.id,b])),byPuzzle=new Map(puzzles.map(b=>[b.id,b]))
+// Aurora de Éldor: a rota percorre livros reais e fogos de memória, renovada às segundas UTC.
+const WEEK=604800000
+export const auroraWeek=t=>Math.floor((t+3*86400000)/WEEK)
+const auroraSites=['bosque','centeio','bambu','lotus'].map((bookId,i)=>{
+ const b=byId.get(bookId)
+ return {id:'aurora-light-'+i,bookId,room:b.room,x:b.x+94,y:b.y,place:b.place,title:b.title,kind:'Aurora'}
+})
+export const auroraGuide={id:'aurora-guide',room:0,x:75,y:32,kind:'Aurora',title:'Lanterna da Aurora'}
+export const auroraPlacements=[auroraGuide,...auroraSites]
+export const auroraRoute=t=>Array.from({length:3},(_,i)=>auroraSites[((auroraWeek(t)%4)+4+i)%4])
+const auroraStatus=(p,t)=>{
+ const week=auroraWeek(t),old=p.auroraJourney||{},same=old.week===week
+ const route=auroraRoute(t),n=same?Math.min(3,Math.max(0,Number.isInteger(old.n)?old.n:0)):0
+ const complete=Math.max(0,Number.isInteger(old.complete)?old.complete:0)
+ return {week,route,n,started:same&&old.started===true,claimed:same&&old.claimed===true,complete,title:complete>=3}
+}
+// Caderneta de Postais: seis estações físicas permanentes, sem prêmio econômico.
+export const postcardPlacements=[
+ ['sol',17,0,132,'Aurévia','☀','#dcb765','Pontes douradas','Nas pontes de Aurévia, cada arco guarda a memória de um viajante.'],
+ ['lua',18,0,132,'Lunargenta','☾','#aeb9ec','Reflexo lunar','A lua pinta de prata as águas tranquilas antes de cada partida.'],
+ ['forja',19,0,132,'Karn-Dhur','⚒','#ec956d','Coração de ferro','As bigornas cantam e as pedras ecoam os nomes de antigos artesãos.'],
+ ['mar',20,0,132,'Ondália','≈','#67c3d1','Vento salgado','Os navegadores deixam uma promessa junto ao farol antes de cruzar o mar.'],
+ ['raiz',21,0,132,'Arborália','❧','#83c99c','Folha eterna','Sob o carvalho, raízes lembram passos mesmo depois que a trilha some.'],
+ ['ceu',22,-130,-80,'Nimbária','✧','#c0a6ef','Acima das nuvens','O céu guarda pequenas ilhas de pedra, onde cada amanhecer parece um primeiro voo.']
+].map(([id,room,x,y,place,icon,color,title,story])=>({id:'postal-'+id,room,x,y,place,icon,color,title,story,kind:'Postal'}))
+const postcardInfo=({id,place,icon,color,title,story})=>({id,place,icon,color,title,story})
+const postcardIds=p=>new Set((Array.isArray(p.postcardAlbum)?p.postcardAlbum:[]).filter(id=>postcardPlacements.some(o=>o.id===id)))
 // Chamber is intentionally absent from public atlas and accessible only through the authenticated gate.
 export const ARCHIVE_ROOM=23
 export const archivePlacements=[
@@ -159,14 +186,50 @@ export function livingLibrary({data,earn,save,stop=()=>{},players=new Map(),acco
   if(first||second){if(persist)persist();else{save(p);save(other.hero)}}
   return {note:first?'Selo da Concórdia · relíquia dupla! +450 ouro · +1000 XP.':second?'Você ajudou seu companheiro a conquistar o Selo da Concórdia.':'Os dois leitores já possuem a relíquia.'}
  }
+ function postcardAction(p,a){
+  if(a.op!=='libraryOpen')return {note:'Visite o posto de correio para carimbar o postal.'}
+  const o=postcardPlacements.find(v=>v.id===a.id)
+  if(!o||!close(p,o,RANGE))return {note:'Aproxime-se do posto de correio.'}
+  const ids=postcardIds(p);stop(p)
+  if(!ids.has(o.id)){ids.add(o.id);p.postcardAlbum=[...ids];if(ids.size===postcardPlacements.length)p.postcardTitle=true;save(p)}
+  return {postcard:postcardInfo(o),note:ids.size===postcardPlacements.length?'Caderneta completa! Título: Mensageiro de Éldor.':'Postal carimbado · '+ids.size+'/6'}
+ }
+ function auroraAction(p,a,t){
+  if(a.op!=='libraryOpen')return {note:'Toque ou pressione P junto à lanterna.'}
+  const site=auroraPlacements.find(z=>z.id===a.id)
+  if(!site||!close(p,site,RANGE))return {note:'Aproxime-se da lanterna da Aurora.'}
+  const v=auroraStatus(p,t)
+  const update=(extra)=>{p.auroraJourney={week:v.week,n:v.n,started:v.started,claimed:v.claimed,complete:v.complete,...extra};save(p)}
+  stop(p)
+  if(site.id==='aurora-guide'){
+   if(!v.started){update({started:true});return {note:'Aurora de Éldor iniciada! Abra o Diário de leitura para descobrir a primeira pista.'}}
+   if(v.claimed)return {note:'A Aurora desta semana já foi celebrada. Volte na segunda-feira UTC.'}
+   return {note:'Aurora: '+v.n+'/3 chamas. Veja a pista no Diário de leitura.'}
+  }
+  if(!v.started)return {note:'Acenda primeiro a Lanterna da Aurora no Bosque de Éldor.'}
+  if(v.claimed)return {note:'Você já completou a Aurora desta semana.'}
+  if(v.route[v.n]?.id!==site.id)return {note:'Siga a pista atual no Diário de leitura.'}
+  if(!progress(p).read.includes(site.bookId))return {note:'Leia o livro próximo ao fogo para conhecer a sua memória.'}
+  const n=v.n+1
+  if(n<3){update({n});return {note:'Chama da memória acesa! '+n+'/3. Uma nova pista apareceu no diário.'}}
+  const complete=v.complete+1
+  // Registro e recompensa são persistidos juntos; somente a primeira conclusão semanal.
+  p.gold+=120;earn(p,250);if(complete>=3)p.auroraTitle=true;update({n,claimed:true,complete})
+  return {note:'Aurora concluída! +120 ouro · +250 XP.'+(complete===3?' Título: Portador da Aurora!':'')}
+ }
  function view(p){
   const s=progress(p)
   const z=chain(p),t=p.last??0
   const extra=archivePlacements.filter(o=>close(p,o,SIGHT)&&(o.id==='archive-inscription'?begun(p):o.id==='archive-gate'?begun(p)&&z.inscription:o.id==='archive-exit'||z.gate)).map(({id,x,y,kind})=>({id,x,y,kind,solved:id==='archive-relic'?z.relic:id==='archive-inscription'?z.inscription:id==='archive-gate'?z.gate:z.twin,on:!!sealActive(id,t)}))
-  return {chain:z,near:free(p)?placements.filter(b=>close(p,b,SIGHT)).map(({id,x,y,kind})=>({id,x,y,kind,read:s.read.includes(id),solved:s.solved.includes(id)})).concat(extra):[],read:s.read.map(id=>metadata(byId.get(id))),total:B.length,solved:s.solved.length,mysteries:puzzles.length}
+  const au=auroraStatus(p,t),next=au.route[au.n]
+  const lights=auroraPlacements.filter(o=>close(p,o,SIGHT)&&(o===auroraGuide||au.started&&!au.claimed&&next?.id===o.id)).map(({id,x,y,kind})=>({id,x,y,kind,solved:au.claimed}))
+  const postals=postcardIds(p),posts=postcardPlacements.filter(o=>close(p,o,SIGHT)).map(({id,x,y,kind})=>({id,x,y,kind,solved:postals.has(id)}))
+  return {postcards:{total:6,title:postals.size===6,items:postcardPlacements.filter(o=>postals.has(o.id)).map(postcardInfo)},aurora:{started:au.started,n:au.n,claimed:au.claimed,complete:au.complete,title:au.title,ends:(au.week+1)*WEEK-3*86400000,next:au.started&&!au.claimed&&next?{place:next.place,title:next.title}:null},chain:z,near:free(p)?placements.filter(b=>close(p,b,SIGHT)).map(({id,x,y,kind})=>({id,x,y,kind,read:s.read.includes(id),solved:s.solved.includes(id)})).concat(extra,lights,posts):[],read:s.read.map(id=>metadata(byId.get(id))),total:B.length,solved:s.solved.length,mysteries:puzzles.length}
  }
  function action(p,a,t){
   if(!free(p))return {note:'Não é possível ler neste momento.'}
+  if(typeof a.id==='string'&&a.id.startsWith('postal-'))return postcardAction(p,a)
+  if(typeof a.id==='string'&&a.id.startsWith('aurora-'))return auroraAction(p,a,t)
   if(typeof a.id==='string'&&Object.hasOwn(archive,a.id)&&a.op!=='libraryRecall')return archiveAction(p,a,t)
   const s=progress(p),b=byId.get(a.id),q=byPuzzle.get(a.id)
   if(a.op==='libraryRecall'){

@@ -2089,3 +2089,6 @@ As sete classes veteranas recebem uma Maestria distinta por subclasse, aplicada 
 | Necromante / Estilhaço sepulcral | Senhor dos mortos | Legião incansável | −1% recarga | −10% |
 
 O Tempestário mantém suas duas Maestrias exclusivas em PvE: Fulminante (+2% de dano por grau sobre alvo com marca ativa de Raio) e Tecelão dos ventos (um salto a partir do primeiro grau para um único alvo adicional, 52–88 unidades e 35% do dano, sem crítico nem reação). Druida, Berserker, Artífice e Oráculo preservam os bônus originais de +2% de dano por grau na primeira especialização e −1% de recarga por grau na segunda, cumulativos com os respectivos bônus de subclasse. Nenhuma Maestria modifica as habilidades iniciais nem os tomos criados; os números são de playtest.
+
+## Aurora de Éldor (playtest)
+Rota semanal de três chamas da memória, Biblioteca Viva, recompensa limitada e título Portador da Aurora. Consulte [guia](AURORA-DE-ELDOR.md).

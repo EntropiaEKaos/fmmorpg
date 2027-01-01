@@ -95,7 +95,7 @@ const auroraSites=['bosque','centeio','bambu','lotus'].map((bookId,i)=>{
  const b=byId.get(bookId)
  return {id:'aurora-light-'+i,bookId,room:b.room,x:b.x+94,y:b.y,place:b.place,title:b.title,kind:'Aurora'}
 })
-export const auroraGuide={id:'aurora-guide',room:0,x:75,y:220,kind:'Aurora',title:'Lanterna da Aurora'}
+export const auroraGuide={id:'aurora-guide',room:0,x:75,y:32,kind:'Aurora',title:'Lanterna da Aurora'}
 export const auroraPlacements=[auroraGuide,...auroraSites]
 export const auroraRoute=t=>Array.from({length:3},(_,i)=>auroraSites[((auroraWeek(t)%4)+4+i)%4])
 const auroraStatus=(p,t)=>{

@@ -5,6 +5,17 @@ let libObject=null,libPage=0,libMode='journal',libPending=false,libMessage=''
 const libraryNearby=()=>(state?.library?.near||[]).filter(o=>Math.hypot(o.x-p.x,o.y-p.y)<=LIB_RANGE).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0]
 function libraryObjects(){
  return (state?.library?.near||[]).map(o=>({x:o.x,y:o.y,wide:24,paint(u,v){
+  if(o.kind==='Postal'){
+   oval(u,v,22,7,'#071913bb');box(u-16,v-31,32,27,'#a67945');box(u-14,v-32,28,15,'#e5d3a2');box(u-11,v-29,22,3,'#806247');box(u-6,v-25,12,5,'#4c654c');box(u-6,v-4,12,4,'#564b3b')
+   if(libraryNearby()?.id===o.id)title(u,v-44,(o.solved?'✓ ':'')+'[P] · Postal','#eec77a');return
+  }
+  if(o.kind==='Aurora'){
+   const wave=(Math.sin((state.now||0)/400)+1)/2
+   oval(u,v,25,8,'#092320aa');glow(u,v-25,28+wave*12,'#ffdb7066');glow(u,v-31,15,'#73ffbd77')
+   box(u-7,v-22,14,21,'#887953');box(u-11,v-5,22,5,'#c4a566');box(u-10,v-30,20,7,'#d6c17c')
+   c.fillStyle='#fff5b8';c.beginPath();c.moveTo(u,v-52);c.quadraticCurveTo(u+14,v-33,u,v-23);c.quadraticCurveTo(u-14,v-33,u,v-52);c.fill()
+   if(libraryNearby()?.id===o.id)title(u,v-59,'[P] · Aurora de Éldor','#ffed9d');return
+  }
   if(['Passagem','Inscrição','Relíquia','Selo'].includes(o.kind)){
   const color=o.on||o.solved?'#90ffc4':'#e8c387'
   oval(u,v,23,8,'#071314ab')
@@ -51,11 +62,28 @@ function libraryRender(){
   node(popup,'h2','Meu diário de leitura');node(popup,'p',facts.read.length+' / '+facts.total+' volumes descobertos · '+facts.solved+' / '+facts.mysteries+' relicários')
   const progress=node(popup,'progress');progress.max=facts.total||1;progress.value=facts.read.length
   if(facts.chain){const z=facts.chain;node(popup,'p','Cadeia do Arquivo Velado: '+(z.gate?'passagem aberta':z.inscription?'inscrição lida':'siga o relato perdido após os três selos')+' · '+(Number(z.relic)+Number(z.twin))+'/2 relíquias');if(z.relic)node(popup,'p','✦ Lanterna das Memórias','lib-message');if(z.twin)node(popup,'p','✦ Selo da Concórdia','lib-message')}
+  if(facts.aurora){const a=facts.aurora,section=node(popup,'div',null,'lib-aurora')
+   node(section,'h3','✦ Aurora de Éldor');node(section,'p',a.claimed?'✓ Aurora celebrada nesta semana.':a.started?a.n+'/3 chamas da memória':'Acenda a Lanterna da Aurora no Bosque de Éldor.')
+   const meter=node(section,'progress');meter.max=3;meter.value=a.n
+   if(a.next)node(section,'p','Pista: '+a.next.place+' · leia “'+a.next.title+'” e procure a chama próxima.')
+   node(section,'p','Uma conclusão por semana · 120 ouro + 250 XP · '+a.complete+'/3 jornadas para o título Portador da Aurora.')
+   if(a.title)node(section,'p','✦ Portador da Aurora · título conquistado','lib-message')
+  }
+  if(facts.postcards){const a=facts.postcards,section=node(popup,'div',null,'lib-aurora')
+    node(section,'h3','✉ Caderneta de Postais');node(section,'p',a.items.length+'/6 capitais · '+(a.title?'Mensageiro de Éldor conquistado':'Visite os postos de correio das capitais.'))
+    const grid=node(section,'div',null,'lib-list');for(const o of a.items){const b=button(grid,o.icon+' '+o.place,()=>{libObject=o;libMode='postal';libraryRender()});b.style.borderColor=o.color}
+  }
   if(p.libraryTitle)node(popup,'p','▣ Guardião das Páginas · título conquistado','lib-message')
   node(popup,'p','Explore cidades, ruínas e bibliotecas. Os volumes descobertos podem ser relidos aqui; as pistas não aparecem no mapa.')
   if(!facts.read.length)node(popup,'p','Nenhum livro descoberto. Procure os púlpitos e pressione P ou toque.')
   const list=node(popup,'div',null,'lib-list');for(const b of facts.read){const item=button(list,'',()=>libraryRequest('libraryRecall',b));node(item,'b',b.title);node(item,'small',b.kind+' · '+b.place)}
   return
+ }
+ if(libMode==='postal'&&libObject){
+  const o=libObject,card=node(popup,'div',null,'lib-postcard');card.style.setProperty('--stamp',o.color)
+  const stamp=node(card,'div',o.icon,'lib-stamp');stamp.setAttribute('aria-hidden','true')
+  node(card,'small','POSTAL DE ÉLDOR · '+o.place.toUpperCase());node(card,'h2',o.title);node(card,'p',o.story);node(card,'em','Carimbado pelo teu próprio caminho.')
+  if(libMessage)node(popup,'p',libMessage,'lib-message');button(popup,'Caderneta',libraryJournal);return
  }
  if(libMode==='book'&&libObject){
   const b=libObject,folio=node(popup,'div',null,'lib-folio');node(folio,'div',b.kind+' · '+b.place,'lib-small');node(folio,'h2',b.title);node(folio,'em',b.author||'Autoria desconhecida');node(folio,'p',b.pages[libPage],'lib-text');node(folio,'div',(libPage+1)+' / '+b.pages.length,'lib-pagination')
@@ -85,7 +113,8 @@ function syncLibrary(old,request){
  const r=state.libraryRead||{note:state.note||'Não foi possível abrir agora.'}
  if(r.close){closePanel();return}
  libMessage=r.note||''
- if(r.book){libObject=r.book;libPage=0;libMode='book'}
+ if(r.postcard){libObject=r.postcard;libMode='postal'}
+ else if(r.book){libObject=r.book;libPage=0;libMode='book'}
  else if(r.altar){libObject=r.altar;libMode='altar'}
  libraryRender()
 }

@@ -27,5 +27,7 @@ function collectionPanel(){
   collectionCheck(a.mountRank===4)+' Vínculo com o Corcel · '+a.mountRank+' / 4',
   collectionCheck(a.crypt)+' Vença a Cripta e obtenha Vigia das Raízes'
  ],'As marcas acima enfeitam o álbum; não dão bônus adicionais.')
+ const postal=state.library?.postcards
+ if(postal)card('Caderneta de Postais',[postal.items.length+'/6 capitais carimbadas'],postal.title?'Título Mensageiro de Éldor conquistado.':'Visite postos de correio nas capitais. Título exclusivamente cosmético.','Abrir caderneta',()=>libraryJournal())
  const back=node(popup,'button','Voltar ao Diário','story-action');back.type='button';back.onclick=()=>panel(10)
 }
